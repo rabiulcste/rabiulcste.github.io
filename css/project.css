@@ -81,7 +81,7 @@ p { margin-block: 0 16px; }
 .note { color: var(--muted); font-size: var(--text-secondary); }
 .intro { margin-bottom: 48px; }
 /* The TL;DR opens the page as a slightly larger first paragraph, left-aligned in the column like the text after it. */
-.tldr { font-size: var(--text-lede); line-height: 1.55; margin: 0; }
+.tldr { font-size: var(--text-lede); line-height: 1.55; margin: 0; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 #tldr { margin-bottom: 40px; }
 
 /* Figures */
