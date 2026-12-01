@@ -34,8 +34,7 @@ bibtex: |
     .curve .ttl { font-weight: 600; } .curve .tick { font-size: 13px; fill: var(--muted); }
     .curve .grid { stroke: var(--grid); } .curve .axis { stroke: var(--muted); } .curve .ax { font-size: 12px; fill: var(--muted); }
     .curve .ln { fill: none; stroke-width: 2.2; stroke-linejoin: round; } .curve .ln.base { stroke: var(--alt); } .curve .ln.ours { stroke: var(--accent); }
-    .curve .pt { fill: transparent; } .curve .pt-g:hover .pt { fill: var(--text); r: 4; } .curve .lead { stroke: var(--muted); stroke-width: 0.8; }
-    .curve .end { font-size: 13px; font-weight: 600; } .curve .end.base { fill: var(--alt); } .curve .end.ours { fill: var(--accent); }
+    .curve .pt { fill: transparent; } .curve .pt-g:hover .pt { fill: var(--text); r: 4; }
     /* Method figure: the paper's blue diffusion branch (shared diagrams have no blue text or line). */
     .drift-diagram .lb-blu { font-size: 14px; fill: var(--drift); } .drift-diagram--stack .lb-blu { font-size: 16px; }
     .drift-diagram .ln-blu { fill: none; stroke: var(--drift); stroke-width: 1.2; } .drift-diagram .ahd-blu { fill: var(--drift); }
@@ -463,11 +462,7 @@ bibtex: |
 <g class="pt-g"><title>Dynamics Forcing, 50k steps: FVD 412.2</title><circle class="pt ours" cx="95.2" cy="37.2" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 75k steps: FVD 170.9</title><circle class="pt ours" cx="119.8" cy="70.1" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 100k steps: FVD 25.7</title><circle class="pt ours" cx="144.4" cy="140.8" r="7"/></g>
-<g class="pt-g"><title>Dynamics Forcing, 125k steps: FVD 15.3</title><circle class="pt ours" cx="169.0" cy="160.1" r="7"/></g>
-<line class="lead" x1="196.6" y1="164.8" x2="200.6" y2="164.0"/>
-<text class="end base" x="203.6" y="168.0">Shortcut Forcing</text>
-<line class="lead" x1="172.0" y1="160.1" x2="200.6" y2="148.0"/>
-<text class="end ours" x="203.6" y="152.0">Dynamics Forcing</text></svg><svg class="drift-svg curve" viewBox="0 0 330 150" role="img" aria-label="RT-1, LPIPS over training steps. Shortcut Forcing ends at 0.0587 after 150k steps; Dynamics Forcing ends at 0.0604 after 125k steps."><line class="grid" x1="46" y1="90.5" x2="292" y2="90.5"/>
+<g class="pt-g"><title>Dynamics Forcing, 125k steps: FVD 15.3</title><circle class="pt ours" cx="169.0" cy="160.1" r="7"/></g></svg><svg class="drift-svg curve" viewBox="0 0 330 150" role="img" aria-label="RT-1, LPIPS over training steps. Shortcut Forcing ends at 0.0587 after 150k steps; Dynamics Forcing ends at 0.0604 after 125k steps."><line class="grid" x1="46" y1="90.5" x2="292" y2="90.5"/>
 <text class="tick" x="40" y="94.5" text-anchor="end">0.1</text>
 <line class="grid" x1="46" y1="48.0" x2="292" y2="48.0"/>
 <text class="tick" x="40" y="52.0" text-anchor="end">0.2</text>
@@ -497,11 +492,7 @@ bibtex: |
 <g class="pt-g"><title>Dynamics Forcing, 50k steps: LPIPS 0.2588</title><circle class="pt ours" cx="95.2" cy="23.0" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 75k steps: LPIPS 0.1128</title><circle class="pt ours" cx="119.8" cy="85.1" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 100k steps: LPIPS 0.0736</title><circle class="pt ours" cx="144.4" cy="101.7" r="7"/></g>
-<g class="pt-g"><title>Dynamics Forcing, 125k steps: LPIPS 0.0604</title><circle class="pt ours" cx="169.0" cy="107.3" r="7"/></g>
-<line class="lead" x1="196.6" y1="108.1" x2="200.6" y2="104.0"/>
-<text class="end base" x="203.6" y="108.0">Shortcut Forcing</text>
-<line class="lead" x1="172.0" y1="107.3" x2="200.6" y2="88.0"/>
-<text class="end ours" x="203.6" y="92.0">Dynamics Forcing</text></svg></div>
+<g class="pt-g"><title>Dynamics Forcing, 125k steps: LPIPS 0.0604</title><circle class="pt ours" cx="169.0" cy="107.3" r="7"/></g></svg></div>
 <div class="stack"><svg class="drift-svg curve" viewBox="0 0 330 210" role="img" aria-label="BridgeData V2, FVD on a log scale over training steps. Shortcut Forcing ends at 13.7 after 175k steps; Dynamics Forcing ends at 13.9 after 175k steps."><text class="ttl" x="46" y="18" text-anchor="start">BridgeData V2</text>
 <line class="grid" x1="46" y1="176.0" x2="292" y2="176.0"/>
 <text class="tick" x="40" y="180.0" text-anchor="end">10</text>
@@ -541,9 +532,7 @@ bibtex: |
 <g class="pt-g"><title>Dynamics Forcing, 100k steps: FVD 72.1</title><circle class="pt ours" cx="144.4" cy="108.1" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 125k steps: FVD 30.3</title><circle class="pt ours" cx="169.0" cy="137.9" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 150k steps: FVD 17.2</title><circle class="pt ours" cx="193.6" cy="157.4" r="7"/></g>
-<g class="pt-g"><title>Dynamics Forcing, 175k steps: FVD 13.9</title><circle class="pt ours" cx="218.2" cy="164.7" r="7"/></g>
-<text class="end ours" x="292" y="130.7" text-anchor="end">Dynamics Forcing</text>
-<text class="end base" x="292" y="146.7" text-anchor="end">Shortcut Forcing</text></svg><svg class="drift-svg curve" viewBox="0 0 330 150" role="img" aria-label="BridgeData V2, LPIPS over training steps. Shortcut Forcing ends at 0.0493 after 175k steps; Dynamics Forcing ends at 0.0491 after 175k steps."><line class="grid" x1="46" y1="90.5" x2="292" y2="90.5"/>
+<g class="pt-g"><title>Dynamics Forcing, 175k steps: FVD 13.9</title><circle class="pt ours" cx="218.2" cy="164.7" r="7"/></g></svg><svg class="drift-svg curve" viewBox="0 0 330 150" role="img" aria-label="BridgeData V2, LPIPS over training steps. Shortcut Forcing ends at 0.0493 after 175k steps; Dynamics Forcing ends at 0.0491 after 175k steps."><line class="grid" x1="46" y1="90.5" x2="292" y2="90.5"/>
 <text class="tick" x="40" y="94.5" text-anchor="end">0.1</text>
 <line class="grid" x1="46" y1="48.0" x2="292" y2="48.0"/>
 <text class="tick" x="40" y="52.0" text-anchor="end">0.2</text>
@@ -576,9 +565,7 @@ bibtex: |
 <g class="pt-g"><title>Dynamics Forcing, 100k steps: LPIPS 0.0728</title><circle class="pt ours" cx="144.4" cy="102.1" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 125k steps: LPIPS 0.0578</title><circle class="pt ours" cx="169.0" cy="108.4" r="7"/></g>
 <g class="pt-g"><title>Dynamics Forcing, 150k steps: LPIPS 0.0516</title><circle class="pt ours" cx="193.6" cy="111.1" r="7"/></g>
-<g class="pt-g"><title>Dynamics Forcing, 175k steps: LPIPS 0.0491</title><circle class="pt ours" cx="218.2" cy="112.1" r="7"/></g>
-<text class="end ours" x="292" y="78.0" text-anchor="end">Dynamics Forcing</text>
-<text class="end base" x="292" y="94.0" text-anchor="end">Shortcut Forcing</text></svg></div>
+<g class="pt-g"><title>Dynamics Forcing, 175k steps: LPIPS 0.0491</title><circle class="pt ours" cx="218.2" cy="112.1" r="7"/></g></svg></div>
 </div>
 <!-- curves:end -->
         <figcaption>FVD (log scale, top) and LPIPS (bottom) on held-out episodes, lower is better, with 4 sampling steps and the same backbone and recipe for both models. Hover a point for its value. Training continues to 250k steps, so these are early observations. Language Table and DMLab results will be added.</figcaption>
