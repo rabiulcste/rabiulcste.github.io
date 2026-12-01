@@ -1,30 +1,47 @@
 ---
-layout: project
 title: "A Self-Supervised Free Lunch for Flow Map Training"
-seo_title: "iFeCo: A Self-Supervised Free Lunch for Flow Map Training"
-description: "iFeCo: flow maps learn from their own features. One consistency loss, no external encoder, no extra forward pass. Preliminary ImageNet 256 results."
-abstract: "Flow-map training already evaluates a teacher on a cleaner view to build its target. iFeCo adds one feature consistency loss, in which early features of the noisier view predict the teacher's deep features of the cleaner view, with no external encoder and no extra forward pass. It works as representation alignment (REPA) without a pretrained encoder for one-step and few-step generators such as MeanFlow and shortcut models. In preliminary ImageNet 256 results (1-step FID), it reaches the vanilla model's final FID 2.9 to 3.2 times sooner on Shortcut and 2.1 to 2.3 times sooner on LSD B/2, for example 36.95 to 28.03 on Shortcut DiT-B/2 at 1.2M steps. On MeanFlow B/2 it is 1.8 times sooner when the loss covers every row, and at XL/2 there is no reliable gain."
-keywords: ["iFeCo", "flow map", "flow maps", "flow map training", "one-step generation", "one-step diffusion", "few-step diffusion", "few-step generation", "fast diffusion sampling", "MeanFlow", "mean flows", "shortcut models", "LSD", "Lagrangian self-distillation", "consistency models", "consistency training", "diffusion distillation", "self-distillation", "knowledge distillation", "representation alignment", "REPA", "representation alignment for diffusion", "self-supervised learning", "diffusion transformer", "SiT", "DINOv2", "ImageNet"]
-authors:
-  - name: Rabiul Awal
-    url: /
-affiliations: "Mila, Université de Montréal"
-venue: "Work in progress"
-year: 2026
-links:
-  - label: Paper
-    url: ""
-  - label: Code
-    url: ""
-og_image: og.png
-bibtex: |
-  @article{awal2026ifeco,
-    title  = {A Self-Supervised Free Lunch for Flow Map Training},
-    author = {Awal, Rabiul and others},
-    year   = {2026},
-    note   = {Preprint coming soon}
-  }
+description: "Flow-map training already computes a teacher on a cleaner view. Reusing it as a self-supervised target trains flow maps 2 to 3 times faster at under 2% extra cost, without a pretrained encoder."
+author: "Rabiul Awal"
+layout: post
+date: 2026-12-01
+mathjax: true
+catalog: true
+category:
+    - 'cs'
+tag: [flow-matching, one-step-generation, representation-learning]
 ---
+<style>
+.ifeco { --muted: var(--text-muted); --surface: var(--bg-muted); --border: var(--border-muted); --font: var(--font-sans);
+    --gutter: var(--gutter-x); --wide: 880px; --grid: #ececef; --accent: var(--text); }
+@media (prefers-color-scheme: dark) { .ifeco { --grid: #222225; } }
+.ifeco figure { margin: 0; }
+.ifeco section { margin-block: 0 56px; }
+.ifeco .intro { margin-bottom: 40px; }
+.ifeco .tldr { font-size: var(--text-lede); line-height: 1.55; margin: 0; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.ifeco #tldr { margin-bottom: 32px; }
+.ifeco figcaption, .ifeco .caption { margin-top: 12px; color: var(--muted); font-size: var(--text-secondary); line-height: 1.5; }
+.ifeco .wide figcaption, .ifeco figure.wide > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.ifeco .table-wrap { overflow-x: auto; margin: 0; }
+.ifeco .caption { margin-block: 12px 32px; }
+.ifeco table { width: auto; min-width: min(100%, 420px); margin-inline: auto; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums;
+    border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+.ifeco th, .ifeco td { padding: 6px 0 6px 28px; text-align: right; white-space: nowrap; border: 0; }
+.ifeco th:first-child, .ifeco td:first-child { padding-left: 0; text-align: left; }
+.ifeco thead th { font-size: 13px; font-weight: 600; padding-block: 8px; border-bottom: 1px solid var(--border); }
+.ifeco tbody tr:first-child > * { padding-top: 10px; }
+.ifeco tbody tr:last-child > * { padding-bottom: 10px; }
+.ifeco tbody th[colspan] { padding-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
+.ifeco .wide { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+.ifeco .wide > h2, .ifeco .wide > p { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.ifeco .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 0 12px; }
+.ifeco .tabs[hidden] { display: none; }
+@media (min-width: 768px) { .ifeco .only-phone { display: none !important; } }
+@media (max-width: 767px) { .ifeco .only-desk { display: none !important; }
+    .ifeco td, .ifeco th { white-space: normal; padding-left: 6px; padding-right: 0; }
+    .ifeco table { font-size: 12.5px; min-width: 0; } .ifeco thead th { font-size: 12px; }
+    .ifeco td:first-child, .ifeco th:first-child { padding-left: 0; } }
+</style>
+<div class="ifeco">
 <!-- TODO: co-authors (add them to the authors list and the bibtex) -->
 <style>
     :root { --accent: var(--acc); }
@@ -125,7 +142,7 @@ bibtex: |
 <title id="cx-t">Where the alignment target comes from. Top, REPA: the student's early features of a noisy view are aligned with a frozen DINOv2 encoder that reads the clean image, in an extra forward pass. Bottom, iFeCo: the same early features are aligned with the model's own deep features at a cleaner view, which the flow-map training step already computes.</title>
 <defs><marker id="cx-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cx-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cx-rep" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-rep" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <text class="strong rep" x="0" y="18">REPA</text>
-<image href="view_noisier.webp" x="0" y="48.0" width="48" height="48"/>
+<image href="/img/ifeco/view_noisier.webp" x="0" y="48.0" width="48" height="48"/>
 <text class="lb" x="0" y="110">noisy view</text>
 <line class="ln mut" x1="51" y1="72.0" x2="69" y2="72.0" marker-end="url(#cx-mut)"/>
 <rect class="blk" x="72" y="52" width="14" height="40" rx="3"/>
@@ -135,7 +152,7 @@ bibtex: |
 <rect class="blk" x="152" y="52" width="14" height="40" rx="3"/>
 <rect class="blk" x="172" y="52" width="14" height="40" rx="3"/>
 <text class="lb" x="129.0" y="110" text-anchor="middle">student</text>
-<image href="view_image.webp" x="552" y="48.0" width="48" height="48"/>
+<image href="/img/ifeco/view_image.webp" x="552" y="48.0" width="48" height="48"/>
 <text class="lb" x="600" y="110" text-anchor="end">clean image</text>
 <line class="ln mut" x1="549" y1="72.0" x2="531" y2="72.0" marker-end="url(#cx-mut)"/>
 <rect class="bx rep-f" x="408" y="52" width="120" height="40" rx="4"/>
@@ -144,7 +161,7 @@ bibtex: |
 <text class="lb rep" x="283.5" y="24" text-anchor="middle">aligns with</text>
 <text class="lb rep" x="300.0" y="130" text-anchor="middle" style="font-size:13px">frozen pretrained encoder, extra forward pass</text>
 <text class="strong acc" x="0" y="146">iFeCo</text>
-<image href="view_noisier.webp" x="0" y="176.0" width="48" height="48"/>
+<image href="/img/ifeco/view_noisier.webp" x="0" y="176.0" width="48" height="48"/>
 <text class="lb" x="0" y="238">noisier view</text>
 <line class="ln mut" x1="51" y1="200.0" x2="69" y2="200.0" marker-end="url(#cx-mut)"/>
 <rect class="blk" x="72" y="180" width="14" height="40" rx="3"/>
@@ -154,7 +171,7 @@ bibtex: |
 <rect class="blk" x="152" y="180" width="14" height="40" rx="3"/>
 <rect class="blk" x="172" y="180" width="14" height="40" rx="3"/>
 <text class="lb" x="129.0" y="238" text-anchor="middle">student</text>
-<image href="view_cleaner.webp" x="552" y="176.0" width="48" height="48"/>
+<image href="/img/ifeco/view_cleaner.webp" x="552" y="176.0" width="48" height="48"/>
 <text class="lb" x="600" y="238" text-anchor="end">cleaner view</text>
 <line class="ln mut" x1="549" y1="200.0" x2="531" y2="200.0" marker-end="url(#cx-mut)"/>
 <rect class="blk" x="414" y="180" width="14" height="40" rx="3"/>
@@ -172,7 +189,7 @@ bibtex: |
 <title id="cxp-t">Where the alignment target comes from. Top, REPA: the student's early features of a noisy view are aligned with a frozen DINOv2 encoder that reads the clean image, in an extra forward pass. Bottom, iFeCo: the same early features are aligned with the model's own deep features at a cleaner view, which the flow-map training step already computes.</title>
 <defs><marker id="cxp-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cxp-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cxp-rep" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-rep" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <text class="strong rep" x="0" y="18">REPA</text>
-<image href="view_noisier.webp" x="0" y="52.0" width="40" height="40"/>
+<image href="/img/ifeco/view_noisier.webp" x="0" y="52.0" width="40" height="40"/>
 <text class="lb" x="0" y="110">noisy view</text>
 <line class="ln mut" x1="43" y1="72.0" x2="61" y2="72.0" marker-end="url(#cxp-mut)"/>
 <rect class="blk" x="64" y="52" width="11" height="40" rx="3"/>
@@ -182,7 +199,7 @@ bibtex: |
 <rect class="blk" x="124" y="52" width="11" height="40" rx="3"/>
 <rect class="blk" x="139" y="52" width="11" height="40" rx="3"/>
 <text class="lb" x="107.0" y="110" text-anchor="middle">student</text>
-<image href="view_image.webp" x="400" y="52.0" width="40" height="40"/>
+<image href="/img/ifeco/view_image.webp" x="400" y="52.0" width="40" height="40"/>
 <text class="lb" x="440" y="110" text-anchor="end">clean image</text>
 <line class="ln mut" x1="397" y1="72.0" x2="359" y2="72.0" marker-end="url(#cxp-mut)"/>
 <rect class="bx rep-f" x="264" y="52" width="92" height="40" rx="4"/>
@@ -191,7 +208,7 @@ bibtex: |
 <text class="lb rep" x="197.25" y="24" text-anchor="middle">aligns with</text>
 <text class="lb rep" x="220.0" y="130" text-anchor="middle" style="font-size:12px">frozen pretrained encoder, extra forward pass</text>
 <text class="strong acc" x="0" y="146">iFeCo</text>
-<image href="view_noisier.webp" x="0" y="180.0" width="40" height="40"/>
+<image href="/img/ifeco/view_noisier.webp" x="0" y="180.0" width="40" height="40"/>
 <text class="lb" x="0" y="238">noisier view</text>
 <line class="ln mut" x1="43" y1="200.0" x2="61" y2="200.0" marker-end="url(#cxp-mut)"/>
 <rect class="blk" x="64" y="180" width="11" height="40" rx="3"/>
@@ -201,7 +218,7 @@ bibtex: |
 <rect class="blk" x="124" y="180" width="11" height="40" rx="3"/>
 <rect class="blk" x="139" y="180" width="11" height="40" rx="3"/>
 <text class="lb" x="107.0" y="238" text-anchor="middle">student</text>
-<image href="view_cleaner.webp" x="400" y="180.0" width="40" height="40"/>
+<image href="/img/ifeco/view_cleaner.webp" x="400" y="180.0" width="40" height="40"/>
 <text class="lb" x="440" y="238" text-anchor="end">cleaner view</text>
 <line class="ln mut" x1="397" y1="200.0" x2="359" y2="200.0" marker-end="url(#cxp-mut)"/>
 <rect class="blk" x="270" y="180" width="11" height="40" rx="3"/>
@@ -287,12 +304,12 @@ bibtex: |
             <button type="button" class="btn" data-on="meanflow" aria-pressed="false">MeanFlow<span class="fe-long"> SiT-B/2</span></button>
         </div>
         <div class="fe-media fe-pair set-shortcut">
-            <figure><figcaption>Vanilla</figcaption><img src="samples_shortcut_baseline.webp" width="768" height="768" alt="Shortcut vanilla model, one-step samples: four classes, four samples each." loading="lazy"></figure>
-            <figure><figcaption class="ours">iFeCo</figcaption><img src="samples_shortcut_feco.webp" width="768" height="768" alt="Shortcut with iFeCo, one-step samples with the same classes and noise as the vanilla model." loading="lazy"></figure>
+            <figure><figcaption>Vanilla</figcaption><img src="/img/ifeco/samples_shortcut_baseline.webp" width="768" height="768" alt="Shortcut vanilla model, one-step samples: four classes, four samples each." loading="lazy"></figure>
+            <figure><figcaption class="ours">iFeCo</figcaption><img src="/img/ifeco/samples_shortcut_feco.webp" width="768" height="768" alt="Shortcut with iFeCo, one-step samples with the same classes and noise as the vanilla model." loading="lazy"></figure>
         </div>
         <div class="fe-media fe-pair set-meanflow">
-            <figure><figcaption>Vanilla</figcaption><img src="samples_meanflow_baseline.webp" width="768" height="768" alt="MeanFlow vanilla model, one-step samples: four classes, four samples each." loading="lazy"></figure>
-            <figure><figcaption class="ours">iFeCo</figcaption><img src="samples_meanflow_feco.webp" width="768" height="768" alt="MeanFlow with iFeCo, one-step samples with the same classes and noise as the vanilla model." loading="lazy"></figure>
+            <figure><figcaption>Vanilla</figcaption><img src="/img/ifeco/samples_meanflow_baseline.webp" width="768" height="768" alt="MeanFlow vanilla model, one-step samples: four classes, four samples each." loading="lazy"></figure>
+            <figure><figcaption class="ours">iFeCo</figcaption><img src="/img/ifeco/samples_meanflow_feco.webp" width="768" height="768" alt="MeanFlow with iFeCo, one-step samples with the same classes and noise as the vanilla model." loading="lazy"></figure>
         </div>
         <figcaption>ImageNet 256&times;256, one sampling step, 1.2M training steps, uncurated. Each row is one class; both grids share classes and noise, so the pictures differ only by the loss.</figcaption>
     </figure>
@@ -306,8 +323,8 @@ bibtex: |
 <title id="tc-t">A trajectory from noise to an image. The student makes one long jump from the noisier view; two shorter jumps through the cleaner view land at the same point. Below, the student at the noisier view and the teacher at the cleaner view; the consistency loss makes the student's early features predict the teacher's deep features.</title>
 <defs><marker id="ah-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-txt" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <line class="traj" x1="64" y1="70" x2="496" y2="70"/>
-<image href="view_noise.webp" x="12" y="46.0" width="48" height="48"/><text class="lb" x="36.0" y="110.0" text-anchor="middle">noise</text>
-<image href="view_image.webp" x="500" y="46.0" width="48" height="48"/><text class="lb" x="524.0" y="110.0" text-anchor="middle">image</text>
+<image href="/img/ifeco/view_noise.webp" x="12" y="46.0" width="48" height="48"/><text class="lb" x="36.0" y="110.0" text-anchor="middle">noise</text>
+<image href="/img/ifeco/view_image.webp" x="500" y="46.0" width="48" height="48"/><text class="lb" x="524.0" y="110.0" text-anchor="middle">image</text>
 <path class="jump" d="M177,65 Q300.0,-34 424,65" marker-end="url(#ah-txt)"/>
 <text class="lb strong" x="300.0" y="14" text-anchor="middle">student jump</text>
 <path class="jump dash" d="M177,64 Q255.0,22 331,63" marker-end="url(#ah-mut)"/>
@@ -317,11 +334,11 @@ bibtex: |
 <circle class="ring" cx="340" cy="70" r="8"/>
 <circle class="dot" cx="170" cy="70" r="6"/>
 <line class="lead" x1="170" y1="79" x2="170" y2="102"/>
-<image href="view_noisier.webp" x="146.0" y="104" width="48" height="48"/>
+<image href="/img/ifeco/view_noisier.webp" x="146.0" y="104" width="48" height="48"/>
 <text class="lb" x="170" y="168" text-anchor="middle">noisier view, <tspan class='it'>t</tspan><tspan class='sub'>2</tspan></text>
 <text class="strong" x="170" y="188" text-anchor="middle">student</text>
 <line class="lead" x1="340" y1="79" x2="340" y2="102"/>
-<image href="view_cleaner.webp" x="316.0" y="104" width="48" height="48"/>
+<image href="/img/ifeco/view_cleaner.webp" x="316.0" y="104" width="48" height="48"/>
 <text class="lb" x="340" y="168" text-anchor="middle">cleaner view, <tspan class='it'>t</tspan><tspan class='sub'>1</tspan></text>
 <text class="strong acc" x="340" y="188" text-anchor="middle">teacher</text>
 <line class="arr" x1="180" y1="214" x2="326" y2="214" marker-end="url(#ah-acc)"/>
@@ -332,8 +349,8 @@ bibtex: |
 <title id="tcp-t">A trajectory from noise to an image. The student makes one long jump from the noisier view; two shorter jumps through the cleaner view land at the same point. Below, the student at the noisier view and the teacher at the cleaner view; the consistency loss makes the student's early features predict the teacher's deep features.</title>
 <defs><marker id="ahp-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-txt" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ahp-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ahp-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <line class="traj" x1="48" y1="60" x2="352" y2="60"/>
-<image href="view_noise.webp" x="4" y="40.0" width="40" height="40"/><text class="lb" x="24.0" y="96.0" text-anchor="middle">noise</text>
-<image href="view_image.webp" x="356" y="40.0" width="40" height="40"/><text class="lb" x="376.0" y="96.0" text-anchor="middle">image</text>
+<image href="/img/ifeco/view_noise.webp" x="4" y="40.0" width="40" height="40"/><text class="lb" x="24.0" y="96.0" text-anchor="middle">noise</text>
+<image href="/img/ifeco/view_image.webp" x="356" y="40.0" width="40" height="40"/><text class="lb" x="376.0" y="96.0" text-anchor="middle">image</text>
 <path class="jump" d="M137,55 Q215.0,-16 294,55" marker-end="url(#ahp-txt)"/>
 <text class="lb strong" x="215.0" y="14" text-anchor="middle">student jump</text>
 <path class="jump dash" d="M137,54 Q185.0,26 231,53" marker-end="url(#ahp-mut)"/>
@@ -343,11 +360,11 @@ bibtex: |
 <circle class="ring" cx="240" cy="60" r="8"/>
 <circle class="dot" cx="130" cy="60" r="6"/>
 <line class="lead" x1="130" y1="69" x2="130" y2="92"/>
-<image href="view_noisier.webp" x="110.0" y="94" width="40" height="40"/>
+<image href="/img/ifeco/view_noisier.webp" x="110.0" y="94" width="40" height="40"/>
 <text class="lb" x="130" y="150" text-anchor="middle">noisier view, <tspan class='it'>t</tspan><tspan class='sub'>2</tspan></text>
 <text class="strong" x="130" y="170" text-anchor="middle">student</text>
 <line class="lead" x1="240" y1="69" x2="240" y2="92"/>
-<image href="view_cleaner.webp" x="220.0" y="94" width="40" height="40"/>
+<image href="/img/ifeco/view_cleaner.webp" x="220.0" y="94" width="40" height="40"/>
 <text class="lb" x="240" y="150" text-anchor="middle">cleaner view, <tspan class='it'>t</tspan><tspan class='sub'>1</tspan></text>
 <text class="strong acc" x="240" y="170" text-anchor="middle">teacher</text>
 <line class="arr" x1="140" y1="196" x2="226" y2="196" marker-end="url(#ahp-acc)"/>
@@ -464,7 +481,7 @@ bibtex: |
 <text class="lb" x="36" y="30" text-anchor="middle">noise</text><text class="lb" x="36" y="318" text-anchor="middle">data</text>
 <circle class="dot" cx="36" cy="92" r="6"/><circle class="ring" cx="36" cy="258" r="8"/>
 <text class="lb it" x="22" y="97" text-anchor="end">t<tspan class="sub">2</tspan></text><text class="lb it" x="22" y="263" text-anchor="end">t<tspan class="sub">1</tspan></text>
-<image href="view_noisier.webp" x="60" y="68.0" width="48" height="48"/>
+<image href="/img/ifeco/view_noisier.webp" x="60" y="68.0" width="48" height="48"/>
 <text class="lb" x="84.0" y="131.0" text-anchor="middle">noisier view</text>
 <line class="ln mut" x1="112" y1="92" x2="126" y2="92" marker-end="url(#ah-mut)"/>
 <text class="strong" x="271.0" y="58.0" text-anchor="middle">student</text>
@@ -480,7 +497,7 @@ bibtex: |
 <rect class="blk" x="346" y="70.0" width="18" height="44" rx="3"/>
 <rect class="blk" x="370" y="70.0" width="18" height="44" rx="3"/>
 <rect class="blk" x="394" y="70.0" width="18" height="44" rx="3"/>
-<image href="view_cleaner.webp" x="60" y="234.0" width="48" height="48"/>
+<image href="/img/ifeco/view_cleaner.webp" x="60" y="234.0" width="48" height="48"/>
 <text class="lb" x="84.0" y="297.0" text-anchor="middle">cleaner view</text>
 <line class="ln mut" x1="112" y1="258" x2="126" y2="258" marker-end="url(#ah-mut)"/>
 <text class="strong" x="271.0" y="299.0" text-anchor="middle">teacher</text>
@@ -513,7 +530,7 @@ bibtex: |
 </svg></div>
         <div class="fe-media only-phone"><svg class="fs method method--phone" viewBox="0 0 400 356" role="img" aria-labelledby="mp-t">
 <title id="mp-t">One training step. The student reads the noisier view and the EMA teacher reads the cleaner view. The flow-map loss uses the teacher's output as its target. The consistency loss maps the student's block-2 features through a predictor to the teacher's block-7 features, with no gradient into the teacher.</title>
-<image href="view_noisier.webp" x="26" y="39.0" width="42" height="42"/>
+<image href="/img/ifeco/view_noisier.webp" x="26" y="39.0" width="42" height="42"/>
 <text class="lb" x="47.0" y="96.0" text-anchor="middle">noisier view</text>
 <text class="strong" x="193.5" y="28.0" text-anchor="middle">student</text>
 <rect class="blk" x="88" y="40.0" width="13" height="40" rx="3"/>
@@ -528,7 +545,7 @@ bibtex: |
 <rect class="blk" x="250" y="40.0" width="13" height="40" rx="3"/>
 <rect class="blk" x="268" y="40.0" width="13" height="40" rx="3"/>
 <rect class="blk" x="286" y="40.0" width="13" height="40" rx="3"/>
-<image href="view_cleaner.webp" x="26" y="279.0" width="42" height="42"/>
+<image href="/img/ifeco/view_cleaner.webp" x="26" y="279.0" width="42" height="42"/>
 <text class="lb" x="47.0" y="336.0" text-anchor="middle">cleaner view</text>
 <text class="strong" x="193.5" y="339.0" text-anchor="middle">teacher</text>
 <rect class="blk" x="88" y="280.0" width="13" height="40" rx="3"/>
@@ -1025,7 +1042,25 @@ bibtex: |
         <figcaption>Linear-probe ImageNet accuracy of each block's features (noise fraction 0.25), final B/2 models. Shaded: block 2, which iFeCo trains to predict block 7 of the cleaner view, and the early blocks become far more linearly separable, with no encoder. REPA copies DINOv2 into block 2 and scores higher there, yet its 1-step FID is worse on Shortcut (36.11 against 28.03): better-aligned features do not imply better generation. The MeanFlow and LSD probes use an earlier iFeCo variant with one extra teacher forward.</figcaption>
     </figure>
 
-    <p><strong>Against REPA and LayerSync.</strong> iFeCo has the lowest 1-step FID on Shortcut and LSD without a pretrained encoder; REPA (frozen DINOv2) is better on MeanFlow and at several sampling steps. Our REPA reference is not tuned for flow maps.</p>
+    <p><strong>Against REPA.</strong> REPA (frozen DINOv2) is better on MeanFlow and at several sampling steps. Our REPA reference is not tuned for flow maps.</p>
+    <h2>Does the cleaner view matter?</h2>
+    <p>I built iFeCo around the cleaner view that the composition rule hands every image. <a href="https://arxiv.org/abs/2510.12581">LayerSync</a> has no second view: it aligns a weaker block with a deeper block of the same forward pass, on the same input. If the view mattered, iFeCo should win clearly.</p>
+    <div class="table-wrap">
+        <table class="res">
+            <thead>
+                <tr><th>Model <span class="st">steps</span></th><th>Vanilla</th><th>LayerSync</th><th class="oc">iFeCo</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Shortcut B/2 <span class="st">1.2M</span></td><td>36.95</td><td>31.92</td><td class="oc"><strong>28.03</strong></td></tr>
+                <tr><td>Shortcut XL/2 <span class="st">700k</span></td><td>20.87</td><td><strong>13.45</strong></td><td class="oc">14.52</td></tr>
+                <tr><td>LSD B/2 <span class="st">900k</span></td><td>13.80</td><td><strong>10.37</strong></td><td class="oc">11.02</td></tr>
+                <tr><td>LSD XL/2 <span class="st">300k</span></td><td>11.17</td><td><strong>8.30</strong></td><td class="oc">9.03</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="caption">1-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
+    <p>It doesn't. iFeCo wins on Shortcut B/2, but elsewhere LayerSync matches or beats it at one step, while iFeCo stays ahead with 4 sampling steps on LSD and MeanFlow. An ablation of my own agrees: on MeanFlow, a teacher that reads the student's own input did as well as the cleaner-view one. My best reading is that the gain comes mostly from asking early blocks to predict the model's own deeper features; the cleaner view is a free source of that target, not a necessary one. Each model was trained once, so gaps under 1 FID show direction, not size.</p>
+    <p>The takeaway still stands: flow maps can learn useful features on their own, almost for free, and drop the pretrained encoder from the recipe. What I could not show is that the composition rule is the reason.</p>
     <p><strong>The loss on all rows.</strong> Rows without a jump can take the loss too, with no extra forward pass (dashed curves above). It helps most early in training; on LSD the two settings end level.</p>
 </section>
 
@@ -1062,3 +1097,5 @@ bibtex: |
   });
 })();
 </script>
+
+</div>
