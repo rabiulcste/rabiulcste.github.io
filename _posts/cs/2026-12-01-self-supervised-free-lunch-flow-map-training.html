@@ -293,7 +293,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 
 <section id="context" class="intro">
     <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) trains the early layers of a diffusion model to match features from DINOv2, a pretrained image encoder. The authors report a training speedup of more than 17&times;. Getting those target features takes a separate encoder pass.</p>
-    <p>I was working mostly on flow maps at the time. These models generate an image in one or a few jumps from noise. What caught my attention was how they train. To learn a jump from a noisy image, the model uses a target from a cleaner view of that image. The teacher is the model itself or an exponential moving average (EMA) of its weights. This is a form of <a href="https://arxiv.org/abs/2505.18825">self-distillation</a>. If we're already using the teacher's output, why throw away its hidden features?</p>
+    <p>I was working mostly on flow maps at the time. In my <a href="https://rabiul.me/cs/2026/04/23/few-step-flow-generative-models/">earlier post on one-step generative models</a>, I walked through how these models go from noise to an image in one or a few jumps. What caught my attention here was the training target. To learn a jump from a noisy image, the model uses a target from a cleaner view of that image. The teacher is the model itself or an exponential moving average (EMA) of its weights. This is a form of <a href="https://arxiv.org/abs/2505.18825">self-distillation</a>. If we're already using the teacher's output, why throw away its hidden features?</p>
 </section>
 
 <section id="samples" class="wide">
@@ -372,10 +372,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <text class="lb" x="185.0" y="216" text-anchor="middle">consistency loss, no extra pass</text>
 </svg></div>
         </div>
-        <figcaption>A flow map jumps along one trajectory from noise to an image. It is trained so that one long jump lands where two shorter jumps land (<a href="https://arxiv.org/abs/2406.07507">flow map matching</a>). To build that target, the training step already runs the model at the point where the first short jump lands. Each training image therefore comes with two views of the same trajectory: a noisier view, where the student starts, and a cleaner view, where the teacher, the model itself or its EMA copy, reads its features. iFeCo trains the student's early features to predict the teacher's deep features.</figcaption>
+        <figcaption>In <a href="https://arxiv.org/abs/2406.07507">flow map matching</a>, one long jump should land where two shorter jumps land. The first short jump gives us a cleaner view of the same image. iFeCo uses deep features from that view as a target for the student's early layers.</figcaption>
     </figure>
-    <p>Where we get the feature target depends on which flow map we're training.</p>
-    <p>Shortcut builds its target from two half steps of its EMA copy, and the second half step starts at the cleaner view. LSD evaluates its EMA copy where the student's jump lands, which is the cleaner view. MeanFlow already computes a Jacobian-vector product (JVP) along the trajectory. That pass gives the features of the noisier view and how fast they change along the path, and a first-order step moves them to the cleaner view. In MeanFlow the teacher is the model itself with a stop-gradient, since the EMA copy does not run this pass.</p>
+    <p>Shortcut takes two half steps with the EMA model. The second starts at the cleaner view. LSD runs its EMA model where the student's jump lands. MeanFlow uses a Jacobian-vector product to estimate the cleaner features from the noisier ones and their rate of change along the trajectory. This is a first-order estimate from the model itself, with the gradient stopped at the target.</p>
     <figure class="fe-fig" id="fe-free">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
@@ -582,7 +581,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 
 <section id="results">
     <h2>Results</h2>
-    <p>iFeCo reaches the vanilla model's final 1-step FID 2 to 3 times sooner on Shortcut and LSD, at under 2% extra time per step. Dashed: the same loss on all rows of the batch, which helps most on MeanFlow.</p>
+    <p>iFeCo reaches the vanilla model's final 1-step FID 2 to 3 times sooner on Shortcut and LSD, at under 2% extra time per step. Applying the loss to rows without a jump costs no extra forward pass and helps most early in training, especially on MeanFlow. On LSD the two settings finish about even.</p>
     <figure class="fe-fig" id="fe-curves">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">MeanFlow</button>
@@ -1045,7 +1044,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
     <p><strong>Against REPA.</strong> REPA (frozen DINOv2) is better on MeanFlow and at several sampling steps. Our REPA reference is not tuned for flow maps.</p>
     <p><strong>Related work.</strong> Other generators use pretrained features at sampling time too. <a href="https://arxiv.org/abs/2510.11690">Representation autoencoders</a> generate in the encoder's feature space. <a href="https://arxiv.org/abs/2312.03701">Representation generation</a> samples the features first, then the image.</p>
     <h2>Does the cleaner view matter?</h2>
-    <p>I expected the cleaner view to matter. <a href="https://arxiv.org/abs/2510.12581">LayerSync</a> gave me a way to check that intuition. It aligns an early block with a deeper block in the same forward pass, so both blocks see exactly the same input.</p>
+    <p>I came across <a href="https://arxiv.org/abs/2510.12581">LayerSync</a> after I'd started working on iFeCo. It trains an early block to predict a deeper block in the same forward pass. That made me wonder how much the cleaner view was doing in my experiments.</p>
     <div class="table-wrap">
         <table class="res">
             <thead>
@@ -1060,9 +1059,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
         </table>
     </div>
     <p class="caption">1-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
-    <p>At one sampling step, iFeCo beats LayerSync on Shortcut B/2. On the other models, LayerSync matches or beats it. At four sampling steps, iFeCo is still ahead on LSD and MeanFlow. I also tried giving the MeanFlow teacher the student's input. It did just as well as the teacher with the cleaner view. I trained each model once, so I wouldn't read much into gaps under 1 FID.</p>
-    <p>My read is that most of the gain comes from training early blocks to predict deeper features. The flow-map training step gives us a cheap way to get those targets. Whether the cleaner view itself helps is still open.</p>
-    <p><strong>The loss on all rows.</strong> Rows without a jump can take the loss too, with no extra forward pass (dashed curves above). It helps most early in training; on LSD the two settings end level.</p>
+    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2 and at four sampling steps on LSD and MeanFlow. On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view. I only trained each model once, so I'd read little into gaps under 1 FID.</p>
+    <p>These runs suggest that LayerSync works on flow maps too. I don't have the compute to pin down when the cleaner view helps, so I'm stopping here and sharing the results I have.</p>
+    <p>What I still don't understand is why asking an early layer to predict a later one helps the model generate better images. I'm now working on <a href="https://rabiul.me/dem-denoising-embeddings/">denoising embedding models</a>, which I find a more elegant way to learn representations and generate images in the same model.</p>
 </section>
 
 <script>
