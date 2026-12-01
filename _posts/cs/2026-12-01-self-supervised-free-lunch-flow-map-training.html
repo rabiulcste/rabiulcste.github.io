@@ -283,16 +283,16 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <text class="end base" x="272.8" y="155.0">Vanilla</text>
 <text class="end ours" x="272.8" y="195.1">iFeCo</text></svg>
         </div>
-        <figcaption>REPA takes its alignment target from a frozen pretrained encoder, while iFeCo takes it from the model's own features at a cleaner view, which the flow-map training step already computes. Right: 1-step FID over training on ImageNet 256&times;256; the arrow is the training saved to reach the vanilla model's final FID.</figcaption>
+        <figcaption>The arrow shows how many training steps iFeCo saves on Shortcut DiT-B/2 to reach the vanilla model's final one-step FID on ImageNet 256&times;256.</figcaption>
     </figure>
 </section>
 
 <section id="tldr">
-    <p class="tldr"><strong>TL;DR:</strong> With iFeCo, the model learns to predict its own features on a cleaner view of the same image. On Shortcut and LSD, it reaches the baseline's final one-step FID in about a third to half as many training steps. Each step takes under 2% longer.</p>
+    <p class="tldr"><strong>TL;DR:</strong> With iFeCo, the model learns to predict its own features on a cleaner view of the same image. On Shortcut and LSD, it reaches the vanilla model's final one-step FID in about a third to half as many training steps. Each step takes under 2% longer.</p>
 </section>
 
 <section id="context" class="intro">
-    <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) trains the early layers of a diffusion model to match features from DINOv2, a pretrained image encoder. The authors report a training speedup of more than 17&times;. Other methods use pretrained features more directly. <a href="https://arxiv.org/abs/2510.11690">Representation autoencoders</a> generate in the encoder's feature space. <a href="https://arxiv.org/abs/2312.03701">Representation generation</a> samples the features first, then the image. In each case, extracting those features takes a separate pass over the data.</p>
+    <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) trains the early layers of a diffusion model to match features from DINOv2, a pretrained image encoder. The authors report a training speedup of more than 17&times;. Getting those target features takes a separate encoder pass.</p>
     <p>I was working mostly on flow maps at the time. These models generate an image in one or a few jumps from noise. What caught my attention was how they train. To learn a jump from a noisy image, the model uses a target from a cleaner view of that image. The teacher is the model itself or an exponential moving average (EMA) of its weights. This is a form of <a href="https://arxiv.org/abs/2505.18825">self-distillation</a>. If we're already using the teacher's output, why throw away its hidden features?</p>
 </section>
 
@@ -1043,6 +1043,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
     </figure>
 
     <p><strong>Against REPA.</strong> REPA (frozen DINOv2) is better on MeanFlow and at several sampling steps. Our REPA reference is not tuned for flow maps.</p>
+    <p><strong>Related work.</strong> Other generators use pretrained features at sampling time too. <a href="https://arxiv.org/abs/2510.11690">Representation autoencoders</a> generate in the encoder's feature space. <a href="https://arxiv.org/abs/2312.03701">Representation generation</a> samples the features first, then the image.</p>
     <h2>Does the cleaner view matter?</h2>
     <p>I expected the cleaner view to matter. <a href="https://arxiv.org/abs/2510.12581">LayerSync</a> gave me a way to check that intuition. It aligns an early block with a deeper block in the same forward pass, so both blocks see exactly the same input.</p>
     <div class="table-wrap">
