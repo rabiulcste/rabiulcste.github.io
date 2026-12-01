@@ -10,7 +10,7 @@ layout: default
             {% unless page.no-catalog %}
             <nav class="top-catalog" aria-label="On this page">
                 <h5>On this page</h5>
-                <ul class="catalog-body" id="catalog-body" role="list"></ul>
+                <ul class="catalog-body" id="catalog-body"{% if page.catalog_main_sections_only %} data-main-sections-only{% endif %} role="list"></ul>
             </nav>
             {% endunless %}
 
