@@ -6,6 +6,7 @@ layout: post
 date: 2026-04-23
 mathjax: true
 catalog: true
+catalog_main_sections_only: true
 category:
     - 'cs'
 tag: [flow-matching, diffusion, one-step-generation]
@@ -416,6 +417,8 @@ Flow matching <sup class="cite"><a href="#ref-lipman2022">[1]</a></sup> is the f
 <div class="eq-label">$x_0$ is clean data, $x_1 \sim \mathcal{N}(0,I)$, $t \in [0,1]$. At $t=0$ the sample is data; at $t=1$ it is noise.</div>
 
 The velocity along this path is constant: $v = \frac{dz_t}{dt} = x_1 - x_0$. It can be read directly off a training pair $(x_0, x_1)$, with no integration or simulation. A neural network $v_\theta(z_t, t)$ is then trained to predict it at every $(z_t, t)$ by minimising the regression loss $\lVert v_\theta(z_t, t) - (x_1 - x_0) \rVert^2$, which is ordinary supervised learning against a known target.
+
+<span id="why-straight-training-paths-give-a-curved-flow"></span>
 
 Inference is still slow, though. Each individual path $x_0 \leftrightarrow x_1$ is a straight line, but the *marginal* velocity field is not. At any given noisy image $z_t$, many different clean images $x_0$ are plausible, and each candidate has its own straight-line velocity pointing in a slightly different direction. The network has to output the probability-weighted average of all those directions, which traces a curved path through image space. Following a curved path with only local velocity information takes many small steps.
 
@@ -963,7 +966,7 @@ The two schedules cross as $t \to \varepsilon$: the skip weight $c_{\mathrm{skip
 </figcaption>
 </figure>
 
-### Enforcing consistency via self-distillation
+<span id="enforcing-consistency-via-self-distillation"></span>
 
 Which trajectory a given $z_t$ belongs to is never directly observed, so the pairs of points that should agree cannot be enumerated directly. The workaround is to take two *adjacent* points on the same trajectory, $z_t$ and $z_{t-\Delta}$ a small step apart, and require their predictions to match:
 
@@ -1173,7 +1176,8 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
 })();
 </script>
 
-### Discrete-time vs continuous-time
+### Discrete and continuous time
+{: #discrete-time-vs-continuous-time}
 
 What I described above is the *discrete-time* formulation: pick a grid of $N$ noise levels, define adjacent pairs on that grid, and run the curriculum on $N$. The grid exists only because the consistency condition cannot be enforced over a continuum, only at sampled pairs of points, and the curriculum on $N$ is there to manage the bias-variance tradeoff the grid introduces.
 
@@ -1193,7 +1197,8 @@ A deeper limitation: consistency models are stuck on a single destination, the e
 
 ---
 
-## Consistency trajectory models: any-to-any jumps
+## Consistency trajectory models
+{: #consistency-trajectory-models-any-to-any-jumps}
 
 CTM <sup class="cite"><a href="#ref-ctm2024">[4]</a></sup> generalises consistency models. Where a consistency function always jumps to the end of the PF-ODE trajectory, CTM lets it jump to *any* point along the way. This is the **two-time function**:
 
@@ -1338,6 +1343,8 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
 })();
 </script>
 
+<span id="training-on-pairs-of-jumps"></span>
+
 Training enforces this by sampling triples $(r, s, t)$ with $r < s < t$ and comparing the direct jump $G_\theta(z_t, t, r)$ against the composed two-step jump:
 
 <div class="eq">$$\mathcal{L}_\text{CTM} \;=\; \mathbb{E}\,\bigl\lVert G_\theta(z_t,\,t,\,r) \;-\; \operatorname{sg}\!\bigl(G_{\theta^-}\!\bigl(G_{\theta^-}(z_t,\,t,\,s),\;s,\;r\bigr)\bigr) \bigr\rVert^2$$</div>
@@ -1358,7 +1365,7 @@ Shortcut models <sup class="cite"><a href="#ref-shortcut2024">[5]</a></sup> trad
 
 A plain flow matching network only knows "I am at noise level $t$." A shortcut model also knows "and I want to travel a distance $d$ in one step." That extra input lets it calibrate the prediction to the jump size, so the same network can take a big step or a small one at different points during generation.
 
-### The bootstrapping training procedure
+<span id="the-bootstrapping-training-procedure"></span>
 
 The training procedure has to work around one problem: the ground-truth $z_{t-d}$ cannot be computed directly without running the full ODE. So the target is built from *smaller* steps the network can already make: two half-steps from the (stop-gradient) EMA copy are composed into a single full-step target the student matches. The picture first, then the equations.
 
@@ -1419,7 +1426,8 @@ Shortcut models enforce composition by directly comparing network outputs: no di
 
 ---
 
-## Align Your Flow: distilling the jump function
+## Align Your Flow
+{: #align-your-flow-distilling-the-jump-function}
 
 CTM and Shortcut both train the flow map $G_\theta(z_t, t, s) = z_s$ from scratch, which is what forces the curriculum schedules and EMA copies on the target side. Align Your Flow <sup class="cite"><a href="#ref-ayf2025">[8]</a></sup> avoids that by distilling the map from a pretrained diffusion teacher, whose ODE trajectories give the ground truth the from-scratch methods never had.
 
@@ -1437,6 +1445,8 @@ The paper also proves consistency models eventually get *worse* with more steps.
 [^ayf-thm]: To be precise about the existential form: the theorem says that for any $\delta > 0$, there exists a consistency model $f$ with $\mathbb{E}\lVert f(z_t,t) - f^{\ast}(z_t,t)\rVert_2^2 < \delta$ uniformly in $t$, *and* some $N$ beyond which extra sampling steps make the generated distribution worse in $W_2$. It is therefore not a statement about every imperfect CM, but about the existence of arbitrarily-close-to-optimal ones with this pathology, which is enough to make the theorem load-bearing in the post's argument: the failure mode is not a "you trained badly" artifact. The proof and the Gaussian assumption together yield a closed-form analysis; whether the result extends to non-Gaussian data is not formally settled.
 
 Flow maps avoid this failure by construction, because they step directly between noise levels and never renoise. The paper does not prove they improve monotonically, but empirically they keep getting better with more steps, exactly where CMs fall apart.
+
+<span id="eulerian-and-lagrangian-distillation-losses"></span>
 
 The student enforces consistency against the teacher with two losses, borrowing the fluid-dynamics distinction between Eulerian (fixed observer, watch the field go by) and Lagrangian (move along with the particle) frames. They differ in *which time variable they perturb*.
 
@@ -1473,11 +1483,12 @@ Empirically, a small AYF student beats much larger distillation baselines at few
 
 ---
 
-## MeanFlow: ground truth for the jump function
+## MeanFlow
+{: #meanflow-ground-truth-for-the-jump-function}
 
 MeanFlow <sup class="cite"><a href="#ref-meanflow2025">[6]</a></sup> finds a quantity the network can predict whose true value is computable directly from data, with no teacher at all: the **average velocity**.
 
-### Average velocity: a ground-truth two-time quantity
+<span id="average-velocity-a-ground-truth-two-time-quantity"></span>
 
 "Average velocity" here means what it meant in physics class: total displacement divided by elapsed time. Go from $z_t$ to $z_r$ over an interval of length $t - r$, and the average velocity is the displacement divided by that interval:
 
@@ -1515,7 +1526,7 @@ Now differentiate both sides with respect to $t$. The right side uses the fundam
 
 This gives a target for $\bar{u}$ with no integrals and no ODE simulation. The first term, $v(z_t, t)$, is the same data-supervised velocity flow matching uses. The second, $d\bar{u}/dt$, is the network differentiating its own output, so the target is part data supervision and part self-reference. The identity is exact, but that self-referential half is what has to be stabilised, and it is where the training difficulty comes from.
 
-### Computing $d\bar{u}/dt$: the Jacobian-vector product
+<span id="computing-dbarudt-the-jacobian-vector-product"></span>
 
 The term $d\bar{u}/dt$ is a total derivative: how the network output changes as $t$ increases, through both the explicit dependence on $t$ and the implicit dependence through $z_t$, which itself moves along the flow. Expanding it by the chain rule gives a velocity-weighted spatial derivative plus an explicit time derivative,[^mf-chain] and the first part is a Jacobian-vector product (JVP): the Jacobian of the network output with respect to $z$, dotted with the velocity $v(z_t, t)$. Forward-mode autodiff computes the whole thing in a single modified forward pass (`torch.func.jvp` in PyTorch, `jax.jvp` in JAX), so the overhead is a fraction of one forward pass rather than the full second pass a teacher network would cost.
 
@@ -1526,7 +1537,8 @@ The full training loss applies stop-gradient to the entire target to avoid secon
 <div class="eq">$$\mathcal{L}_\text{MF} \;=\; \mathbb{E}\,\bigl\lVert \bar{u}_\theta(z_t,\,r,\,t) \;-\; \operatorname{sg}\!\Bigl[v_\text{FM}(z_t,t) \;-\; (t-r)\cdot\tfrac{d\bar{u}_\theta}{dt}\Bigr] \bigr\rVert^2$$</div>
 <div class="eq-label">Stop-gradient prevents gradients from flowing through the target. $v_\text{FM}$ is the flow matching ground-truth velocity.</div>
 
-### Why this loss is hard to train
+### Training difficulties
+{: #why-this-loss-is-hard-to-train}
 
 α-Flow <sup class="cite"><a href="#ref-alphaflow2025">[7]</a></sup> takes apart the MeanFlow loss and shows that an exact identity does not guarantee stable optimisation: the loss splits into two components, TFM and TC, that fight each other early in training.
 
@@ -1547,7 +1559,8 @@ It's the same coarse-to-fine principle as the discretisation curriculum in consi
 
 ---
 
-## Where this leaves us
+## Method comparison
+{: #where-this-leaves-us}
 
 Here are all of them in one table.
 

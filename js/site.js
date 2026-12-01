@@ -85,7 +85,10 @@
     var panel = document.querySelector('.top-catalog');
     if (!container || !list || !panel) return;
 
-    var entries = $$('h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]', container)
+    var headings = list.hasAttribute('data-main-sections-only')
+      ? 'h2[id]'
+      : 'h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]';
+    var entries = $$(headings, container)
       .filter(function (h) { return h.textContent.trim(); })
       .map(function (h) {
         var li = document.createElement('li');
