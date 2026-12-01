@@ -166,10 +166,10 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <text class="lb" x="218.0" y="268" text-anchor="middle">cleaner view</text></svg>
         <figcaption>An early block on the noisier view predicts a deep block on the cleaner view. The teacher is the same model (or its EMA), and training already computes that view.</figcaption>
     </figure>
-    <p>Generating an image with a flow-matching model usually takes many small steps. At each step the network predicts which way to move from noise toward the image. A flow map learns to jump between two points on that path, sometimes going all the way from noise to an image in one step. I covered how that works in my <a href="https://rabiul.me/cs/2026/04/23/few-step-flow-generative-models/">earlier post on one-step generative models</a>. This time the question was whether I could also make them faster to train.</p>
-    <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) speeds up diffusion training by having early layers predict features from DINOv2, a pretrained image encoder. Could a flow map get the same benefit from features it learns for itself? A flow map has a natural pair of views for self-supervision. One long jump should land where two shorter jumps land. Partway through, the image is still noisy, but more of its content is visible. The model already uses that relationship for <a href="https://arxiv.org/abs/2505.18825">self-distillation</a> when it learns where to land.</p>
-    <p>My idea was to use the same pair to learn features. Given the noisier view, an early layer tries to predict a deeper layer's features for the cleaner view. I call this internal feature consistency (iFeCo). It reuses a pass that training already runs, so it needs no pretrained encoder or extra forward pass.</p>
-    <p>I tried this on three families of flow maps: Shortcut, Lagrangian self-distillation (LSD), and MeanFlow. It <a href="#results">saves a good share of training</a>, but a comparison with LayerSync, where the deeper layer sees the same image, left me less sure that the cleaner view is what matters.</p>
+    <p>Generating an image with a flow-matching model usually takes many small steps. At each step the network predicts which way to move from noise toward the image. A flow map learns to jump between two points on that path, sometimes going all the way from noise to an image in one step. I covered how that works in my <a href="https://rabiul.me/cs/2026/04/23/few-step-flow-generative-models/">earlier post on one-step generative models</a>. This post is about making them faster to train.</p>
+    <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) speeds up diffusion training by having early layers predict features from DINOv2, a pretrained image encoder. My goal was the same effect without the encoder, using features the flow map learns for itself. A flow map has a natural pair of views for self-supervision. One long jump should land where two shorter jumps land. Partway through, the image is still noisy, but more of its content is visible. The model already uses that relationship for <a href="https://arxiv.org/abs/2505.18825">self-distillation</a> when it learns where to land.</p>
+    <p>My idea was to use the same pair to learn features. Given the noisier view, an early layer tries to predict a deeper layer's features for the cleaner view. I call this internal feature consistency (iFeCo). The cleaner view comes from a pass that training already runs, so iFeCo needs no pretrained encoder and no extra forward pass.</p>
+    <p>I tried this on three families of flow maps: Shortcut, Lagrangian self-distillation (LSD), and MeanFlow. It <a href="#results">cuts training time</a> on Shortcut and LSD. A comparison with LayerSync, where the deeper layer sees the same image, then made me question whether the cleaner view is what matters.</p>
     <p>What I still don't understand is why asking an early layer to predict a later one helps the model generate better images. I'm now working on <a href="https://rabiul.me/dem-denoising-embeddings/">denoising embedding models</a>, which I find a more elegant way to learn representations and generate images in the same model.</p>
 </section>
 
@@ -256,7 +256,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
         <figcaption>In <a href="https://arxiv.org/abs/2406.07507">flow map matching</a>, one long jump should land where two shorter jumps land. The first short jump gives a cleaner view of the same image. iFeCo uses deep features from that view as a target for the student's early layers.</figcaption>
     </figure>
     <p id="ema-targets">In Shortcut and LSD, the teacher is an exponential moving average (EMA) of the model's weights. Shortcut runs that teacher twice to take two half steps. I read its features at the start of the second step, when the image is already cleaner. LSD runs its teacher where the student's jump lands, so I take the features there.</p>
-    <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which gives how fast the features change along that path. I use that rate for a first-order estimate and stop the gradient through it.<sup id="fnref:mf-teacher" role="doc-noteref"><a href="#fn:mf-teacher" class="footnote" rel="footnote">1</a></sup></p>
+    <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which measures how fast the features change along that path. I use that rate for a first-order estimate and stop the gradient through it.<sup id="fnref:mf-teacher" role="doc-noteref"><a href="#fn:mf-teacher" class="footnote" rel="footnote">1</a></sup></p>
     <figure class="fe-fig" id="fe-free">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
@@ -349,7 +349,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 
 <section id="method">
     <h2 id="feature-consistency-loss">A nearly free feature consistency loss</h2>
-    <p>Once the target is there, the loss is the same for all three models. The student still learns where its jump should land. A small predictor attached to an early block also learns to match the deeper features from the cleaner view.</p>
+    <p>The loss itself is the same for all three models. The student still learns where its jump should land. A small predictor attached to an early block also learns to match the deeper features from the cleaner view.</p>
     <figure class="fe-fig fe-btnfig" id="fe-method">
         <div class="tabs fe-btns" role="group" aria-label="Losses" hidden>
             <button type="button" class="btn" data-task="" aria-pressed="true">Both<span class="fe-long"> losses</span></button>
@@ -807,7 +807,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
     </div>
     <p class="caption">one-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest training step of each model; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump. LSD XL/2 and MeanFlow XL/2 are still training; at MeanFlow XL/2 iFeCo crosses the vanilla model (behind at 500k and 600k), so the gain there is not reliable.</p>
     <h2 id="representation-quality">Representation quality</h2>
-    <p>The FID curves say how good the generated images are. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block.</p>
+    <p>FID measures the quality of the generated images. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block.</p>
     <figure class="fe-fig" id="fe-probe">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
