@@ -16,6 +16,8 @@ tag: [flow-matching, one-step-generation, representation-learning]
     --gutter: var(--gutter-x); --wide: 880px; --grid: #ececef; --accent: var(--text); }
 @media (prefers-color-scheme: dark) { .ifeco { --grid: #222225; } }
 .ifeco figure { margin: 0; }
+.ifeco .footnotes { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--text-secondary); color: var(--muted); }
+.ifeco .footnotes ol { padding-left: 1.2em; } .ifeco .footnotes li { margin-bottom: 6px; } .ifeco .footnotes p { margin: 0; }
 .ifeco section { margin-block: 0 56px; }
 .ifeco .intro { margin-bottom: 40px; }
 .ifeco .tldr { font-size: var(--text-lede); line-height: 1.55; margin: 0; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -54,6 +56,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
         :root { --dim: 0.14; --acc: #fb923c; --acc-f: rgba(251, 146, 60, 0.14); --acc-s: rgba(251, 146, 60, 0.24); --sl: #94a3b8; --sl-f: rgba(148, 163, 184, 0.14); --rep: #a78bfa; --rep-f: rgba(167, 139, 250, 0.14); --ls: #fb7185; --grid: #222225; }
     }
     .fe-fig { margin-block: 0 48px; }
+    .fe-side { float: right; width: 260px; margin: 4px 0 16px 28px; } .fe-side figcaption { font-size: 13px; } @media (max-width: 640px) { .fe-side { float: none; width: 100%; max-width: 300px; margin: 0 auto 24px; } } #context::after { content: ""; display: block; clear: both; }
     .fe-fig > figcaption, main .caption { margin: 0; }
     main h2 { margin-bottom: 12px; }
     #results .table-wrap { margin-top: 8px; }
@@ -137,6 +140,32 @@ tag: [flow-matching, one-step-generation, representation-learning]
 </style>
 
 <section id="context" class="intro">
+    <figure class="fe-side">
+        <svg class="fs sketch" viewBox="0 48 280 228" role="img" aria-labelledby="ts-t"><title id="ts-t">iFeCo: an early block of the student on the noisier view predicts a deep block of the teacher on the cleaner view of the same image, which the flow-map training step already computes.</title><defs><marker id="ts-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ts-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="lb" x="62.0" y="66" text-anchor="middle">student</text>
+<text class="lb" x="218.0" y="66" text-anchor="middle">teacher</text>
+<rect class="blk" x="34" y="170" width="56" height="12" rx="2"/>
+<rect class="blk" x="190" y="170" width="56" height="12" rx="2"/>
+<rect class="blk acc" x="34" y="152" width="56" height="12" rx="2"/>
+<rect class="blk" x="190" y="152" width="56" height="12" rx="2"/>
+<rect class="blk" x="34" y="134" width="56" height="12" rx="2"/>
+<rect class="blk" x="190" y="134" width="56" height="12" rx="2"/>
+<rect class="blk" x="34" y="116" width="56" height="12" rx="2"/>
+<rect class="blk" x="190" y="116" width="56" height="12" rx="2"/>
+<rect class="blk" x="34" y="98" width="56" height="12" rx="2"/>
+<rect class="blk acc-o" x="190" y="98" width="56" height="12" rx="2"/>
+<rect class="blk" x="34" y="80" width="56" height="12" rx="2"/>
+<rect class="blk" x="190" y="80" width="56" height="12" rx="2"/>
+<path class="ln acc" d="M93,158 C150,158 130,104 186,104" marker-end="url(#ts-acc)"/>
+<text class="lb acc" x="140" y="127.0" text-anchor="middle">predicts</text>
+<image href="/img/ifeco/view_noisier.webp" x="34" y="194" width="56" height="56"/>
+<image href="/img/ifeco/view_cleaner.webp" x="190" y="194" width="56" height="56"/>
+<path class="ln mut dash" d="M94,222 H185" marker-end="url(#ts-mut)"/>
+<text class="lb" x="140" y="214" text-anchor="middle">flow-map step</text>
+<text class="lb" x="62.0" y="268" text-anchor="middle">noisier view</text>
+<text class="lb" x="218.0" y="268" text-anchor="middle">cleaner view</text></svg>
+        <figcaption>An early block on the noisier view predicts a deep block on the cleaner view. The teacher is the same model (or its EMA), and training already computes that view.</figcaption>
+    </figure>
     <p>Generating an image with a flow-matching model usually takes many small steps. At each step the network predicts which way to move from noise toward the image. A flow map learns to jump between two points on that path, sometimes going all the way from noise to an image in one step. I covered how that works in my <a href="https://rabiul.me/cs/2026/04/23/few-step-flow-generative-models/">earlier post on one-step generative models</a>. Here I wanted to see if I could make these models faster to train, too.</p>
     <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) speeds up diffusion training by having early layers predict features from DINOv2, a pretrained image encoder. I wanted to try the same idea with features the flow map learns for itself. A flow map has a natural pair of views for self-supervision. One long jump should land where two shorter jumps land. Partway through, the image is still noisy, but more of its content is visible. The model already uses that relationship for <a href="https://arxiv.org/abs/2505.18825">self-distillation</a> when it learns where to land.</p>
     <p>My idea was to use the same pair to learn features. Given the noisier view, an early layer tries to predict a deeper layer's features for the cleaner view. I call this internal feature consistency (iFeCo). It uses information from the training step we already run, so it needs no pretrained encoder or extra forward pass.</p>
@@ -227,7 +256,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
         <figcaption>In <a href="https://arxiv.org/abs/2406.07507">flow map matching</a>, one long jump should land where two shorter jumps land. The first short jump gives us a cleaner view of the same image. iFeCo uses deep features from that view as a target for the student's early layers.</figcaption>
     </figure>
     <p id="ema-targets">In Shortcut and LSD, the teacher is an exponential moving average (EMA) of the model's weights. Shortcut runs that teacher twice to take two half steps. We can read its features at the start of the second step, when the image is already cleaner. LSD runs its teacher where the student's jump lands, so we take the features there.</p>
-    <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which tells us how fast the features change along that path. We use that rate to make a first-order estimate and stop the gradient through it.</p>
+    <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which tells us how fast the features change along that path. We use that rate to make a first-order estimate and stop the gradient through it.<sup id="fnref:mf-teacher" role="doc-noteref"><a href="#fn:mf-teacher" class="footnote" rel="footnote">1</a></sup></p>
     <figure class="fe-fig" id="fe-free">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
@@ -434,160 +463,8 @@ tag: [flow-matching, one-step-generation, representation-learning]
 
 <section id="results">
     <h2 id="training-results">Experiments and results</h2>
-    <p>I trained Shortcut, LSD, and MeanFlow with and without iFeCo on ImageNet-1k at 256&times;256 resolution, using a batch size of 256. For the main comparison, I measured FID on 50,000 images generated in one sampling step each.</p>
-    <p id="steps-to-target">To measure training speed, I took the final one-step FID from each vanilla run and counted how many training steps iFeCo needed to reach it. On Shortcut and LSD, it took about a third to half as many steps, with under 2% extra time per step. The dashed curves include the feature loss on training examples without a jump. This costs no extra forward pass and helps most early on, especially on MeanFlow. On LSD the two settings finish about even.</p>
-
-<section id="teaser" class="wide">
-    <figure class="fe-fig">
-        <div class="fe-media fe-teaser">
-            <div class="only-desk"><svg class="fs contrast" viewBox="0 0 600 266" role="img" aria-labelledby="cx-t">
-<title id="cx-t">Where the alignment target comes from. Top, REPA: the student's early features of a noisy view are aligned with a frozen DINOv2 encoder that reads the clean image, in an extra forward pass. Bottom, iFeCo: the same early features are aligned with the model's own deep features at a cleaner view, which the flow-map training step already computes.</title>
-<defs><marker id="cx-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cx-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cx-rep" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-rep" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<text class="strong rep" x="0" y="18">REPA</text>
-<image href="/img/ifeco/view_noisier.webp" x="0" y="48.0" width="48" height="48"/>
-<text class="lb" x="0" y="110">noisy view</text>
-<line class="ln mut" x1="51" y1="72.0" x2="69" y2="72.0" marker-end="url(#cx-mut)"/>
-<rect class="blk" x="72" y="52" width="14" height="40" rx="3"/>
-<rect class="blk rep" x="92" y="52" width="14" height="40" rx="3"/>
-<rect class="blk" x="112" y="52" width="14" height="40" rx="3"/>
-<rect class="blk" x="132" y="52" width="14" height="40" rx="3"/>
-<rect class="blk" x="152" y="52" width="14" height="40" rx="3"/>
-<rect class="blk" x="172" y="52" width="14" height="40" rx="3"/>
-<text class="lb" x="129.0" y="110" text-anchor="middle">student</text>
-<image href="/img/ifeco/view_image.webp" x="552" y="48.0" width="48" height="48"/>
-<text class="lb" x="600" y="110" text-anchor="end">clean image</text>
-<line class="ln mut" x1="549" y1="72.0" x2="531" y2="72.0" marker-end="url(#cx-mut)"/>
-<rect class="bx rep-f" x="408" y="52" width="120" height="40" rx="4"/>
-<text class="bt" x="468.0" y="77.0" text-anchor="middle">DINOv2</text>
-<path class="ln rep" d="M99.0,50 V30 H468.0 V49" marker-end="url(#cx-rep)"/>
-<text class="lb rep" x="283.5" y="24" text-anchor="middle">aligns with</text>
-<text class="lb rep" x="300.0" y="130" text-anchor="middle" style="font-size:13px">frozen pretrained encoder, extra forward pass</text>
-<text class="strong acc" x="0" y="146">iFeCo</text>
-<image href="/img/ifeco/view_noisier.webp" x="0" y="176.0" width="48" height="48"/>
-<text class="lb" x="0" y="238">noisier view</text>
-<line class="ln mut" x1="51" y1="200.0" x2="69" y2="200.0" marker-end="url(#cx-mut)"/>
-<rect class="blk" x="72" y="180" width="14" height="40" rx="3"/>
-<rect class="blk acc" x="92" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="112" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="132" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="152" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="172" y="180" width="14" height="40" rx="3"/>
-<text class="lb" x="129.0" y="238" text-anchor="middle">student</text>
-<image href="/img/ifeco/view_cleaner.webp" x="552" y="176.0" width="48" height="48"/>
-<text class="lb" x="600" y="238" text-anchor="end">cleaner view</text>
-<line class="ln mut" x1="549" y1="200.0" x2="531" y2="200.0" marker-end="url(#cx-mut)"/>
-<rect class="blk" x="414" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="434" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="454" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="474" y="180" width="14" height="40" rx="3"/>
-<rect class="blk acc-o" x="494" y="180" width="14" height="40" rx="3"/>
-<rect class="blk" x="514" y="180" width="14" height="40" rx="3"/>
-<text class="lb" x="471.0" y="238" text-anchor="middle">same model</text>
-<path class="ln acc" d="M99.0,178 V158 H501.0 V177" marker-end="url(#cx-acc)"/>
-<text class="lb acc" x="300.0" y="152" text-anchor="middle">aligns with</text>
-<text class="lb acc" x="300.0" y="258" text-anchor="middle" style="font-size:13px">already computed by the training step: no encoder, no extra pass</text>
-</svg></div>
-            <div class="only-phone"><svg class="fs contrast" viewBox="0 0 440 266" role="img" aria-labelledby="cxp-t">
-<title id="cxp-t">Where the alignment target comes from. Top, REPA: the student's early features of a noisy view are aligned with a frozen DINOv2 encoder that reads the clean image, in an extra forward pass. Bottom, iFeCo: the same early features are aligned with the model's own deep features at a cleaner view, which the flow-map training step already computes.</title>
-<defs><marker id="cxp-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cxp-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker><marker id="cxp-rep" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-rep" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<text class="strong rep" x="0" y="18">REPA</text>
-<image href="/img/ifeco/view_noisier.webp" x="0" y="52.0" width="40" height="40"/>
-<text class="lb" x="0" y="110">noisy view</text>
-<line class="ln mut" x1="43" y1="72.0" x2="61" y2="72.0" marker-end="url(#cxp-mut)"/>
-<rect class="blk" x="64" y="52" width="11" height="40" rx="3"/>
-<rect class="blk rep" x="79" y="52" width="11" height="40" rx="3"/>
-<rect class="blk" x="94" y="52" width="11" height="40" rx="3"/>
-<rect class="blk" x="109" y="52" width="11" height="40" rx="3"/>
-<rect class="blk" x="124" y="52" width="11" height="40" rx="3"/>
-<rect class="blk" x="139" y="52" width="11" height="40" rx="3"/>
-<text class="lb" x="107.0" y="110" text-anchor="middle">student</text>
-<image href="/img/ifeco/view_image.webp" x="400" y="52.0" width="40" height="40"/>
-<text class="lb" x="440" y="110" text-anchor="end">clean image</text>
-<line class="ln mut" x1="397" y1="72.0" x2="359" y2="72.0" marker-end="url(#cxp-mut)"/>
-<rect class="bx rep-f" x="264" y="52" width="92" height="40" rx="4"/>
-<text class="bt" x="310.0" y="77.0" text-anchor="middle">DINOv2</text>
-<path class="ln rep" d="M84.5,50 V30 H310.0 V49" marker-end="url(#cxp-rep)"/>
-<text class="lb rep" x="197.25" y="24" text-anchor="middle">aligns with</text>
-<text class="lb rep" x="220.0" y="130" text-anchor="middle" style="font-size:12px">frozen pretrained encoder, extra forward pass</text>
-<text class="strong acc" x="0" y="146">iFeCo</text>
-<image href="/img/ifeco/view_noisier.webp" x="0" y="180.0" width="40" height="40"/>
-<text class="lb" x="0" y="238">noisier view</text>
-<line class="ln mut" x1="43" y1="200.0" x2="61" y2="200.0" marker-end="url(#cxp-mut)"/>
-<rect class="blk" x="64" y="180" width="11" height="40" rx="3"/>
-<rect class="blk acc" x="79" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="94" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="109" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="124" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="139" y="180" width="11" height="40" rx="3"/>
-<text class="lb" x="107.0" y="238" text-anchor="middle">student</text>
-<image href="/img/ifeco/view_cleaner.webp" x="400" y="180.0" width="40" height="40"/>
-<text class="lb" x="440" y="238" text-anchor="end">cleaner view</text>
-<line class="ln mut" x1="397" y1="200.0" x2="359" y2="200.0" marker-end="url(#cxp-mut)"/>
-<rect class="blk" x="270" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="285" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="300" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="315" y="180" width="11" height="40" rx="3"/>
-<rect class="blk acc-o" x="330" y="180" width="11" height="40" rx="3"/>
-<rect class="blk" x="345" y="180" width="11" height="40" rx="3"/>
-<text class="lb" x="313.0" y="238" text-anchor="middle">same model</text>
-<path class="ln acc" d="M84.5,178 V158 H335.5 V177" marker-end="url(#cxp-acc)"/>
-<text class="lb acc" x="210.0" y="152" text-anchor="middle">aligns with</text>
-<text class="lb acc" x="220.0" y="258" text-anchor="middle" style="font-size:12px">already computed by the training step: no encoder, no extra pass</text>
-</svg></div>
-            <svg class="fs curve teaser" viewBox="0 0 340 236" role="img" aria-label="Shortcut DiT-B/2, 1 step, 1-step FID over training steps. Vanilla ends at 37.0 after 1200k steps; iFeCo ends at 28.0 after 1200k steps."><defs><marker id="tcv-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs><text class="ttl" x="46" y="18" text-anchor="start">Shortcut DiT-B/2, 1 step</text>
-<line class="grid" x1="46" y1="181.2" x2="276" y2="181.2"/>
-<text class="tick" x="40" y="185.2" text-anchor="end">30</text>
-<line class="grid" x1="46" y1="139.4" x2="276" y2="139.4"/>
-<text class="tick" x="40" y="143.4" text-anchor="end">40</text>
-<line class="grid" x1="46" y1="80.6" x2="276" y2="80.6"/>
-<text class="tick" x="40" y="84.6" text-anchor="end">60</text>
-<line class="grid" x1="46" y1="38.8" x2="276" y2="38.8"/>
-<text class="tick" x="40" y="42.8" text-anchor="end">80</text>
-<line class="grid" x1="46.0" y1="30" x2="46.0" y2="202"/>
-<text class="tick" x="46.0" y="218" text-anchor="middle">0</text>
-<line class="grid" x1="119.6" y1="30" x2="119.6" y2="202"/>
-<text class="tick" x="119.6" y="218" text-anchor="middle">400k</text>
-<line class="grid" x1="193.2" y1="30" x2="193.2" y2="202"/>
-<text class="tick" x="193.2" y="218" text-anchor="middle">800k</text>
-<line class="grid" x1="266.8" y1="30" x2="266.8" y2="202"/>
-<text class="tick" x="266.8" y="218" text-anchor="middle">1.2M</text>
-<line class="axis" x1="46" y1="202" x2="276" y2="202"/>
-<line class="axis" x1="46" y1="30" x2="46" y2="202"/>
-<text class="ax" transform="translate(13 116.0) rotate(-90)" text-anchor="middle">1-step FID</text>
-<polyline class="ln base" points="64.4,38.2 82.8,78.5 101.2,102.0 119.6,113.7 138.0,121.8 156.4,128.3 174.8,134.3 193.3,140.1 211.6,140.8 230.0,146.9 248.4,150.3 266.8,151.0"/>
-<g class="pt-g"><title>Vanilla, 100k steps: FID 80.35</title><circle class="pt base" cx="64.4" cy="38.2" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 200k steps: FID 60.88</title><circle class="pt base" cx="82.8" cy="78.5" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 300k steps: FID 51.78</title><circle class="pt base" cx="101.2" cy="102.0" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 400k steps: FID 47.75</title><circle class="pt base" cx="119.6" cy="113.7" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 500k steps: FID 45.16</title><circle class="pt base" cx="138.0" cy="121.8" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 600k steps: FID 43.20</title><circle class="pt base" cx="156.4" cy="128.3" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 700k steps: FID 41.44</title><circle class="pt base" cx="174.8" cy="134.3" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 801k steps: FID 39.83</title><circle class="pt base" cx="193.3" cy="140.1" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 900k steps: FID 39.62</title><circle class="pt base" cx="211.6" cy="140.8" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 1000k steps: FID 37.99</title><circle class="pt base" cx="230.0" cy="146.9" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 1100k steps: FID 37.11</title><circle class="pt base" cx="248.4" cy="150.3" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 1200k steps: FID 36.95</title><circle class="pt base" cx="266.8" cy="151.0" r="7"/></g>
-<polyline class="ln ours" points="64.4,59.9 82.8,110.3 101.2,137.2 119.6,149.5 138.0,163.3 156.4,169.0 174.8,176.8 193.2,182.4 211.6,186.4 230.0,189.8 248.4,191.7 266.8,191.1"/>
-<g class="pt-g"><title>iFeCo, 100k steps: FID 69.15</title><circle class="pt ours" cx="64.4" cy="59.9" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 200k steps: FID 48.86</title><circle class="pt ours" cx="82.8" cy="110.3" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 300k steps: FID 40.61</title><circle class="pt ours" cx="101.2" cy="137.2" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 400k steps: FID 37.32</title><circle class="pt ours" cx="119.6" cy="149.5" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 500k steps: FID 33.93</title><circle class="pt ours" cx="138.0" cy="163.3" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 600k steps: FID 32.63</title><circle class="pt ours" cx="156.4" cy="169.0" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 700k steps: FID 30.93</title><circle class="pt ours" cx="174.8" cy="176.8" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 800k steps: FID 29.75</title><circle class="pt ours" cx="193.2" cy="182.4" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 900k steps: FID 28.95</title><circle class="pt ours" cx="211.6" cy="186.4" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 1000k steps: FID 28.27</title><circle class="pt ours" cx="230.0" cy="189.8" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 1100k steps: FID 27.90</title><circle class="pt ours" cx="248.4" cy="191.7" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 1200k steps: FID 28.03</title><circle class="pt ours" cx="266.8" cy="191.1" r="7"/></g>
-<line class="arr" x1="262.8" y1="151.0" x2="129.5" y2="151.0" marker-end="url(#tcv-acc)"/>
-<text class="spd" x="274" y="46" text-anchor="end">2.9&times; fewer steps</text>
-<text class="end base" x="272.8" y="155.0">Vanilla</text>
-<text class="end ours" x="272.8" y="195.1">iFeCo</text></svg>
-        </div>
-        <figcaption>The curves track one-step image quality on ImageNet 256&times;256 using Fréchet Inception Distance (FID, lower is better). Follow the arrow left from the vanilla Shortcut model's final score to see how much earlier iFeCo reaches it.</figcaption>
-    </figure>
-</section>
+    <p>I trained Shortcut, LSD, and MeanFlow with and without iFeCo on ImageNet-1k at 256&times;256 resolution, using a batch size of 256.<sup id="fnref:setup" role="doc-noteref"><a href="#fn:setup" class="footnote" rel="footnote">2</a></sup> For the main comparison, I measured FID on 50,000 images generated in one sampling step each.</p>
+    <p id="steps-to-target">To measure training speed, I took the final one-step FID from each vanilla run and counted how many training steps iFeCo needed to reach it. On Shortcut and LSD, it took about a third to half as many steps, with under 2% extra time per step.<sup id="fnref:cost" role="doc-noteref"><a href="#fn:cost" class="footnote" rel="footnote">3</a></sup> The dashed curves include the feature loss on training examples without a jump. This costs no extra forward pass and helps most early on, especially on MeanFlow. On LSD the two settings finish about even.</p>
     <figure class="fe-fig" id="fe-curves">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">MeanFlow</button>
@@ -1048,10 +925,10 @@ tag: [flow-matching, one-step-generation, representation-learning]
         <figcaption>The shaded block is the one trained to predict block 7. With iFeCo, the class is easier to predict from early blocks. On Shortcut, REPA scores higher at block 2, but iFeCo gives better one-step FID (28.03 versus 36.11). All probes use B/2 models at a noise fraction of 0.25. The MeanFlow and LSD probes use an earlier iFeCo variant with an extra teacher pass.</figcaption>
     </figure>
 
-    <p><strong>Against REPA.</strong> REPA (frozen DINOv2) is better on MeanFlow and at several sampling steps. Our REPA reference is not tuned for flow maps.</p>
+    <p><strong>Against REPA.</strong> REPA (frozen DINOv2) is better on MeanFlow and at several sampling steps.<sup id="fnref:repa" role="doc-noteref"><a href="#fn:repa" class="footnote" rel="footnote">4</a></sup></p>
     <p><strong>Related work.</strong> Other generators use pretrained features at sampling time too. <a href="https://arxiv.org/abs/2510.11690">Representation autoencoders</a> generate in the encoder's feature space. <a href="https://arxiv.org/abs/2312.03701">Representation generation</a> samples the features first, then the image.</p>
     <h2 id="cleaner-view-comparison">Cleaner-view ablation</h2>
-    <p>I came across <a href="https://arxiv.org/abs/2510.12581">LayerSync</a> after I'd started working on iFeCo. It trains an early block to predict a deeper block in the same forward pass. That gave me a way to test how much the cleaner view mattered. Both methods ask an early block to predict a deeper one. With LayerSync, the two blocks see exactly the same input.</p>
+    <p>I came across <a href="https://arxiv.org/abs/2510.12581">LayerSync</a> after I'd started working on iFeCo. It trains an early block to predict a deeper block in the same forward pass. That gave me a way to test how much the cleaner view mattered. Both methods ask an early block to predict a deeper one. With LayerSync, the two blocks see exactly the same input.<sup id="fnref:layersync" role="doc-noteref"><a href="#fn:layersync" class="footnote" rel="footnote">5</a></sup></p>
     <div class="table-wrap">
         <table class="res">
             <thead>
@@ -1066,8 +943,19 @@ tag: [flow-matching, one-step-generation, representation-learning]
         </table>
     </div>
     <p class="caption">1-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
-    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2 and at four sampling steps on LSD and MeanFlow. On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view. I only trained each model once, so I'd read little into gaps under 1 FID.</p>
+    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2 and at four sampling steps on LSD and MeanFlow. On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view.<sup id="fnref:seed" role="doc-noteref"><a href="#fn:seed" class="footnote" rel="footnote">6</a></sup></p>
     <p>I started this project to see whether a flow map could learn useful features from its own training signal. That worked. What I hadn't expected was how well LayerSync would do with both layers seeing the same image. I don't have the compute to run the comparisons I'd want to do next, so I'm sharing what I have here.</p>
+
+    <div class="footnotes" role="doc-endnotes">
+      <ol>
+        <li id="fn:mf-teacher" role="doc-endnote"><p>In MeanFlow the teacher is the model itself with a stop-gradient, not an EMA copy, because only the model runs the Jacobian-vector product pass.&nbsp;<a href="#fnref:mf-teacher" class="reversefootnote" role="doc-backlink">&#8617;</a></p></li>
+        <li id="fn:setup" role="doc-endnote"><p>Each family uses its reference optimizer, EMA decay and guidance settings, and trains for 1.2M steps. Shortcut's published budget is 800k steps; I continued it to 1.2M to see whether the vanilla model catches up. FID uses the ADM reference statistics and the EMA weights.&nbsp;<a href="#fnref:setup" class="reversefootnote" role="doc-backlink">&#8617;</a></p></li>
+        <li id="fn:cost" role="doc-endnote"><p>Measured on one H100 at each family's training batch: +1.1% on MeanFlow, +1.7% on Shortcut and +1.1% on LSD at B/2, and at most +0.5% at XL/2. The predictor is under 1% of the model's parameters and is dropped after training.&nbsp;<a href="#fnref:cost" class="reversefootnote" role="doc-backlink">&#8617;</a></p></li>
+        <li id="fn:repa" role="doc-endnote"><p>My REPA reference regresses DINOv2-B/14 features of the clean image at block 2 with REPA's cosine loss and weight 0.5. It is not tuned for flow maps and does not reproduce the published REPA numbers.&nbsp;<a href="#fnref:repa" class="reversefootnote" role="doc-backlink">&#8617;</a></p></li>
+        <li id="fn:layersync" role="doc-endnote"><p>Following the LayerSync paper, my reference aligns block 3 with a detached block 6 at B/2 (blocks 7 and 15 at XL/2), with a negative cosine loss on every row and weight 0.3 (0.2 at XL/2), counting blocks from 0.&nbsp;<a href="#fnref:layersync" class="reversefootnote" role="doc-backlink">&#8617;</a></p></li>
+        <li id="fn:seed" role="doc-endnote"><p>I trained each model once, as is usual for ImageNet-scale runs, so I'd read little into gaps under 1 FID.&nbsp;<a href="#fnref:seed" class="reversefootnote" role="doc-backlink">&#8617;</a></p></li>
+      </ol>
+    </div>
 </section>
 
 <script>
