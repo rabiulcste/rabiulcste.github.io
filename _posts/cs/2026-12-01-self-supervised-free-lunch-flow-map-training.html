@@ -1,18 +1,47 @@
 ---
-layout: project
 title: "A Self-Supervised Free Lunch for Flow Map Training"
-seo_title: "iFeCo: A Self-Supervised Free Lunch for Flow Map Training"
 description: "Flow-map training already computes a teacher on a cleaner view. Reusing it as a self-supervised target trains flow maps 2 to 3 times faster at under 2% extra cost, without a pretrained encoder."
+author: "Rabiul Awal"
+layout: post
 date: 2026-12-01
+mathjax: true
+catalog: true
 category:
     - 'cs'
 tag: [flow-matching, one-step-generation, representation-learning]
-authors:
-  - name: Rabiul Awal
-    url: /
-affiliations: "Mila, Université de Montréal"
-venue: "Blog post, December 2026"
 ---
+<style>
+.ifeco { --muted: var(--text-muted); --surface: var(--bg-muted); --border: var(--border-muted); --font: var(--font-sans);
+    --gutter: var(--gutter-x); --wide: 880px; --grid: #ececef; --accent: var(--text); }
+@media (prefers-color-scheme: dark) { .ifeco { --grid: #222225; } }
+.ifeco figure { margin: 0; }
+.ifeco section { margin-block: 0 56px; }
+.ifeco .intro { margin-bottom: 40px; }
+.ifeco .tldr { font-size: var(--text-lede); line-height: 1.55; margin: 0; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.ifeco #tldr { margin-bottom: 32px; }
+.ifeco figcaption, .ifeco .caption { margin-top: 12px; color: var(--muted); font-size: var(--text-secondary); line-height: 1.5; }
+.ifeco .wide figcaption, .ifeco figure.wide > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.ifeco .table-wrap { overflow-x: auto; margin: 0; }
+.ifeco .caption { margin-block: 12px 32px; }
+.ifeco table { width: auto; min-width: min(100%, 420px); margin-inline: auto; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums;
+    border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+.ifeco th, .ifeco td { padding: 6px 0 6px 28px; text-align: right; white-space: nowrap; border: 0; }
+.ifeco th:first-child, .ifeco td:first-child { padding-left: 0; text-align: left; }
+.ifeco thead th { font-size: 13px; font-weight: 600; padding-block: 8px; border-bottom: 1px solid var(--border); }
+.ifeco tbody tr:first-child > * { padding-top: 10px; }
+.ifeco tbody tr:last-child > * { padding-bottom: 10px; }
+.ifeco tbody th[colspan] { padding-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
+.ifeco .wide { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+.ifeco .wide > h2, .ifeco .wide > p { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.ifeco .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 0 12px; }
+.ifeco .tabs[hidden] { display: none; }
+@media (min-width: 768px) { .ifeco .only-phone { display: none !important; } }
+@media (max-width: 767px) { .ifeco .only-desk { display: none !important; }
+    .ifeco td, .ifeco th { white-space: normal; padding-left: 6px; padding-right: 0; }
+    .ifeco table { font-size: 12.5px; min-width: 0; } .ifeco thead th { font-size: 12px; }
+    .ifeco td:first-child, .ifeco th:first-child { padding-left: 0; } }
+</style>
+<div class="ifeco">
 <!-- TODO: co-authors (add them to the authors list and the bibtex) -->
 <style>
     :root { --accent: var(--acc); }
@@ -1068,3 +1097,5 @@ venue: "Blog post, December 2026"
   });
 })();
 </script>
+
+</div>
