@@ -473,7 +473,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
         </div>
         <div class="fe-key wide" aria-hidden="true"><span><i></i>Vanilla</span><span><i class="k-ours"></i>iFeCo</span><span><i class="k-all"></i>iFeCo, all rows</span><span><i class="k-repa"></i>REPA (frozen DINOv2)</span><span><i class="k-ls"></i>LayerSync</span></div>
         <div class="fe-media fe-curves wide">
-<svg class="fs curve fam-0" viewBox="0 0 300 210" role="img" aria-label="MeanFlow SiT-B/2, 1-step FID over training steps. Vanilla ends at 6.12 after 1200k steps; REPA ends at 4.86 after 1200k steps; iFeCo ends at 8.03 after 400k steps."><text class="ttl" x="46" y="18" text-anchor="start">MeanFlow <tspan class="sz">SiT-B/2</tspan></text>
+<svg class="fs curve fam-0" viewBox="0 0 300 210" role="img" aria-label="MeanFlow SiT-B/2, 1-step FID over training steps. Vanilla ends at 6.12 after 1200k steps; REPA ends at 4.86 after 1200k steps; iFeCo ends at 8.03 after 400k steps; LayerSync ends at 6.06 after 800k steps."><text class="ttl" x="46" y="18" text-anchor="start">MeanFlow <tspan class="sz">SiT-B/2</tspan></text>
 <line class="grid" x1="46" y1="165.7" x2="288" y2="165.7"/>
 <text class="tick" x="40" y="169.7" text-anchor="end">5</text>
 <line class="grid" x1="46" y1="147.8" x2="288" y2="147.8"/>
@@ -534,7 +534,14 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <g class="pt-g"><title>iFeCo, all rows, 800k steps: FID 5.90</title><circle class="pt ours" cx="200.9" cy="149.4" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 900k steps: FID 5.70</title><circle class="pt ours" cx="220.2" cy="152.8" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 1000k steps: FID 5.62</title><circle class="pt ours" cx="239.6" cy="154.2" r="7"/></g>
-<text class="spd" x="284" y="46" text-anchor="end">1.8&times; sooner, all rows</text></svg>
+<text class="spd" x="284" y="46" text-anchor="end">1.8&times; sooner, all rows</text><polyline class="ln lsync" points="74.6,30.0 84.7,63.6 104.1,99.4 123.4,118.2 142.8,127.8 162.2,136.7 181.5,141.7 200.9,146.8"/>
+<g class="pt-g"><title>LayerSync, 200k steps: FID 14.19</title><circle class="pt ours" cx="84.7" cy="63.6" r="7"/></g>
+<g class="pt-g"><title>LayerSync, 300k steps: FID 9.84</title><circle class="pt ours" cx="104.1" cy="99.4" r="7"/></g>
+<g class="pt-g"><title>LayerSync, 400k steps: FID 8.13</title><circle class="pt ours" cx="123.4" cy="118.2" r="7"/></g>
+<g class="pt-g"><title>LayerSync, 500k steps: FID 7.37</title><circle class="pt ours" cx="142.8" cy="127.8" r="7"/></g>
+<g class="pt-g"><title>LayerSync, 600k steps: FID 6.72</title><circle class="pt ours" cx="162.2" cy="136.7" r="7"/></g>
+<g class="pt-g"><title>LayerSync, 700k steps: FID 6.39</title><circle class="pt ours" cx="181.5" cy="141.7" r="7"/></g>
+<g class="pt-g"><title>LayerSync, 800k steps: FID 6.06</title><circle class="pt ours" cx="200.9" cy="146.8" r="7"/></g></svg>
 <svg class="fs curve fam-1" viewBox="0 0 300 210" role="img" aria-label="Shortcut DiT-B/2, 1-step FID over training steps. Vanilla ends at 37.0 after 1200k steps; REPA ends at 36.1 after 1200k steps; iFeCo ends at 28.0 after 1200k steps."><text class="ttl" x="46" y="18" text-anchor="start">Shortcut <tspan class="sz">DiT-B/2</tspan></text>
 <line class="grid" x1="46" y1="158.4" x2="288" y2="158.4"/>
 <text class="tick" x="40" y="162.4" text-anchor="end">30</text>
@@ -799,9 +806,10 @@ tag: [flow-matching, one-step-generation, representation-learning]
                 <tr><td>B/2 <span class="st">1.2M</span></td><td>12.42</td><td>11.44</td><td><span class="na">&middot;</span></td><td class="oc"><strong>10.56</strong></td><td class="oc">10.82 <span class="st">1.1M</span></td></tr>
                 <tr><td>XL/2 <span class="st">100k</span></td><td>21.87</td><td><span class="na">&middot;</span></td><td><span class="na">&middot;</span></td><td class="oc"><strong>17.47</strong></td><td class="oc"><span class="na">&middot;</span></td></tr>
                 <tr><th colspan="6"><a href="https://arxiv.org/abs/2505.13447">MeanFlow</a></th></tr>
-                <tr><td>B/2 <span class="st">400k</span></td><td>9.79</td><td><strong>7.36</strong></td><td><span class="na">&middot;</span></td><td class="oc">8.03</td><td class="oc">7.80</td></tr>
-                <tr><td>B/2 <span class="st">1.0M</span></td><td>6.40</td><td><strong>5.04</strong></td><td><span class="na">&middot;</span></td><td class="oc"><span class="na">&middot;</span></td><td class="oc">5.62</td></tr>
-                <tr><td>XL/2 <span class="st">700k</span></td><td>3.78</td><td><span class="na">&middot;</span></td><td><span class="na">&middot;</span></td><td class="oc"><strong>3.60</strong></td><td class="oc"><span class="na">&middot;</span></td></tr>
+                <tr><td>B/2 <span class="st">400k</span></td><td>9.79</td><td><strong>7.36</strong></td><td>8.13</td><td class="oc">8.03</td><td class="oc">7.80</td></tr>
+                <tr><td>B/2 <span class="st">800k</span></td><td>6.63</td><td><strong>5.36</strong></td><td>6.06</td><td class="oc"><span class="na">&middot;</span></td><td class="oc">5.90</td></tr>
+                <tr><td>B/2 <span class="st">1.2M</span></td><td>6.12</td><td><strong>4.86</strong></td><td><span class="na">&middot;</span></td><td class="oc"><span class="na">&middot;</span></td><td class="oc">5.37</td></tr>
+                <tr><td>XL/2 <span class="st">800k</span></td><td>3.73</td><td><span class="na">&middot;</span></td><td><span class="na">&middot;</span></td><td class="oc"><strong>3.56</strong></td><td class="oc"><span class="na">&middot;</span></td></tr>
             </tbody>
         </table>
     </div>
@@ -935,14 +943,15 @@ tag: [flow-matching, one-step-generation, representation-learning]
             </thead>
             <tbody>
                 <tr><td>Shortcut B/2 <span class="st">1.2M</span></td><td>36.95</td><td>31.92</td><td class="oc"><strong>28.03</strong></td></tr>
-                <tr><td>Shortcut XL/2 <span class="st">700k</span></td><td>20.87</td><td><strong>13.45</strong></td><td class="oc">14.52</td></tr>
+                <tr><td>Shortcut XL/2 <span class="st">800k</span></td><td>20.27</td><td><strong>13.28</strong></td><td class="oc">13.89</td></tr>
                 <tr><td>LSD B/2 <span class="st">900k</span></td><td>13.80</td><td><strong>10.37</strong></td><td class="oc">11.02</td></tr>
                 <tr><td>LSD XL/2 <span class="st">300k</span></td><td>11.17</td><td><strong>8.30</strong></td><td class="oc">9.03</td></tr>
+                <tr><td>MeanFlow B/2 <span class="st">800k</span></td><td>6.63</td><td>6.06</td><td class="oc"><strong>5.90</strong> <span class="st">all rows</span></td></tr>
             </tbody>
         </table>
     </div>
     <p class="caption">one-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
-    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2 and at four sampling steps on LSD and MeanFlow. On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view.<sup id="fnref:seed" role="doc-noteref"><a href="#fn:seed" class="footnote" rel="footnote">6</a></sup></p>
+    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2 and MeanFlow B/2, and at four sampling steps on LSD and MeanFlow. On MeanFlow B/2 its lead is small, but it holds at every checkpoint from 300k to 800k. On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view.<sup id="fnref:seed" role="doc-noteref"><a href="#fn:seed" class="footnote" rel="footnote">6</a></sup></p>
     <p>I started this project to see whether a flow map could learn useful features from its own training signal. That worked. What I hadn't expected was how well LayerSync would do with both layers seeing the same image. I don't have the compute to run the comparisons I'd want to do next, so I'm sharing what I have here.</p>
 
     <div class="footnotes" role="doc-endnotes">
