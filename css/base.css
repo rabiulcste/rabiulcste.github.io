@@ -34,7 +34,7 @@
     --selection-bg: rgba(29, 29, 31, 0.75);
     --selection-text: #fff;
     color-scheme: light dark;
-    --font-sans: "Helvetica Neue", "SolaimanLipi", Helvetica, Arial, sans-serif;
+    --font-sans: "Inter", "SolaimanLipi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
     /* Type scale — single coherent rhythm */
     --text-micro: 0.75rem;
@@ -107,7 +107,7 @@
     font-style: normal;
     font-display: swap;
     unicode-range: U+0980-09FF;
-    size-adjust: 110%;      /* SolaimanLipi sits small next to Helvetica; this matches the visual size */
+    size-adjust: 110%;      /* SolaimanLipi sits small next to Inter; this matches the visual size */
 }
 @font-face {
     font-family: "SolaimanLipi";
@@ -116,7 +116,7 @@
     font-style: normal;
     font-display: swap;
     unicode-range: U+0980-09FF;
-    size-adjust: 110%;      /* SolaimanLipi sits small next to Helvetica; this matches the visual size */
+    size-adjust: 110%;      /* SolaimanLipi sits small next to Inter; this matches the visual size */
 }
 
 /* Bangla needs more room between lines for its vowel signs and conjuncts. Posts set lang: bn in front matter. */
