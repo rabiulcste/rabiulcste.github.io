@@ -36,30 +36,31 @@
     color-scheme: light dark;
     --font-sans: "Inter", "SolaimanLipi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
-    /* Type scale — single coherent rhythm */
+    /* Type scale, tuned for Inter. Inter's lowercase is about 5% taller than Helvetica's, so sizes of 19px and up
+       sit about 5% below their Helvetica values; 15px and below are unchanged, where the taller lowercase helps. */
     --text-micro: 0.75rem;
     --text-caption: 0.8125rem;
     --text-small: 0.875rem;
-    --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);   /* 16px on phones, 17px on desktop */
+    --text-body: clamp(1rem, 0.98rem + 0.1vw, 1.03125rem);   /* 16px on phones, 16.5px on desktop */
     --text-secondary: 0.9375rem;   /* captions, notes, metadata: anything people read that is not body */
-    --text-body-lg: 1.0625rem;
+    --text-body-lg: 1.0625rem;   /* 17px */
     --text-subtitle: 1rem;
-    --text-lede: 1.125rem;
-    --text-title-sm: 1.25rem;
-    --text-title-md: 1.375rem;
-    --text-title-lg: 1.5rem;
-    --text-headline: clamp(1.8125rem, 1.62rem + 0.42vw, 2.125rem);
-    --text-display: clamp(1.5625rem, 1.38rem + 0.38vw, 1.8125rem);
-    --leading-body: 1.5;
-    --leading-prose: 1.55;
+    --text-lede: 1.0625rem;   /* 17px */
+    --text-title-sm: 1.1875rem;   /* 19px */
+    --text-title-md: 1.3125rem;   /* 21px */
+    --text-title-lg: 1.4375rem;   /* 23px */
+    --text-headline: clamp(1.75rem, 1.56rem + 0.4vw, 2rem);   /* 28 to 32px */
+    --text-display: clamp(1.5rem, 1.32rem + 0.36vw, 1.75rem);   /* 24 to 28px */
+    --leading-body: 1.55;
+    --leading-prose: 1.6;
     --leading-snug: 1.3;
-    --leading-list: 1.45;   /* multi-line entries such as publications */
+    --leading-list: 1.5;   /* multi-line entries such as publications */
     --leading-tight: 1.15;
     --leading-display: 1.05;
-    --track-display: -0.018em;
-    --track-headline: -0.016em;
-    --track-title: -0.01em;
-    --track-ui: -0.011em;
+    --track-display: -0.014em;   /* Inter's display optical size is already tight */
+    --track-headline: -0.012em;
+    --track-title: -0.008em;
+    --track-ui: -0.006em;
     --track-normal: 0;
     --track-label: 0.02em;
     --space-1: 0.25rem;
@@ -107,7 +108,7 @@
     font-style: normal;
     font-display: swap;
     unicode-range: U+0980-09FF;
-    size-adjust: 110%;      /* SolaimanLipi sits small next to Inter; this matches the visual size */
+    size-adjust: 116%;      /* SolaimanLipi sits small next to Inter (taller lowercase than Helvetica); this matches the visual size */
 }
 @font-face {
     font-family: "SolaimanLipi";
@@ -116,7 +117,7 @@
     font-style: normal;
     font-display: swap;
     unicode-range: U+0980-09FF;
-    size-adjust: 110%;      /* SolaimanLipi sits small next to Inter; this matches the visual size */
+    size-adjust: 116%;      /* SolaimanLipi sits small next to Inter (taller lowercase than Helvetica); this matches the visual size */
 }
 
 /* Bangla needs more room between lines for its vowel signs and conjuncts. Posts set lang: bn in front matter. */

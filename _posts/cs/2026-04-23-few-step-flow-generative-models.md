@@ -52,7 +52,7 @@ tag: [flow-matching, diffusion, one-step-generation]
   position: relative;
 }
 .fig-card-title {
-  font-family: "Iowan Old Style", "Charter", Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 600;
   color: var(--fig-ink-soft);
@@ -82,7 +82,7 @@ figure.fig-card > figcaption {
   margin: 1.4rem 0 0.4rem;
 }
 .fig-paper-title {
-  font-family: "Iowan Old Style", "Charter", Georgia, serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
   color: var(--fig-ink-mute);
@@ -273,7 +273,7 @@ Standard diffusion and flow models learn to estimate the PF-ODE velocity locally
 <figure class="fig-card">
 <div class="fig-card-title">A noise distribution flowing into a data distribution</div>
 <div class="fig-card-inner">
-<svg viewBox="0 0 680 260" role="img" style="font-family:'Iowan Old Style',Charter,Georgia,serif;">
+<svg viewBox="0 0 680 260" role="img" style="font-family:var(--font-sans);">
 <title>Distribution snapshots along the PF-ODE from noise to data</title>
 <desc>Five snapshots of a probability distribution along the trajectory from t=1 to t=0. At t=1 the points form a wide diffuse Gaussian cloud (noise). At each subsequent snapshot the cloud progressively contracts and structures itself, until at t=0 the points form a tight cluster on the data manifold.</desc>
 <defs>
@@ -675,7 +675,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       ctx.strokeStyle = ROSE; ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
       ctx.globalAlpha = 0.4; ctx.fillStyle = ROSE; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.font = '9px system-ui,sans-serif'; ctx.textAlign = 'center';
+      ctx.font = '9px Inter,system-ui,sans-serif'; ctx.textAlign = 'center';
       ctx.fillStyle = ROSE; ctx.globalAlpha = 0.75;
       ctx.fillText('1-step lands here', sc.ghost.x, sc.ghost.y - 11);
       ctx.globalAlpha = 1;
@@ -706,7 +706,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI*2);
       ctx.fillStyle = col; ctx.fill();
       // label to the right of the wall
-      ctx.font = '11px "Iowan Old Style",Charter,Georgia,serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
+      ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
       var clabel = n === 1 ? 'data' : CLUSTER_NAMES[i] || ('cluster ' + (i+1));
       ctx.fillText(clabel, mx + 7, my + 4);
     }
@@ -722,13 +722,13 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     ctx.closePath();
     ctx.fillStyle = dark ? 'rgba(216,212,204,0.07)' : 'rgba(58,56,51,0.06)'; ctx.fill();
     ctx.strokeStyle = FRAME; ctx.lineWidth = 1; ctx.stroke();
-    ctx.font = '10px "Iowan Old Style",Charter,Georgia,serif'; ctx.textAlign = 'right';
+    ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'right';
     ctx.fillStyle = INK_M;
     ctx.fillText('noise', noiseX2 - 3, noiseCY - 4);
     ctx.fillText('(x₁)', noiseX2 - 3, noiseCY + 8);
 
     // corner labels
-    ctx.font = '10px "Iowan Old Style",Charter,Georgia,serif';
+    ctx.font = '10px Inter,system-ui,sans-serif';
     ctx.fillStyle = INK_M; ctx.textAlign = 'left';
     ctx.fillText('t = ' + t.toFixed(2), 8, 13);
     ctx.fillStyle = AMBER; ctx.globalAlpha = 0.7; ctx.textAlign = 'right';
@@ -760,7 +760,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       if(wsSum < 1e-9) wsSum = 1;
       wNorm = clusterW.map(function(x){ return x / wsSum; });
 
-      ctx.font = '10px "Iowan Old Style",Charter,Georgia,serif'; ctx.textAlign = 'left';
+      ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
       ctx.fillStyle = INK_S;
       ctx.fillText('w(z,t) at the middle particle: how much does each cluster pull?', 8, PY + 10);
 
@@ -776,7 +776,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
         ctx.fillStyle = col; ctx.globalAlpha = 0.75;
         ctx.fillRect(bx + blw, by, Math.max(0, bw * w), bh);
         ctx.globalAlpha = 1;
-        ctx.font = '10px "Iowan Old Style",Charter,Georgia,serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
+        ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
         var cname = CLUSTER_NAMES[i] || ('cluster ' + (i+1));
         ctx.fillText('w' + (i+1) + ' (' + cname + ')', bx, by + bh - 1);
         ctx.textAlign = 'right'; ctx.fillStyle = INK_M;
@@ -786,7 +786,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       note = maxW > 0.75 ? 'committed: particle knows its cluster'
            : maxW > 0.45 ? 'concentrating: ambiguity resolving'
            :               'near-equal: destination unknown';
-      ctx.font = '10px "Iowan Old Style",Charter,Georgia,serif'; ctx.fontStyle = 'italic'; ctx.textAlign = 'left';
+      ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fontStyle = 'italic'; ctx.textAlign = 'left';
       ctx.fillStyle = INK_M;
       ctx.fillText(note, bx + blw + bw + 10, PY + 22);
     }
@@ -798,7 +798,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     ctx.fillStyle = PAL[0]; ctx.globalAlpha = 0.7;
     ctx.fillRect(pbarX, pbarY, (1 - t) * pbarW, 2);
     ctx.globalAlpha = 1;
-    ctx.font = '10px "Iowan Old Style",Charter,Georgia,serif'; ctx.fillStyle = INK_M;
+    ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fillStyle = INK_M;
     ctx.textAlign = 'left';  ctx.fillText('noise t=1', pbarX, pbarY + 11);
     ctx.textAlign = 'right'; ctx.fillText('data t=0',  pbarX + pbarW, pbarY + 11);
   }
@@ -876,6 +876,8 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
 
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', function(){ setupCanvas(); redraw(); });
   window.addEventListener('resize', function(){ setupCanvas(); redraw(); });
+  // Redraw once Inter has loaded, so canvas labels use the site font.
+  if (document.fonts) document.fonts.ready.then(function(){ setupCanvas(); redraw(); });
 
   // build scenarios, then set up canvas and draw
   scenarios = {1: makeScenario(1), 3: makeScenario(3), 5: makeScenario(5)};
@@ -935,7 +937,7 @@ The specific functional forms for $c_\text{skip}$ and $c_\text{out}$ are inherit
 <figure class="fig-card">
 <div class="fig-card-title">Schedule weights along the PF-ODE</div>
 <div class="fig-card-inner">
-<svg viewBox="0 0 760 240" role="img" style="font-family:'Iowan Old Style',Charter,Georgia,serif;">
+<svg viewBox="0 0 760 240" role="img" style="font-family:var(--font-sans);">
 <title>Schedule weights c_skip and c_out along the PF-ODE</title>
 <desc>Two curves on a coefficient axis. The skip weight rises toward 1 near the clean end; the trunk weight falls toward 0.</desc>
 <!-- axes -->
@@ -1021,6 +1023,8 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
   }
   requestAnimationFrame(()=>{ setupDisc(); draw(); });
   window.addEventListener('resize', ()=>{ setupDisc(); draw(); });
+  // Redraw once Inter has loaded, so canvas labels use the site font.
+  if (document.fonts) document.fonts.ready.then(()=>{ setupDisc(); draw(); });
 
   // True marginal path: a quadratic bezier in canvas space
   // t=1 (noise) at left, t=0 (data) at right, curving downward in middle
@@ -1126,7 +1130,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
     ctx.fillStyle=teal; ctx.fill();
 
     // Labels
-    ctx.font='11px "Iowan Old Style",Charter,Georgia,serif'; ctx.setLineDash([]);
+    ctx.font='11px Inter,system-ui,sans-serif'; ctx.setLineDash([]);
     ctx.fillStyle=muted; ctx.textAlign='left';
     ctx.fillText('x₁  noise  t=1',noiseEnd.x+10,noiseEnd.y+4);
     ctx.fillStyle=teal;
@@ -1172,6 +1176,8 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
   });
 
   draw();
+  // Redraw once Inter has loaded, so canvas labels use the site font.
+  if (document.fonts) document.fonts.ready.then(draw);
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
 })();
 </script>
@@ -1242,6 +1248,8 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
   }
   requestAnimationFrame(()=>{ setupSemi(); draw(); });
   window.addEventListener('resize', ()=>{ setupSemi(); draw(); });
+  // Redraw once Inter has loaded, so canvas labels use the site font.
+  if (document.fonts) document.fonts.ready.then(()=>{ setupSemi(); draw(); });
   const rX = 60, tX = 580, baseY = 115;
 
   function curvedArrow(x1,y1,x2,y2,bulge,color,lw){
@@ -1278,7 +1286,7 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
     ctx.beginPath(); ctx.moveTo(rX-18,baseY); ctx.lineTo(tX+18,baseY); ctx.stroke();
 
     // time axis label
-    ctx.font='11px "Iowan Old Style",Charter,Georgia,serif'; ctx.textAlign='center';
+    ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=muted; ctx.fontStyle='italic';
     ctx.fillText('← time flows this way (t=1 is noise, t=0 is data)',LW/2,baseY+44);
 
@@ -1298,7 +1306,7 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
       ctx.strokeStyle=n.primary?blue:muted; ctx.lineWidth=1.5; ctx.fill(); ctx.stroke();
     });
 
-    ctx.font='12px "Iowan Old Style",Charter,Georgia,serif'; ctx.textAlign='center';
+    ctx.font='12px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=blue;
     ctx.fillText('r = 0',rX,baseY+24);
     ctx.fillText('t = 1',tX,baseY+24);
@@ -1312,7 +1320,7 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
     ctx.fillStyle=teal;
     ctx.fillText('2nd leg: u→r',(rX+sX)/2,baseY+76);
 
-    ctx.fillStyle=inkSoft; ctx.font='11px "Iowan Old Style",Charter,Georgia,serif';
+    ctx.fillStyle=inkSoft; ctx.font='11px Inter,system-ui,sans-serif';
     ctx.fillText('semigroup:  G(zₜ, t, r) = G( G(zₜ, t, u), u, r )  for any u',LW/2,LH-8);
   }
 
@@ -1339,6 +1347,8 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
   });
 
   draw();
+  // Redraw once Inter has loaded, so canvas labels use the site font.
+  if (document.fonts) document.fonts.ready.then(draw);
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', draw);
 })();
 </script>
@@ -1372,7 +1382,7 @@ The training procedure has to work around one problem: the ground-truth $z_{t-d}
 <figure class="fig-card">
 <div class="fig-card-title">Shortcut bootstrapping: half-steps teach full steps</div>
 <div class="fig-card-inner">
-<svg viewBox="0 0 680 230" role="img" style="font-family:'Iowan Old Style',Charter,Georgia,serif;">
+<svg viewBox="0 0 680 230" role="img" style="font-family:var(--font-sans);">
 <title>Shortcut model bootstrapping: one large step = two composed half-steps</title>
 <desc>Three points on a noise timeline. The EMA network takes two half-steps to produce a composed target. The student takes the full step in one shot.</desc>
 <defs>
