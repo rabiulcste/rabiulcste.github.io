@@ -87,7 +87,7 @@ figure.fig-card > figcaption {
   font-weight: 500;
   color: var(--fig-ink-mute);
   text-align: center;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   margin: 0 0 8px;
 }

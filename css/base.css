@@ -34,8 +34,8 @@
     --selection-bg: rgba(29, 29, 31, 0.75);
     --selection-text: #fff;
     color-scheme: light dark;
-    --font-sans: "Inter", "SolaimanLipi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    --font-sans: "Inter", "SolaimanLipi", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* web font, so code looks the same on every platform */
     /* Type scale, tuned for Inter. Inter's lowercase is about 5% taller than Helvetica's, so sizes of 19px and up
        sit about 5% below their Helvetica values; 15px and below are unchanged, where the taller lowercase helps. */
     --text-micro: 0.75rem;
@@ -73,7 +73,7 @@
     --space-block: var(--space-4);
     /* Layout — horizontal padding for .wrap / navbar; code blocks bleed full-width on small screens */
     --gutter-x: 16px;
-    --col: 680px;           /* the text column on every page: about 75 characters per line */
+    --col: 640px;           /* the text column on every page: about 75 characters per line of Inter at 16.5px */
     /* Section rhythm (named so components don’t rely on calc tricks) */
     --space-about-h2-before: 2.5rem;
     --wrap-max: calc(var(--col) + 2 * var(--gutter-x));
@@ -99,6 +99,16 @@
     }
 }
 
+
+/* Arial with Inter's metrics, shown until Inter loads, so text does not reflow when it arrives. */
+@font-face {
+    font-family: "Inter Fallback";
+    src: local("Arial"), local("ArialMT");
+    size-adjust: 107%;
+    ascent-override: 90%;
+    descent-override: 22.5%;
+    line-gap-override: 0%;
+}
 
 /* Bengali text: scoped via unicode-range so this only loads/applies to Bengali-script text */
 @font-face {
