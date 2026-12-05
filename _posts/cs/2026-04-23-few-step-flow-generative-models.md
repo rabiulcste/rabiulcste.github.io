@@ -140,7 +140,7 @@ figure.fig-paper > figcaption {
   margin: 1rem 0 0.4rem;
   border: 0.5px solid #e0e0e0;
   overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
   color: #333;
@@ -219,7 +219,7 @@ sup[role="doc-noteref"] a.footnote:hover { color: var(--fig-ink); text-decoratio
   border: 0;
   font-size: 13px;
   color: #1d1d1f;
-  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   white-space: nowrap;
 }
 .post-table .MathJax, .post-table .MathJax svg { color: #1d1d1f !important; fill: #1d1d1f !important; }
