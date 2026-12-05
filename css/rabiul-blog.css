@@ -67,7 +67,14 @@ img::selection { background: transparent; }
 code, kbd, pre, samp {
     font-family: var(--font-mono);
     font-variation-settings: normal;
+    font-size: 0.875em;   /* monospace reads larger than Inter at the same size */
 }
+pre { line-height: 1.6; overflow-x: auto; }   /* long lines scroll inside the block on phones */
+/* Display equations wider than a phone screen scroll sideways; the page itself clips overflow, which would cut them off. */
+/* Padding keeps fraction bars and big brackets from being clipped; the margin gives that space back. Scoped under
+   .post-container because MathJax injects its own padding: 0 after this stylesheet. */
+.post-container .MJXc-display { overflow-x: auto; overflow-y: hidden; padding-block: 0.25em; margin-block: 0.75em; }
+pre code { font-size: inherit; }   /* the pre already set the size */
 .table-responsive { overflow-x: auto; }
 pre code {
     display: block;
@@ -268,7 +275,7 @@ main {
 
 .post-container h3 {
     font-size: var(--text-lede);
-    font-weight: 500;
+    font-weight: 600;   /* close to body size, so weight carries the level */
     line-height: var(--leading-snug);
     padding: 1.25rem 0 0;
     letter-spacing: var(--track-normal);
@@ -698,7 +705,7 @@ main {
    TABLES
    ====================================== */
 table { margin-top: 0.625rem; }
-table.table { width: 100%; border-collapse: collapse; }
+table.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }   /* digits line up in columns */
 table.table > tbody > tr > th,
 table.table > tbody > tr > td,
 table.table > thead > tr > th,
