@@ -821,7 +821,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
             </tbody>
         </table>
     </div>
-    <p class="caption">one-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest training step of each model; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump. LSD XL/2 and MeanFlow XL/2 are still training. At MeanFlow XL/2, iFeCo was behind the vanilla model at 500k, 600k and 900k steps and is ahead at 1.0M and 1.1M; the two curves have crossed before, so I will wait for 1.2M before calling it a gain.</p>
+    <p class="caption">one-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest training step of each model; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump. LSD XL/2 iFeCo diverged shortly before 700k steps (its gradients became infinite), so I stopped it; its row stays at 600k, its last valid score. MeanFlow XL/2 is still training. LayerSync at MeanFlow XL/2 has reached 600k steps so far, where it scores 3.53, against 3.79 for vanilla and 4.88 for iFeCo. At MeanFlow XL/2, iFeCo was behind the vanilla model at 500k, 600k and 900k steps and is ahead at 1.0M and 1.1M; the two curves have crossed before, so I will wait for 1.2M before calling it a gain.</p>
     <h2 id="representation-quality">Representation quality</h2>
     <p>FID measures the quality of the generated images. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block.</p>
     <figure class="fe-fig" id="fe-probe">
