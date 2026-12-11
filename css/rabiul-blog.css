@@ -69,9 +69,8 @@ code, kbd, pre, samp {
     font-variation-settings: normal;
     font-size: 0.875em;   /* monospace reads larger than Inter at the same size */
 }
-pre {   /* code blocks on the card surface; long lines scroll inside the block on phones */
-    line-height: 1.6;
-    overflow-x: auto;
+pre { line-height: 1.6; overflow-x: auto; }   /* long lines scroll inside the block on phones */
+.post-container pre:not(.entry-art) {   /* code blocks in posts sit on the card surface; the homepage drawings stay bare */
     background: var(--card-bg);
     border: var(--card-border);
     border-radius: var(--card-radius);
