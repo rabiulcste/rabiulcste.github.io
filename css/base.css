@@ -123,10 +123,10 @@
 
 
 /* The card. Opted in: any element with .card, and on project pages (main) and posts (.post-container) every
-   top-level figure, table (.table-wrap) and chart pair (.panels). Nested figures, video tiles and full-bleed
-   figures stay flat. */
+   top-level figure, table (.table-wrap) and chart pair (.panels). Nested figures, video tiles, side figures beside
+   text (.split), full-bleed figures and the page's opening (thumbnail) figure stay flat. */
 .card,
-:is(main, .post-container) :is(figure:not(figure figure, .tiles figure, .fig--bleed), :is(.table-wrap, .panels):not(figure *)) {
+:is(main, .post-container) :is(figure:not(figure figure, .tiles figure, .split figure, .fig--bleed, section:first-of-type > figure:first-child), :is(.table-wrap, .panels):not(figure *)) {
     background: var(--card-bg);
     border: var(--card-border);
     border-radius: var(--card-radius);
