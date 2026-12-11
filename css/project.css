@@ -185,8 +185,7 @@ footer.site a { color: var(--muted); text-decoration: none; }
 .split--sm { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 /* Charts, used by any page. Row charts (dot plots with intervals, bars, one column per statistic): right-aligned labels against a
    soft left axis, a value after the marks, grey for others and the page accent for our method. Each page sets --accent (and --alt). */
-:root { --grid: #e8e5dc; --alt: var(--muted); --accent: var(--text); --accent-2: var(--muted); }
-@media (prefers-color-scheme: dark) { :root { --grid: #222225; } }
+:root { --alt: var(--muted); --accent: var(--text); --accent-2: var(--muted); }
 .chart { --lab: 148px; --val: 36px; --c: var(--muted); max-width: 600px; margin-inline: auto; font-size: 13px; line-height: 1.3; color: var(--text); font-variant-numeric: tabular-nums; }
 .chart-head { margin-bottom: 10px; line-height: 1.2; }
 .chart-head strong { display: block; font-size: 14px; font-weight: 600; }
@@ -271,15 +270,15 @@ footer.site a { color: var(--muted); text-decoration: none; }
 .fig--video .fig-img { background: none; padding: 0; }
 
 /* DRIFT (drift/index.html): results charts, diagrams and clips that follow the theme and reflow on phones (no sideways scrolling) */
-:root { --drift: #1F4FB0; --drift-2: #4F86DB; --drift-grid: #e8e5dc; }
-@media (prefers-color-scheme: dark) { :root { --drift: #79A8F2; --drift-2: #4A78C8; --drift-grid: #222225; } }
+:root { --drift: #1F4FB0; --drift-2: #4F86DB; }
+@media (prefers-color-scheme: dark) { :root { --drift: #79A8F2; --drift-2: #4A78C8; } }
 .drift-media { margin-bottom: 12px; }
 /* The same diagram with its right panel drawn under the left one, for phones (.only-phone). */
 .drift-media--stack { max-width: 480px; margin-left: auto; margin-right: auto; }
 .drift-svg { display: block; width: 100%; height: auto; }
 .drift-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); }
 /* DRIFT diagrams (teaser and overview), same palette as the paper: amber = actions and actor, teal = predictor heads */
-:root { --drift-amb: #E0892A; --drift-amb-t: #8A4B0F; --drift-teal: #1A8C7E; --drift-teal-t: #0F5A51; }
+:root { --drift-amb: #E0892A; --drift-amb-t: #8A4B0F; --drift-teal: #177D70;   /* 4.7:1 on the page, so chart labels in teal read as text */ --drift-teal-t: #0F5A51; }
 @media (prefers-color-scheme: dark) { :root { --drift-amb: #F2A65A; --drift-amb-t: #F2B36B; --drift-teal: #3FB3A4; --drift-teal-t: #8FDCD1; } }
 .drift-diagram .ttl2 { font-size: 17px; font-weight: 600; }
 .drift-diagram .lab { font-size: 13px; fill: var(--muted); }
