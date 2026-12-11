@@ -1,4 +1,6 @@
 // LRR page: benchmark tabs, learning curves, final-score and divergence tables (data in results.js).
+// Final-score headers stack the method (its all-caps name) over its variant: LRR / velocity, PPO / Gaussian; columns stay narrow.
+const hd=s=>{const w=s.replace(/[()]/g,'').split(' '),m=w.filter(x=>/^[A-Z+]+$/.test(x)),v=w.filter(x=>!m.includes(x));return m.length&&v.length?`${m.join(' ')}<span class="q">${v.join(' ')}</span>`:s;};
 {
 // LRR lines: exactly three versions; velocity scale is the solid lead where present, falling back to per-dimension.
 // Our other runs (W2PO, retired LRR versions) are dropped here, so a data refresh cannot bring them back.
@@ -116,7 +118,7 @@ function draw(){
  const stat=(m,t)=>{if(!m)return null;const f=m.runs.map(fin).filter(Boolean);if(!f.length)return null;if(m.div&&m.div.every(Boolean)&&!m.final)return{dead:1,mean:-1e9};const v=m.final||f.map(p=>t.metric=='success'?p[1]*100:p[1]);return{mean:v.reduce((a,x)=>a+x,0)/v.length,part:m.runs.some((r,j)=>r.length&&!(m.div||[])[j]&&r[r.length-1][0]<0.85*t.budget)||(m.stopped||[]).some(Boolean)||(m.running||[]).some(Boolean)}};
  const num=(x,t)=>t.digits?x.mean.toFixed(t.digits):Math.round(x.mean);
  document.getElementById('finaltitle').textContent=B.name+', final score.';
- document.getElementById('final').innerHTML=!order.length?'':'<thead><tr><th>Task</th>'+order.map(n=>`<th${n==lead?' class="ours"':''}>${sty(n).short||n}</th>`).join('')+'</tr></thead><tbody>'+B.tasks.map((t,i)=>{const st=order.map(n=>stat(t.methods.find(x=>x.name==n),t)),best=Math.max(...st.map(x=>x?x.mean:-1e9));
+ document.getElementById('final').innerHTML=!order.length?'':'<thead><tr><th>Task</th>'+order.map(n=>`<th${n==lead?' class="ours"':''}>${hd(sty(n).short||n)}</th>`).join('')+'</tr></thead><tbody>'+B.tasks.map((t,i)=>{const st=order.map(n=>stat(t.methods.find(x=>x.name==n),t)),best=Math.max(...st.map(x=>x?x.mean:-1e9));
   const head=B.grouped&&(!i||t.tier!=B.tasks[i-1].tier)?`<tr class="grp"><td colspan="${order.length+1}">${t.tier}</td></tr>`:'';
   return head+`<tr><td>${t.name}</td>`+st.map((x,j)=>x&&x.dead?'<td class="muted">&times;</td>':x?`<td${order[j]==lead?' class="ours"':''}>${x.mean==best&&order.length>1?`<b>${num(x,t)}</b>`:num(x,t)}${x.part?'*':''}</td>`:'<td class="muted">&ndash;</td>').join('')+'</tr>'}).join('')+'</tbody>';
 }
