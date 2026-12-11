@@ -14,18 +14,23 @@ tag: [flow-matching, diffusion, one-step-generation]
 
 <style>
 :root {
-  --fig-paper:    #faf6ec;
-  --fig-panel:    #f3ede0;
-  --fig-frame:    #d8d0bd;
-  --fig-ink:      #3a3833;
-  --fig-ink-soft: #6a6660;
-  --fig-ink-mute: #76716a;
+  --fig-paper:    var(--card-bg);   /* figures draw on the card, in the site's neutral paper greys */
+  --fig-panel:    #f2f2f0;
+  --fig-frame:    var(--border-muted);
+  --fig-ink:      #3a3a38;
+  --fig-ink-soft: #656563;
+  --fig-ink-mute: #686866;   /* 4.9:1 on the figure panels */
   --fig-blue:     #6b8caf;
   --fig-sage:     #8fa68a;
   --fig-amber:    #c89060;
   --fig-rose:     #c66c5e;
   --fig-plum:     #997aa8;
   --fig-ochre:    #c9a35c;
+  /* Darker inks of the series colours for labels: the series colours stay soft for lines and fills,
+     text gets at least 4.7:1 on the figure panels. */
+  --fig-blue-ink:  #4c6b8c;
+  --fig-sage-ink:  #596e54;
+  --fig-amber-ink: #905d32;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -41,13 +46,12 @@ tag: [flow-matching, diffusion, one-step-generation]
     --fig-rose:     #d68478;
     --fig-plum:     #ad95bb;
     --fig-ochre:    #d4b574;
+    --fig-blue-ink:  var(--fig-blue);
+    --fig-sage-ink:  var(--fig-sage);
+    --fig-amber-ink: var(--fig-amber);
   }
 }
-.fig-card {
-  background: var(--fig-paper);
-  border: 1px solid var(--fig-frame);
-  border-radius: 10px;
-  padding: 18px 18px 14px;
+.fig-card {   /* background, border, corners and padding come from the shared card in base.css */
   margin: 1.4rem 0 0.4rem;
   position: relative;
 }
@@ -115,8 +119,8 @@ figure.fig-paper > figcaption {
   line-height: 1.5;
 }
 .callout {
-  background: #f8f8f8;
-  border-left: 2.5px solid #ddd;
+  background: var(--bg-muted);
+  border-left: 2.5px solid var(--border-muted);
   padding: 12px 18px;
   margin: 1.4rem 0;
   border-radius: 0 6px 6px 0;
@@ -133,20 +137,23 @@ figure.fig-paper > figcaption {
 @media (max-width: 540px) {
   #unifiedGrid { grid-template-columns: repeat(2, 1fr) !important; }
 }
-.trajectory-sketch {
-  background: #f5f5f5;
-  padding: 14px 20px;
-  border-radius: 8px;
+.trajectory-sketch {   /* a card, like code blocks */
+  background: var(--card-bg);
+  padding: var(--card-pad);
+  border-radius: var(--card-radius);
   margin: 1rem 0 0.4rem;
-  border: 0.5px solid #e0e0e0;
+  border: var(--card-border);
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
-  color: #333;
+  color: var(--text);
 }
-.trajectory-sketch pre {
+.trajectory-sketch pre {   /* the sketch is the card; its pre is plain */
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   white-space: pre;
   font-family: inherit;
   font-size: inherit;
@@ -159,11 +166,11 @@ figure.fig-paper > figcaption {
   .callout { background: #222; border-color: #444; color: #aaa; }
   .interactive-box { border-color: #333; }
   #unifiedDetail { background: #252525 !important; color: #b0b0b0 !important; }
-  .trajectory-sketch { background: #252525; border-color: #333; color: #c8c8c8; }
+  .trajectory-sketch { color: #c8c8c8; }
 }
 .ref-list { font-size: 13px; color: var(--text-muted); padding-left: 1.4rem; }
 .ref-list li { margin-bottom: 0.35rem; line-height: 1.5; }
-sup.cite a { color: var(--fig-blue); text-decoration: none; font-size: 11px; vertical-align: super; }
+sup.cite a { color: var(--fig-blue-ink); text-decoration: none; font-size: 11px; vertical-align: super; }
 sup.cite a:hover { text-decoration: underline; }
 /* Footnotes: visually distinct from citations — smaller, muted, italic numeral */
 sup[role="doc-noteref"] a.footnote {
@@ -372,21 +379,21 @@ Standard diffusion and flow models learn to estimate the PF-ODE velocity locally
   <circle cx="-17" cy="-13" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
   <circle cx="-13" cy="-12" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
   <circle cx="-15" cy="-10" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <text font-size="8.5" fill="var(--fig-sage)" x="-15" y="-22" text-anchor="middle" font-style="italic">dogs</text>
+  <text font-size="8.5" fill="var(--fig-sage-ink)" x="-15" y="-22" text-anchor="middle" font-style="italic">dogs</text>
   <!-- top-right: cats -->
   <ellipse cx="15" cy="-12" rx="6" ry="4" fill="var(--fig-sage)" opacity="0.20"/>
   <circle cx="13" cy="-13" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
   <circle cx="17" cy="-12" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
   <circle cx="15" cy="-10" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <text font-size="8.5" fill="var(--fig-sage)" x="15" y="-22" text-anchor="middle" font-style="italic">cats</text>
+  <text font-size="8.5" fill="var(--fig-sage-ink)" x="15" y="-22" text-anchor="middle" font-style="italic">cats</text>
   <!-- bottom: cars -->
   <ellipse cx="0" cy="14" rx="6" ry="4" fill="var(--fig-sage)" opacity="0.20"/>
   <circle cx="-2" cy="13" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
   <circle cx="2" cy="14" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
   <circle cx="0" cy="16" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <text font-size="8.5" fill="var(--fig-sage)" x="0" y="30" text-anchor="middle" font-style="italic">cars</text>
-  <text font-size="11" fill="var(--fig-sage)" y="84" text-anchor="middle">t = 0.0</text>
-  <text font-size="10" fill="var(--fig-sage)" y="98" text-anchor="middle" font-style="italic">data manifold</text>
+  <text font-size="8.5" fill="var(--fig-sage-ink)" x="0" y="30" text-anchor="middle" font-style="italic">cars</text>
+  <text font-size="11" fill="var(--fig-sage-ink)" y="84" text-anchor="middle">t = 0.0</text>
+  <text font-size="10" fill="var(--fig-sage-ink)" y="98" text-anchor="middle" font-style="italic">data manifold</text>
 </g>
 
 <!-- Flow arrows between snapshots, drawn faintly -->
@@ -957,8 +964,8 @@ The specific functional forms for $c_\text{skip}$ and $c_\text{out}$ are inherit
 <text font-size="11.5" font-style="italic" fill="var(--fig-ink-mute)" x="400" y="208" text-anchor="middle">PF-ODE toward data →</text>
 <text font-size="11.5" fill="var(--fig-ink-soft)" x="708" y="208" text-anchor="end">clean (t→0)</text>
 <!-- legend (inline labels on curves) -->
-<text font-size="12" fill="var(--fig-blue)"  x="708" y="48"  text-anchor="end">c_skip(t)</text>
-<text font-size="12" fill="var(--fig-amber)" x="708" y="195" text-anchor="end">c_out(t)</text>
+<text font-size="12" fill="var(--fig-blue-ink)"  x="708" y="48"  text-anchor="end">c_skip(t)</text>
+<text font-size="12" fill="var(--fig-amber-ink)" x="708" y="195" text-anchor="end">c_out(t)</text>
 <!-- annotation at clean end -->
 <text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="660" y="232" text-anchor="end">at t→ε:  c_skip→1, c_out→0,  output ≈ z_t ≈ x₀</text>
 </svg>
@@ -1397,7 +1404,7 @@ The training procedure has to work around one problem: the ground-truth $z_{t-d}
 <circle cx="356" cy="110" r="6"   fill="var(--fig-paper)" stroke="var(--fig-ink-soft)" stroke-width="1.3"/>
 <circle cx="600" cy="110" r="7.5" fill="var(--fig-paper)" stroke="var(--fig-ink-soft)" stroke-width="1.5"/>
 <!-- labels under nodes -->
-<text font-size="12" fill="var(--fig-sage)"     x="100" y="134" text-anchor="middle">z<tspan font-size="9" baseline-shift="sub">t−d</tspan></text>
+<text font-size="12" fill="var(--fig-sage-ink)"     x="100" y="134" text-anchor="middle">z<tspan font-size="9" baseline-shift="sub">t−d</tspan></text>
 <text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="100" y="150" text-anchor="middle">landing point</text>
 <text font-size="12" fill="var(--fig-ink-soft)" x="356" y="134" text-anchor="middle">z<tspan font-size="9" baseline-shift="sub">t−d/2</tspan></text>
 <text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="356" y="150" text-anchor="middle">halfway</text>
@@ -1406,11 +1413,11 @@ The training procedure has to work around one problem: the ground-truth $z_{t-d}
 <!-- EMA half-step arcs (drawn left-to-right but read right-to-left in time) -->
 <path d="M 108 110 Q 228 58 348 110" fill="none" stroke="var(--fig-sage)"  stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar4b)"/>
 <path d="M 364 110 Q 480 58 592 110" fill="none" stroke="var(--fig-amber)" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar4b)"/>
-<text font-size="11" fill="var(--fig-sage)"  x="228" y="54" text-anchor="middle">EMA: 2nd half-step</text>
-<text font-size="11" fill="var(--fig-amber)" x="480" y="54" text-anchor="middle">EMA: 1st half-step</text>
+<text font-size="11" fill="var(--fig-sage-ink)"  x="228" y="54" text-anchor="middle">EMA: 2nd half-step</text>
+<text font-size="11" fill="var(--fig-amber-ink)" x="480" y="54" text-anchor="middle">EMA: 1st half-step</text>
 <!-- student full step (dashed) -->
 <path d="M 108 110 Q 354 180 592 110" fill="none" stroke="var(--fig-blue)" stroke-width="1.8" stroke-dasharray="6 3" stroke-linecap="round" marker-end="url(#ar4b)"/>
-<text font-size="12" font-style="italic" fill="var(--fig-blue)" x="352" y="196" text-anchor="middle">student: one full step (what we are training)</text>
+<text font-size="12" font-style="italic" fill="var(--fig-blue-ink)" x="352" y="196" text-anchor="middle">student: one full step (what we are training)</text>
 </svg>
 </div>
 <figcaption>Read right-to-left in time. Starting from $z_t$, the EMA network takes one half-step (amber) to reach $z_{t-d/2}$, then another half-step (sage) to land at $z_{t-d}$. The composition of those two half-steps becomes the target. The student (dashed blue) is trained to match it in a single jump of size $d$.</figcaption>

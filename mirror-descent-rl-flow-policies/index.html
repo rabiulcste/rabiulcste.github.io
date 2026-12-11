@@ -30,7 +30,7 @@ bibtex: |
 ---
 <style>
     /* LRR is the page accent; each baseline family keeps one hue in the curves; the method figure colours its terms. */
-    :root { --accent: #007f5f; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #a07fd8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #7c7c82; --mc-adv: #b45309; --mc-scale: #56657c; }
+    :root { --accent: #007759; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #a07fd8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #5e5d59; --mc-adv: #aa4f09; --mc-scale: #56657c; }
     @media (prefers-color-scheme: dark) { :root { --accent: #3fbf94; --gauss: #3f6fc4; --fpopp: #a088ec; --reinflow: #2b8cbd; --dppo: #d94f9e; --mc-ref: #a3a3a9; --mc-adv: #f0a742; --mc-scale: #94a3b8; } }
     .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
     /* Learning curves drawn by lrr.js: small multiples with a hover readout; legend entries toggle their curve. */
@@ -41,6 +41,7 @@ bibtex: |
     .curve .seed { fill: none; stroke-width: 1; opacity: 0.18; } .curve .mu, .dv { fill: none; stroke-linejoin: round; } .dv { stroke-width: 1.8; stroke-linecap: round; }
     .lrr-panel .tip { position: absolute; z-index: 2; display: none; pointer-events: none; padding: 4px 7px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; line-height: 1.4; white-space: nowrap; }
     .legend button { all: unset; cursor: pointer; } .legend b { font-weight: 400; } .legend [aria-pressed="false"] { opacity: 0.4; } .legend .ours { font-weight: 600; color: var(--text); }
+    #final thead th { vertical-align: bottom; line-height: 1.25; } #final thead .q { display: block; font-weight: 400; color: var(--muted); }
     .sw { display: inline-block; vertical-align: middle; margin: -2px 5px 0 0; overflow: visible; }
 </style>
 
@@ -81,8 +82,8 @@ bibtex: |
   <p>To estimate \(\class{mc-new}{\hat\ell_\theta}\) without ODE log-likelihoods, LRR compares how well the <span class="mc-new">current</span> and <span class="mc-ref">reference</span> velocity fields denoise each action under shared draws. If the current flow explains an action better than the reference does, that action has gained probability:</p>
   <div class="scroll">\[\class{mc-new}{\hat\ell_\theta(s,a)} \;=\; -\frac{1}{N}\sum_{n=1}^{N}\sum_{j=1}^{D}\frac{(\class{mc-new}{v_{\theta,j}}-u_{n,j})^2-(\class{mc-ref}{v_{\mathrm{ref},j}}-u_{n,j})^2}{\class{mc-scale}{c_j}},\]</div>
   <p>where \(\bar c_j = \mathbb{E}[(v_{\mathrm{old},j}-u_j)^2]\) is the rollout network&rsquo;s mean squared flow-matching error in dimension \(j\) across the minibatch.</p>
-  <p>The scale \(\class{mc-scale}{c_j}\) controls the geometry of the step. For a Gaussian policy, the expected flow-matching error equals \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) (<em>per-dimension scale</em>) recovers exact nats, but its curvature blows up as \(1/\sigma_j\) when a dimension sharpens; dividing by the constant \(c_0=\frac{\pi}{2}\) (<em>constant scale</em>) keeps curvature bounded, but vanishes on sharp dimensions. Their capped geometric mean, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), gives every dimension below the cap the same output-space curvature, and capping at \(c_0\) stops poorly fit dimensions from enlarging updates. For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE.</p>
-  <p>From scratch, we parameterize the velocity field around the exact marginal field of \(\mathcal{N}(0, I_D)\) so the reference starts with zero bias. Reported runs draw \(N=16\) independent noise-time pairs per action (\(N=8\) on DM Control and the CPU suites); pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by more than \(20\times\) at the same cost.</p>
+  <p>The scale \(\class{mc-scale}{c_j}\) controls the geometry of the step. For a Gaussian policy, the expected flow-matching error equals \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) (<em>per-dimension scale</em>) recovers exact nats, but its curvature blows up as \(1/\sigma_j\) when a dimension sharpens; dividing by the constant \(c_0=\frac{\pi}{2}\) (<em>constant scale</em>) keeps curvature bounded, but vanishes on sharp dimensions. Their capped geometric mean, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), gives every dimension below the cap the same output-space curvature, and capping at \(c_0\) stops poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
+  <p>From scratch, we parameterize the velocity field around the exact marginal field of \(\mathcal{N}(0, I_D)\) so the reference starts with zero bias. Reported runs draw \(N=16\) independent noise-time pairs per action<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup>; pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by more than \(20\times\) at the same cost.</p>
 </section>
 
 <section id="results">
@@ -90,7 +91,7 @@ bibtex: |
   <p>We test LRR on fourteen benchmarks: ten trained from scratch across manipulation, continuous control, locomotion, and humanoid tracking, and four fine-tuning pretrained flow or diffusion policies. We compare against <a href="https://arxiv.org/abs/2507.21053">FPO</a>, <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a>, <a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>, and Gaussian PPO, using one LRR configuration for all tasks in each benchmark.</p>
   <div class="table-wrap"><table class="summary"><thead><tr><th>Benchmark (metric)</th><th class="ours">LRR</th><th>Gaussian PPO</th><th>FPO</th><th>FPO++</th><th>Specialist</th></tr></thead><tbody><tr class="grp"><td colspan="6">From scratch</td></tr><tr><td>ManiSkill3, 10 tasks (success <a href="https://arxiv.org/abs/2108.13264">IQM</a>)</td><td class="ours"><strong>0.96</strong></td><td>0.87</td><td>0.00&times;</td><td>0.00&times;</td><td>&ndash;</td></tr><tr><td>ManiSkill3 extended, 2 tasks (success IQM)</td><td class="ours">0.41</td><td><strong>0.71</strong></td><td>&ndash;</td><td>0.00&times;</td><td>&ndash;</td></tr><tr><td><a href="https://arxiv.org/abs/2006.12983">DM Control</a>, 24 tasks (return/1000 IQM)</td><td class="ours"><strong>0.61</strong></td><td>0.44</td><td>0.46&times;</td><td>0.32</td><td>&ndash;</td></tr><tr><td><a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab</a> locomotion, 4 robots (mean reward)</td><td class="ours">87.4</td><td>96.9</td><td>0&times;</td><td><strong>107.4</strong></td><td>&ndash;</td></tr><tr class="grp"><td colspan="6">Fine-tuning pretrained policies</td></tr><tr><td><a href="https://arxiv.org/abs/2108.03298">Robomimic</a> + <a href="https://arxiv.org/abs/2410.24185">DexMimicGen</a>, 5 tasks (success)</td><td class="ours">0.63</td><td>&ndash;</td><td>pending</td><td><strong>0.89</strong></td><td>&ndash;</td></tr><tr><td><a href="https://arxiv.org/abs/1910.11956">Franka Kitchen</a> + Robomimic, 6 tasks (success)</td><td class="ours">0.72</td><td>&ndash;</td><td>0.00&times;</td><td>0.37</td><td>ReinFlow <strong>0.84</strong></td></tr><tr><td>Gym locomotion, 3 tasks (<a href="https://arxiv.org/abs/2004.07219">D4RL</a>-normalized score)</td><td class="ours">71.6</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>DPPO <strong>75.7</strong></td></tr><tr><td>Robomimic state, 2 tasks (success)</td><td class="ours">0.98</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>DPPO <strong>1.00</strong></td></tr><tr class="grp"><td colspan="6">Multimodal</td></tr><tr><td>Symmetric StackCube and <a href="https://arxiv.org/abs/2303.04137">Push-T</a>, 2 tasks (success)</td><td class="ours"><strong>0.23</strong></td><td>0.00</td><td>&ndash;</td><td>0.00&times;</td><td>&ndash;</td></tr></tbody></table></div>
   <p class="caption">One number per benchmark: IQM over tasks and seeds for success and DM Control (return / 1000), mean over tasks otherwise; Gym locomotion uses D4RL&rsquo;s standard normalized score (0 random, 100 expert). Per-task results, intervals, MuJoCo, GenPO, diagnostics and G1 tracking are in the tabs below. Bold is best per row; &times; diverged.</p>
-  <p>LRR beats the ratio-based flow baselines on most suites, especially where ratio clipping turns unstable. On ManiSkill, every FPO++ run leaves the action box; on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s Isaac Lab tasks, it diverges on lifting and the dexterous hand; and on DM Control, both FPO and FPO++ frequently collapse. When fine-tuning DPPO&rsquo;s diffusion checkpoints, swapping only the policy loss to LRR tracks DPPO across the five Gym and Robomimic tasks without diverging (Walker2d above DPPO, Hopper and HalfCheetah within about 11% below). FPO++ still leads on the four Isaac Lab robots from its own paper and on its own Robomimic + DexMimicGen setup, and ReinFlow still leads in its own fine-tuning setup (mean success 0.84 against LRR&rsquo;s 0.72).</p>
+  <p>LRR beats the ratio-based flow baselines on most suites, especially where ratio clipping turns unstable. On ManiSkill, every FPO++ run leaves the action box; on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s Isaac Lab tasks, it diverges on lifting and the dexterous hand; and on DM Control, both FPO and FPO++ frequently collapse. When fine-tuning DPPO&rsquo;s diffusion checkpoints, swapping only the policy loss to LRR tracks DPPO across the five Gym and Robomimic tasks without diverging.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four Isaac Lab robots from its own paper and on its own Robomimic + DexMimicGen setup, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
 <div id="stability">
   <h3>Stability</h3>
@@ -131,7 +132,7 @@ bibtex: |
 <section id="limits">
   <h2>Limitations</h2>
   <ul>
-    <li>DM Control&rsquo;s three humanoid tasks, Hopper Hop and sparse Acrobot stay near zero for every method at our 60M-step budget (LRR is on par with the best on the humanoid tasks), and no method solves Symmetric Push-T.</li>
+    <li>DM Control&rsquo;s three humanoid tasks, Hopper Hop and sparse Acrobot stay near zero for every method at our 60M-step budget,<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> and no method solves Symmetric Push-T.</li>
     <li>FPO++ still scores higher on the four Isaac Lab robots from its own paper, most of all on Spot.</li>
     <li>On small 2D grid tasks with several goals, LRR spreads its visits less evenly across goals than the ratio-based methods, likely from the mode-seeking pull of the EMA reference.</li>
     <li>One fixed step size \(\kappa\) does not yet cover every suite: \(\kappa=\sqrt{D}\) helps on short-update-budget DM Control and MuJoCo, while \(\kappa=1\) keeps sharp ManiSkill tasks stable.</li>
@@ -206,6 +207,16 @@ bibtex: |
     </tbody>
   </table></div>
   <p class="caption"><strong>Reproduction checks.</strong> Sanity checks verifying our baseline reproductions in their released codebases (e.g., FPO++ Go2 matches its published &asymp;40 reward, and ReinFlow Kitchen matches its published 96 / 75 / 85% range).</p>
+</section>
+
+<section id="notes" aria-label="Notes">
+  <ol class="footnotes">
+    <li id="fn1">For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn2">\(N=8\) on DM Control and the CPU suites. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn3">Walker2d scores above DPPO; Hopper and HalfCheetah are within about 11% below. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn4">Mean success 0.84 against LRR&rsquo;s 0.72. <a href="#fnref4" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn5">On the humanoid tasks LRR is on par with the best method. <a href="#fnref5" aria-label="Back to text">&#8617;</a></li>
+  </ol>
 </section>
 
 <script src="results.js"></script>

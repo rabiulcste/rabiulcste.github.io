@@ -13,8 +13,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 ---
 <style>
 .ifeco { --muted: var(--text-muted); --surface: var(--bg-muted); --border: var(--border-muted); --font: var(--font-sans);
-    --gutter: var(--gutter-x); --wide: 880px; --grid: #ececef; --accent: var(--text); }
-@media (prefers-color-scheme: dark) { .ifeco { --grid: #222225; } }
+    --gutter: var(--gutter-x); --wide: 880px; --accent: var(--text); }
 .ifeco figure { margin: 0; }
 .ifeco .footnotes { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); font-size: var(--text-secondary); color: var(--muted); }
 .ifeco .footnotes ol { padding-left: 1.2em; } .ifeco .footnotes li { margin-bottom: 6px; } .ifeco .footnotes p { margin: 0; }
@@ -34,7 +33,10 @@ tag: [flow-matching, one-step-generation, representation-learning]
 .ifeco tbody tr:first-child > * { padding-top: 10px; }
 .ifeco tbody tr:last-child > * { padding-bottom: 10px; }
 .ifeco tbody th[colspan] { padding-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
-.ifeco .wide { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+/* A figure holding a wide child takes the wide geometry itself, so its card wraps the whole figure. */
+.ifeco .wide, .ifeco figure:has(.wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+.ifeco figure:has(.wide) .wide { width: auto; margin-left: 0; }
+.ifeco figure:has(.wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
 .ifeco .wide > h2, .ifeco .wide > p { max-width: var(--col); margin-left: auto; margin-right: auto; }
 .ifeco .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 0 12px; }
 .ifeco .tabs[hidden] { display: none; }
@@ -51,9 +53,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
     .fe-short { display: none; }
     @media (max-width: 767px) { .fe-desk { display: none; } }
     /* Amber is iFeCo (student block, teacher's cleaner view, loss), slate the baseline and the flow-map loss, violet REPA. */
-    :root { --dim: 0.1; --acc: #c2410c; --acc-f: #fff1e6; --acc-s: #ffedd5; --sl: #475569; --sl-f: #f1f5f9; --rep: #7c3aed; --rep-f: #f5f3ff; --ls: #e11d48; --grid: #ececef; }
+    :root { --dim: 0.1; --acc: #ba3e0c; --acc-f: #fff1e6; --acc-s: #ffedd5; --sl: #475569; --sl-f: #f1f5f9; --rep: #7c3aed; --rep-f: #f5f3ff; --ls: #e11d48; }
     @media (prefers-color-scheme: dark) {
-        :root { --dim: 0.14; --acc: #fb923c; --acc-f: rgba(251, 146, 60, 0.14); --acc-s: rgba(251, 146, 60, 0.24); --sl: #94a3b8; --sl-f: rgba(148, 163, 184, 0.14); --rep: #a78bfa; --rep-f: rgba(167, 139, 250, 0.14); --ls: #fb7185; --grid: #222225; }
+        :root { --dim: 0.14; --acc: #fb923c; --acc-f: rgba(251, 146, 60, 0.14); --acc-s: rgba(251, 146, 60, 0.24); --sl: #94a3b8; --sl-f: rgba(148, 163, 184, 0.14); --rep: #a78bfa; --rep-f: rgba(167, 139, 250, 0.14); --ls: #fb7185; }
     }
     .fe-fig { margin-block: 0 48px; }
     .fe-side { float: right; width: 260px; margin: 4px 0 16px 28px; } .fe-side figcaption { font-size: 13px; } @media (max-width: 640px) { .fe-side { float: none; width: 100%; max-width: 300px; margin: 0 auto 24px; } } #context::after { content: ""; display: block; clear: both; }
@@ -196,7 +198,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
     </figure>
 </section>
 
-<section id="free" class="wide">
+<section id="free">
     <h2 id="feature-targets">The representation alignment target</h2>
     <figure class="fe-fig">
         <div class="fe-media fe-concept">

@@ -5,33 +5,45 @@
    VARIABLES
    ====================================== */
 :root {
-    --text: #1d1d1f;
-    --text-muted: #6b6b70;
-    --bg-page: #fbfbfd;
-    --bg-muted: #eeeef1;    /* panels (code, BibTeX, diagram boxes): about 1.13:1 against the page so they read as panels */
-    --border-muted: #d2d2d7;
-    --border-hairline: rgba(60, 60, 67, 0.12);
-    --line: #86868b;        /* link underlines and control outlines: at least 3:1 against the page */
-    --radius: 0;            /* square corners everywhere: panels, buttons, code */
+    /* Light mode is paper: an off-white page with near-black text and greys from one barely warm neutral scale
+       (#ffffff cards > #f8f8f6 page > #e2e1dc panels > #d2d1cc borders > #878682 > #5e5d5a > #141413). */
+    --text: #141413;
+    --text-muted: #5e5d5a;  /* 6.3:1 on the page */
+    --bg-page: #f8f8f6;
+    --bg-muted: #e2e1dc;    /* panels (code, BibTeX, diagram boxes): about 1.24:1 against the page so they read as panels */
+    --border-muted: #d2d1cc;
+    --border-hairline: rgba(20, 20, 19, 0.12);
+    --line: #878682;        /* link underlines and control outlines: at least 3:1 against the page (3.5:1) */
+    --grid: #e2e1dc;        /* chart gridlines and axes on every page */
+    --radius: 0;            /* square corners for panels, buttons and code */
+    /* Cards: figures, charts and tables sit on a lighter surface with soft corners, set apart from the text.
+       Inside a card the local background tokens become the card colour, so diagrams that fill shapes with the
+       page colour (to mask lines) still blend in. Pages opt elements in with one selector list. */
+    --card-bg: #ffffff;
+    --card-border: 1px solid var(--border-hairline);
+    --card-radius: 12px;
+    --card-pad: clamp(12px, 2.5vw, 20px);
     --radius-soft: var(--radius);
     --radius-pill: var(--radius);
     --focus-ring: var(--text);
+    /* Light mode: deeper stops of the same sweep, so every point of the gradient text is at least 5:1 on the page.
+       Dark mode keeps the brighter original (below). */
     --gradient-era: linear-gradient(
         118deg,
-        #0d9488 0%,
-        #2563eb 38%,
-        #6366f1 58%,
-        #9333ea 82%,
-        #c026d3 100%
+        #0f766e 0%,
+        #1d4ed8 38%,
+        #4f46e5 58%,
+        #7e22ce 82%,
+        #a21caf 100%
     );
-    --navbar-bg: rgba(251, 251, 253, 0.72);
+    --navbar-bg: rgba(248, 248, 246, 0.72);
     --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
     --duration: 0.2s;
-    --content-link: #1d1d1f;
-    --content-link-hover: #0a0a0a;
-    --chip-bg: rgba(29, 29, 31, 0.05);
-    --chip-bg-hover: rgba(29, 29, 31, 0.11);
-    --selection-bg: rgba(29, 29, 31, 0.75);
+    --content-link: #141413;
+    --content-link-hover: #000000;
+    --chip-bg: rgba(20, 20, 19, 0.05);
+    --chip-bg-hover: rgba(20, 20, 19, 0.11);
+    --selection-bg: rgba(20, 20, 19, 0.75);
     --selection-text: #fff;
     color-scheme: light dark;
     --font-sans: "Inter", "SolaimanLipi", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -82,6 +94,16 @@
 /* Dark mode follows the device setting; the project pages (css/project.css) use the same values. */
 @media (prefers-color-scheme: dark) {
     :root {
+        --grid: #222225;
+        --card-bg: #161618;
+        --gradient-era: linear-gradient(
+            118deg,
+            #0d9488 0%,
+            #2563eb 38%,
+            #6366f1 58%,
+            #9333ea 82%,
+            #c026d3 100%
+        );
         --text: #ececec;
         --text-muted: #9a9aa0;
         --bg-page: #0d0d0d;
@@ -99,6 +121,19 @@
     }
 }
 
+
+/* The card. Opted in: any element with .card, and on project pages (main) and posts (.post-container) every
+   top-level figure, table (.table-wrap) and chart pair (.panels). Nested figures, video tiles, side figures beside
+   text (.split), full-bleed figures and the page's opening (thumbnail) figure stay flat. */
+.card,
+:is(main, .post-container) :is(figure:not(figure figure, .tiles figure, .split figure, .fig--bleed, section:first-of-type > figure:first-child), :is(.table-wrap, .panels):not(figure *)) {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    padding: var(--card-pad);
+    --bg: var(--card-bg);
+    --bg-page: var(--card-bg);
+}
 
 /* Arial with Inter's metrics, shown until Inter loads, so text does not reflow when it arrives. */
 @font-face {
