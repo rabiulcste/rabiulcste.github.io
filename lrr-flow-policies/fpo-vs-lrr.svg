@@ -26,7 +26,7 @@
   <rect x="0" y="0" width="720" height="284" fill="#ffffff"/>
 
   <!-- Top premise -->
-  <text x="20" y="25" class="sans" font-size="12" fill="#6e6e73">Bad action <tspan class="math it" font-size="13" fill="#1d1d1f">A</tspan><tspan class="math" font-size="13" fill="#1d1d1f"> = &#x2212;1</tspan>, noisy flow estimate <tspan class="math it" font-size="13" fill="#1d1d1f">&#x2113;&#x0302;</tspan><tspan class="math" font-size="13" fill="#1d1d1f"> = +6</tspan> (matched to 1&#x00d7; at <tspan class="math it" font-size="13">&#x2113;&#x0302;</tspan><tspan class="math" font-size="13"> = 0</tspan>)</text>
+  <text x="20" y="25" class="sans" font-size="12" fill="#6e6e73">Bad action <tspan class="math it" font-size="13" fill="#1d1d1f">A</tspan><tspan class="math" font-size="13" fill="#1d1d1f"> = &#x2212;1</tspan>, noisy flow estimate <tspan class="math it" font-size="13" fill="#1d1d1f">&#x2113;&#x0302;</tspan><tspan class="math" font-size="13" fill="#1d1d1f"> = +6</tspan></text>
 
   <!-- ================= BLOCK 1: FPO ================= -->
   <text x="20" y="60" class="sans" font-size="15.5" font-weight="600" letter-spacing="-0.15" fill="#b83a3a">Flow Policy Optimization <tspan font-size="13.5" font-weight="400" fill="#71717a">(FPO)</tspan></text>
@@ -86,7 +86,7 @@
   <!-- Direct annotations -->
   <text x="480.0" y="32" class="sans" font-size="11" fill="#71717a">|gradient|</text>
   <text x="590.9" y="54" class="sans" font-size="11.5" font-weight="600" fill="#b83a3a">FPO</text>
-  <text x="590.9" y="68" class="sans" font-size="11" fill="#6e6e73">off scale (403&#x00d7; at +6)</text>
+  <text x="590.9" y="68" class="sans" font-size="11" fill="#6e6e73">403&#x00d7; at +6</text>
   <text x="660.4" y="109.0" text-anchor="end" class="sans" font-size="11.5" font-weight="600" fill="#1f5fa6">LRR  7&#x00d7;</text>
   <text x="529.1" y="204.0" class="sans" font-size="10.5" fill="#71717a">1&#x00d7;</text>
 
