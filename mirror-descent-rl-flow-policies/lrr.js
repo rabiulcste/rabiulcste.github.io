@@ -8,7 +8,7 @@ const SHOW={'*':Object.fromEntries(LRR3.map(n=>[n,n]))};
 const keep=(map,ms)=>ms.filter(m=>!OURS_RE.test(m.name)||map[m.name]).map(m=>map[m.name]?{...m,name:map[m.name]}:m);
 const ORDER=['ManiSkill','DM Control','Isaac Lab','Motion tracking','MuJoCo','Multimodality','Diagnostic tasks','DPPO benchmark','Robomimic + DexMimicGen','ReinFlow benchmark','D3IL'];
 // tab names are the benchmarks' own names; FT marks the fine-tuning benchmarks, drawn as the second group of tabs
-const TABNAME={'ManiSkill/Standard benchmark':'ManiSkill','ManiSkill/Speedrun tasks':'ManiSkill, extended','Isaac Lab/FPO++ locomotion':'FPO++ locomotion (Isaac Lab)','Isaac Lab/GenPO tasks':'GenPO (Isaac Lab)','Isaac Lab/G1 motion tracking':'FPO++ motion tracking (Isaac Lab)','DM Control':'DM Control','MuJoCo':'Gymnasium MuJoCo','Motion tracking':'PHC motion tracking','DPPO benchmark':'Gym locomotion (D4RL) + Robomimic','Robomimic + DexMimicGen':'Robomimic + DexMimicGen','ReinFlow benchmark':'Franka Kitchen, Robomimic, Gym locomotion','D3IL':'D3IL'};
+const TABNAME={'ManiSkill/Standard benchmark':'ManiSkill','ManiSkill/Speedrun tasks':'ManiSkill extended','Isaac Lab/FPO++ locomotion':'Isaac Lab locomotion','Isaac Lab/GenPO tasks':'Isaac Lab (GenPO)','Isaac Lab/G1 motion tracking':'G1 motion tracking','DM Control':'DM Control','MuJoCo':'MuJoCo','Motion tracking':'PHC tracking','Diagnostic tasks':'Diagnostics','DPPO benchmark':'Gym + Robomimic','Robomimic + DexMimicGen':'Robomimic + DexMimicGen','ReinFlow benchmark':'Kitchen + Robomimic + Gym','D3IL':'D3IL'};
 const FT=new Set(['DPPO benchmark','Robomimic + DexMimicGen','ReinFlow benchmark','D3IL']);
 RESULTS.benchmarks.sort((a,b)=>(ORDER.indexOf(a.name)+1||99)-(ORDER.indexOf(b.name)+1||99));
 // one plain tab per suite: DM Control's tiers and ReinFlow's groups become row groups of one table,
@@ -99,8 +99,8 @@ const swatch=s=>`<svg class="sw" width="20" height="8" aria-hidden="true"><line 
 let cur=0;try{cur=Math.min(+localStorage.getItem('tab1206')||0,TABS.length-1)}catch(e){}
 function draw(){
  const B=TABS[cur];
- const btn=(b,i)=>`<button class="btn" role="tab" aria-selected="${b===B}" data-i="${i}">${b.name}</button>`;
- document.getElementById('tabs').innerHTML=`<div class="tabs"><span class="note">From scratch</span>`+TABS.map((b,i)=>b.ft?'':btn(b,i)).join('')+`</div><div class="tabs"><span class="note">Fine-tuning</span>`+TABS.map((b,i)=>b.ft?btn(b,i):'').join('')+'</div>';
+ const btn=(b,i)=>`<button role="tab" aria-selected="${b===B}" data-i="${i}">${b.name}</button>`;
+ document.getElementById('tabs').innerHTML=`<span>From scratch</span><div>`+TABS.map((b,i)=>b.ft?'':btn(b,i)).join('')+`</div><span>Fine-tuning</span><div>`+TABS.map((b,i)=>b.ft?btn(b,i):'').join('')+'</div>';
  const live=B.tasks.length?B.tasks[0].methods.map(m=>m.name).filter(n=>B.tasks.some(t=>(t.methods.find(m=>m.name==n)||{runs:[]}).runs.some(r=>r.length))):[];
  const{cur:lead,L,order}=looks(live);
  const named=t=>order.filter(n=>!off.has(n)).map(n=>{const m=t.methods.find(x=>x.name==n)||{runs:[]};return{name:n,runs:m.runs,div:m.div,ragged:t.ragged,...L[n]}});
@@ -121,7 +121,7 @@ function draw(){
   return head+`<tr><td>${t.name}</td>`+st.map((x,j)=>x&&x.dead?'<td class="muted">&times;</td>':x?`<td${order[j]==lead?' class="ours"':''}>${x.mean==best&&order.length>1?`<b>${num(x,t)}</b>`:num(x,t)}${x.part?'*':''}</td>`:'<td class="muted">&ndash;</td>').join('')+'</tr>'}).join('')+'</tbody>';
 }
 document.getElementById('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(off.has(b.dataset.n))off.delete(b.dataset.n);else off.add(b.dataset.n);draw()});
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;cur=+b.dataset.i;try{localStorage.setItem('tab1206',cur)}catch(e){}draw()});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;cur=+b.dataset.i;try{localStorage.setItem('tab1206',cur)}catch(e){}draw();const bar=e.currentTarget,fig=document.getElementById('legend');if(fig.getBoundingClientRect().top<bar.offsetHeight){fig.style.scrollMarginTop=bar.offsetHeight+12+'px';fig.scrollIntoView({block:'start'})}});
 // the breadth line and the divergence sentence, from RESULTS.versus (tools/two_avenues.py versus())
 {const V=RESULTS.versus||[],FAMS=['Gaussian PPO','FPO','FPO++','ReinFlow'],chk=V.filter(g=>g.lrrdiv[0]!==null),scr=chk.filter(g=>g.setting=='scratch');
  const listAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
