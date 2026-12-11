@@ -51,11 +51,7 @@ tag: [flow-matching, diffusion, one-step-generation]
     --fig-amber-ink: var(--fig-amber);
   }
 }
-.fig-card {
-  background: var(--fig-paper);
-  border: 1px solid var(--fig-frame);
-  border-radius: 10px;
-  padding: 18px 18px 14px;
+.fig-card {   /* background, border, corners and padding come from the shared card in base.css */
   margin: 1.4rem 0 0.4rem;
   position: relative;
 }
@@ -133,7 +129,7 @@ figure.fig-paper > figcaption {
   line-height: 1.7;
 }
 .interactive-box {
-  border: 0.5px solid var(--border-muted);
+  border: 0.5px solid #e0e0e0;
   border-radius: 8px;
   padding: 16px 16px 10px;
   margin: 0;
@@ -141,20 +137,23 @@ figure.fig-paper > figcaption {
 @media (max-width: 540px) {
   #unifiedGrid { grid-template-columns: repeat(2, 1fr) !important; }
 }
-.trajectory-sketch {
-  background: var(--bg-muted);
-  padding: 14px 20px;
-  border-radius: 8px;
+.trajectory-sketch {   /* a card, like code blocks */
+  background: var(--card-bg);
+  padding: var(--card-pad);
+  border-radius: var(--card-radius);
   margin: 1rem 0 0.4rem;
-  border: 0.5px solid #e0e0e0;
+  border: var(--card-border);
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
-  color: #333;
+  color: var(--text);
 }
-.trajectory-sketch pre {
+.trajectory-sketch pre {   /* the sketch is the card; its pre is plain */
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   white-space: pre;
   font-family: inherit;
   font-size: inherit;
@@ -167,7 +166,7 @@ figure.fig-paper > figcaption {
   .callout { background: #222; border-color: #444; color: #aaa; }
   .interactive-box { border-color: #333; }
   #unifiedDetail { background: #252525 !important; color: #b0b0b0 !important; }
-  .trajectory-sketch { background: #252525; border-color: #333; color: #c8c8c8; }
+  .trajectory-sketch { color: #c8c8c8; }
 }
 .ref-list { font-size: 13px; color: var(--text-muted); padding-left: 1.4rem; }
 .ref-list li { margin-bottom: 0.35rem; line-height: 1.5; }

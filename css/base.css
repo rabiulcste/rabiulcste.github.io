@@ -6,16 +6,23 @@
    ====================================== */
 :root {
     /* Light mode is warm paper: an ivory page with near-black slate text and warm greys from one neutral scale
-       (ivory #faf9f5 > #f0eee6 > #e8e6dc > #dedcd1 > #d1cfc5 > #87867f > #5e5d59 > #141413). */
+       (ivory #faf9f5 > #f5f4ed > #f0eee6 > #e8e6dc > #dedcd1 > #d1cfc5 > #87867f > #5e5d59 > #141413). */
     --text: #141413;
-    --text-muted: #5e5d59;  /* 5.7:1 on the page */
-    --bg-page: #f0eee6;
-    --bg-muted: #dedcd1;    /* panels (code, BibTeX, diagram boxes): about 1.18:1 against the page so they read as panels */
+    --text-muted: #5e5d59;  /* 6.0:1 on the page */
+    --bg-page: #f5f4ed;
+    --bg-muted: #dedcd1;    /* panels (code, BibTeX, diagram boxes): about 1.24:1 against the page so they read as panels */
     --border-muted: #d1cfc5;
     --border-hairline: rgba(20, 20, 19, 0.12);
-    --line: #87867f;        /* link underlines and control outlines: at least 3:1 against the page (3.2:1) */
+    --line: #87867f;        /* link underlines and control outlines: at least 3:1 against the page (3.3:1) */
     --grid: #dedcd1;        /* chart gridlines and axes on every page */
-    --radius: 0;            /* square corners everywhere: panels, buttons, code */
+    --radius: 0;            /* square corners for panels, buttons and code */
+    /* Cards: figures, charts and tables sit on a lighter surface with soft corners, set apart from the text.
+       Inside a card the local background tokens become the card colour, so diagrams that fill shapes with the
+       page colour (to mask lines) still blend in. Pages opt elements in with one selector list. */
+    --card-bg: #ffffff;
+    --card-border: 1px solid var(--border-hairline);
+    --card-radius: 12px;
+    --card-pad: clamp(12px, 2.5vw, 20px);
     --radius-soft: var(--radius);
     --radius-pill: var(--radius);
     --focus-ring: var(--text);
@@ -29,7 +36,7 @@
         #7e22ce 82%,
         #a21caf 100%
     );
-    --navbar-bg: rgba(240, 238, 230, 0.72);
+    --navbar-bg: rgba(245, 244, 237, 0.72);
     --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
     --duration: 0.2s;
     --content-link: #141413;
@@ -88,6 +95,7 @@
 @media (prefers-color-scheme: dark) {
     :root {
         --grid: #222225;
+        --card-bg: #161618;
         --gradient-era: linear-gradient(
             118deg,
             #0d9488 0%,
@@ -113,6 +121,19 @@
     }
 }
 
+
+/* The card. Opted in: any element with .card, and on project pages (main) and posts (.post-container) every
+   top-level figure, table (.table-wrap) and chart pair (.panels). Nested figures, video tiles and full-bleed
+   figures stay flat. */
+.card,
+:is(main, .post-container) :is(figure:not(figure figure, .tiles figure, .fig--bleed), .table-wrap, .panels) {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    padding: var(--card-pad);
+    --bg: var(--card-bg);
+    --bg-page: var(--card-bg);
+}
 
 /* Arial with Inter's metrics, shown until Inter loads, so text does not reflow when it arrives. */
 @font-face {

@@ -124,7 +124,7 @@ p { margin-block: 0 16px; }
 }
 figcaption, .caption { margin-top: 12px; color: var(--muted); font-size: var(--text-secondary); line-height: 1.5; }
 /* Captions keep the text column even under a wide figure (a caption split under two diagram halves is the exception). */
-.wide figcaption:not(.drift-steps), figure.wide > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.wide figcaption:not(.drift-steps), figure.wide > figcaption, figure:has(> .wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
 
 /* Tables */
 .table-wrap { overflow-x: auto; margin: 0; }
@@ -155,12 +155,13 @@ table.summary { min-width: min(100%, 640px); }
 .summary td.ours { padding-right: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 
 /* BibTeX */
-pre {
+pre {   /* BibTeX: on the card surface */
     margin: 0;
-    padding: 16px;
     overflow-x: auto;
-    background: var(--surface);
-    border-radius: var(--radius);
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    padding: var(--card-pad);
     font: var(--text-caption)/1.6 var(--mono);
 }
 
@@ -170,7 +171,9 @@ footer.site a { color: var(--muted); text-decoration: none; }
 /* Shared pieces used by every project page ------------------------------------------------ */
 /* Wider than the text column on large screens, the column on phones. */
 /* Layout owns horizontal placement; components set only vertical spacing (margin-block), so they never undo this. */
-.wide { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+/* A figure holding a wide child takes the wide geometry itself, so its card wraps the whole diagram. */
+.wide, figure:has(> .wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .scroll { overflow-x: auto; }
 /* A wide section keeps its heading and text in the column. */
 .wide > h2, .wide > p { max-width: var(--col); margin-left: auto; margin-right: auto; }
