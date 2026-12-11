@@ -14,12 +14,12 @@ tag: [flow-matching, diffusion, one-step-generation]
 
 <style>
 :root {
-  --fig-paper:    #faf6ec;
-  --fig-panel:    #f3ede0;
-  --fig-frame:    #d8d0bd;
-  --fig-ink:      #3a3833;
-  --fig-ink-soft: #6a6660;
-  --fig-ink-mute: #6d6862;   /* 4.7:1 on the figure panels */
+  --fig-paper:    var(--card-bg);   /* figures draw on the card, in the site's neutral paper greys */
+  --fig-panel:    #f2f2f0;
+  --fig-frame:    var(--border-muted);
+  --fig-ink:      #3a3a38;
+  --fig-ink-soft: #656563;
+  --fig-ink-mute: #686866;   /* 4.9:1 on the figure panels */
   --fig-blue:     #6b8caf;
   --fig-sage:     #8fa68a;
   --fig-amber:    #c89060;

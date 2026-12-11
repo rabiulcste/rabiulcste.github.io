@@ -242,7 +242,7 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .tabbar > div { display: flex; flex-wrap: wrap; gap: 2px 16px; }
 .tabbar button { all: unset; cursor: pointer; padding: 2px 0; color: var(--muted); border-bottom: 1.5px solid transparent; }
 .tabbar button:hover, .tabbar [aria-selected="true"] { color: var(--text); }
-.tabbar [aria-selected="true"] { border-bottom-color: var(--accent); }
+.tabbar [aria-selected="true"] { border-bottom-color: var(--text); }   /* selection is plain ink, like every other control */
 .tabbar button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Tabs and toggles above a figure */
 .tabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-block: 0 12px; }

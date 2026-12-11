@@ -33,7 +33,10 @@ tag: [flow-matching, one-step-generation, representation-learning]
 .ifeco tbody tr:first-child > * { padding-top: 10px; }
 .ifeco tbody tr:last-child > * { padding-bottom: 10px; }
 .ifeco tbody th[colspan] { padding-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
-.ifeco .wide { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+/* A figure holding a wide child takes the wide geometry itself, so its card wraps the whole figure. */
+.ifeco .wide, .ifeco figure:has(.wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+.ifeco figure:has(.wide) .wide { width: auto; margin-left: 0; }
+.ifeco figure:has(.wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
 .ifeco .wide > h2, .ifeco .wide > p { max-width: var(--col); margin-left: auto; margin-right: auto; }
 .ifeco .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 0 12px; }
 .ifeco .tabs[hidden] { display: none; }
@@ -195,7 +198,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
     </figure>
 </section>
 
-<section id="free" class="wide">
+<section id="free">
     <h2 id="feature-targets">The representation alignment target</h2>
     <figure class="fe-fig">
         <div class="fe-media fe-concept">
