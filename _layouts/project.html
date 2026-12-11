@@ -14,6 +14,8 @@ figure/table slots in <name>/index.html. Front matter fields:
   affiliations: one line of text
   links: list of {label, url}           (empty url renders as "coming soon")
   bibtex: block string
+  jump: list of {label, id}            section links under the title
+  mathjax: true                         typeset \( \) and \[ \] math
 Figures use {% include project/figure.html %}; with no src it draws a
 placeholder box.
 {%- endcomment -%}
@@ -115,6 +117,12 @@ placeholder box.
                 {%- endif %}
             </ul>
             {%- endif %}
+
+            {%- if page.jump %}
+            <nav class="jump" aria-label="On this page">
+                {%- for j in page.jump %}<a href="#{{ j.id }}">{{ j.label }}</a>{% endfor -%}
+            </nav>
+            {%- endif %}
         </header>
 
         {{ content }}
@@ -130,5 +138,9 @@ placeholder box.
     <footer class="site">
         <a href="{{ site.baseurl }}/">{{ site.url | remove: 'https://' }}</a>
     </footer>
+    {%- if page.mathjax %}
+    <script>window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]], displayMath: [["\\[", "\\]"]] }, svg: { fontCache: "global" } };</script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+    {%- endif %}
 </body>
 </html>

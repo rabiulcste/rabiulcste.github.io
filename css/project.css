@@ -59,6 +59,10 @@ a:hover { text-decoration-color: currentColor; }
 .authors a:hover { text-decoration: underline; }
 .meta { margin: 0; color: var(--muted); font-size: var(--text-secondary); }
 
+/* Section links under the title (front matter jump:) */
+nav.jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; margin-top: 28px; font-size: var(--text-small); }
+section[id] { scroll-margin-top: 24px; }
+
 .links {
     display: flex;
     flex-wrap: wrap;
@@ -134,7 +138,16 @@ th.l, td.l { text-align: left; }
 tr.ours td { font-weight: 600; }
 /* Our method's column takes the page accent; each page sets --accent to its own colour. */
 table .ours { color: var(--accent, var(--text)); }
-table.text th, table.text td { text-align: left; }
+table.text th, table.text td { text-align: left; white-space: normal; vertical-align: top; }
+/* Summary table: small-caps group rows (a colspan cell) over a thin rule, indented rows, our column tinted, best entries in <strong>. */
+table.summary { min-width: min(100%, 640px); }
+.summary thead th { vertical-align: bottom; }
+.summary :is(th, td) { padding-left: 16px; }
+.summary :is(th, td):first-child { padding-left: 0; white-space: normal; }
+.summary tbody tr:not(:has(> [colspan])) > :first-child { padding-left: 10px; }
+.summary tbody [colspan] { padding: 12px 0 3px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; font-variant: small-caps; letter-spacing: 0.03em; color: var(--muted); text-align: left; }
+.summary .ours { font-weight: 600; }
+.summary td.ours { padding-right: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 
 /* BibTeX */
 pre {
@@ -210,13 +223,14 @@ footer.site a { color: var(--muted); text-decoration: none; }
 /* Image grids: a header row of spans, then tiles; .tiles--lab adds a row-label column. --cols counts tile columns. */
 .tiles { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; align-items: center; font-size: 12px; line-height: 1.3; color: var(--muted); }
 .tiles--lab { grid-template-columns: max-content repeat(var(--cols), minmax(0, 1fr)); }
-.tiles img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.tiles :is(img, video) { display: block; width: 100%; height: auto; border-radius: 3px; }
+.tiles figcaption { margin-top: 3px; font-size: inherit; text-align: center; }
 .tiles .tiles-lab { padding-right: 6px; color: var(--text); text-align: right; }
 .tiles .is-ours { color: var(--accent); }
 .panels .chart-head { margin-bottom: 8px; }
 :is(.panels, .stack, .split) .chart { max-width: none; margin: 0; }
 /* Tabs and toggles above a figure */
-.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 0 12px; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-block: 0 12px; }
 .tabs[hidden] { display: none; }
 /* Phones: tables and BibTeX wrap instead of scrolling sideways. */
 @media (max-width: 767px) {
@@ -232,6 +246,7 @@ footer.site a { color: var(--muted); text-decoration: none; }
     table { font-size: 12.5px; min-width: 0; }
     thead th { font-size: 12px; }
     td:first-child, th:first-child { padding-left: 0; }
+    .summary :is(th, td):not(:first-child) { padding-left: 6px; }
     #bibtex pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
