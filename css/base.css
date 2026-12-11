@@ -5,15 +5,16 @@
    VARIABLES
    ====================================== */
 :root {
-    /* Light mode is warm ivory, like paper, not screen white; text and greys lean warm to match. */
-    --text: #1f1e1c;
-    --text-muted: #6b6862;  /* 5.3:1 on the page */
-    --bg-page: #faf9f5;
-    --bg-muted: #eeebe2;    /* panels (code, BibTeX, diagram boxes): about 1.13:1 against the page so they read as panels */
-    --border-muted: #d9d5ca;
-    --border-hairline: rgba(31, 30, 28, 0.12);
-    --line: #8a867d;        /* link underlines and control outlines: at least 3:1 against the page */
-    --grid: #e8e5dc;        /* chart gridlines and axes on every page */
+    /* Light mode is warm paper: an ivory page with near-black slate text and warm greys from one neutral scale
+       (ivory #faf9f5 > #f0eee6 > #e8e6dc > #dedcd1 > #d1cfc5 > #87867f > #5e5d59 > #141413). */
+    --text: #141413;
+    --text-muted: #5e5d59;  /* 5.7:1 on the page */
+    --bg-page: #f0eee6;
+    --bg-muted: #dedcd1;    /* panels (code, BibTeX, diagram boxes): about 1.18:1 against the page so they read as panels */
+    --border-muted: #d1cfc5;
+    --border-hairline: rgba(20, 20, 19, 0.12);
+    --line: #87867f;        /* link underlines and control outlines: at least 3:1 against the page (3.2:1) */
+    --grid: #dedcd1;        /* chart gridlines and axes on every page */
     --radius: 0;            /* square corners everywhere: panels, buttons, code */
     --radius-soft: var(--radius);
     --radius-pill: var(--radius);
@@ -28,14 +29,14 @@
         #7e22ce 82%,
         #a21caf 100%
     );
-    --navbar-bg: rgba(250, 249, 245, 0.72);
+    --navbar-bg: rgba(240, 238, 230, 0.72);
     --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
     --duration: 0.2s;
-    --content-link: #1f1e1c;
-    --content-link-hover: #0b0a09;
-    --chip-bg: rgba(31, 30, 28, 0.05);
-    --chip-bg-hover: rgba(31, 30, 28, 0.11);
-    --selection-bg: rgba(31, 30, 28, 0.75);
+    --content-link: #141413;
+    --content-link-hover: #000000;
+    --chip-bg: rgba(20, 20, 19, 0.05);
+    --chip-bg-hover: rgba(20, 20, 19, 0.11);
+    --selection-bg: rgba(20, 20, 19, 0.75);
     --selection-text: #fff;
     color-scheme: light dark;
     --font-sans: "Inter", "SolaimanLipi", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

@@ -278,7 +278,7 @@ footer.site a { color: var(--muted); text-decoration: none; }
 .drift-svg { display: block; width: 100%; height: auto; }
 .drift-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); }
 /* DRIFT diagrams (teaser and overview), same palette as the paper: amber = actions and actor, teal = predictor heads */
-:root { --drift-amb: #E0892A; --drift-amb-t: #8A4B0F; --drift-teal: #177D70;   /* 4.7:1 on the page, so chart labels in teal read as text */ --drift-teal-t: #0F5A51; }
+:root { --drift-amb: #E0892A; --drift-amb-t: #8A4B0F; --drift-teal: #16766A;   /* 4.7:1 on the page, so chart labels in teal read as text */ --drift-teal-t: #0F5A51; }
 @media (prefers-color-scheme: dark) { :root { --drift-amb: #F2A65A; --drift-amb-t: #F2B36B; --drift-teal: #3FB3A4; --drift-teal-t: #8FDCD1; } }
 .drift-diagram .ttl2 { font-size: 17px; font-weight: 600; }
 .drift-diagram .lab { font-size: 13px; fill: var(--muted); }
@@ -341,7 +341,7 @@ footer.site a { color: var(--muted); text-decoration: none; }
    grids come in a 4-column and a 2-column (phone) cut; only the one shown is loaded (preload none, played by the page script). */
 .drift-clip { position: relative; margin: 0 auto; container-type: inline-size; }
 .drift-clip video { position: absolute; inset: 0; width: 100%; height: 100%; }
-.drift-clip .clip-lab, .drift-clip .clip-name { position: absolute; transform: translateY(-100%); line-height: 1; white-space: nowrap; font-size: clamp(11px, 1.45cqw, 13px); color: #6e6e73; }
+.drift-clip .clip-lab, .drift-clip .clip-name { position: absolute; transform: translateY(-100%); line-height: 1; white-space: nowrap; font-size: clamp(11px, 1.45cqw, 13px); color: var(--text-muted); }
 .drift-clip .clip-name { font-weight: 600; color: #0d0d0d; }
 .drift-clip--phone .clip-lab, .drift-clip--phone .clip-name { font-size: clamp(11px, 3.8cqw, 14px); }
 @media (max-width: 767px) {
