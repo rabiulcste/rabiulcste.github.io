@@ -66,6 +66,10 @@ placeholder box.
         "abstract": {{ page.abstract | jsonify }},
         {%- endif %}
         "url": {{ page.url | prepend: site.baseurl | prepend: site.url | jsonify }},
+        {%- assign paper = page.links | where: "label", "Paper" | first %}
+        {%- if paper and paper.url != "" %}
+        "sameAs": {{ paper.url | jsonify }},
+        {%- endif %}
         {%- if page.og_image %}
         "image": {{ page.og_image | prepend: page.url | prepend: site.baseurl | prepend: site.url | jsonify }},
         {%- endif %}
