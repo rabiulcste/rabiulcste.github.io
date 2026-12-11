@@ -126,6 +126,15 @@ figcaption, .caption { margin-top: 12px; color: var(--muted); font-size: var(--t
 /* Captions keep the text column even under a wide figure (a caption split under two diagram halves is the exception). */
 .wide figcaption:not(.drift-steps), figure.wide > figcaption, figure:has(> .wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
 
+/* Footnotes: a small raised number in the text, the notes in a quiet list at the end of the page. */
+sup.fn { font-size: 0.7em; line-height: 0; }
+sup.fn a { padding-inline: 1px; text-decoration: none; color: var(--muted); }
+sup.fn a:hover { color: var(--text); }
+.footnotes { margin: 0; padding: 16px 0 0 1.4em; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--text-secondary); line-height: 1.5; }
+.footnotes li + li { margin-top: 4px; }
+.footnotes a[href^="#fnref"] { text-decoration: none; }
+:target { scroll-margin-top: 80px; }
+
 /* Tables */
 .table-wrap { overflow-x: auto; margin: 0; }
 .caption { margin-block: 12px 32px; }
