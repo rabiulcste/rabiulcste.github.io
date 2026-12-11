@@ -17,6 +17,16 @@ links:
   - label: Code
     url: ""
 og_image: og.jpg
+jump:
+  - {label: Method, id: method}
+  - {label: Views, id: views}
+  - {label: Schedules, id: schedules}
+  - {label: Connections, id: connections}
+  - {label: Results, id: results}
+  - {label: Segmentation, id: segmentation}
+  - {label: One embedding, id: one-embedding}
+  - {label: Completion, id: completion}
+  - {label: How we built DEM, id: speedrun}
 bibtex: |
   @misc{awal2026dem,
     title  = {Denoising Embedding Models Are Generative Self-Supervised Learners},
@@ -551,7 +561,7 @@ bibtex: |
         <figcaption>DEM's linear probe matches DINOv2's, and the same model generates images without labels. Open markers are methods that use labels. DEM samples with guidance and <a href="https://arxiv.org/abs/2312.03701">RCG</a> does not.</figcaption>
     </figure>
     <div class="table-wrap">
-        <table>
+        <table class="summary">
             <thead>
                 <tr><th></th><th class="ours">DEM</th><th>Baseline</th></tr>
             </thead>
