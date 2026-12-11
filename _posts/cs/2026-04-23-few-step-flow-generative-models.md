@@ -115,8 +115,8 @@ figure.fig-paper > figcaption {
   line-height: 1.5;
 }
 .callout {
-  background: #f8f8f8;
-  border-left: 2.5px solid #ddd;
+  background: var(--bg-muted);
+  border-left: 2.5px solid var(--border-muted);
   padding: 12px 18px;
   margin: 1.4rem 0;
   border-radius: 0 6px 6px 0;
@@ -125,7 +125,7 @@ figure.fig-paper > figcaption {
   line-height: 1.7;
 }
 .interactive-box {
-  border: 0.5px solid #e0e0e0;
+  border: 0.5px solid var(--border-muted);
   border-radius: 8px;
   padding: 16px 16px 10px;
   margin: 0;
@@ -134,7 +134,7 @@ figure.fig-paper > figcaption {
   #unifiedGrid { grid-template-columns: repeat(2, 1fr) !important; }
 }
 .trajectory-sketch {
-  background: #f5f5f5;
+  background: var(--bg-muted);
   padding: 14px 20px;
   border-radius: 8px;
   margin: 1rem 0 0.4rem;

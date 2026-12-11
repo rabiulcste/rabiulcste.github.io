@@ -5,13 +5,14 @@
    VARIABLES
    ====================================== */
 :root {
-    --text: #1d1d1f;
-    --text-muted: #6b6b70;
-    --bg-page: #fbfbfd;
-    --bg-muted: #eeeef1;    /* panels (code, BibTeX, diagram boxes): about 1.13:1 against the page so they read as panels */
-    --border-muted: #d2d2d7;
-    --border-hairline: rgba(60, 60, 67, 0.12);
-    --line: #86868b;        /* link underlines and control outlines: at least 3:1 against the page */
+    /* Light mode is warm ivory, like paper, not screen white; text and greys lean warm to match. */
+    --text: #1f1e1c;
+    --text-muted: #6b6862;  /* 5.3:1 on the page */
+    --bg-page: #faf9f5;
+    --bg-muted: #eeebe2;    /* panels (code, BibTeX, diagram boxes): about 1.13:1 against the page so they read as panels */
+    --border-muted: #d9d5ca;
+    --border-hairline: rgba(31, 30, 28, 0.12);
+    --line: #8a867d;        /* link underlines and control outlines: at least 3:1 against the page */
     --radius: 0;            /* square corners everywhere: panels, buttons, code */
     --radius-soft: var(--radius);
     --radius-pill: var(--radius);
@@ -24,14 +25,14 @@
         #9333ea 82%,
         #c026d3 100%
     );
-    --navbar-bg: rgba(251, 251, 253, 0.72);
+    --navbar-bg: rgba(250, 249, 245, 0.72);
     --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
     --duration: 0.2s;
-    --content-link: #1d1d1f;
-    --content-link-hover: #0a0a0a;
-    --chip-bg: rgba(29, 29, 31, 0.05);
-    --chip-bg-hover: rgba(29, 29, 31, 0.11);
-    --selection-bg: rgba(29, 29, 31, 0.75);
+    --content-link: #1f1e1c;
+    --content-link-hover: #0b0a09;
+    --chip-bg: rgba(31, 30, 28, 0.05);
+    --chip-bg-hover: rgba(31, 30, 28, 0.11);
+    --selection-bg: rgba(31, 30, 28, 0.75);
     --selection-text: #fff;
     color-scheme: light dark;
     --font-sans: "Inter", "SolaimanLipi", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
