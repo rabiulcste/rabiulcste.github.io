@@ -126,7 +126,27 @@ const hd = s => {
     return { cur, L, order: live.filter(n => n == cur).concat(live.filter(n => n != cur)) };
   }
 
-  const off = new Set();
+  // Each tab opens on one line per method: the lead LRR and, per baseline family (same colour), its setting with the best
+  // mean rank over the tab's tasks. Other settings stay in the legend, off; toggles drive both the curves and the table.
+  const offs = {};
+  function defaultsOff(B, order, L) {
+    const lead = order.find(n => L[n].cur), fam = {};
+    for (const n of order) if (n != lead) (fam[n == 'GMM PPO' ? 'gmm' : L[n].c] ||= []).push(n);
+    const score = (n, t) => {
+      const m = t.methods.find(x => x.name == n), f = m ? m.runs.map(r => r[r.length - 1]).filter(Boolean) : [];
+      if (!f.length || (m.div && m.div.every(Boolean) && !m.final)) return -1e9;
+      const v = m.final || f.map(p => p[1]);
+      return v.reduce((a, x) => a + x, 0) / v.length;
+    };
+    const off = new Set(order.filter(n => n != lead && /^LRR/.test(n)));
+    for (const [c, ns] of Object.entries(fam)) {
+      if (ns.length < 2 || /^LRR/.test(ns[0])) continue;
+      const rank = n => B.tasks.reduce((a, t) => a + ns.filter(o => score(o, t) > score(n, t)).length, 0);
+      const best = ns.reduce((a, n) => rank(n) < rank(a) ? n : a);
+      ns.forEach(n => n != best && off.add(n));
+    }
+    return off;
+  }
 
   // Compute mean and standard error across seeds at each evaluation step.
   const stats = (runs, ragged) => {
@@ -254,6 +274,7 @@ const hd = s => {
     document.getElementById('tabs').innerHTML = `<span>From scratch</span><div>` + TABS.map((b, i) => b.ft ? '' : btn(b, i)).join('') + `</div><span>Fine-tuning</span><div>` + TABS.map((b, i) => b.ft ? btn(b, i) : '').join('') + '</div>';
     const live = B.tasks.length ? B.tasks[0].methods.map(m => m.name).filter(n => B.tasks.some(t => (t.methods.find(m => m.name == n) || { runs: [] }).runs.some(r => r.length))) : [];
     const { cur: lead, L, order } = looks(live);
+    const off = offs[B.key] ||= defaultsOff(B, order, L);
     const named = t => order.filter(n => !off.has(n)).map(n => {
       const m = t.methods.find(x => x.name == n) || { runs: [] };
       return { name: n, runs: m.runs, div: m.div, ragged: t.ragged, ...L[n] };
@@ -297,15 +318,16 @@ const hd = s => {
     };
     const num = (x, t) => t.digits ? x.mean.toFixed(t.digits) : Math.round(x.mean);
     document.getElementById('finaltitle').textContent = B.name + ', final score.';
-    document.getElementById('final').innerHTML = !order.length ? '' :
-      '<thead><tr><th>Task</th>' + order.map(n => `<th${n == lead ? ' class="ours"' : ''}>${hd(L[n].short || n)}</th>`).join('') + '</tr></thead><tbody>' +
+    const shown = order.filter(n => !off.has(n));
+    document.getElementById('final').innerHTML = !shown.length ? '' :
+      '<thead><tr><th>Task</th>' + shown.map(n => `<th${n == lead ? ' class="ours"' : ''}>${hd(L[n].short || n)}</th>`).join('') + '</tr></thead><tbody>' +
       B.tasks.map((t, i) => {
-        const st = order.map(n => stat(t.methods.find(x => x.name == n), t));
+        const st = shown.map(n => stat(t.methods.find(x => x.name == n), t));
         const best = Math.max(...st.map(x => x ? x.mean : -1e9));
-        const head = B.grouped && (!i || t.tier != B.tasks[i - 1].tier) ? `<tr class="grp"><td colspan="${order.length + 1}">${t.tier}</td></tr>` : '';
+        const head = B.grouped && (!i || t.tier != B.tasks[i - 1].tier) ? `<tr class="grp"><td colspan="${shown.length + 1}">${t.tier}</td></tr>` : '';
         return head + `<tr><td>${t.name}</td>` + st.map((x, j) =>
           x && x.dead ? '<td class="muted">&times;</td>'
-          : x ? `<td${order[j] == lead ? ' class="ours"' : ''}>${x.mean == best && order.length > 1 ? `<b>${num(x, t)}</b>` : num(x, t)}${x.part ? '*' : ''}</td>`
+          : x ? `<td${shown[j] == lead ? ' class="ours"' : ''}>${x.mean == best && shown.length > 1 ? `<b>${num(x, t)}</b>` : num(x, t)}${x.part ? '*' : ''}</td>`
           : '<td class="muted">&ndash;</td>'
         ).join('') + '</tr>';
       }).join('') + '</tbody>';
@@ -314,6 +336,7 @@ const hd = s => {
   document.getElementById('legend').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
+    const off = offs[TABS[cur].key];
     if (off.has(b.dataset.n)) off.delete(b.dataset.n); else off.add(b.dataset.n);
     draw();
   });
