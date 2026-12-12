@@ -116,27 +116,32 @@ bibtex: |
   <p>LRR leads the ratio-based flow baselines on most suites, especially where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. Swapping only the policy loss in DPPO&rsquo;s diffusion checkpoints tracks DPPO across Gym and Robomimic without diverging.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
   <div id="rollouts-more">
-    <h3>More rollouts</h3>
-    <h4 class="tiles-head wide">Manipulation <span class="muted">ManiSkill3, trained from scratch</span></h4>
+    <h4 class="tiles-head wide">Picking, lifting and stacking <span class="muted">ManiSkill3, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_PickCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PokeCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PullCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PullCube"></video><figcaption>PullCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_LiftPegUpright.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill LiftPegUpright"></video><figcaption>LiftPegUpright</figcaption></figure>
-    <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
     <figure><video data-src="vid/lrr_PickSingleYCB.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
+    <figure><video data-src="vid/lrr_LiftPegUpright.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill LiftPegUpright"></video><figcaption>LiftPegUpright</figcaption></figure>
     <figure><video data-src="vid/lrr_StackCubeSym.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Symmetric StackCube, both stacking orders"></video><figcaption>Symmetric StackCube</figcaption></figure>
   </div>
-    <h4 class="tiles-head wide">Continuous control <span class="muted">DM Control, trained from scratch</span></h4>
+    <h4 class="tiles-head wide">Pushing and poking <span class="muted">ManiSkill3, trained from scratch</span></h4>
+  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/lrr_PokeCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
+    <figure><video data-src="vid/lrr_PullCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PullCube"></video><figcaption>PullCube</figcaption></figure>
+    <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
+  </div>
+    <h4 class="tiles-head wide">Walking and balancing <span class="muted">DM Control, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_WalkerWalk.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerWalk"></video><figcaption>WalkerWalk</figcaption></figure>
     <figure><video data-src="vid/lrr_WalkerStand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerStand"></video><figcaption>WalkerStand</figcaption></figure>
-    <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
-    <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
-    <figure><video data-src="vid/lrr_ReacherHard.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherHard"></video><figcaption>ReacherHard</figcaption></figure>
-    <figure><video data-src="vid/lrr_ReacherEasy.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherEasy"></video><figcaption>ReacherEasy</figcaption></figure>
     <figure><video data-src="vid/lrr_CartpoleBalance.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleBalance"></video><figcaption>CartpoleBalance</figcaption></figure>
     <figure><video data-src="vid/lrr_CartpoleSwingupSparse.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleSwingupSparse"></video><figcaption>CartpoleSwingup (sparse)</figcaption></figure>
+  </div>
+    <h4 class="tiles-head wide">Reaching and dexterity <span class="muted">DM Control, trained from scratch</span></h4>
+  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/lrr_ReacherEasy.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherEasy"></video><figcaption>ReacherEasy</figcaption></figure>
+    <figure><video data-src="vid/lrr_ReacherHard.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherHard"></video><figcaption>ReacherHard</figcaption></figure>
+    <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
+    <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
   </div>
     <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders.</p>
   </div>
