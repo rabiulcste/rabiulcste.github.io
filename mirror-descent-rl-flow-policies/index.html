@@ -117,6 +117,7 @@ bibtex: |
 
   <div id="rollouts-more">
     <h3>More rollouts</h3>
+    <h4 class="tiles-head wide">Manipulation <span class="muted">ManiSkill3, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_PickCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
     <figure><video data-src="vid/lrr_PokeCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
@@ -125,6 +126,9 @@ bibtex: |
     <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
     <figure><video data-src="vid/lrr_PickSingleYCB.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
     <figure><video data-src="vid/lrr_StackCubeSym.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Symmetric StackCube, both stacking orders"></video><figcaption>Symmetric StackCube</figcaption></figure>
+  </div>
+    <h4 class="tiles-head wide">Continuous control <span class="muted">DM Control, trained from scratch</span></h4>
+  <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_WalkerWalk.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerWalk"></video><figcaption>WalkerWalk</figcaption></figure>
     <figure><video data-src="vid/lrr_WalkerStand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerStand"></video><figcaption>WalkerStand</figcaption></figure>
     <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
@@ -133,9 +137,8 @@ bibtex: |
     <figure><video data-src="vid/lrr_ReacherEasy.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherEasy"></video><figcaption>ReacherEasy</figcaption></figure>
     <figure><video data-src="vid/lrr_CartpoleBalance.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleBalance"></video><figcaption>CartpoleBalance</figcaption></figure>
     <figure><video data-src="vid/lrr_CartpoleSwingupSparse.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleSwingupSparse"></video><figcaption>CartpoleSwingup (sparse)</figcaption></figure>
-    <figure><video data-src="vid/lrr_FishSwim.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FishSwim"></video><figcaption>FishSwim</figcaption></figure>
   </div>
-    <p class="caption">ManiSkill, Symmetric StackCube (both stacking orders) and DM Control, trained from scratch with the deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails.</p>
+    <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders.</p>
   </div>
 
   <div id="stability">

@@ -286,6 +286,9 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 
 /* Side-by-side pseudocode diff: removed lines tinted with the notice red, added lines with the accent. */
 .code-diff { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+/* A labelled group of clips: a plain heading above a .tiles grid (domain name, muted subtitle). */
+.tiles-head { margin-block: 24px 8px; font-size: var(--text-small); font-weight: 600; }
+.tiles-head .muted { margin-left: 6px; font-weight: 400; }
 .code-diff h4 { margin: 0 0 8px; font-size: var(--text-small); font-weight: 600; }
 .code-diff pre { padding: 0; background: none; border: 0; border-radius: 0; font-size: 12px; }
 .code-diff code { display: flex; flex-direction: column; min-width: max-content; }   /* flex drops the newlines between line spans */
