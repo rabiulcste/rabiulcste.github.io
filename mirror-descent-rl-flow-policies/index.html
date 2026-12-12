@@ -155,17 +155,13 @@ bibtex: |
 
   <div id="multimodal">
     <h3>Multimodality</h3>
-    <p>Symmetric StackCube and Push-T each have two equally good solutions, so a diagonal Gaussian must commit to one while a flow policy can represent both. Under our shared ManiSkill protocol, Gaussian PPO scores 0% and FPO++ diverges on every Symmetric StackCube seed, whereas LRR reaches 0%, 93%, and 29%. Symmetric Push-T remains unsolved, with no seed of any method above 14% success.</p>
-    <div class="table-wrap"><table class="text">
-      <thead><tr><th>Method</th><th>Symmetric StackCube<br>success (%)</th><th>Symmetric StackCube<br>entropy</th><th>Symmetric Push-T<br>success (%)</th><th>Symmetric Push-T<br>entropy</th></tr></thead>
-      <tbody>
-        <tr><td>Gaussian PPO</td><td>0 / 0 / 0</td><td class="muted">&ndash;</td><td>&le; 2.5</td><td class="muted">&ndash;</td></tr>
-        <tr><td>FPO++ (retuned on PickCube)</td><td>0 / 0 / 0 (diverged)</td><td class="muted">&ndash;</td><td>0 / 0 / 0 (diverged)</td><td class="muted">&ndash;</td></tr>
-        <tr><td><a href="https://arxiv.org/abs/2606.15260">TruDi</a> (published)</td><td class="muted">not reported</td><td>0.87</td><td class="muted">not reported</td><td>0.32</td></tr>
-        <tr><td class="ours">LRR</td><td class="ours">0 / 93 / 29</td><td class="ours">pending</td><td>14 / 2 / 6</td><td class="muted">pending</td></tr>
-      </tbody>
-    </table></div>
-    <p class="caption">Three seeds per cell over 200 test episodes. Current checkpoint mode entropy is pending (an earlier constant-scale seed reached 1.00); TruDi numbers are published.</p>
+    <div class="split">
+      <p>Symmetric StackCube is solved by stacking either cube on the other. Gaussian PPO stays near 0% and FPO++ diverges on every seed, while the best LRR seed reaches 93% and completes both orders. Symmetric Push-T remains unsolved by every method, at most 14%.</p>
+      <div class="tiles tiles--sq" style="--cols: 2">
+        <figure><video data-src="vid/lrr_StackCubeSym_blue-on-red.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, blue cube stacked on red"></video><figcaption>Blue on red</figcaption></figure>
+        <figure><video data-src="vid/lrr_StackCubeSym_red-on-blue.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, red cube stacked on blue"></video><figcaption>Red on blue</figcaption></figure>
+      </div>
+    </div>
   </div>
 
   <div id="benchmarks">
