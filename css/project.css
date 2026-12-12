@@ -281,6 +281,189 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .fig video { display: block; width: 100%; height: auto; }
 .fig--video .fig-img { background: none; padding: 0; }
 
+/* Theme-aware SVG figures sit directly on the card surface without a white paper plate. */
+.fig-native img { display: block; width: 100%; height: auto; }
+
+/* Small setting tags on result subheads, clip cards and pseudocode headers. */
+.tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+.tag--ours {
+    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent);
+}
+.subhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    margin-block: 44px 14px;
+}
+.subhead h3 { margin: 0 4px 0 0; font-size: var(--text-subtitle); font-weight: 600; letter-spacing: var(--track-title); }
+
+/* Highlight clip grids and per-domain clip strips (sgs-rl inspired, flat on card tokens). */
+.clips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.clip-card,
+main .clips figure.clip-card {
+    margin: 0;
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    padding: 0;
+}
+.clip-card video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: var(--surface);
+}
+.clip-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--text);
+}
+.clip-title { display: inline-flex; align-items: baseline; gap: 6px; font-weight: 500; min-width: 0; }
+.clip-num { font: 500 11px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.clip-strip { margin-block: 0 28px; }
+.clip-strip:last-of-type { margin-bottom: 0; }
+.clip-strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.clip-strip-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.clip-strip-head .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.clip-strip .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.clip-strip .clips--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Side-by-side pseudocode diff block (shared across project pages). */
+.code-diff {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-block: 0 12px;
+}
+.code-pane {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--surface);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+}
+.code-head--ours { color: var(--accent); }
+.code-pane pre {
+    margin: 0;
+    padding: 10px 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    overflow-x: auto;
+    font: 12.2px/1.65 var(--mono);
+    color: var(--text);
+}
+.code-pane code { display: block; min-width: max-content; }
+.cl { display: block; padding: 0 14px; border-left: 2.5px solid transparent; }
+.cl.is-del {
+    background: color-mix(in srgb, var(--notice) 9%, transparent);
+    border-left-color: var(--notice);
+}
+.cl.is-add {
+    background: color-mix(in srgb, var(--accent) 11%, transparent);
+    border-left-color: var(--accent);
+}
+.code-pane .cc { color: var(--muted); }
+.code-pane .ck { font-weight: 600; }
+
+/* Interactive small-multiple learning curve grids (used with SVG plotters). */
+.curve-mult { display: grid; gap: 14px 16px; }
+.curve-panel {
+    position: relative;
+    height: 192px;
+    background: color-mix(in srgb, var(--surface) 45%, var(--card-bg));
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius);
+}
+.curve-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.curve text { font-family: var(--font); font-size: var(--fs, 11.5px); fill: var(--muted); font-variant-numeric: tabular-nums; }
+.curve .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); }
+.curve .grid { stroke: var(--grid); stroke-width: 0.75; }
+.curve .axis { stroke: var(--border); stroke-width: 0.9; }
+.curve .xh { stroke: var(--muted); stroke-width: 0.85; stroke-dasharray: 3 2.5; }
+.curve .seed { fill: none; stroke-width: 0.9; opacity: 0.16; }
+.curve .band { stroke: none; opacity: 0.13; }
+.curve .mu, .dv { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.dv { stroke-width: 1.8; }
+.curve-panel .tip {
+    position: absolute;
+    z-index: 3;
+    display: none;
+    pointer-events: none;
+    padding: 6px 9px;
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);
+    font-size: 11.5px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 2px 0; transition: opacity var(--duration) var(--ease-standard); }
+.legend button:hover { color: var(--text); }
+.legend b { font-weight: 400; display: inline-flex; align-items: center; }
+.legend [aria-pressed="false"] { opacity: 0.36; }
+.legend .ours { font-weight: 600; color: var(--text); }
+.sw { display: inline-block; vertical-align: middle; margin: -1px 5px 0 0; overflow: visible; }
+table.scores thead th { vertical-align: bottom; line-height: 1.25; }
+table.scores thead .q { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); }
+
+@media (max-width: 767px) {
+    .clips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .clip-strip .clips, .clip-strip .clips--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .code-diff { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .curve-panel { height: 178px; }
+}
+
 /* DRIFT (drift/index.html): results charts, diagrams and clips that follow the theme and reflow on phones (no sideways scrolling) */
 :root { --drift: #1F4FB0; --drift-2: #4F86DB; }
 @media (prefers-color-scheme: dark) { :root { --drift: #79A8F2; --drift-2: #4A78C8; } }

@@ -14,11 +14,12 @@ year: 2026
 og_image: og.jpg
 mathjax: true
 jump:
+  - {label: Highlights, id: highlights}
   - {label: Abstract, id: abstract}
   - {label: How it works, id: overview}
   - {label: Results, id: results}
+  - {label: Rollouts, id: rollouts}
   - {label: Limitations, id: limits}
-  - {label: Details, id: setup}
   - {label: BibTeX, id: bibtex}
 bibtex: |
   @misc{awal2026lrr,
@@ -29,36 +30,33 @@ bibtex: |
   }
 ---
 <style>
-    /* LRR is the page accent; each baseline family keeps one hue in the curves; the method figure colours its terms. */
-    :root { --accent: #007759; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #a07fd8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #5e5d59; --mc-adv: #aa4f09; --mc-scale: #56657c; }
-    @media (prefers-color-scheme: dark) { :root { --accent: #3fbf94; --gauss: #3f6fc4; --fpopp: #a088ec; --reinflow: #2b8cbd; --dppo: #d94f9e; --mc-ref: #a3a3a9; --mc-adv: #f0a742; --mc-scale: #94a3b8; } }
-    .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
-    /* Learning curves drawn by lrr.js: small multiples with a hover readout; legend entries toggle their curve. */
-    .lrr-mult { display: grid; gap: 12px 16px; }
-    .lrr-panel { position: relative; height: 176px; } .lrr-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .curve text { font-family: var(--font); font-size: var(--fs, 12px); fill: var(--muted); } .curve .ttl { font-size: 13px; font-weight: 600; fill: var(--text); }
-    .curve .grid { stroke: var(--grid); } .curve :is(.axis, .xh) { stroke: var(--muted); stroke-width: 0.8; }
-    .curve .seed { fill: none; stroke-width: 1; opacity: 0.18; } .curve .mu, .dv { fill: none; stroke-linejoin: round; } .dv { stroke-width: 1.8; stroke-linecap: round; }
-    .lrr-panel .tip { position: absolute; z-index: 2; display: none; pointer-events: none; padding: 4px 7px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; line-height: 1.4; white-space: nowrap; }
-    .legend button { all: unset; cursor: pointer; } .legend b { font-weight: 400; } .legend [aria-pressed="false"] { opacity: 0.4; } .legend .ours { font-weight: 600; color: var(--text); }
-    #final thead th { vertical-align: bottom; line-height: 1.25; } #final thead .q { display: block; font-weight: 400; color: var(--muted); }
-    .sw { display: inline-block; vertical-align: middle; margin: -2px 5px 0 0; overflow: visible; }
+  :root { --accent: #007759; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #8e6cc8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #5e5d59; --mc-adv: #aa4f09; --mc-scale: #56657c; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #3fbf94; --gauss: #668ee0; --fpo: #e69256; --fpopp: #b197f2; --reinflow: #46a7d4; --dppo: #e067a8; --mc-ref: #a3a3a9; --mc-adv: #f0a742; --mc-scale: #94a3b8; } }
+  .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
 </style>
 
 <p class="notice">Early implementation; we are still improving the method and will update the results. Last updated December 11, 2026.</p>
 
-<section id="clips" aria-label="Task clips">
-<div class="tiles">
-  <figure><video data-src="vid/lrr_Spot.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Spot"></video><figcaption>Spot</figcaption></figure>
-  <figure><video data-src="vid/lrr_H1.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, H1"></video><figcaption>H1</figcaption></figure>
-  <figure><video data-src="vid/lrr_StackCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, StackCube"></video><figcaption>StackCube</figcaption></figure>
-  <figure><video data-src="vid/lrr_PushT.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, PushT"></video><figcaption>PushT</figcaption></figure>
-  <figure><video data-src="vid/lrr_Threading.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Threading"></video><figcaption>Threading</figcaption></figure>
-  <figure><video data-src="vid/lrr_Square.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Square"></video><figcaption>Square</figcaption></figure>
-  <figure><video data-src="vid/lrr_CheetahRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, CheetahRun"></video><figcaption>CheetahRun</figcaption></figure>
-  <figure><video data-src="vid/lrr_WalkerRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, WalkerRun"></video><figcaption>WalkerRun</figcaption></figure>
-</div>
-<p class="caption">Rollouts of trained LRR policies.</p>
+<section id="highlights" aria-label="Capability highlights">
+  <div class="clips wide">
+    <figure class="clip-card">
+      <video data-src="vid/lrr_Spot.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Spot quadruped locomotion"></video>
+      <figcaption class="clip-meta"><span class="clip-title"><span class="clip-num">01</span>Spot</span><span class="tag">Legged</span></figcaption>
+    </figure>
+    <figure class="clip-card">
+      <video data-src="vid/lrr_StackCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on ManiSkill StackCube manipulation"></video>
+      <figcaption class="clip-meta"><span class="clip-title"><span class="clip-num">02</span>StackCube</span><span class="tag">Manipulation</span></figcaption>
+    </figure>
+    <figure class="clip-card">
+      <video data-src="vid/lrr_Threading.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR fine-tuned rollout on DexMimicGen Threading"></video>
+      <figcaption class="clip-meta"><span class="clip-title"><span class="clip-num">03</span>Threading</span><span class="tag tag--ours">Fine-tuning</span></figcaption>
+    </figure>
+    <figure class="clip-card">
+      <video data-src="vid/lrr_CheetahRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on DeepMind Control CheetahRun"></video>
+      <figcaption class="clip-meta"><span class="clip-title"><span class="clip-num">04</span>CheetahRun</span><span class="tag">Control</span></figcaption>
+    </figure>
+  </div>
+  <p class="caption">Trained flow policies across quadruped locomotion, robotic manipulation, pretrained fine-tuning, and continuous control. More rollouts by domain appear <a href="#rollouts">below</a>.</p>
 </section>
 
 <section id="abstract">
@@ -68,152 +66,205 @@ bibtex: |
 
 <section id="overview">
   <h2>How LRR works</h2>
-  <p>Diffusion and flow-matching policies are a widely used policy class for visuomotor manipulation and robot control. Unlike diagonal Gaussians, they represent multimodal behaviors, correlated joints, and action chunks. Most flow policies are still trained by imitation learning, which caps performance at the demonstrations. Pushing past demonstrations, or training expressive policies directly from reward in continuous control, requires on-policy RL that is as simple and reliable as PPO is for Gaussians. Today, no such default exists for flow policies because their exact action likelihoods require integrating velocity divergence along the ODE path.</p>
-  <p>Two main approaches avoid exact likelihoods. Stochastic-chain methods such as <a href="https://arxiv.org/abs/2409.00588">DPPO</a> and <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a> inject Gaussian noise at every sampling step to make transitions tractable. This changes the deterministic ODE sampler, adds learned noise schedules or networks, and requires backpropagating through the rollout chain. Surrogate-ratio methods such as <a href="https://arxiv.org/abs/2507.21053">FPO</a> keep the ODE sampler by placing flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio. However, raw loss differences scale with action spread, so one clip threshold implies different step sizes across states, and positive noise on negative advantages escapes clipping and can blow up gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties and per-domain tuning to stabilize this, stacking more hyperparameters without removing the exponentiated ratio. Our thesis is simple. We drop likelihood ratios altogether and fit the mirror-descent update directly.</p>
-  <figure class="fig"><div class="fig-img"><img src="lrr-update.svg" alt="One LRR update on a two-mode flow policy: flow paths before and after the update, the action densities, and the regression of the log-ratio onto the scaled advantage" width="477" height="124" loading="lazy"></div>
-  <figcaption>One LRR update on a two-mode flow policy. Left: the same noise draws land more often in the high-advantage mode after the update (green) than before (grey dashed). Right: estimated log-ratios align with &kappa;&Atilde;.</figcaption></figure>
+  <p>Diffusion and flow-matching policies capture multimodal behaviors, correlated joints, and action chunks that diagonal Gaussians miss. Most flow policies are still trained by imitation learning, capping performance at demonstrations. Going further, or learning flow policies from scratch, requires on-policy RL as simple and reliable as PPO is for Gaussians, without computing intractable ODE divergence likelihoods.</p>
+  <p>Two main approaches bypass exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) inject Gaussian noise at every sampling step, altering the deterministic ODE sampler, adding noise schedules or networks, and backpropagating through sampling. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the ODE sampler by placing flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio, where raw differences drift with action spread and positive noise on negative advantages escapes clipping to blow up gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties and per-domain tuning without removing the exponentiated ratio. Instead, we drop likelihood ratios altogether and fit the mirror-descent update directly.</p>
+  <figure class="fig fig-native"><img src="lrr-update.svg" alt="One LRR update on a two-mode flow policy showing flow paths before and after the update, action densities, and the regression of estimated log-ratios onto scaled advantages" width="760" height="236" loading="lazy">
+  <figcaption>One LRR update on a two-mode flow policy. Noise draws shift into the high-advantage mode (green) relative to the reference (grey dashed), the action density tracks \(\pi^*\), and estimated log-ratios align with \(\kappa\tilde A\).</figcaption></figure>
   <p>One mirror-descent step tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
   <div class="scroll">\[\pi^*(a\mid s)\;\propto\;\class{mc-ref}{\pi_{\mathrm{ref}}(a\mid s)}\,e^{\class{mc-adv}{\kappa\tilde A(s,a)}},\]</div>
-  <p>so its log-ratio equals \(\class{mc-adv}{\kappa\tilde A}\) up to a per-state normalizer. Here \(\kappa&gt;0\) is the step size, and \(\class{mc-adv}{\tilde A}\) is the minibatch-standardized advantage passed through \(\operatorname{arsinh}\) and re-centered. Unlike hard clipping, \(\operatorname{arsinh}\) keeps the ordering of rare large advantages under sparse rewards while bounding their pull. LRR fits a flow-based log-ratio estimate \(\class{mc-new}{\hat\ell_\theta}\) to \(\class{mc-adv}{\kappa\tilde A}\) by least squares,</p>
+  <p>so its log-ratio equals \(\class{mc-adv}{\kappa\tilde A}\) up to a per-state normalizer. Here \(\kappa&gt;0\) is the step size, and \(\class{mc-adv}{\tilde A}\) passes minibatch-standardized advantages through \(\operatorname{arsinh}\) and re-centering, bounding outliers while keeping their ordering under sparse rewards. LRR fits a flow-based log-ratio estimate \(\class{mc-new}{\hat\ell_\theta}\) to \(\class{mc-adv}{\kappa\tilde A}\) by least squares,</p>
   <div class="scroll">\[\mathcal{L}(\theta) \;=\; \mathbb{E}_{(s,a)}\Big[\big(\class{mc-new}{\hat\ell_\theta(s,a)}-\class{mc-adv}{\kappa\tilde A(s,a)}\big)^2\Big],\]</div>
-  <p>against a slowly moving exponential average \(\class{mc-ref}{\pi_{\mathrm{ref}}}\) of past actor weights. Because the squared error penalizes overshoot on both sides of the target, its gradient vanishes at \(\class{mc-adv}{\kappa\tilde A}\) and reverses past it. Nothing is exponentiated or clipped, no noise network is added, and training never backpropagates through sampling. Near the reference policy, one LRR step is a natural policy gradient step.</p>
-  <p>For example, take one bad action (\(A = -1\)) with a noisy flow-matching estimate (\(\hat\ell = +6\)). FPO exponentiates the estimate to \(\hat r \approx 403\), and because \(A &lt; 0\), PPO clipping never fires. LRR drops the exponential and fits \(\hat\ell\) directly to its mirror-descent target \(\kappa A = -1\), so the gradient grows linearly (\(7\times\)) and stops automatically at \(\hat\ell = -1\).</p>
-<figure class="fig"><div class="fig-img"><img src="fpo-vs-lrr.svg" alt="Comparing Flow Policy Optimization (FPO) and Log-Ratio Regression (LRR) on one update: bad action A = -1 with noisy flow-matching estimate +6 gives 403x gradient under FPO versus 7x under LRR" width="720" height="284" loading="lazy"></div></figure>
-  <p>To estimate \(\class{mc-new}{\hat\ell_\theta}\) without ODE log-likelihoods, LRR compares how well the <span class="mc-new">current</span> and <span class="mc-ref">reference</span> velocity fields denoise each action under shared draws. If the current flow explains an action better than the reference does, that action has gained probability:</p>
+  <p>against a moving exponential average \(\class{mc-ref}{\pi_{\mathrm{ref}}}\) of actor weights. Squared error penalizes overshoot on both sides, so the gradient vanishes at \(\class{mc-adv}{\kappa\tilde A}\) and reverses past it. Nothing is exponentiated or clipped, no noise network is added, and training never backpropagates through sampling. Locally near \(\pi_{\mathrm{ref}}\), one LRR step recovers a natural policy gradient step.</p>
+  <p>Consider one bad action (\(A = -1\)) with a noisy flow-matching estimate (\(\hat\ell = +6\)). FPO exponentiates this to \(\hat r \approx 403\), and with \(A &lt; 0\) PPO clipping never fires. LRR fits \(\hat\ell\) directly to \(\kappa A = -1\), keeping the gradient linear (\(7\times\)) and zeroing it automatically at \(\hat\ell = -1\).</p>
+  <figure class="fig fig-native"><img src="fpo-vs-lrr.svg" alt="Comparing Flow Policy Optimization (FPO) and Log-Ratio Regression (LRR) on one update where a bad action A = -1 with noisy flow-matching estimate +6 gives a 403x gradient under FPO versus 7x under LRR" width="720" height="284" loading="lazy"></figure>
+  <p>To estimate \(\class{mc-new}{\hat\ell_\theta}\) without ODE likelihoods, LRR compares how well the <span class="mc-new">current</span> and <span class="mc-ref">reference</span> velocity fields denoise each action under shared draws,</p>
   <div class="scroll">\[\class{mc-new}{\hat\ell_\theta(s,a)} \;=\; -\frac{1}{N}\sum_{n=1}^{N}\sum_{j=1}^{D}\frac{(\class{mc-new}{v_{\theta,j}}-u_{n,j})^2-(\class{mc-ref}{v_{\mathrm{ref},j}}-u_{n,j})^2}{\class{mc-scale}{c_j}},\]</div>
-  <p>where \(\bar c_j = \mathbb{E}[(v_{\mathrm{old},j}-u_j)^2]\) is the rollout network&rsquo;s mean squared flow-matching error in dimension \(j\) across the minibatch.</p>
-  <p>The scale \(\class{mc-scale}{c_j}\) controls the geometry of the step. For a Gaussian policy, the expected flow-matching error equals \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) (<em>per-dimension scale</em>) recovers exact nats, but its curvature blows up as \(1/\sigma_j\) when a dimension sharpens; dividing by the constant \(c_0=\frac{\pi}{2}\) (<em>constant scale</em>) keeps curvature bounded, but vanishes on sharp dimensions. Their capped geometric mean, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), gives every dimension below the cap the same output-space curvature, and capping at \(c_0\) stops poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
-  <p>From scratch, we parameterize the velocity field around the exact marginal field of \(\mathcal{N}(0, I_D)\) so the reference starts with zero bias. Reported runs draw \(N=16\) independent noise-time pairs per action<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup>; pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by more than \(20\times\) at the same cost.</p>
+  <p>where \(\bar c_j = \mathbb{E}[(v_{\mathrm{old},j}-u_j)^2]\) is the rollout network&rsquo;s minibatch mean squared flow-matching error in dimension \(j\).</p>
+  <p>The scale \(\class{mc-scale}{c_j}\) sets the update geometry. For a Gaussian policy, expected flow-matching error equals \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) (<em>per-dimension scale</em>) recovers exact nats but blows up curvature as \(1/\sigma_j\) on sharp dimensions; dividing by \(c_0=\frac{\pi}{2}\) (<em>constant scale</em>) bounds curvature but vanishes on sharp dimensions. Their capped geometric mean, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), equalizes output-space curvature below the cap while preventing poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
+  <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup>; pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) stays unbiased while cutting variance by over \(20\times\).</p>
+
+  <div class="code-diff wide" role="region" aria-label="Pseudocode comparison between FPO and LRR">
+    <div class="code-pane">
+      <div class="code-head"><span>Flow Policy Optimization (FPO)</span><span class="tag">Exponentiated ratio</span></div>
+      <pre><code><span class="cl"><span class="cc"># Shared rollout, GAE advantages, deterministic ODE</span></span>
+<span class="cl">s, a, A = collect_rollout(v_old)</span>
+<span class="cl">t, eps  = sample_time_noise(a, N)</span>
+<span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
+<span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
+<span class="cl">err_ref = (v_old(x_t, t, s)   - u) ** 2</span>
+<span class="cl is-del">l_hat   = -(err_new - err_ref).sum(-1).mean(0)</span>
+<span class="cl is-del">r_hat   = exp(l_hat)</span>
+<span class="cl is-del">r_clip  = clip(r_hat, 1 - eps_c, 1 + eps_c)</span>
+<span class="cl is-del">loss    = -min(r_hat * A, r_clip * A).mean()</span>
+<span class="cl">optimizer.step(loss)</span>
+<span class="cl is-del">v_old   = copy(v_theta)  <span class="cc"># hard sync</span></span></code></pre>
+    </div>
+    <div class="code-pane">
+      <div class="code-head code-head--ours"><span>Log-Ratio Regression (LRR)</span><span class="tag tag--ours">Mirror descent</span></div>
+      <pre><code><span class="cl"><span class="cc"># Identical rollout, GAE advantages, deterministic ODE</span></span>
+<span class="cl">s, a, A = collect_rollout(v_old)</span>
+<span class="cl">t, eps  = sample_stratified_antithetic(a, N)</span>
+<span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
+<span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
+<span class="cl">err_ref = (v_ref(x_t, t, s)   - u) ** 2</span>
+<span class="cl is-add">c       = sqrt(minimum(err_old_mean, pi/2) * pi/2)</span>
+<span class="cl is-add">l_hat   = -((err_new - err_ref) / c).sum(-1).mean(0)</span>
+<span class="cl is-add">A_tilde = recenter(arsinh(standardize(A)))</span>
+<span class="cl is-add">loss    = ((l_hat - kappa * A_tilde) ** 2).mean()</span>
+<span class="cl">optimizer.step(loss)</span>
+<span class="cl is-add">v_ref   = 0.5 * v_ref + 0.5 * v_theta  <span class="cc"># EMA</span></span></code></pre>
+    </div>
+  </div>
+  <p class="caption">Only the actor update changes between ratio-based flow RL and LRR. Rollout collection, the critic, and the deterministic ODE sampler remain untouched.</p>
 </section>
 
 <section id="results">
   <h2>Results</h2>
-  <p>We test LRR on fourteen benchmarks: ten trained from scratch across manipulation, continuous control, locomotion, and humanoid tracking, and four fine-tuning pretrained flow or diffusion policies. We compare against <a href="https://arxiv.org/abs/2507.21053">FPO</a>, <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a>, <a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>, and Gaussian PPO, using one LRR configuration for all tasks in each benchmark.</p>
+  <p>We evaluate LRR on fourteen benchmarks across manipulation, continuous control, locomotion, and humanoid tracking, both from scratch and when fine-tuning pretrained flow or diffusion policies. We compare against <a href="https://arxiv.org/abs/2507.21053">FPO</a>, <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a>, <a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>, and Gaussian PPO, keeping one LRR setting across all tasks in each benchmark.</p>
   <div class="table-wrap"><table class="summary"><thead><tr><th>Benchmark (metric)</th><th class="ours">LRR</th><th>Gaussian PPO</th><th>FPO</th><th>FPO++</th><th>Specialist</th></tr></thead><tbody><tr class="grp"><td colspan="6">From scratch</td></tr><tr><td>ManiSkill3, 10 tasks (success <a href="https://arxiv.org/abs/2108.13264">IQM</a>)</td><td class="ours"><strong>0.96</strong></td><td>0.87</td><td>0.00&times;</td><td>0.00&times;</td><td>&ndash;</td></tr><tr><td>ManiSkill3 extended, 2 tasks (success IQM)</td><td class="ours">0.41</td><td><strong>0.71</strong></td><td>&ndash;</td><td>0.00&times;</td><td>&ndash;</td></tr><tr><td><a href="https://arxiv.org/abs/2006.12983">DM Control</a>, 24 tasks (return/1000 IQM)</td><td class="ours"><strong>0.61</strong></td><td>0.44</td><td>0.46&times;</td><td>0.32</td><td>&ndash;</td></tr><tr><td><a href="https://isaac-sim.github.io/IsaacLab/">Isaac Lab</a> locomotion, 4 robots (mean reward)</td><td class="ours">87.4</td><td>96.9</td><td>0&times;</td><td><strong>107.4</strong></td><td>&ndash;</td></tr><tr class="grp"><td colspan="6">Fine-tuning pretrained policies</td></tr><tr><td><a href="https://arxiv.org/abs/2108.03298">Robomimic</a> + <a href="https://arxiv.org/abs/2410.24185">DexMimicGen</a>, 5 tasks (success)</td><td class="ours">0.63</td><td>&ndash;</td><td>pending</td><td><strong>0.89</strong></td><td>&ndash;</td></tr><tr><td><a href="https://arxiv.org/abs/1910.11956">Franka Kitchen</a> + Robomimic, 6 tasks (success)</td><td class="ours">0.72</td><td>&ndash;</td><td>0.00&times;</td><td>0.37</td><td>ReinFlow <strong>0.84</strong></td></tr><tr><td>Gym locomotion, 3 tasks (<a href="https://arxiv.org/abs/2004.07219">D4RL</a>-normalized score)</td><td class="ours">71.6</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>DPPO <strong>75.7</strong></td></tr><tr><td>Robomimic state, 2 tasks (success)</td><td class="ours">0.98</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>DPPO <strong>1.00</strong></td></tr><tr class="grp"><td colspan="6">Multimodal</td></tr><tr><td>Symmetric StackCube and <a href="https://arxiv.org/abs/2303.04137">Push-T</a>, 2 tasks (success)</td><td class="ours"><strong>0.23</strong></td><td>0.00</td><td>&ndash;</td><td>0.00&times;</td><td>&ndash;</td></tr></tbody></table></div>
-  <p class="caption">One number per benchmark: IQM over tasks and seeds for success and DM Control (return / 1000), mean over tasks otherwise; Gym locomotion uses D4RL&rsquo;s standard normalized score (0 random, 100 expert). Per-task results, intervals, MuJoCo, GenPO, diagnostics and G1 tracking are in the tabs below. Bold is best per row; &times; diverged.</p>
-  <p>LRR beats the ratio-based flow baselines on most suites, especially where ratio clipping turns unstable. On ManiSkill, every FPO++ run leaves the action box; on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s Isaac Lab tasks, it diverges on lifting and the dexterous hand; and on DM Control, both FPO and FPO++ frequently collapse. When fine-tuning DPPO&rsquo;s diffusion checkpoints, swapping only the policy loss to LRR tracks DPPO across the five Gym and Robomimic tasks without diverging.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four Isaac Lab robots from its own paper and on its own Robomimic + DexMimicGen setup, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
+  <p class="caption">One aggregate per benchmark (IQM for success and DM Control return / 1000, mean otherwise; D4RL-normalized score on Gym). Bold is best per row, and &times; marks divergence.</p>
+  <p>LRR leads ratio-based flow baselines across most suites, especially where clipping turns unstable. Every FPO++ run leaves the action box on ManiSkill, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. Swapping only the policy loss in DPPO&rsquo;s diffusion checkpoints tracks DPPO across Gym and Robomimic without diverging.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
-<div id="stability">
-  <h3>Stability</h3>
-  <p>With one setting per suite, none of LRR&rsquo;s runs trained from scratch on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based flow methods diverged frequently under the same protocol.</p>
-  <div class="table-wrap"><table id="divtab"></table></div>
-  <p class="caption">Diverged: loss or weights non-finite, or mean |action| above 10 on a [&minus;1, 1] suite; one rule for every method. G1 motion tracking (10,000 iterations) is LRR&rsquo;s open exception.</p>
-  <figure class="fig"><div class="fig-img"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="480" height="132" loading="lazy"></div>
-  <figcaption>Left: surrogate loss on one action with &Atilde; = &minus;1; exponentiated ratios push down without bound, LRR forms a quadratic bowl. Right: mean action size on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a>; LRR stays near the action box, FPO++ blows up.</figcaption></figure>
-</div>
+  <div id="stability">
+    <div class="subhead">
+      <h3>Stability</h3>
+      <span class="tag tag--ours">From scratch</span>
+      <span class="tag">One setting per suite</span>
+    </div>
+    <p>None of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol.</p>
+    <div class="table-wrap"><table id="divtab"></table></div>
+    <p class="caption">Diverged means non-finite loss or weights, or mean |action| above 10 on a [&minus;1, 1] suite. Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
+    <figure class="fig fig-native"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy">
+    <figcaption>Left, surrogate loss at \(\tilde A = -1\) (exponential blow-up versus LRR&rsquo;s quadratic bowl). Right, mean action norm across <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a> runs.</figcaption></figure>
+  </div>
 
-<div id="multimodal">
-  <h3>Multimodality</h3>
-  <p>Some tasks have more than one right answer. Symmetric versions of ManiSkill&rsquo;s StackCube and Push-T test this directly: in Symmetric StackCube either cube can go on top, and in Symmetric Push-T the T-block can be turned into place from either side. A Gaussian policy has to commit to one mode, while a flow policy can represent both. Under our shared ManiSkill protocol, Gaussian PPO scores 0% and FPO++ diverges on every Symmetric StackCube seed, while LRR solves one of three seeds (0%, 93%, and 29% success). Symmetric Push-T remains unsolved for every method we trained.</p>
-  <div class="table-wrap"><table class="text">
-    <thead><tr><th>Method</th><th>Symmetric StackCube<br>success (%)</th><th>Symmetric StackCube<br>entropy</th><th>Symmetric Push-T<br>success (%)</th><th>Symmetric Push-T<br>entropy</th></tr></thead>
-    <tbody>
-      <tr><td>Gaussian PPO</td><td>0 / 0 / 0</td><td class="muted">&ndash;</td><td>&le; 2.5</td><td class="muted">&ndash;</td></tr>
-      <tr><td>FPO++ (retuned on PickCube)</td><td>0 / 0 / 0 (diverged)</td><td class="muted">&ndash;</td><td>0 / 0 / 0 (diverged)</td><td class="muted">&ndash;</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2606.15260">TruDi</a> (published)</td><td class="muted">not reported</td><td>0.87</td><td class="muted">not reported</td><td>0.32</td></tr>
-      <tr><td class="ours">LRR (velocity scale)</td><td class="ours">0 / 93 / 29</td><td class="ours">pending<sup>a</sup></td><td>14 / 2 / 6</td><td class="muted">pending</td></tr>
-    </tbody>
-  </table></div>
-  <p class="caption"><strong>Symmetric stacking and pushing, three seeds.</strong> Three seeds per cell over 200 test episodes. Mode entropy for current checkpoints is pending (an earlier constant-scale seed reached 1.00). TruDi&rsquo;s numbers are from its paper.</p>
-</div>
+  <div id="multimodal">
+    <div class="subhead">
+      <h3>Multimodality</h3>
+      <span class="tag">From scratch</span>
+      <span class="tag">3 seeds</span>
+    </div>
+    <p>Symmetric StackCube and Push-T have two equally good solutions, so diagonal Gaussians collapse while flow policies can represent both modes. Under our shared ManiSkill protocol, Gaussian PPO scores 0% and FPO++ diverges on every seed, whereas LRR reaches 0%, 93%, and 29% on Symmetric StackCube. Symmetric Push-T remains unsolved for every method we trained.</p>
+    <div class="table-wrap"><table class="text">
+      <thead><tr><th>Method</th><th>Symmetric StackCube<br>success (%)</th><th>Symmetric StackCube<br>entropy</th><th>Symmetric Push-T<br>success (%)</th><th>Symmetric Push-T<br>entropy</th></tr></thead>
+      <tbody>
+        <tr><td>Gaussian PPO</td><td>0 / 0 / 0</td><td class="muted">&ndash;</td><td>&le; 2.5</td><td class="muted">&ndash;</td></tr>
+        <tr><td>FPO++ (retuned on PickCube)</td><td>0 / 0 / 0 (diverged)</td><td class="muted">&ndash;</td><td>0 / 0 / 0 (diverged)</td><td class="muted">&ndash;</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2606.15260">TruDi</a> (published)</td><td class="muted">not reported</td><td>0.87</td><td class="muted">not reported</td><td>0.32</td></tr>
+        <tr><td class="ours">LRR</td><td class="ours">0 / 93 / 29</td><td class="ours">pending</td><td class="ours">14 / 2 / 0</td><td class="muted">pending</td></tr>
+      </tbody>
+    </table></div>
+    <p class="caption">Three seeds per cell over 200 test episodes. Current checkpoint mode entropy is pending (an earlier constant-scale seed reached 1.00); TruDi numbers are published.</p>
+  </div>
 
-<div id="benchmarks">
-  <h3>Full results</h3>
-  <p>Pick a benchmark to see learning curves and final scores for each task. Every plot shows all three LRR scales (velocity as the solid lead line where run, per-dimension dashed, constant dotted) alongside baselines; click any legend entry to toggle a curve.</p>
-  <div class="tabbar wide" id="tabs" role="tablist" aria-label="Benchmark"></div>
-  <figure class="fig wide">
-  <div class="legend" id="legend"></div><div class="lrr-mult" id="mult"></div>
-  <figcaption id="cap"></figcaption></figure>
-    <div class="table-wrap"><table id="final"></table></div>
-  <p class="caption"><strong id="finaltitle"></strong> Mean final score over seeds, best in bold. * Still training or stopped before budget, &times; every seed diverged, &ndash; did not run.</p>
-</div>
+  <div id="benchmarks">
+    <div class="subhead">
+      <h3>Full results</h3>
+      <span class="tag">Interactive curves</span>
+      <span class="tag">Click legend to toggle</span>
+    </div>
+    <p>Select a benchmark to inspect per-task curves and final scores, with LRR output-space normalization as the solid lead line.</p>
+    <div class="tabbar wide" id="tabs" role="tablist" aria-label="Benchmark"></div>
+    <figure class="fig wide">
+      <div class="legend" id="legend"></div>
+      <div class="curve-mult" id="mult"></div>
+      <figcaption id="cap"></figcaption>
+    </figure>
+    <div class="table-wrap"><table id="final" class="scores"></table></div>
+    <p class="caption"><strong id="finaltitle"></strong> Mean final score over seeds (best in bold; * partial budget, &times; all seeds diverged, &ndash; not run).</p>
+  </div>
+</section>
+
+<section id="rollouts">
+  <h2>Rollouts by domain</h2>
+  <p>Policy rollouts trained with LRR across four control regimes, using the deterministic ODE sampler with no extra noise network.</p>
+
+  <div class="clip-strip wide">
+    <div class="clip-strip-head">
+      <h3>Legged locomotion</h3>
+      <div class="tags"><span class="tag">Isaac Lab</span><span class="tag tag--ours">From scratch</span></div>
+    </div>
+    <div class="clips">
+      <figure class="clip-card">
+        <video data-src="vid/lrr_Spot.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Spot quadruped locomotion rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">Spot</span><span class="tag">Quadruped</span></figcaption>
+      </figure>
+      <figure class="clip-card">
+        <video data-src="vid/lrr_H1.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="H1 humanoid locomotion rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">H1</span><span class="tag">Humanoid</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="clip-strip wide">
+    <div class="clip-strip-head">
+      <h3>Robotic manipulation</h3>
+      <div class="tags"><span class="tag">ManiSkill3</span><span class="tag tag--ours">From scratch</span></div>
+    </div>
+    <div class="clips">
+      <figure class="clip-card">
+        <video data-src="vid/lrr_StackCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="StackCube manipulation rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">StackCube</span><span class="tag">Deterministic ODE</span></figcaption>
+      </figure>
+      <figure class="clip-card">
+        <video data-src="vid/lrr_PushT.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="PushT manipulation rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">PushT</span><span class="tag">Deterministic ODE</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="clip-strip wide">
+    <div class="clip-strip-head">
+      <h3>Fine-tuning pretrained policies</h3>
+      <div class="tags"><span class="tag">Robomimic &amp; DexMimicGen</span><span class="tag tag--ours">Fine-tuning</span></div>
+    </div>
+    <div class="clips">
+      <figure class="clip-card">
+        <video data-src="vid/lrr_Threading.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Threading fine-tuned rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">Threading</span><span class="tag">DexMimicGen</span></figcaption>
+      </figure>
+      <figure class="clip-card">
+        <video data-src="vid/lrr_Square.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Square fine-tuned rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">Square</span><span class="tag">Robomimic</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="clip-strip wide">
+    <div class="clip-strip-head">
+      <h3>Continuous control</h3>
+      <div class="tags"><span class="tag">DM Control</span><span class="tag tag--ours">From scratch</span></div>
+    </div>
+    <div class="clips">
+      <figure class="clip-card">
+        <video data-src="vid/lrr_CheetahRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="CheetahRun continuous control rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">CheetahRun</span><span class="tag">Medium tier</span></figcaption>
+      </figure>
+      <figure class="clip-card">
+        <video data-src="vid/lrr_WalkerRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="WalkerRun continuous control rollout"></video>
+        <figcaption class="clip-meta"><span class="clip-title">WalkerRun</span><span class="tag">Medium tier</span></figcaption>
+      </figure>
+    </div>
+  </div>
 </section>
 
 <section id="limits">
   <h2>Limitations</h2>
   <ul>
-    <li>DM Control&rsquo;s three humanoid tasks, Hopper Hop and sparse Acrobot stay near zero for every method at our 60M-step budget,<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> and no method solves Symmetric Push-T.</li>
-    <li>FPO++ still scores higher on the four Isaac Lab robots from its own paper, most of all on Spot.</li>
+    <li>DM Control&rsquo;s three humanoid tasks, Hopper Hop, and sparse Acrobot stay near zero for every method at our 60M-step budget,<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> and no method solves Symmetric Push-T.</li>
+    <li>FPO++ still scores higher on the four Isaac Lab robots from its own paper, most notably on Spot.</li>
     <li>On small 2D grid tasks with several goals, LRR spreads its visits less evenly across goals than the ratio-based methods, likely from the mode-seeking pull of the EMA reference.</li>
-    <li>One fixed step size \(\kappa\) does not yet cover every suite: \(\kappa=\sqrt{D}\) helps on short-update-budget DM Control and MuJoCo, while \(\kappa=1\) keeps sharp ManiSkill tasks stable.</li>
-    <li>10,000-iteration G1 whole-body motion tracking remains an open stability exception: a few late outlier states can dominate a batch and spike the loss.</li>
+    <li>One fixed step size \(\kappa\) does not yet cover every suite, since \(\kappa=\sqrt{D}\) helps on short-update-budget DM Control and MuJoCo while \(\kappa=1\) keeps sharp ManiSkill tasks stable.</li>
+    <li>Long-horizon G1 whole-body motion tracking (10,000 iterations) remains an open stability exception where rare late outlier states can dominate a minibatch and spike the loss.</li>
   </ul>
-</section>
-
-<section id="setup">
-  <h2>Experimental details</h2>
-  <p>We train from scratch on ten benchmarks and fine-tune released flow or diffusion checkpoints on four more. Every benchmark uses its standard evaluation protocol and metric.</p>
-  <div class="table-wrap"><table class="summary">
-    <thead><tr><th>Suite</th><th>Tasks</th><th>Budget</th><th class="l">Metric</th></tr></thead>
-    <tbody>
-      <tr class="grp"><td colspan="4">from scratch</td></tr>
-      <tr><td>ManiSkill</td><td>10</td><td>50M steps<sup>a</sup></td><td class="l">success</td></tr>
-      <tr><td>ManiSkill, extended</td><td>10</td><td>10M&ndash;250M steps</td><td class="l">success<sup>b</sup></td></tr>
-      <tr><td>DM Control</td><td>24</td><td>60M / 100M steps</td><td class="l">return</td></tr>
-      <tr><td>Isaac Lab, FPO++&rsquo;s robots</td><td>4</td><td>1.5k / 2k it</td><td class="l">train reward</td></tr>
-      <tr><td>Isaac Lab, GenPO&rsquo;s tasks</td><td>8</td><td>300&ndash;10k it</td><td class="l">train reward</td></tr>
-      <tr><td>Isaac Lab, G1 motion tracking</td><td>3</td><td>10k it</td><td class="l">train reward</td></tr>
-      <tr><td><a href="https://gymnasium.farama.org/environments/mujoco/">Gymnasium MuJoCo</a></td><td>7</td><td>256k steps</td><td class="l">return</td></tr>
-      <tr><td>Diagnostic tasks</td><td>5</td><td>256k steps</td><td class="l">return</td></tr>
-      <tr><td>Multimodal grid tasks</td><td>2</td><td>500k steps</td><td class="l">goal entropy</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2305.06456">PHC</a> motion tracking</td><td>2</td><td>10k updates</td><td class="l">motions tracked</td></tr>
-      <tr class="grp"><td colspan="4">fine-tuning</td></tr>
-      <tr><td>Gym locomotion (D4RL) + Robomimic, DPPO&rsquo;s setup</td><td>7</td><td>81&ndash;1k it</td><td class="l">return / success</td></tr>
-      <tr><td>Robomimic + DexMimicGen, FPO++&rsquo;s setup</td><td>5</td><td>5M / 8M steps</td><td class="l">success</td></tr>
-      <tr><td>Franka Kitchen, Robomimic, Gym locomotion, ReinFlow&rsquo;s setup</td><td>11</td><td>150&ndash;1k it</td><td class="l">success / return</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2402.14606">D3IL</a>, DPPO&rsquo;s setup</td><td>3</td><td>50 it</td><td class="l">train reward</td></tr>
-    </tbody>
-  </table></div>
-  <p class="caption"><strong>Suites.</strong> <sup>a</sup> PegInsertion runs for 75M steps. <sup>b</sup> Humanoid walk and G1 stand are scored by return. All scores are measured at the end of training. ManiSkill (128 episodes) and Robomimic + DexMimicGen (200 episodes) evaluate deterministically; DM Control, MuJoCo, and diagnostic tasks sample flow noise while evaluating Gaussian PPO at its mean, following FPO. Isaac Lab averages training reward over the last 10 iterations, and PHC measures the fraction of AMASS clips tracked to completion.</p>
-  <div class="table-wrap"><table class="text">
-    <thead><tr><th>Setting</th><th>Value</th></tr></thead>
-    <tbody>
-      <tr><td>Log-ratio scale</td><td>output-space normalization \(\sqrt{\min(\bar c_j, \pi/2)\,\pi/2}\) (raw-error DDPM form in DPPO)</td></tr>
-      <tr><td>Monte Carlo draws</td><td>8 paired draws per action (4 stratified times in \((0.005, 0.995)\), each with \(\pm\varepsilon\))</td></tr>
-      <tr><td>Initialization</td><td>exact \(\mathcal{N}(0, I_D)\) marginal field from scratch; pretrained weights in fine-tuning</td></tr>
-      <tr><td>Advantages</td><td>standardized per minibatch, \(\operatorname{arsinh}\), re-centered</td></tr>
-      <tr><td>Reference policy</td><td>EMA of actor weights, decay \(\eta = 0.5\)</td></tr>
-      <tr><td>Step size \(\kappa\)</td><td>1 from scratch (\(\sqrt{D}\) on DM Control and MuJoCo); 0.3 in fine-tuning</td></tr>
-      <tr><td>Gradient clipping</td><td>host trainer&rsquo;s default; separate 0.5 per network on DM Control</td></tr>
-      <tr><td>Learning rate</td><td>3e-3 / 3e-4 / 1e-4 from scratch<sup>a</sup>; host actor rate (0.1&times; on FPO++ manipulation)</td></tr>
-    </tbody>
-  </table></div>
-  <p class="caption"><strong>LRR settings.</strong> One setting is shared across every task of a benchmark. <sup>a</sup> 3e-3 for 32&ndash;128-wide MLP actors (MuJoCo, diagnostics), 3e-4 for 256-wide actors (ManiSkill, DM Control), and 1e-4 on Isaac Lab (FPO++&rsquo;s locomotion rate). DM Control integrates with a midpoint rule on a quadratic time grid; all other from-scratch flow policies use 10 Euler steps.</p>
-  <div class="table-wrap"><table class="text">
-    <thead><tr><th>Suite</th><th>Gaussian PPO</th><th>FPO</th><th>FPO++ / Specialist</th></tr></thead>
-    <tbody>
-      <tr><td>ManiSkill</td><td>official PPO</td><td class="muted">&ndash;</td><td>FPO++ 3e-4 / 0.2<sup>a</sup></td></tr>
-      <tr><td>ManiSkill, extended</td><td>official examples</td><td>released; 3e-4 / 0.01</td><td>FPO++ released; 1e-4 / 0.3</td></tr>
-      <tr><td>DM Control</td><td>1e-3 / 0.2</td><td>original<sup>b</sup>; 1e-4 / 0.1</td><td>FPO++ 1e-3 / 0.3<sup>c</sup></td></tr>
-      <tr><td>Isaac Lab (locomotion)</td><td>RSL-RL default<sup>d</sup></td><td>1e-4 / 0.05; 3e-5 / 0.02<sup>e</sup></td><td>FPO++ released</td></tr>
-      <tr><td>Isaac Lab (GenPO)</td><td>Isaac Lab per task</td><td class="muted">&ndash;</td><td>FPO++ released</td></tr>
-      <tr><td>MuJoCo &amp; diagnostics</td><td>shared loop<sup>f</sup></td><td>original; tuned grid</td><td>FPO++ original; tuned grid</td></tr>
-      <tr><td>Multimodal grid tasks</td><td>shared loop<sup>f</sup></td><td>3e-4 / 0.02</td><td>FPO++ 1e-3 / 0.2</td></tr>
-      <tr><td>PHC motion tracking</td><td>published</td><td>published</td><td class="muted">&ndash;</td></tr>
-      <tr><td>DPPO &amp; D3IL</td><td class="muted">&ndash;</td><td class="muted">&ndash;</td><td>DPPO official</td></tr>
-      <tr><td>Robomimic + DexMimicGen</td><td class="muted">&ndash;</td><td class="muted">&ndash;</td><td>FPO++ official</td></tr>
-      <tr><td>Franka Kitchen, Robomimic, Gym locomotion</td><td class="muted">&ndash;</td><td>FPO loss<sup>g</sup></td><td>FPO++ loss<sup>g</sup>; ReinFlow official</td></tr>
-    </tbody>
-  </table></div>
-  <p class="caption"><strong>Baselines.</strong> Baselines run in their official codebases whenever released. Pairs denote learning rate / clip threshold; tuned pairs come from a single-seed grid search per suite. <sup>a</sup> Retuned on PickCube. <sup>b</sup> 3e-4 / 0.05. <sup>c</sup> FPO with FPO++&rsquo;s ratio stabilizers. <sup>d</sup> Clip 0.2. <sup>e</sup> FPO loss in FPO++&rsquo;s trainer. <sup>f</sup> One shared CPU training loop for all methods. <sup>g</sup> Evaluated inside ReinFlow&rsquo;s fine-tuning setup.</p>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Baseline (official code)</th><th class="l">Benchmark</th><th>Ours</th></tr></thead>
-    <tbody>
-      <tr><td>ManiSkill PPO</td><td class="l">PickCube success</td><td>100% (by 3.9M steps)</td></tr>
-      <tr><td>FPO++</td><td class="l">Isaac Lab Go2 / Spot / H1 / G1</td><td>40.7 / 314 / 38.5 / 36.7</td></tr>
-      <tr><td>FPO</td><td class="l">DM Control (FPO&rsquo;s 10, IQM)</td><td>0.84</td></tr>
-      <tr><td>FPO++</td><td class="l">Box / Can / Square / Thread / Tray</td><td>100 / 93 / 57 / 83 / 94%</td></tr>
-      <tr><td>ReinFlow</td><td class="l">Kitchen complete / mixed / partial</td><td>99 / 75 / 75%</td></tr>
-    </tbody>
-  </table></div>
-  <p class="caption"><strong>Reproduction checks.</strong> Sanity checks verifying our baseline reproductions in their released codebases (e.g., FPO++ Go2 matches its published &asymp;40 reward, and ReinFlow Kitchen matches its published 96 / 75 / 85% range).</p>
+  <p class="note">Full benchmark protocols, hyperparameters, baseline reproduction checks, and component ablations are detailed in the paper.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
   <ol class="footnotes">
     <li id="fn1">For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
     <li id="fn2">\(N=8\) on DM Control and the CPU suites. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
-    <li id="fn3">Walker2d scores above DPPO; Hopper and HalfCheetah are within about 11% below. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn3">Walker2d scores above DPPO, while Hopper and HalfCheetah remain within about 11% below. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
     <li id="fn4">Mean success 0.84 against LRR&rsquo;s 0.72. <a href="#fnref4" aria-label="Back to text">&#8617;</a></li>
     <li id="fn5">On the humanoid tasks LRR is on par with the best method. <a href="#fnref5" aria-label="Back to text">&#8617;</a></li>
   </ol>
