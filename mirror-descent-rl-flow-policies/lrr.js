@@ -126,10 +126,10 @@ const hd = s => {
     return { cur, L, order: live.filter(n => n == cur).concat(live.filter(n => n != cur)) };
   }
 
-  // Each tab opens on one line per method: the lead LRR and, per baseline family (same colour), its setting with the best
-  // mean rank over the tab's tasks. Other settings stay in the legend, off; toggles drive both the curves and the table.
+  // One line per method: the lead LRR and, per baseline family (same colour), its setting with the best mean rank over
+  // the tab's tasks; other LRR scales and baseline settings are dropped. Legend toggles drive both the curves and the table.
   const offs = {};
-  function defaultsOff(B, order, L) {
+  function dropped(B, order, L) {
     const lead = order.find(n => L[n].cur), fam = {};
     for (const n of order) if (n != lead) (fam[n == 'GMM PPO' ? 'gmm' : L[n].c] ||= []).push(n);
     const score = (n, t) => {
@@ -273,8 +273,9 @@ const hd = s => {
     const btn = (b, i) => `<button role="tab" aria-selected="${b === B}" data-i="${i}">${b.name}</button>`;
     document.getElementById('tabs').innerHTML = `<span>From scratch</span><div>` + TABS.map((b, i) => b.ft ? '' : btn(b, i)).join('') + `</div><span>Fine-tuning</span><div>` + TABS.map((b, i) => b.ft ? btn(b, i) : '').join('') + '</div>';
     const live = B.tasks.length ? B.tasks[0].methods.map(m => m.name).filter(n => B.tasks.some(t => (t.methods.find(m => m.name == n) || { runs: [] }).runs.some(r => r.length))) : [];
-    const { cur: lead, L, order } = looks(live);
-    const off = offs[B.key] ||= defaultsOff(B, order, L);
+    const first = looks(live), drop = dropped(B, first.order, first.L);
+    const { cur: lead, L, order } = looks(live.filter(n => !drop.has(n)));
+    const off = offs[B.key] ||= new Set();
     const named = t => order.filter(n => !off.has(n)).map(n => {
       const m = t.methods.find(x => x.name == n) || { runs: [] };
       return { name: n, runs: m.runs, div: m.div, ragged: t.ragged, ...L[n] };
