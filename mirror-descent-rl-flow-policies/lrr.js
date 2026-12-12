@@ -1,10 +1,9 @@
 // LRR page: benchmark tabs, learning curves and final-score tables (data in results.js).
 // Final-score headers stack the method (all-caps) over its variant so columns stay compact.
-const hd = s => {
+const hd = s => {  // leading acronym words as the header, the rest (setting) on a muted second line
   const w = s.replace(/[()]/g, '').split(' ');
-  const m = w.filter(x => /^[A-Z+]+$/.test(x));
-  const v = w.filter(x => !m.includes(x));
-  return m.length && v.length ? `${m.join(' ')}<span class="q">${v.join(' ')}</span>` : s;
+  const k = w.findIndex(x => !/^[A-Z+]+,?$/.test(x));
+  return k > 0 ? `${w.slice(0, k).join(' ').replace(/,$/, '')}<span class="q">${w.slice(k).join(' ')}</span>` : s;
 };
 {
   // LRR lines: output-space normalization (keyed as 'LRR, velocity scale' in results.js) is the solid lead where present,
@@ -313,11 +312,12 @@ const hd = s => {
       if (m.div && m.div.every(Boolean) && !m.final) return { dead: 1, mean: -1e9 };
       const v = m.final || f.map(p => t.metric == 'success' ? p[1] * 100 : p[1]);
       return {
+        some: (m.div || []).some(Boolean),  // some seeds diverged (they keep their last score): marked †
         mean: v.reduce((a, x) => a + x, 0) / v.length,
         part: m.runs.some((r, j) => r.length && !(m.div || [])[j] && r[r.length - 1][0] < 0.85 * t.budget) || (m.stopped || []).some(Boolean) || (m.running || []).some(Boolean)
       };
     };
-    const num = (x, t) => t.digits ? x.mean.toFixed(t.digits) : Math.round(x.mean);
+    const num = (x, t) => Math.abs(x.mean) >= 1e6 ? x.mean.toExponential(0).replace('e+', 'e') : t.digits ? x.mean.toFixed(t.digits) : Math.round(x.mean);
     document.getElementById('finaltitle').textContent = B.name + ', final score.';
     const shown = order.filter(n => !off.has(n));
     document.getElementById('final').innerHTML = !shown.length ? '' :
@@ -328,7 +328,7 @@ const hd = s => {
         const head = B.grouped && (!i || t.tier != B.tasks[i - 1].tier) ? `<tr class="grp"><td colspan="${shown.length + 1}">${t.tier}</td></tr>` : '';
         return head + `<tr><td>${t.name}</td>` + st.map((x, j) =>
           x && x.dead ? '<td class="muted">&times;</td>'
-          : x ? `<td${shown[j] == lead ? ' class="ours"' : ''}>${x.mean == best && shown.length > 1 ? `<b>${num(x, t)}</b>` : num(x, t)}${x.part ? '*' : ''}</td>`
+          : x ? `<td${shown[j] == lead ? ' class="ours"' : ''}>${x.mean == best && shown.length > 1 ? `<b>${num(x, t)}</b>` : num(x, t)}${x.part ? '*' : ''}${x.some ? '&dagger;' : ''}</td>`
           : '<td class="muted">&ndash;</td>'
         ).join('') + '</tr>';
       }).join('') + '</tbody>';
