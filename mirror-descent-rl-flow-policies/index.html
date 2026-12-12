@@ -143,7 +143,13 @@ bibtex: |
     <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
     <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
   </div>
-    <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders.</p>
+    <h4 class="tiles-head wide">Fine-tuning pretrained policies <span class="muted">Franka Kitchen, fine-tuned from ReinFlow's checkpoints</span></h4>
+  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/lrr_KitchenComplete.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen complete, fine-tuned"></video><figcaption>Kitchen complete</figcaption></figure>
+    <figure><video data-src="vid/lrr_KitchenMixed.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen mixed, fine-tuned"></video><figcaption>Kitchen mixed</figcaption></figure>
+    <figure><video data-src="vid/lrr_KitchenPartial.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen partial, fine-tuned"></video><figcaption>Kitchen partial</figcaption></figure>
+  </div>
+    <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks.</p>
   </div>
 
   <div id="stability">
