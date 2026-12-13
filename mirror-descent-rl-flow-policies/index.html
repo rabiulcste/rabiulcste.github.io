@@ -116,6 +116,11 @@ bibtex: |
   <p>LRR leads the ratio-based flow baselines on most suites, especially where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. Swapping only the policy loss in DPPO&rsquo;s diffusion checkpoints tracks DPPO across Gym and Robomimic without diverging.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
   <div id="rollouts-more">
+    <h4 class="tiles-head wide">Precision assembly <span class="muted">Isaac Lab Factory, Franka arm, trained from scratch with an LSTM policy</span></h4>
+  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/lrr_PegInsert.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory peg insertion into an 8 mm hole"></video><figcaption>Peg insertion</figcaption></figure>
+    <figure><video data-src="vid/lrr_GearMesh.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory gear meshing onto a shaft"></video><figcaption>Gear meshing</figcaption></figure>
+  </div>
     <h4 class="tiles-head wide">Bimanual and dexterous manipulation <span class="muted">DexMimicGen and Robomimic, fine-tuned</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_Tray.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Lift Tray, fine-tuned"></video><figcaption>Lift Tray</figcaption></figure>
@@ -165,7 +170,7 @@ bibtex: |
     <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
     <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
   </div>
-    <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and the first Lift Tray episode fails (long episodes are sped up).</p>
+    <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and the first Lift Tray episode fails (long episodes are sped up). The assembly clips show one whole episode each: the peg goes into its 8 mm hole within the first second, and the gear is lowered onto its shaft.</p>
   </div>
 
   <div id="stability">
