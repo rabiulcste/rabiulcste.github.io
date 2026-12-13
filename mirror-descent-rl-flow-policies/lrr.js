@@ -94,6 +94,7 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
     "FPO loss in FPO++'s trainer": { c: 'var(--fpo)', dash: DASH, label: 'FPO loss', short: 'FPO loss' },
     "FPO loss in FPO++'s trainer, lr 3e-5, clip 0.02": { c: 'var(--fpo)', label: 'FPO loss (lr 3e-5)', short: 'FPO loss, lr 3e-5' },
     "FPO++ loss in ReinFlow's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss', short: 'FPO++ loss' },
+    "FPO++ loss in DPPO's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss', short: 'FPO++ loss' },
     "FPO loss in ReinFlow's fine-tuning setup": { c: 'var(--fpo)', label: 'FPO loss', short: 'FPO loss' },
     'FPO++ (official code)': { c: 'var(--fpopp)', label: 'FPO++', short: 'FPO++' },
     'DPPO': { c: 'var(--dppo)' },
