@@ -285,7 +285,7 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .tiles--sq :is(img, video) { aspect-ratio: 1 / 1; object-fit: cover; }
 
 /* Side-by-side pseudocode diff: removed lines tinted with the notice red, added lines with the accent. */
-.code-diff { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.code-diff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }  /* FPO above LRR, at the text-column width */
 /* A labelled group of clips: a plain heading above a .tiles grid (domain name, muted subtitle). */
 .tiles-head { margin-block: 24px 8px; font-size: var(--text-small); font-weight: 600; }
 .tiles-head .muted { margin-left: 6px; font-weight: 400; }

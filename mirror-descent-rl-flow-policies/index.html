@@ -74,7 +74,7 @@ bibtex: |
   <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by over \(20\times\).</p>
 
   <figure>
-  <div class="code-diff wide" role="region" aria-label="Pseudocode comparison between FPO and LRR">
+  <div class="code-diff" role="region" aria-label="Pseudocode comparison between FPO and LRR">
     <div>
       <h4>Flow Policy Optimization (FPO)</h4>
       <pre><code><span class="cl"><span class="cc"># Rollout, GAE advantages, ODE sampler</span></span>
@@ -116,18 +116,24 @@ bibtex: |
   <p>LRR leads the ratio-based flow baselines on most suites, especially where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. Swapping only the policy loss in DPPO&rsquo;s diffusion checkpoints tracks DPPO across Gym and Robomimic without diverging.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
   <div id="rollouts-more">
-    <h4 class="tiles-head wide">Precision assembly <span class="muted">Isaac Lab Factory, Franka arm, trained from scratch with an LSTM policy</span></h4>
+    <h4 class="tiles-head wide">Picking, stacking and pushing <span class="muted">ManiSkill3, trained from scratch</span></h4>
+  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/lrr_PickCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
+    <figure><video data-src="vid/lrr_PickSingleYCB.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
+    <figure><video data-src="vid/lrr_LiftPegUpright.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill LiftPegUpright"></video><figcaption>LiftPegUpright</figcaption></figure>
+    <figure><video data-src="vid/lrr_StackCubeSym.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Symmetric StackCube, both stacking orders"></video><figcaption>Symmetric StackCube</figcaption></figure>
+    <figure><video data-src="vid/lrr_PokeCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
+    <figure><video data-src="vid/lrr_PullCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PullCube"></video><figcaption>PullCube</figcaption></figure>
+    <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
+    <figure><video data-src="vid/lrr_PushT.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PushT"></video><figcaption>PushT</figcaption></figure>
+  </div>
+    <h4 class="tiles-head wide">Assembly, lifting and fine-tuning <span class="muted">Isaac Lab Factory and Franka lift from scratch; Robomimic, DexMimicGen and Franka Kitchen fine-tuned</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_PegInsert.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory peg insertion into an 8 mm hole"></video><figcaption>Peg insertion</figcaption></figure>
     <figure><video data-src="vid/lrr_GearMesh.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory gear meshing onto a shaft"></video><figcaption>Gear meshing</figcaption></figure>
-  </div>
-    <h4 class="tiles-head wide">Bimanual and dexterous manipulation <span class="muted">DexMimicGen and Robomimic, fine-tuned</span></h4>
-  <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_Tray.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Lift Tray, fine-tuned"></video><figcaption>Lift Tray</figcaption></figure>
+    <figure><video data-src="vid/lrr_FrankaLift.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Franka lifting a cube"></video><figcaption>Franka lift</figcaption></figure>
     <figure><video data-src="vid/lrr_Can.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Robomimic Can, fine-tuned"></video><figcaption>Can</figcaption></figure>
-  </div>
-    <h4 class="tiles-head wide">Fine-tuning pretrained policies <span class="muted">Franka Kitchen, fine-tuned from ReinFlow's checkpoints</span></h4>
-  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/lrr_Tray.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Lift Tray, fine-tuned"></video><figcaption>Lift Tray</figcaption></figure>
     <figure><video data-src="vid/lrr_KitchenComplete.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen complete, fine-tuned"></video><figcaption>Kitchen complete</figcaption></figure>
     <figure><video data-src="vid/lrr_KitchenMixed.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen mixed, fine-tuned"></video><figcaption>Kitchen mixed</figcaption></figure>
     <figure><video data-src="vid/lrr_KitchenPartial.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen partial, fine-tuned"></video><figcaption>Kitchen partial</figcaption></figure>
@@ -139,33 +145,13 @@ bibtex: |
     <figure><video data-src="vid/lrr_Humanoid.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Humanoid running"></video><figcaption>Humanoid</figcaption></figure>
     <figure><video data-src="vid/lrr_Ant.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Ant running"></video><figcaption>Ant</figcaption></figure>
   </div>
-    <h4 class="tiles-head wide">Picking, lifting and stacking <span class="muted">ManiSkill3 and Isaac Lab, trained from scratch</span></h4>
-  <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_PickCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PickSingleYCB.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
-    <figure><video data-src="vid/lrr_LiftPegUpright.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill LiftPegUpright"></video><figcaption>LiftPegUpright</figcaption></figure>
-    <figure><video data-src="vid/lrr_StackCubeSym.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Symmetric StackCube, both stacking orders"></video><figcaption>Symmetric StackCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_FrankaLift.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Franka lifting a cube"></video><figcaption>Franka lift</figcaption></figure>
-  </div>
-    <h4 class="tiles-head wide">Pushing and poking <span class="muted">ManiSkill3, trained from scratch</span></h4>
-  <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_PokeCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PullCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PullCube"></video><figcaption>PullCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
-    <figure><video data-src="vid/lrr_PushT.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PushT"></video><figcaption>PushT</figcaption></figure>
-  </div>
-    <h4 class="tiles-head wide">Walking and balancing <span class="muted">DM Control, trained from scratch</span></h4>
+    <h4 class="tiles-head wide">Control from proprioception <span class="muted">DM Control, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_WalkerRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerRun"></video><figcaption>WalkerRun</figcaption></figure>
-    <figure><video data-src="vid/lrr_CheetahRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CheetahRun"></video><figcaption>CheetahRun</figcaption></figure>
     <figure><video data-src="vid/lrr_WalkerWalk.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerWalk"></video><figcaption>WalkerWalk</figcaption></figure>
     <figure><video data-src="vid/lrr_WalkerStand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerStand"></video><figcaption>WalkerStand</figcaption></figure>
-    <figure><video data-src="vid/lrr_CartpoleBalance.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleBalance"></video><figcaption>CartpoleBalance</figcaption></figure>
+    <figure><video data-src="vid/lrr_CheetahRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CheetahRun"></video><figcaption>CheetahRun</figcaption></figure>
     <figure><video data-src="vid/lrr_CartpoleSwingupSparse.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleSwingupSparse"></video><figcaption>CartpoleSwingup (sparse)</figcaption></figure>
-  </div>
-    <h4 class="tiles-head wide">Reaching and dexterity <span class="muted">DM Control, trained from scratch</span></h4>
-  <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_ReacherEasy.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherEasy"></video><figcaption>ReacherEasy</figcaption></figure>
     <figure><video data-src="vid/lrr_ReacherHard.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherHard"></video><figcaption>ReacherHard</figcaption></figure>
     <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
     <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
