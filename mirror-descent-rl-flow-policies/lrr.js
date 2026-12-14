@@ -68,7 +68,7 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
     'Isaac Lab/G1 motion tracking': 'A G1 humanoid imitating recorded human motions from FPO++, scored by mean training reward over the final iterations.',
     'MuJoCo': 'Seven Gymnasium MuJoCo tasks in a shared training loop, scored by final evaluation return.',
     'Motion tracking': 'Physics-based humanoid motion tracking on AMASS clips (PHC), scored by the fraction of clips tracked to completion. Dashed lines mark published finals.',
-    'DPPO benchmark': 'Gym locomotion (D4RL) and state Robomimic in DPPO\'s fine-tuning setup using its released diffusion checkpoints, scored by episode return on Gym and success rate on Robomimic.',
+    'DPPO benchmark': 'Gym locomotion (D4RL), state Robomimic and pixel Robomimic in DPPO\'s fine-tuning setups using its released diffusion checkpoints, scored by episode return on Gym and success rate on Robomimic.',
     'Robomimic + DexMimicGen': 'Image-based Robomimic and DexMimicGen manipulation in FPO++\'s fine-tuning setup, scored by deterministic success rate.',
     'ReinFlow benchmark': 'Franka Kitchen, pixel Robomimic, and Gym locomotion in ReinFlow\'s fine-tuning setup, scored by success rate (episode return on Gym).',
     'Multimodality': '2D navigation tasks with multiple equally good goals, scored by normalized visitation entropy across goals (1 when all goals are visited equally often).',

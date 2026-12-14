@@ -177,6 +177,11 @@ bibtex: |
     </div>
   </div>
 
+  <div id="pixels">
+    <h3>Learning from pixels</h3>
+    <p>Three of our fine-tuning settings learn from camera images. These are bimanual and single-arm manipulation in FPO++&rsquo;s setup (Robomimic and DexMimicGen), and pixel Robomimic in ReinFlow&rsquo;s and in DPPO&rsquo;s own image fine-tuning. LRR runs in all three with the same loss and settings and never collapses. With the FPO++ loss inside ReinFlow&rsquo;s image trainer, every Can and Square run falls below 5% success and is stopped by that trainer&rsquo;s own failure check. LRR raises the pretrained policies there from 64% to 87% on Can, from 34% to 65% on Square and from 33% to 81% on Transport. In FPO++&rsquo;s setup LRR reaches 93% on Box Cleanup and 88% on Can. Each specialist still leads inside its own trainer, most on Threading (FPO++ 83% against LRR&rsquo;s 37%) and pixel Square (ReinFlow 79%). DPPO&rsquo;s image fine-tuning on Can, with only the policy loss swapped, is still running. LRR is at 96 to 98% and DPPO at 99 to 100%. The curves are in the DPPO benchmark tab below.</p>
+  </div>
+
   <div id="benchmarks">
     <h3>Full results</h3>
     <p>Select a benchmark to see per-task learning curves and final scores. LRR with output-space normalization is the solid green line, each baseline is shown at its best setting, and clicking a legend entry hides that method in both the curves and the table.</p>
