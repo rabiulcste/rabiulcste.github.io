@@ -377,6 +377,39 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
     } else vs.forEach(go);
   }
 
+  // Learning from pixels: one panel per image trainer, the lead LRR against that trainer's own method and the losses
+  // moved into it, read from the same tabs as the full results.
+  const pixBox = document.getElementById('pixmult');
+  const PIX = [['ReinFlow benchmark', 'Robomimic', 'Can', 'Can, ReinFlow\'s trainer'],
+               ['ReinFlow benchmark', 'Robomimic', 'Square', 'Square, ReinFlow\'s trainer'],
+               ['Robomimic + DexMimicGen', null, 'Threading', 'Threading, FPO++\'s trainer'],
+               ['DPPO benchmark', 'Robomimic (pixels)', 'Can', 'Can, DPPO\'s trainer']];
+  const pixTasks = PIX.map(([k, tier, nm, title]) => {
+    const B = TABS.find(b => b.key == k), t = B && B.tasks.find(x => x.name == nm && (!tier || x.tier == tier));
+    return t && { B, t, title };
+  }).filter(Boolean);
+  function drawPix() {
+    if (!pixBox || !pixTasks.length) return;
+    const cols = innerWidth < 600 ? 2 : pixTasks.length;
+    pixBox.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+    pixBox.innerHTML = pixTasks.map((_, i) => panel('px' + i)).join('');
+    const seen = new Map();
+    pixTasks.forEach(({ B, t, title }, i) => {
+      const live = t.methods.filter(m => (!/^LRR/.test(m.name) || m.name == LRR3[0]) && !/^FPO loss/.test(m.name) && m.runs.some(r => r.length)).map(m => m.name);
+      const { L, order } = looks(live);
+      if (L['FPO++ (official code)']) L['FPO++ (official code)'] = { ...L['FPO++ (official code)'], dash: DASH, label: 'FPO++ (its own trainer)' };
+      for (const n of order) if (!seen.has(L[n].label)) seen.set(L[n].label, L[n]);
+      const series = order.map(n => { const m = t.methods.find(x => x.name == n); return { name: n, runs: m.runs, div: m.div, ragged: t.ragged, ...L[n] }; });
+      plot(document.getElementById('px' + i), title, series, t.budget, true,
+        B.xname == 'iteration' || B.xname == 'updates' ? v => Math.round(v) : fmtStep, B.xname || 'environment steps',
+        { xt: 1, xn: 1, yn: i % cols == 0 });
+    });
+    const lead = [...seen.entries()].sort((a, b) => (b[1].cur || 0) - (a[1].cur || 0));
+    document.getElementById('pixlegend').innerHTML = lead.map(([lab, s]) => `<button type="button" tabindex="-1" aria-pressed="true"${s.cur ? ' class="ours"' : ''}>${swatch(s)}${lab}</button>`).join('');
+  }
+
   draw();
+  drawPix();
   new ResizeObserver(() => draw()).observe(document.getElementById('mult'));
+  if (pixBox) new ResizeObserver(() => drawPix()).observe(pixBox);
 }
