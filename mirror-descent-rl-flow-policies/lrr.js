@@ -362,14 +362,6 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
     const tot = (rows, f) => rows.reduce((a, g) => { const c = f(g); return c && c[0] !== null ? [a[0] + c[0], a[1] + c[1]] : a; }, [0, 0]);
     const lrr = tot(scr, g => g.lrrdiv);
     const ntask = V.reduce((a, g) => a + g.n, 0);
-    const base = {};
-    for (const g of scr) for (const [k, v] of Object.entries(g.vs)) if (v.div && v.div[0] !== null) { base[k] ||= [0, 0]; base[k][0] += v.div[0]; base[k][1] += v.div[1]; }
-    const gd = document.getElementById('glance-div');
-    if (gd) {
-      gd.textContent = `${lrr[0]} of ${lrr[1]}`;
-      document.getElementById('glance-div-txt').textContent = 'checked from-scratch LRR runs diverged, with one setting per suite.';
-      document.getElementById('glance-div-base').textContent = 'Under the same protocol, ' + ['FPO', 'FPO++', 'Gaussian PPO'].filter(k => base[k]).map(k => `${k} ${base[k][0]} of ${base[k][1]}`).join(', ') + '.';
-    }
     document.getElementById('breadth').innerHTML = `We test LRR across ${ntask} tasks in locomotion, manipulation, and legged control, both from scratch and when fine-tuning pretrained policies. None of its ${lrr[1]} checked from-scratch runs diverged.`;
   }
 
