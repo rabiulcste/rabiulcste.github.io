@@ -15,6 +15,8 @@ figure/table slots in <name>/index.html. Front matter fields:
   keywords: list of search terms
   authors: list of {name, url, note}   (note is a marker like "*")
   affiliations: one line of text
+  abstract: full abstract; show it with {%raw%}{% include project/abstract.html %}{%endraw%} since
+       Google Scholar wants it readable on the page
   links: list of {label, url}           (empty url renders as "coming soon")
   bibtex: block string
   jump: list of {label, id}            section links under the title
@@ -32,6 +34,7 @@ placeholder box.
     <title>{{ seo_title }}</title>
     <meta name="description" content="{{ page.description | default: site.description }}">
     <meta property="og:type" content="website">
+    <meta name="robots" content="max-image-preview:large, max-snippet:-1">
     {%- if page.keywords %}
     <meta name="keywords" content="{{ page.keywords | join: ', ' }}">
     {%- endif %}
@@ -85,6 +88,11 @@ placeholder box.
         {%- if page.last_modified_at %}
         "dateModified": {{ page.last_modified_at | date: "%Y-%m-%d" | jsonify }},
         {%- endif %}
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        {%- if page.venue %}
+        "creativeWorkStatus": {{ page.venue | jsonify }},
+        {%- endif %}
         "author": [
             {%- for a in page.authors %}
             {"@type": "Person", "name": {{ a.name | jsonify }}{% if a.url == "/" %}, "url": {{ home | jsonify }}{% elsif a.url %}, "url": {{ a.url | jsonify }}{% endif %}}{% unless forloop.last %},{% endunless %}
@@ -93,6 +101,7 @@ placeholder box.
     }
     </script>
     <link rel="canonical" href="{{ page.url | prepend: site.baseurl | prepend: site.url }}">
+    <link rel="alternate" type="text/plain" href="{{ site.baseurl }}/llms-full.txt" title="Projects as plain text">
     <link rel="shortcut icon" href="{{ site.baseurl }}/img/favicon.ico">
     {% include fonts.html %}
     <link rel="stylesheet" href="{{ '/css/base.css' | prepend: site.baseurl }}">
