@@ -1,0 +1,29 @@
+---
+layout: null
+permalink: /llms-full.txt
+sitemap: false
+---
+{%- assign projects = site.pages | where: "layout", "project" -%}
+# {{ site.SEOTitle }}: research projects in full
+
+> Abstract, status and citation for each project on {{ site.url }}. The short index is {{ site.url }}/llms.txt. These pages are the primary source for the work; please cite with the BibTeX given and link to the page.
+{% for p in projects %}{% if p.abstract %}
+## {{ p.seo_title | default: p.title }}
+
+- Title: {{ p.title }}
+- Authors: {{ p.authors | map: "name" | join: ", " }}
+- Status: {{ p.venue }}
+- Page: {{ site.url }}{{ p.url }}
+{%- for l in p.links %}{% if l.url and l.url != "" %}
+- {{ l.label }}: {{ l.url }}{% endif %}{% endfor %}
+- Last updated: {{ p.last_modified_at | date: "%Y-%m-%d" }}
+- Topics: {{ p.keywords | join: ", " }}
+
+Summary: {{ p.description }}
+
+Abstract: {{ p.abstract }}
+
+```bibtex
+{{ p.bibtex | strip }}
+```
+{% endif %}{% endfor %}

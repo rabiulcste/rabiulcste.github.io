@@ -11,6 +11,8 @@ Research interests: diffusion and flow world models, reinforcement learning in i
 
 This file summarizes the site for language models and AI agents. Each project page has the full method, figures, results and a BibTeX entry.
 
+Full abstracts, status and BibTeX for every project: {{ site.url }}/llms-full.txt
+
 ## Projects
 
 - [One Flow Transformer for Imagination and Control (DRIFT)]({{ site.url }}/drift-world-model/): An online RL agent whose world model and policy share one Flow Transformer backbone, trained from scratch with no expert data. The actor-critic learns in imagination on the backbone's own features. A reconstruction-free next-latent prediction objective makes those features useful for control, and shortcut flow matching imagines each frame in one denoising step, using 33x fewer FLOPs per imagined transition than prior diffusion agents. Outperforms diffusion and flow baselines on Craftium and Crafter and is competitive on Atari 100k. Authors: Rabiul Awal, Jinseong Jeong, Ankur Sikarwar, Parisa Kordjamshidi, Andrii Zadaianchuk, Sai Rajeswar, Paul Hongsuck Seo, Aishwarya Agrawal. Accepted at an RLC 2026 workshop; full paper under review. Topics: world models, diffusion world models, model-based reinforcement learning, sample-efficient RL, learning in imagination, self-predictive representations, flow matching, one-step diffusion; compared with DIAMOND and DreamerV3.

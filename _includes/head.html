@@ -10,6 +10,7 @@
         {%- assign meta_desc = meta_desc | truncate: 160 -%}
     {%- else -%}{%- assign meta_desc = site.description -%}{%- endif %}
     <meta name="description" content="{{ meta_desc | escape_once }}">
+    <meta name="robots" content="max-image-preview:large, max-snippet:-1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="{{ site.chrome-tab-theme-color }}" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
@@ -81,6 +82,8 @@
         "url": {{ site.url | append: site.baseurl | append: '/' | jsonify }},
         "image": {{ site.sidebar-avatar | jsonify }},
         "jobTitle": "PhD student",
+        "description": {{ site.description | jsonify }},
+        "knowsAbout": ["world models", "reinforcement learning", "diffusion models", "flow matching", "self-supervised representation learning", "multimodal models"],
         "affiliation": [{"@type": "Organization", "name": "Mila"}, {"@type": "CollegeOrUniversity", "name": "Université de Montréal"}],
         "sameAs": [
             "https://github.com/{{ site.github_username }}",
@@ -94,6 +97,8 @@
 
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ site.baseurl }}/img/favicon.ico">
+
+    <link rel="alternate" type="text/plain" href="{{ site.baseurl }}/llms-full.txt" title="Projects as plain text">
 
     <!-- Canonical URL -->
     <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">

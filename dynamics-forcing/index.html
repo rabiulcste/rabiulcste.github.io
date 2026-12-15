@@ -11,6 +11,7 @@ authors:
 affiliations: "Mila, Université de Montréal"
 venue: "Accepted at an RLC 2026 workshop. Full paper under review"
 year: 2026
+last_modified_at: 2026-12-11
 links:
   - label: Paper
     url: "https://openreview.net/forum?id=666zLHqL0t"
@@ -27,7 +28,8 @@ bibtex: |
     title  = {Self-Supervised Dynamics Forcing for Diffusion World Models},
     author = {Awal, Rabiul and others},
     year   = {2026},
-    note   = {Preprint coming soon}
+    note   = {Preprint coming soon},
+    url    = {https://rabiul.me/dynamics-forcing/}
   }
 ---
 <!-- TODO: co-authors (add them to the authors list and the bibtex) -->
@@ -261,6 +263,9 @@ bibtex: |
 <section id="tldr">
     <p class="tldr"><strong>TL;DR:</strong> Dynamics Forcing trains a diffusion world model to predict its own features several frames ahead, given the actions in between. This gives the model a direct training signal for how actions change the scene in addition to the loss for generating future frames. The prediction head is discarded after training, so rollouts cost the same.</p>
 </section>
+
+{% include project/abstract.html %}
+
 <section class="intro">
     <p>A useful world model renders plausible future observations and represents how the state changes under an action. Diffusion world models such as <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a> and <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a> are trained by reconstruction alone. Each future frame is denoised from a corrupted copy, given the past frames and actions under causal attention. The frame holds the consequence of the action together with texture, lighting and background unrelated to it, and the loss weighs both alike. Nothing in training asks the model's state to encode where the actions lead.</p>
     <p>Dynamics Forcing adds a second target. Given the current features and the intervening actions, the model predicts the features of a later frame. The denoising objective still trains the model to generate each frame.</p>
