@@ -177,7 +177,7 @@ bibtex: |
 
 <section id="ablations">
   <h2>What makes HSP work</h2>
-  <p>We checked two other explanations for these gains. One is the extra exploration after reaching a goal. Without it, HSP is still more than 2&times; ahead of passive HER on FetchPush-v4, and 4&times; ahead of VDS that does have it (left). The other is the pool of candidate goals. Both halves of the pool matter on 20-DoF HandReach, but HSP still leads when VDS and MEGA get the same pool (middle).</p>
+  <p>Are these gains really from the frontier score? We checked two other explanations. One is the extra exploration after reaching a goal. Without it, HSP is still more than 2&times; ahead of passive HER on FetchPush-v4, and 4&times; ahead of VDS that does have it (left). The other is the pool of candidate goals. Both halves of the pool matter on 20-DoF HandReach, but HSP still leads when VDS and MEGA get the same pool (middle).</p>
   <p>HSP also works with SAC, TD3, reward-free Contrastive RL, and 51-bin <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> distributional critics (right). With HL-Gauss, success on ManifoldMaze-8D goes from 0.447 with passive HER to <strong>0.964</strong> with HSP.</p>
 
   <figure class="fig">
