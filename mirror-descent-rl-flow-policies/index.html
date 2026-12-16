@@ -77,25 +77,30 @@ bibtex: |
   <div class="code-diff" role="region" aria-label="Pseudocode diff from FPO to LRR: minus lines are FPO, plus lines are LRR">
     <div>
       <h4><span class="ps">$</span> diff fpo.py lrr.py</h4>
-      <pre><code><span class="cl"><span class="cc"># rollout, GAE advantages, ODE sampler</span></span>
+      <pre><code><span class="cl"><span class="cc"># roll out the policy, estimate advantages A</span></span>
 <span class="cl">s, a, A = collect_rollout(v_old)</span>
+<span class="cl step"><span class="cc"># draw flow times and noise for each action</span></span>
 <span class="cl is-del">t, eps  = sample_time_noise(a, N)</span>
 <span class="cl is-add">t, eps  = sample_stratified_antithetic(a, N)</span>
 <span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
+<span class="cl step"><span class="cc"># flow-matching error, current vs reference</span></span>
 <span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
 <span class="cl is-del">err_ref = (v_old(x_t, t, s)   - u) ** 2</span>
 <span class="cl is-add">err_ref = (v_ref(x_t, t, s)   - u) ** 2</span>
+<span class="cl is-del"><span class="cc"># FPO: exponentiate into a ratio, then clip</span></span>
 <span class="cl is-del">l_hat   = -(err_new - err_ref).sum(-1).mean(0)</span>
 <span class="cl is-del">r_hat   = exp(l_hat)</span>
 <span class="cl is-del">r_clip  = clip(r_hat, 1 - eps_c, 1 + eps_c)</span>
 <span class="cl is-del">loss    = -min(r_hat * A, r_clip * A).mean()</span>
+<span class="cl is-add"><span class="cc"># LRR: fit the log-ratio to the advantage</span></span>
 <span class="cl is-add">c       = sqrt(minimum(err_old_mean, pi/2) * pi/2)</span>
 <span class="cl is-add">l_hat   = -((err_new - err_ref) / c).sum(-1).mean(0)</span>
 <span class="cl is-add">A_tilde = recenter(arsinh(standardize(A)))</span>
 <span class="cl is-add">loss    = ((l_hat - kappa * A_tilde) ** 2).mean()</span>
 <span class="cl">optimizer.step(loss)</span>
-<span class="cl is-del">v_old   = copy(v_theta)  <span class="cc"># hard sync</span></span>
-<span class="cl is-add">v_ref   = 0.5 * v_ref + 0.5 * v_theta  <span class="cc"># EMA</span></span>
+<span class="cl step"><span class="cc"># refresh the reference policy</span></span>
+<span class="cl is-del">v_old   = copy(v_theta)  <span class="cc"># full copy</span></span>
+<span class="cl is-add">v_ref   = 0.5 * v_ref + 0.5 * v_theta  <span class="cc"># moving average</span></span>
 <span class="end" aria-hidden="true"><span class="ps">$</span> </span></code></pre>
     </div>
   </div>
