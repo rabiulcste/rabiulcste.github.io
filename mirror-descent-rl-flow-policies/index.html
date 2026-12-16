@@ -79,10 +79,10 @@ bibtex: |
       <h4>Flow Policy Optimization (FPO)</h4>
       <pre><code><span class="cl"><span class="cc"># Rollout, GAE advantages, ODE sampler</span></span>
 <span class="cl">s, a, A = collect_rollout(v_old)</span>
-<span class="cl">t, eps  = sample_time_noise(a, N)</span>
+<span class="cl is-del">t, eps  = sample_time_noise(a, N)</span>
 <span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
 <span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
-<span class="cl">err_ref = (v_old(x_t, t, s)   - u) ** 2</span>
+<span class="cl is-del">err_ref = (v_old(x_t, t, s)   - u) ** 2</span>
 <span class="cl is-del">l_hat   = -(err_new - err_ref).sum(-1).mean(0)</span>
 <span class="cl is-del">r_hat   = exp(l_hat)</span>
 <span class="cl is-del">r_clip  = clip(r_hat, 1 - eps_c, 1 + eps_c)</span>
@@ -94,10 +94,10 @@ bibtex: |
       <h4>Log-Ratio Regression (LRR)</h4>
       <pre><code><span class="cl"><span class="cc"># Same rollout, GAE advantages, ODE sampler</span></span>
 <span class="cl">s, a, A = collect_rollout(v_old)</span>
-<span class="cl">t, eps  = sample_stratified_antithetic(a, N)</span>
+<span class="cl is-add">t, eps  = sample_stratified_antithetic(a, N)</span>
 <span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
 <span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
-<span class="cl">err_ref = (v_ref(x_t, t, s)   - u) ** 2</span>
+<span class="cl is-add">err_ref = (v_ref(x_t, t, s)   - u) ** 2</span>
 <span class="cl is-add">c       = sqrt(minimum(err_old_mean, pi/2) * pi/2)</span>
 <span class="cl is-add">l_hat   = -((err_new - err_ref) / c).sum(-1).mean(0)</span>
 <span class="cl is-add">A_tilde = recenter(arsinh(standardize(A)))</span>
