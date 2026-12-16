@@ -142,7 +142,7 @@ bibtex: |
 </section>
 
 <section id="results">
-  <h2>Gradient updates and failed episodes</h2>
+  <h2>Making use of failed episodes</h2>
   <p>An off-policy agent can take more gradient updates without collecting anything new, but these updates stop helping after a while. If we keep the amount of experience fixed on FetchPush-v4 and only add more gradient updates, the passive agent stalls, even with parameter resets. HSP gives those updates something new to learn from, and success climbs to <strong>7.1&times;</strong> that of the passive agent (left).</p>
   <p>Many of the new episodes are failures, and HSP learns from those too. When we throw away all the failed episodes, success drops to 0.10 on both FetchPush-v4 and ManifoldMaze-8D. Keeping them improves it by up to <strong>8.4&times;</strong> (right).</p>
 
