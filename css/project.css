@@ -287,6 +287,11 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 
 /* Square clip tiles: the box stays square before the clip loads; two across on phones. */
 .tiles--sq :is(img, video) { aspect-ratio: 1 / 1; object-fit: cover; }
+/* Two square clips in one file, side by side: a slit between the halves, and a caption of left label, name, right label. */
+.tiles--pair { gap: 12px; }
+.tiles--pair video { aspect-ratio: 2 / 1; object-fit: cover; mask-image: linear-gradient(90deg, #000 calc(50% - 1px), transparent 0 calc(50% + 1px), #000 0); }
+.tiles--pair figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.tiles--pair strong { font-weight: 600; color: var(--text); }
 
 /* Algorithms: a terminal showing a diff. Dark in both themes, so it stands apart from the paper.
    Shared steps are grey; .is-del (the baseline) gets a minus, .is-add (ours) a plus, as in git. */
@@ -338,6 +343,9 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
 
 @media (max-width: 767px) {
     .tiles--sq { --cols: 2; gap: 8px 4px; }
+    .tiles--pair { --cols: 2; }
+    .tiles--pair figcaption { grid-template-columns: 1fr 1fr; }
+    .tiles--pair strong { grid-column: 1 / -1; order: -1; }
     .code-diff > div { font-size: 11px; }
     .curve-panel { height: 160px; }
 }
@@ -365,6 +373,7 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
 .drift-diagram .hero { fill: var(--drift); }
 .drift-diagram .hero-t { fill: #fff; font-size: 20px; font-weight: 600; }
 .drift-diagram .hero-s { fill: #fff; font-size: 16px; font-weight: 600; }
+.drift-diagram .hero-l { fill: #fff; font-size: 13px; }
 .drift-diagram .mod { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
 .drift-diagram .mod-stc { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
 .drift-diagram .ema { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }
@@ -406,7 +415,7 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
 .drift-frames-head span { text-align: center; font-variant-numeric: tabular-nums; }
 .drift-frames-lab { color: var(--text); white-space: nowrap; }
 .drift-frames-row.is-ours .drift-frames-lab { color: var(--drift); font-weight: 400; }
-.panels--steps { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+.panels--steps { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .panels--steps .drift-frames { max-width: none; gap: 4px; font-size: 12px; }
 .panels--steps .drift-frames-row { grid-template-columns: 52px repeat(4, minmax(0, 1fr)); gap: 4px; }
 .panels--steps .drift-frames :is(.t1, .t3, .t5, .t7) { display: none; }
