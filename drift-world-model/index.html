@@ -67,14 +67,13 @@ main h2 + h3 { margin-top: 0; }
     <h2>How DRIFT works</h2>
     <p>I was excited by <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a>’s use of diffusion for online RL. It left me with a question: could the policy learn from the simulator’s own features? DIAMOND uses a separate policy network that learns from generated rollouts. In <a href="https://arxiv.org/abs/2301.04104">Dreamer</a>, the policy learns on the world model’s latent state. I wanted to try that idea with a diffusion transformer and a continuous latent state.</p>
     <p>In DRIFT, the actor and critic read a control state from the same Flow Transformer that generates imagined frames.</p>
-    <p>The agent plays the real game a little, then dreams many more steps of it with the same network. In the dream it picks the moves and learns which ones score, and then it goes back to the real game and plays better.</p>
+    <p>The agent plays the real game a little, then dreams many more steps of it. In the dream it picks the moves and learns which ones score, and then it goes back to the real game and plays better.</p>
     <figure class="fig"><picture><source media="(max-width: 767px)" srcset="dream-phone.svg" width="380" height="534"><img src="dream.svg" alt="Hand-drawn sketch titled learn to play in a dream. One, DRIFT plays a little of a brick-breaking game, and the real frames train one network. Two, the network dreams a lot, one denoising step for each frame, picking a move after every frame. Three, it learns from the dream what scores, and plays again, better. The dreamer and the player are one network." width="720" height="322" loading="lazy"></picture></figure>
     <p>Reading the control state directly from the denoising features gave a weak policy. I added a self-supervised objective that trains the control state to predict a future feature given the action. The ablations below show what this changed. The difficulty of learning useful features through denoising also led me to <a href="/dem-denoising-embeddings/">DEM</a>.</p>
 </section>
 
 <section id="method">
     <h2>DRIFT world model agent</h2>
-    <p>The actor and critic read the world model's control state, so the same network imagines and acts.</p>
     <p>To train the world model, DRIFT denoises the latent of each time step and outputs the control state, from which small heads predict the reward (trophy) and the continuation (flag). A next-latent head also uses the control state and the action to predict the encoder's latent of the next observation. In imagination, DRIFT generates each next latent in one denoising step, and the actor and critic take the resulting control state as input.</p>
     <figure class="fig">
         <div class="drift-media wide only-desk"><svg class="drift-svg drift-diagram" viewBox="0 22 901 240" role="img" aria-labelledby="ov-t"><title id="ov-t">Left, world-model training: an observation is encoded, noised and passed with its tokens through DRIFT, which outputs a control state feeding predictor heads, including a next-latent head aligned with the encoder latent of the next observation. Right, actor-critic learning in imagination: DRIFT generates each next latent in one step, and the actor and critic take the resulting control state.</title><defs><marker id="d-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd"/></marker><marker id="d-ah-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-amb"/></marker><marker id="d-ah-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-teal"/></marker></defs>
@@ -305,7 +304,7 @@ main h2 + h3 { margin-top: 0; }
 </section>
 
 <section id="one-step">
-    <h2>Number of denoising steps</h2>
+    <h2>One step is enough</h2>
     <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as <a href="https://arxiv.org/abs/2301.04104">DreamerV3</a> still train faster.</p>
     <figure class="fig">
         <div class="panels panels--steps">
