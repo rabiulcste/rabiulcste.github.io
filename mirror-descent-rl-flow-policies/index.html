@@ -56,9 +56,14 @@ bibtex: |
 </section>
 
 <section id="overview">
-  <h2>Log-Ratio Regression for flow policies</h2>
+  <h2>Background</h2>
   <p><a href="https://arxiv.org/abs/2303.04137">Diffusion</a> and <a href="https://arxiv.org/abs/2210.02747">flow-matching</a> policies capture multimodal behaviors, correlated joints, and action chunks that diagonal Gaussians miss. Most are still trained by imitation learning, which caps performance at the demonstrations. Going further, or learning flow policies from scratch, needs on-policy RL as simple and reliable as <a href="https://arxiv.org/abs/1707.06347">PPO</a> is for Gaussians, without computing intractable ODE likelihoods.</p>
-  <p>There are two main ways around exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) add noise at every sampling step, which changes the ODE sampler and means backpropagating through it. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the sampler and put flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio. There, noise on a bad action can slip past the clipping and blow up the gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties but keep the ratio. We drop the ratio and fit the <a href="https://arxiv.org/abs/2005.09814">mirror-descent update</a> directly.</p>
+  <p>There are two main ways around exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) add noise at every sampling step, which changes the ODE sampler and means backpropagating through it. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the sampler and put flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio. There, noise on a bad action can slip past the clipping and blow up the gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties but keep the ratio.</p>
+</section>
+
+<section id="lrr">
+  <h2>Log-Ratio Regression for flow policies</h2>
+  <p>We drop the ratio and fit the <a href="https://arxiv.org/abs/2005.09814">mirror-descent update</a> directly.</p>
   <p>Here's a little sketch of one update. The policy turns noise into actions, and here it has two habits, a good one and a bad one. After one update, more of the noise flows to the good action and less to the bad one. The second plot shows how far each action moves, which is fitted directly to how good it was.</p>
   <figure class="fig"><picture><source media="(max-width: 767px)" srcset="update-phone.svg" width="380" height="596"><img src="update.svg" alt="Hand-drawn sketch titled more of the good, less of the bad. On the left, flow paths carry noise to two groups of actions, before and after one LRR update: after it, the good group is larger and the bad group smaller. On the right, how much each action moves is plotted against how good it was, and the points follow the target line. No clipping, just a fit." width="720" height="322" loading="lazy"></picture></figure>
   <p>In symbols, one mirror-descent step tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
@@ -162,7 +167,7 @@ bibtex: |
 </section>
 
 <section id="stability">
-  <h2>Stable training without clipping</h2>
+  <h2>Stable training without clipping heuristics</h2>
     <p>With one setting per suite, none of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol.<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
     <p>Part of the reason is the loss. On a bad action, with \(\tilde A = -1\), the FPO and FPO++ losses blow up exponentially, while LRR&rsquo;s is a simple bowl (left). You can see the effect during training on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a>: every LRR run stays near the action box, while FPO++&rsquo;s actions grow without bound (right).</p>
     <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy"></figure>
