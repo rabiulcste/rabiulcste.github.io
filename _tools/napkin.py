@@ -249,28 +249,29 @@ def loop(s, x, y):
     s.arrow([(x + 36, by - 6), (x + 36, y + 94)]); s.write(x + 47, y + 138, "pick again", .86, "soft", 1.7)
     s.write(bx, by + 76, "keep everything, even the fails :)", .9, "soft", 1.7)
 
+def dashes(s, pts, color, width, on, off):
+    pos, n = 0, 0; seg = []
+    for a, b in zip(pts, pts[1:]):
+        L = math.dist(a, b); k = max(1, round(L))
+        for t in range(k):
+            if pos % (on + off) < on: seg.append((a[0] + (b[0]-a[0]) * t / k, a[1] + (b[1]-a[1]) * t / k))
+            elif seg:
+                if len(seg) > 1: s.curve([seg[0], seg[-1]], color, width)
+                seg = []
+            pos += L / k
+
 def frontier(s, x0, y0, w, h):
     """The measured candidates and curves at their real positions; (x0, y0) is the origin corner."""
     D = json.load(open("_tools/hsp-frontier.json")); X = lambda v: x0 + v * w; Y = lambda v: y0 - v * h
     def at(c, v):
         for a, b in zip(c, c[1:]):
             if a[0] <= v <= b[0]: return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0])
-    def dashes(pts, color, width, on, off):
-        pos, n = 0, 0; seg = []
-        for a, b in zip(pts, pts[1:]):
-            L = math.dist(a, b); k = max(1, round(L))
-            for t in range(k):
-                if pos % (on + off) < on: seg.append((a[0] + (b[0]-a[0]) * t / k, a[1] + (b[1]-a[1]) * t / k))
-                elif seg:
-                    if len(seg) > 1: s.curve([seg[0], seg[-1]], color, width)
-                    seg = []
-                pos += L / k
     for v in [.27 + i * .03 for i in range(16)]: s.line([(X(v), Y(.015)), (X(v + .015), Y(at(D["score"], v + .015) - .03))], "wash", 1.5, .5, 60)
     for a, b in D["replay"]: s.blob(X(a), Y(b), "net", .9)
     for a, b in D["off"]:
         a, b = X(a), Y(b); s.curve([(a - 2, b - 2), (a + 2, b + 2)], "miss", 1.2); s.curve([(a + 2, b - 2), (a - 2, b + 2)], "miss", 1.2)
-    for v in (.25, .75): dashes([(X(v), Y(0)), (X(v), Y(1.2))], "soft", 1.4, 5, 5)
-    dashes([(X(a), Y(b)) for a, b in D["spread"]], "emb", 2, 3, 5)
+    for v in (.25, .75): dashes(s, [(X(v), Y(0)), (X(v), Y(1.2))], "soft", 1.4, 5, 5)
+    dashes(s, [(X(a), Y(b)) for a, b in D["spread"]], "emb", 2, 3, 5)
     s.line([(X(a), Y(b)) for a, b in D["score"]], "net", 2.8, .25, 14)
     for a, b in D["score"]: s.blob(X(a), Y(b), "net", 1.9)
     s.arrow([(x0, y0 + 2), (x0, Y(1.24))]); s.arrow([(x0 - 2, y0), (X(1.06), y0)])
@@ -343,6 +344,37 @@ def dream(s, wide):
         s.write(8, 494, "then play again, better", .9, "soft", 1.7)
         s.write(8, 520, "dreamer and player are one network :)", .9, "soft", 1.7)
 
+def nudge(s, wide):
+    """One LRR update on a two-mode policy, traced from the simulated data behind the original figure: paths and densities, then the fit."""
+    D = json.load(open("_tools/lrr-update.json"))
+    def place(x0, y0, kx, ky, ox): return lambda pts: [(x0 + (a - ox) * kx, y0 + (b - 32) * ky) for a, b in pts]
+    def thin(p, n=3): return p[::n] + ([p[-1]] if (len(p) - 1) % n else [])
+    def flow(x, y, kx, ky):
+        F = place(x, y, kx, ky, 46); top, bot = y, y + 152 * ky
+        for p in D["ref"][::2]: dashes(s, F(p), "soft", 1.3, 5, 5)
+        for p in D["new"][::2]: s.curve(F(thin(p)), "lrr", 1.9)
+        dashes(s, F(D["dref"]), "soft", 1.8, 4, 5); s.curve(F(thin(D["dnew"], 2)), "lrr", 2.7)
+        s.line([(x, top - 4), (x, bot + 2)]); s.line([F([(353, 32)])[0], F([(353, 184)])[0]])
+        s.write(x - 4, bot + 22, "noise", .9); s.arrow([(x + 56, bot + 16), F([(285, 184)])[0][:1] + (bot + 16,)]); s.write(F([(304, 0)])[0][0], bot + 22, "action", .9)
+        a = F([(440, 66)])[0]; s.write(a[0], a[1] - 6, "good", 1, "lrr", 2.2); s.write(a[0], a[1] + 15, "more", .86, "lrr", 1.8)
+        a = F([(412, 143)])[0]; s.write(a[0], a[1], "bad", 1, "fpo", 2.2); s.write(a[0], a[1] + 21, "less", .86, "fpo", 1.8)
+    def fit(x, y, kx, ky):
+        F = place(x, y, kx, ky, 554); bot = y + 152 * ky
+        for q in F(D["fit"]): s.blob(*q, "pts", 1)
+        s.arrow([(x, bot + 2), (x, y - 12)]); s.arrow([(x - 2, bot), (x + 188 * kx + 10, bot)])
+        dashes(s, F([(556, 108), (742, 108)]), "soft", 1.8, 6, 5); s.write(x + 9, F([(0, 108)])[0][1] - 8, "before", .8, "soft", 1.7)
+        s.line(F([(556, 182.4), (742, 32)]), "ink", 1.9); s.write(F([(657, 0)])[0][0], y + 7, "target", .86)
+        s.write(x - 4, y - 22, "how much it moves", .86); s.write(x + 24, bot + 22, "how good it was", .86)
+    def legend(x, y):
+        dashes(s, [(x, y - 5), (x + 26, y - 5)], "soft", 1.8, 6, 5); e = s.write(x + 33, y, "before", .84, "soft", 1.7)
+        s.line([(e + 18, y - 5), (e + 42, y - 5)], "lrr", 2.7, .3); s.write(e + 49, y, "after one update", .84, "lrr", 1.8)
+    if wide:
+        s.write(6, 26, "more of the good, less of the bad", 1.1)
+        flow(14, 66, .93, 1.22); legend(14, 308); fit(512, 66, .98, 1.22); s.write(512, 308, "no clipping, just a fit :)", .84, "soft", 1.7)
+    else:
+        s.write(8, 26, "more of the good, less of the bad", 1.02)
+        flow(12, 62, .77, 1.15); legend(12, 294); fit(62, 360, 1.3, 1.1); s.write(84, 582, "no clipping, just a fit :)", .9, "soft", 1.7)
+
 ALT = "Napkin math for one bad action, A = -1 with a noisy estimate of +6. FPO pushes 403 times, LRR pushes 7 times."
 s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr.svg", ALT)
 s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr-phone.svg", ALT)
@@ -361,3 +393,10 @@ s = Sheet(380, 668, 11); s.write(8, 26, "practice at the edge", 1.1); loop(s, 4,
 ALT = "Sketch of DRIFT learning in a dream. It plays the real game a little, and those frames train one network. The network dreams new frames, one denoising step each, picking a move after every frame. It learns from the dream what scores, then plays again, better."
 s = Sheet(720, 322, 5); dream(s, True); s.save("drift-world-model/dream.svg", ALT)
 s = Sheet(380, 534, 5); dream(s, False); s.save("drift-world-model/dream-phone.svg", ALT)
+
+CSS = """
+.pts { stroke: #007759; opacity: .6; }
+@media (prefers-color-scheme: dark) { .pts { stroke: #3fbf94; } }"""
+ALT = "Sketch of one LRR update. Noise flows to a good action and a bad one. After the update more of it flows to the good action and less to the bad one. How much each action moves is fitted to how good it was, with no clipping."
+s = Sheet(720, 322, 9); nudge(s, True); s.save("mirror-descent-rl-flow-policies/update.svg", ALT, CSS)
+s = Sheet(380, 596, 9); nudge(s, False); s.save("mirror-descent-rl-flow-policies/update-phone.svg", ALT, CSS)

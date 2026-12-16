@@ -59,9 +59,9 @@ bibtex: |
   <h2>Log-Ratio Regression for flow policies</h2>
   <p>Diffusion and flow-matching policies capture multimodal behaviors, correlated joints, and action chunks that diagonal Gaussians miss. Most are still trained by imitation learning, which caps performance at the demonstrations. Going further, or learning flow policies from scratch, needs on-policy RL as simple and reliable as PPO is for Gaussians, without computing intractable ODE likelihoods.</p>
   <p>Two main approaches bypass exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) inject Gaussian noise at every sampling step, which alters the deterministic ODE sampler, adds noise schedules or networks, and requires backpropagating through sampling. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the ODE sampler by placing flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio, where raw differences drift with action spread and positive noise on negative advantages escapes clipping and blows up gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties and per-domain tuning but keep the exponentiated ratio. We instead drop likelihood ratios and fit the mirror-descent update directly.</p>
-  <figure class="fig"><img src="lrr-update.svg" alt="One LRR update on a two-mode flow policy showing flow paths before and after the update, action densities, and the regression of estimated log-ratios onto scaled advantages" width="760" height="236" loading="lazy">
-  <figcaption>One LRR update on a two-mode flow policy. Noise draws shift into the high-advantage mode (green) relative to the reference (grey dashed), the action density tracks \(\pi^*\), and estimated log-ratios align with \(\kappa\tilde A\).</figcaption></figure>
-  <p>One mirror-descent step tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
+  <p>On a napkin, one update looks like this. The policy turns noise into actions, and here it has two habits, a good one and a bad one. After one update, more of the noise flows to the good action and less to the bad one. The second plot shows how far each action moves, which is fitted directly to how good it was.</p>
+  <figure class="fig"><picture><source media="(max-width: 767px)" srcset="update-phone.svg" width="380" height="596"><img src="update.svg" alt="Hand-drawn sketch titled more of the good, less of the bad. On the left, flow paths carry noise to two groups of actions, before and after one LRR update: after it, the good group is larger and the bad group smaller. On the right, how much each action moves is plotted against how good it was, and the points follow the target line. No clipping, just a fit." width="720" height="322" loading="lazy"></picture></figure>
+  <p>In symbols, one mirror-descent step tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
   <div class="scroll">\[\pi^*(a\mid s)\;\propto\;\class{mc-ref}{\pi_{\mathrm{ref}}(a\mid s)}\,e^{\class{mc-adv}{\kappa\tilde A(s,a)}},\]</div>
   <p>so its log-ratio equals \(\class{mc-adv}{\kappa\tilde A}\) up to a per-state normalizer. Here \(\kappa&gt;0\) is the step size, and \(\class{mc-adv}{\tilde A}\) passes minibatch-standardized advantages through \(\operatorname{arsinh}\) and re-centering, which bounds outliers but keeps their ordering under sparse rewards. LRR fits a flow-based log-ratio estimate \(\class{mc-new}{\hat\ell_\theta}\) to \(\class{mc-adv}{\kappa\tilde A}\) by least squares,</p>
   <div class="scroll">\[\mathcal{L}(\theta) \;=\; \mathbb{E}_{(s,a)}\Big[\big(\class{mc-new}{\hat\ell_\theta(s,a)}-\class{mc-adv}{\kappa\tilde A(s,a)}\big)^2\Big],\]</div>
@@ -74,6 +74,7 @@ bibtex: |
   <p>The scale \(\class{mc-scale}{c_j}\) sets the update geometry. For a Gaussian policy, expected flow-matching error equals \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) (<em>per-dimension scale</em>) recovers exact nats but its curvature grows as \(1/\sigma_j\) on sharp dimensions, while dividing by \(c_0=\frac{\pi}{2}\) (<em>constant scale</em>) bounds curvature but vanishes on sharp dimensions. Their capped geometric mean, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), equalizes output-space curvature below the cap and keeps poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
   <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by over \(20\times\).</p>
 
+  <p>In code, only the actor update changes from FPO. Rollout collection, the critic and the deterministic ODE sampler all stay the same.</p>
   <figure>
   <div class="code-diff" role="region" aria-label="Pseudocode diff from FPO to LRR: minus lines are FPO, plus lines are LRR">
     <div>
@@ -105,7 +106,6 @@ bibtex: |
 <span class="end" aria-hidden="true"><span class="ps">$</span> </span></code></pre>
     </div>
   </div>
-  <figcaption>Only the actor update differs between FPO (&minus;) and LRR (+). Rollout collection, the critic, and the deterministic ODE sampler stay the same.</figcaption>
   </figure>
 </section>
 
@@ -155,14 +155,14 @@ bibtex: |
     <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
     <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
   </div>
-    <p class="caption">Deterministic ODE sampler. Episodes are the first ones from a fixed seed, not selected; on PickSingleYCB the second episode fails, and Symmetric StackCube shows both stacking orders. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and the first Lift Tray episode fails (long episodes are sped up). The assembly clips show one whole episode each: the peg goes into its 8 mm hole within the first second, and the gear is lowered onto its shaft.</p>
+    <p>We did not pick the best clips. Each one shows the first episodes from a fixed seed, sampled with the deterministic ODE, so you will see a few failures too, like the second PickSingleYCB episode and the first Lift Tray one. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and Symmetric StackCube shows both stacking orders. Long episodes are sped up. Each assembly clip is one whole episode: the peg goes into its 8 mm hole within the first second, and the gear is lowered onto its shaft.</p>
   </div>
 
   <div id="stability">
     <h3>Stability</h3>
     <p>With one setting per suite, none of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol. A run counts as diverged when its loss or weights become non-finite, or its mean |action| exceeds 10 on a [&minus;1, 1] suite. Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
-    <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy">
-    <figcaption>Left, surrogate loss at \(\tilde A = -1\) (exponential blow-up versus LRR&rsquo;s quadratic bowl). Right, mean action norm across <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a> runs.</figcaption></figure>
+    <p>Part of the reason is the loss. On a bad action, with \(\tilde A = -1\), the FPO and FPO++ losses blow up exponentially, while LRR&rsquo;s is a simple bowl (left). You can see the effect during training on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a>: every LRR run stays near the action box, while FPO++&rsquo;s actions grow without bound (right).</p>
+    <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy"></figure>
   </div>
 
   <div id="multimodal">
@@ -178,11 +178,10 @@ bibtex: |
 
   <div id="pixels">
     <h3>Learning from pixels</h3>
-    <p>Three of our fine-tuning trainers learn from camera images, ReinFlow&rsquo;s, FPO++&rsquo;s and DPPO&rsquo;s. LRR runs in all three with the same loss and settings and never collapses, while the FPO++ loss falls below 5% success on Can and Square inside ReinFlow&rsquo;s trainer. Each trainer&rsquo;s own method still leads at home, most on Threading.</p>
+    <p>Three of our fine-tuning trainers learn from camera images, ReinFlow&rsquo;s, FPO++&rsquo;s and DPPO&rsquo;s. LRR runs in all three with the same loss and settings and never collapses, while the FPO++ loss falls below 5% success on Can and Square inside ReinFlow&rsquo;s trainer. Each trainer&rsquo;s own method still leads at home, most on Threading. The plots show one panel per trainer, averaged over seeds, with the band showing the spread. FPO++ ends early inside ReinFlow&rsquo;s trainer because that trainer stops any run below 5% success. LRR in DPPO&rsquo;s image trainer still uses our earlier constant scale, and runs with the current scale are planned.</p>
     <figure class="fig wide">
       <div class="legend" id="pixlegend"></div>
       <div class="curve-mult" id="pixmult"></div>
-      <figcaption>Success rate from pixels, one panel per trainer, mean over seeds with the band across seeds. FPO++ runs inside ReinFlow&rsquo;s trainer end early because that trainer stops any run below 5% success. LRR in DPPO&rsquo;s image trainer uses the earlier constant scale; runs with the current scale are planned.</figcaption>
     </figure>
   </div>
 

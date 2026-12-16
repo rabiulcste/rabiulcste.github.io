@@ -11,8 +11,8 @@ category:
 tag: [robot-learning, flow-matching, reinforcement-learning]
 ---
 
-Generative control flow polices are promising as they learn expresssive policy class. A flow policy is typically parameterize as a denoising where from noise to denoisee the policy output. It helps to learn multimodal distribution than Gaussian policies.
+Flow policies are promising for generative control because they can learn an expressive policy class. A flow policy is typically parameterized as a denoising process that goes from noise to an action. This helps it learn multimodal distributions that Gaussian policies cannot.
 
 ## Diffusion policies
-Diffusion policies is the first exameple of genrative control policies for imitation learning.
+Diffusion policies are the first example of generative control policies for imitation learning.
 
