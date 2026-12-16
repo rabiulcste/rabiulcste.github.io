@@ -32,24 +32,56 @@ bibtex: |
   :root { --accent: #1d4ed8; --mc-teal: #0f766e; --mc-amber: #aa4f09; --mc-blue: #1d4ed8; }
   @media (prefers-color-scheme: dark) { :root { --accent: #60a5fa; --mc-teal: #2dd4bf; --mc-amber: #fbbf24; --mc-blue: #60a5fa; } }
   .mc-teal { color: var(--mc-teal); } .mc-amber { color: var(--mc-amber); } .mc-blue { color: var(--mc-blue); }
+
+  /* Native rabiul.me Retina frontier replay viewer */
+  .hsp-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 600px) { .hsp-hero-grid { grid-template-columns: 1fr; gap: 18px; } }
+  .hsp-pane-hd { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: var(--text-small); }
+  .hsp-pane-hd strong { font-weight: 600; color: var(--text); }
+  .hsp-pane-hd strong.ours { color: var(--accent); }
+  .hsp-pane-hd span { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: var(--text-caption); }
+  .hsp-pane-hd span.ours { color: var(--accent); font-weight: 500; }
+  .hsp-cv { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--well); border: 1px solid var(--border-hairline); border-radius: var(--well-radius); }
+  .hsp-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: var(--text-caption); color: var(--text-muted); }
+  .hsp-bar button { background: none; border: 1px solid var(--border-muted); color: var(--text); font: inherit; padding: 2px 10px; cursor: pointer; line-height: 1.5; }
+  .hsp-bar button:hover { border-color: var(--text); }
+  .hsp-bar input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .hsp-bar .hsp-step { font-variant-numeric: tabular-nums; min-width: 112px; text-align: right; }
+  .hsp-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: var(--text-caption); color: var(--text-muted); }
+  .hsp-leg span { display: inline-flex; align-items: center; gap: 5px; }
+  .hsp-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .hsp-ring { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--mc-amber); display: inline-block; box-sizing: border-box; }
+  .hsp-ln { width: 14px; height: 2px; background: var(--accent); display: inline-block; }
 </style>
 
 <p class="notice">Work in progress. Last updated December 16, 2026.</p>
 
 <section id="overview" aria-label="Overview">
-  <figure class="fig fig--video fig--bleed">
-    <div class="fig-img">
-      <video src="hsp_frontier.mp4" poster="hsp_frontier.webp" width="1440" height="836" muted loop playsinline preload="metadata" style="width:100%;height:auto;display:block;border-radius:var(--radius);" aria-label="Side-by-side training rollouts on ManifoldMaze-8D over 50k environment steps: Passive SAC+HER never reaches the top corridor while Hindsight Self-Play expands an active frontier wave across the entire maze."></video>
+  <figure class="fig wide" id="hsp-hero">
+    <div class="hsp-hero-grid">
+      <div>
+        <div class="hsp-pane-hd"><strong>Passive SAC + HER</strong><span id="hsp-st-pas">47% solved</span></div>
+        <canvas class="hsp-cv" id="hsp-cv-pas" aria-label="Passive SAC+HER replay buffer, which never reaches the top corridor of ManifoldMaze-8D"></canvas>
+      </div>
+      <div>
+        <div class="hsp-pane-hd"><strong class="ours">Hindsight Self-Play (Ours)</strong><span class="ours" id="hsp-st-hsp">85% solved</span></div>
+        <canvas class="hsp-cv" id="hsp-cv-hsp" aria-label="Hindsight Self-Play expanding a frontier wave across ManifoldMaze-8D"></canvas>
+      </div>
     </div>
-    <script>(function () {
-      var fig = document.currentScript.previousElementSibling, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      fig.querySelectorAll("video").forEach(function (v) {
-        if (reduce) { v.controls = true; return; }
-        v.preload = "auto"; v.autoplay = true; v.play().catch(function () { v.controls = true; });
-      });
-    })();</script>
-    <figcaption>Real 50k-step training rollouts on ManifoldMaze-8D. Passive SAC+HER never reaches the top corridor, whereas Hindsight Self-Play reads its own critic ensemble to place frontier targets at the edge of competence—turning even failed episodes into stepping stones that sweep across the maze.</figcaption>
+    <div class="hsp-bar">
+      <button type="button" id="hsp-toggle" aria-pressed="false">Pause</button>
+      <input type="range" id="hsp-scrub" min="0" max="1000" value="0" aria-label="Training progress from 0 to 50k steps">
+      <span class="hsp-step" id="hsp-step">0.0k / 50k steps</span>
+    </div>
+    <div class="hsp-leg" aria-hidden="true">
+      <span><i class="hsp-dot" style="background:var(--mc-teal)"></i>start</span>
+      <span><i class="hsp-ring"></i>frontier goal g*</span>
+      <span><i class="hsp-dot" style="background:var(--accent);opacity:0.45"></i>replay buffer</span>
+      <span><i class="hsp-ln"></i>active rollout</span>
+    </div>
+    <figcaption>Real 50k-step rollouts on ManifoldMaze-8D. Passive exploration never reaches the top corridor, whereas Hindsight Self-Play uses its own critic ensemble to place targets on the edge of competence—turning even failed episodes into stepping stones across the maze.</figcaption>
   </figure>
+  <script src="hsp-hero.js" defer></script>
 </section>
 
 <section id="tldr">
@@ -112,11 +144,10 @@ bibtex: |
   <p>We evaluate HSP across <strong>24 continuous control tasks</strong> and <strong>four off-policy backbones</strong> against six curriculum families—passive <a href="https://arxiv.org/abs/1707.01495">HER</a>, value disagreement (<a href="https://arxiv.org/abs/2007.01850">VDS</a>), density maximization (<a href="https://arxiv.org/abs/2007.02832">MEGA</a>), regret (<a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>), adversarial distance (<a href="https://arxiv.org/abs/2302.11902">OUTPACE</a>), and discrete frontier filtering (SGS+HER).</p>
   <p>Holding environment interaction fixed, scaling replay updates alone stalls under passive exploration—even with parameter resets. Expanding replay with HSP breaks that plateau (<strong>7.1&times;</strong> higher success on FetchPush-v4), and sweeping the fraction of failed trajectories kept in replay shows why: discarding failures mimics binary pass/fail filtering and collapses learning on every domain.</p>
 
-  {% include project/figure.html
-     src="fig_hero_teaser.png"
-     bleed=true
-     alt="Hindsight Self-Play across diverse robot morphologies, 7.1x high-UTD compute scaling on FetchPush-v4, and 8.4x failure-retention scaling"
-     caption="<strong>(a)</strong> Empirical replay expansion on ManifoldMaze-8D alongside five morphologies from our 24-task suite. <strong>(b)</strong> With interaction fixed on FetchPush-v4, extra updates alone stall—until HSP expands the buffer (7.1&times; higher success). <strong>(c)</strong> Discarding failed episodes collapses both FetchPush-v4 and ManifoldMaze-8D, while keeping failures unlocks up to an 8.4&times; gain." %}
+  <figure class="fig">
+    <img src="fig_web_scaling.svg" alt="Left: high-UTD compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs 7.1x. Right: keeping failed episodes lifts FetchPush 8.4x and ManifoldMaze-8D 7.6x compared to discarding failures." loading="lazy">
+    <figcaption>Left, holding interaction fixed on FetchPush-v4, extra gradient updates stall under passive exploration even with resets—until HSP expands replay (7.1&times; higher success). Right, discarding failed episodes collapses both tasks to 0.10, while keeping failures unlocks up to an 8.4&times; gain.</figcaption>
+  </figure>
 
   <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 IQM</strong> and <strong>0.814 mean</strong>, leading every baseline family with non-overlapping 95% confidence intervals on both metrics. The margin is widest on 20-DoF HandReach, and HSP still beats or ties VDS and MEGA on every task when both receive HSP&rsquo;s exact unified candidate pool. Against the default baselines, HSP does not win everywhere: on ballistic FetchSlide-v4 it finishes third (0.695), behind SGS+HER and passive HER.</p>
 
