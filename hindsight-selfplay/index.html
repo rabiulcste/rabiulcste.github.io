@@ -35,7 +35,6 @@ bibtex: |
 
   /* Native rabiul.me Retina frontier replay viewer */
   .hsp-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  @media (max-width: 600px) { .hsp-hero-grid { grid-template-columns: 1fr; gap: 18px; } }
   .hsp-pane-hd { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: var(--text-small); }
   .hsp-pane-hd strong { font-weight: 600; color: var(--text); }
   .hsp-pane-hd strong.ours { color: var(--accent); }
@@ -51,6 +50,11 @@ bibtex: |
   .hsp-leg span { display: inline-flex; align-items: center; gap: 5px; }
   .hsp-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
   .hsp-ring { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--mc-amber); display: inline-block; box-sizing: border-box; }
+  /* Phones keep the two runs side by side, so they can be compared; the score goes under the name. */
+  @media (max-width: 600px) {
+    .hsp-hero-grid { gap: 8px; }
+    .hsp-pane-hd { flex-direction: column; margin-bottom: 6px; font-size: var(--text-caption); line-height: 1.4; }
+  }
   .hsp-ln { width: 14px; height: 2px; background: var(--accent); display: inline-block; }
 </style>
 
