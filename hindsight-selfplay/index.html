@@ -88,12 +88,12 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> Hindsight Self-Play (HSP) lets an off-policy agent choose its own practice goals using the critic ensemble it already trains. It targets the edge of current ability—neither mastered nor out of reach—and learns from every trajectory, failures included, without a separate goal proposer, density model, discriminator, or world model. Holding interaction fixed on FetchPush, HSP reaches 7.1&times; the success of SAC+HER with <a href="https://arxiv.org/abs/2205.07802">resets</a>.</p>
+  <p class="tldr"><strong>TL;DR:</strong> Hindsight Self-Play (HSP) lets an off-policy agent choose its own practice goals using the critic ensemble it already trains. It targets the edge of current ability—neither mastered nor out of reach—and learns from every trajectory, failures included, without a separate goal proposer, density model, discriminator, or world model. Holding interaction fixed on FetchPush, HSP reaches 7.1&times; the success of <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a> with <a href="https://arxiv.org/abs/2205.07802">resets</a>.</p>
 </section>
 
 <section id="method">
   <h2>How Hindsight Self-Play works</h2>
-  <p>An off-policy agent already learns the signals it needs to locate its own frontier. HSP asks for only two lightweight properties: an ensemble of \(M=5\) critics trained toward normalized negative hitting times in \([-1, 0]\), and independent per-head targets paired with frozen <em>action-free</em> <a href="https://arxiv.org/abs/1806.03335">randomized priors</a> \(p_m(s,g)\).</p>
+  <p>An off-policy agent already learns the signals it needs to locate its own frontier. HSP asks for only two lightweight properties: an ensemble of \(M=5\) critics trained toward normalized negative hitting times<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> in \([-1, 0]\), and independent per-head targets paired with frozen <em>action-free</em> <a href="https://arxiv.org/abs/1806.03335">randomized priors</a> \(p_m(s,g)\).</p>
   <p>Because \(p_m\) does not depend on the action \(a\), within-head policy gradients \(\nabla_a Q_m = \nabla_a f_m\) stay exact while epistemic spread survives across backup horizons.</p>
   <p>At each reset \(s_0\), HSP scores \(K\) candidate goals drawn from past experience and desired targets in one batched forward pass, then samples proportionally to a single parameter-free weight:</p>
   <div class="scroll">\[w_k \;=\; \class{mc-teal}{\bar{\tau}(s_0, g_k)} \cdot \class{mc-amber}{\bigl(1 - \bar{\tau}(s_0, g_k)\bigr)} \cdot \class{mc-blue}{\hat{\sigma}_V(s_0, g_k)}, \qquad P(g^* = g_k) \;=\; \frac{w_k}{\sum_{j=1}^K w_j}.\]</div>
@@ -102,7 +102,7 @@ bibtex: |
   <p>Here's a little sketch of the high-level idea. The agent asks its critics which goals are just right, tries one, and keeps the attempt even when it fails. The plot is sketched, but the data is real: across 400 candidate goals on ManifoldMaze-8D, the score peaks in the middle and drops close to zero at both ends.</p>
   <figure class="fig"><picture><source media="(max-width: 767px)" srcset="loop-phone.svg" width="380" height="668"><img src="loop.svg" alt="Hand-drawn sketch titled practice at the edge. A robot&rsquo;s critics sort goals into too easy, just right and too hard. It tries a just-right goal, puts the attempt in replay whether it worked or failed, and picks again. Next to it, the measured score of 400 candidate goals against the time to reach them: near zero for easy goals, highest for goals in the middle, near zero again for goals out of reach." width="720" height="346" loading="lazy"></picture></figure>
 
-  <p>In code, it is a small change to SAC+HER. The actor, the replay buffer and the relabeling all stay the same, and the extra work adds under 2% to the training time. The same change drops into TD3+HER, HL-Gauss and Contrastive RL.</p>
+  <p>In code, it is a small change to SAC+HER. The actor, the replay buffer and the relabeling all stay the same, and the extra work adds under 2% to the training time. The same change drops into <a href="https://arxiv.org/abs/1802.09477">TD3</a>+HER, <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> and <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a>.</p>
   <figure>
     <div class="code-diff" role="region" aria-label="Pseudocode diff from SAC+HER to HSP: minus lines are SAC+HER, plus lines are HSP">
       <div>
@@ -151,7 +151,7 @@ bibtex: |
     <img src="fig_web_scaling.svg" alt="Left: high-UTD compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs 7.1x. Right: keeping failed episodes lifts FetchPush 8.4x and ManifoldMaze-8D 7.6x compared to discarding failures." loading="lazy">
   </figure>
 
-  <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 IQM</strong> and <strong>0.814 mean</strong>, leading every baseline family with non-overlapping 95% confidence intervals on both metrics. The margin is widest on 20-DoF HandReach, and HSP still beats or ties VDS and MEGA on every task when both receive HSP&rsquo;s exact unified candidate pool. Against the default baselines, HSP does not win everywhere: on ballistic FetchSlide-v4 it finishes third (0.695), behind SGS+HER and passive HER. Comparing methods pair by pair, HSP has a 77% to 91% chance of doing better than each of the six baselines.</p>
+  <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 IQM</strong><sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and <strong>0.814 mean</strong>, leading every baseline family with non-overlapping 95% confidence intervals on both metrics. The margin is widest on 20-DoF HandReach, and HSP still beats or ties VDS and MEGA on every task when both receive HSP&rsquo;s exact unified candidate pool. Against the default baselines, HSP does not win everywhere: on ballistic FetchSlide-v4 it finishes third (0.695), behind SGS+HER and passive HER. Comparing methods pair by pair, HSP has a 77% to 91% chance of doing better than each of the six baselines.</p>
 
   <figure class="fig wide">
     <img src="fig_rliable_and_curves.svg" alt="Sparse MuJoCo manipulation learning curves and task-equalized rliable IQM and probability of improvement" loading="lazy">
@@ -169,4 +169,11 @@ bibtex: |
   <figure class="fig">
     <img src="fig_multitask_ablations.svg" alt="FetchPush Go-Explore control, 20-DoF HandReach unified-pool control, and four-backbone generality including HL-Gauss distributional critics" loading="lazy">
   </figure>
+</section>
+
+<section id="notes" aria-label="Notes">
+  <ol class="footnotes">
+    <li id="fn1">A hitting time is how many steps it takes to reach the goal. Scaled this way, 0 means the agent is already there and −1 means it never gets there. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn2">The interquartile mean: drop the best and worst quarter of the runs and average the rest, so a few lucky or failed seeds do not decide the score. It comes from <a href="https://arxiv.org/abs/2108.13264">rliable</a>. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
+  </ol>
 </section>

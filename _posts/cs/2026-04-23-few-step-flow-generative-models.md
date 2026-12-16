@@ -244,7 +244,7 @@ sup[role="doc-noteref"] a.footnote:hover { color: var(--fig-ink); text-decoratio
 }
 </style>
 
-Diffusion and flow models denoise step by step, usually 50 or more steps. Each step is a full forward pass through a billion-parameter network. A single SDXL image takes several seconds on an A100 this way, even though the network itself runs in tens of milliseconds. Getting to few-step generation means cutting down the number of denoising steps. The most promising way to do that right now is to learn the jump between noise levels directly, a flow map, instead of learning the local velocity and integrating it. MeanFlow is the cleanest version of this idea I've seen. I wanted to write down how it works, where the math comes from, and why it's so hard to train.
+Diffusion and flow models denoise step by step, usually 50 or more steps. Each step is a full forward pass through a billion-parameter network. A single [SDXL](https://arxiv.org/abs/2307.01952) image takes several seconds on an A100 this way, even though the network itself runs in tens of milliseconds. Getting to few-step generation means cutting down the number of denoising steps. The most promising way to do that right now is to learn the jump between noise levels directly, a flow map, instead of learning the local velocity and integrating it. MeanFlow is the cleanest version of this idea I've seen. I wanted to write down how it works, where the math comes from, and why it's so hard to train.
 
 The post leans on a small set of symbols, collected here for reference. Each is also defined where it first appears, so you can skip this and refer back.
 
@@ -271,7 +271,7 @@ The post leans on a small set of symbols, collected here for reference. Each is 
 
 Generating a sample (say, an image of a dog) means moving probability mass from a noise distribution to the data distribution. This transport can be stochastic (a forward and reverse diffusion SDE) or deterministic (an ODE); every method in this post lives in the deterministic regime, on a path called the probability flow ODE (PF-ODE) <sup class="cite"><a href="#ref-songsde2021">[11]</a></sup>.[^pfode-marginal] Parameterise it by time $t$ running from $t=1$ (pure Gaussian noise) to $t=0$ (clean data). Write $z_t$ for the point on the trajectory at time $t$, and $x_0$ for the clean sample at $t=0$. Because it is deterministic, the path can be run forwards or backwards exactly.
 
-[^pfode-marginal]: Every deterministic sampler in diffusion relies on this result, including DDIM and the methods in this post. The PF-ODE shares the same time-marginal distributions $p_t(x)$ as the stochastic diffusion process for every $t$. The PF-ODE drift is $\frac{dx}{dt} = f(x,t) - \tfrac{1}{2}g(t)^2 \nabla_x \log p_t(x)$, with $f$ and $g$ the SDE's drift and diffusion coefficients. Both processes induce the same Fokker–Planck equation for $p_t(x)$, so any solution to one is a solution to the other at the marginal level (Song et al. 2021, Appendix D.1). Trajectories differ, marginals do not.
+[^pfode-marginal]: Every deterministic sampler in diffusion relies on this result, including [DDIM](https://arxiv.org/abs/2010.02502) and the methods in this post. The PF-ODE shares the same time-marginal distributions $p_t(x)$ as the stochastic diffusion process for every $t$. The PF-ODE drift is $\frac{dx}{dt} = f(x,t) - \tfrac{1}{2}g(t)^2 \nabla_x \log p_t(x)$, with $f$ and $g$ the SDE's drift and diffusion coefficients. Both processes induce the same Fokker–Planck equation for $p_t(x)$, so any solution to one is a solution to the other at the marginal level (Song et al. 2021, Appendix D.1). Trajectories differ, marginals do not.
 
 Standard diffusion and flow models learn to estimate the PF-ODE velocity locally, then numerically solve the learned ODE step by step from noise to data. At each $z_t$ the network gives the speed and direction to move to keep heading toward the dog (or whatever target the trajectory points to). Apply that, take a step, repeat.
 
@@ -287,7 +287,7 @@ The core problem with step-by-step integration is that the local velocity at $z_
 
 Flow matching <sup class="cite"><a href="#ref-lipman2022">[1]</a></sup> is the foundation every one-step method builds on or borrows from. It learns a continuous-time flow that moves probability mass from one distribution to another. The source and destination can be any two distributions; unlike diffusion, which fixes the noisy end to Gaussian noise by construction, flow matching has no such constraint. The simplest useful case uses Gaussian noise as the source, which gives straight-line paths between noise and data:[^fm-source]
 
-[^fm-source]: Any source distribution works in the flow-matching framework; Gaussian is convenient because the velocity calculation collapses cleanly, not because it is required. Recent work on optimal-transport flow matching exploits this freedom directly.
+[^fm-source]: Any source distribution works in the flow-matching framework; Gaussian is convenient because the velocity calculation collapses cleanly, not because it is required. Recent work on [optimal-transport flow matching](https://arxiv.org/abs/2302.00482) exploits this freedom directly.
 
 <div class="eq">$$z_t \;=\; (1 - t)\, x_0 \;+\; t\, x_1$$</div>
 <div class="eq-label">$x_0$ is clean data, $x_1 \sim \mathcal{N}(0,I)$, $t \in [0,1]$. At $t=0$ the sample is data; at $t=1$ it is noise.</div>
@@ -732,7 +732,7 @@ Which trajectory a given $z_t$ belongs to is never directly observed, so the pai
 <div class="eq">$$\mathcal{L}_\text{CD} \;=\; \mathbb{E}\,\bigl\lVert f_\theta(z_t,\,t) \;-\; \operatorname{sg}\!\bigl(f_{\theta^-}(z_{t-\Delta},\,t-\Delta)\bigr) \bigr\rVert^2$$</div>
 <div class="eq-label">sg = stop-gradient. $\theta^-$ = EMA copy of $\theta$, updated slowly as $\theta^- \leftarrow m\,\theta^- + (1-m)\,\theta$.</div>
 
-The EMA copy $\theta^-$ updates slowly, typically $m \approx 0.99$, so the target moves at about 1% of the main network's speed. If both sides of the loss moved together, they could chase each other into the constant solution from before; the stop-gradient breaks that symmetry, so gradients flow only through the left side and $\theta$ chases a target that drifts slowly underneath it. Same *target network* trick that stabilised DQN.[^dqn-target]
+The EMA copy $\theta^-$ updates slowly, typically $m \approx 0.99$, so the target moves at about 1% of the main network's speed. If both sides of the loss moved together, they could chase each other into the constant solution from before; the stop-gradient breaks that symmetry, so gradients flow only through the left side and $\theta$ chases a target that drifts slowly underneath it. Same *target network* trick that stabilised [DQN](https://arxiv.org/abs/1312.5602).[^dqn-target]
 
 [^dqn-target]: In DQN, a Q-network regressing toward a target computed by itself chases a moving goalpost and can diverge; freezing a lagged copy as the target long enough to aim at fixed the same failure mode there.
 
@@ -1207,7 +1207,7 @@ The student enforces consistency against the teacher with two losses, borrowing 
 </table>
 </div>
 
-To replace classifier-free guidance during distillation, AYF uses **autoguidance**: the teacher is mixed with a weaker checkpoint of itself, $v_\phi^{\text{guided}} = \lambda v_\phi + (1 - \lambda) v_\phi^{\text{weak}}$ with $\lambda$ sampled uniformly from $[1, 3]$. Since $\lambda > 1$, this extrapolates past the teacher, away from what the weaker checkpoint would have predicted, without CFG's overshooting failure mode.
+To replace [classifier-free guidance](https://arxiv.org/abs/2207.12598) during distillation, AYF uses [autoguidance](https://arxiv.org/abs/2406.02507): the teacher is mixed with a weaker checkpoint of itself, $v_\phi^{\text{guided}} = \lambda v_\phi + (1 - \lambda) v_\phi^{\text{weak}}$ with $\lambda$ sampled uniformly from $[1, 3]$. Since $\lambda > 1$, this extrapolates past the teacher, away from what the weaker checkpoint would have predicted, without CFG's overshooting failure mode.
 
 Empirically, a small AYF student beats much larger distillation baselines at fewer network function evaluations (NFEs). The efficiency comes from the teacher anchor: unlike CTM, the student does not spend capacity reconciling self-generated targets at high noise levels, where those targets are least reliable. Full numbers are in the table at the end.
 
@@ -1419,7 +1419,7 @@ The benchmark numbers have largely caught up to multi-step diffusion. CIFAR-10 a
 <p class="post-table-note">IN = ImageNet. NFE = network function evaluations. AYF-S at 4 NFE (FID 1.70, 0.24s) outperforms sCD-XXL at 2 NFE (FID 1.88, 0.50s) using 5× fewer parameters.</p>
 </div>
 
-This is one branch of the one-step literature. Flow rectification, distribution matching distillation and adversarial distillation currently dominate at SDXL-scale text-to-image, and I don't cover them here.
+This is one branch of the one-step literature. [Flow rectification](https://arxiv.org/abs/2209.03003), [distribution matching distillation](https://arxiv.org/abs/2311.18828) and [adversarial distillation](https://arxiv.org/abs/2311.17042) currently dominate at SDXL-scale text-to-image, and I don't cover them here.
 
 A few things feel unresolved to me. Guidance is the obvious one. CFG is what makes large-scale conditional diffusion deployable, and none of the one-step methods have a clean equivalent. AYF's autoguidance is the best answer so far, but it needs a second trained model and only works in distillation. The architectures are also borrowed: every model here is a diffusion U-Net or DiT being repurposed, with the skip/output split from EDM and the two-time conditioning bolted on as an extra input embedding. I haven't seen anyone ask what a network designed for the one-step objective from scratch would look like. MeanFlow's $\bar u = x_1 - x_0$ identity is more fragile than it looks too; it relies on linear interpolation paths, and the moment you want curved schedules (which matter for sample quality at scale) the algebra stops and you are back to the integral form. And the benchmarks here are all ImageNet at 64, 256, and 512. A real one-step video model doesn't exist yet.
 
@@ -1434,11 +1434,11 @@ What I like is that the few-step methods all answer one question: how do you mak
 <ol class="ref-list">
 <li id="ref-lipman2022">Lipman et al., <a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a>, 2022.</li>
 <li id="ref-song2023">Song et al., <a href="https://arxiv.org/abs/2303.01469">Consistency Models</a>, 2023.</li>
-<li id="ref-ict2023">Song &amp; Dhariwal, <a href="https://arxiv.org/abs/2310.14189">Improved Consistency Training for Consistency Models</a>, 2023.</li>
+<li id="ref-ict2023">Song &amp; Dhariwal, <a href="https://arxiv.org/abs/2310.14189">Improved Techniques for Training Consistency Models</a>, 2023.</li>
 <li id="ref-ctm2024">Kim et al., <a href="https://arxiv.org/abs/2310.02279">Consistency Trajectory Models: Learning Probability Flow ODE Trajectory of Diffusion</a>, ICLR 2024.</li>
 <li id="ref-shortcut2024">Frans et al., <a href="https://arxiv.org/abs/2410.12557">One Step Diffusion via Shortcut Models</a>, ICLR 2025.</li>
-<li id="ref-meanflow2025">Geng et al., <a href="https://arxiv.org/abs/2505.13447">MeanFlow: Unified Average-Velocity Learning for Flow-Based Generative Models</a>, 2025.</li>
-<li id="ref-alphaflow2025">Zhang et al., <a href="https://arxiv.org/abs/2510.20771">α-Flow: Unifying Flow Matching and Consistency Models</a>, 2025.</li>
+<li id="ref-meanflow2025">Geng et al., <a href="https://arxiv.org/abs/2505.13447">Mean Flows for One-step Generative Modeling</a>, 2025.</li>
+<li id="ref-alphaflow2025">Zhang et al., <a href="https://arxiv.org/abs/2510.20771">AlphaFlow: Understanding and Improving MeanFlow Models</a>, 2025.</li>
 <li id="ref-ayf2025">Sabour et al., <a href="https://arxiv.org/abs/2506.14603">Align Your Flow: Scaling Continuous-Time Flow Map Distillation</a>, 2025.</li>
 <li id="ref-sct2024">Lu &amp; Song, <a href="https://arxiv.org/abs/2410.11081">Simplifying, Stabilizing &amp; Scaling Continuous-Time Consistency Models</a>, 2024.</li>
 <li id="ref-karras2022">Karras et al., <a href="https://arxiv.org/abs/2206.00364">Elucidating the Design Space of Diffusion-Based Generative Models</a>, NeurIPS 2022.</li>
