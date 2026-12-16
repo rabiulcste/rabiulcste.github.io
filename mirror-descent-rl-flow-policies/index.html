@@ -74,7 +74,7 @@ bibtex: |
   <p>The scale \(\class{mc-scale}{c_j}\) sets how strongly each action dimension is updated. Where the policy is already precise, dividing by \(\bar c_j\) makes the loss too steep, and dividing by a constant \(c_0=\frac{\pi}{2}\) makes it almost flat. LRR takes a middle point, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), and the cap keeps poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
   <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by over \(20\times\).</p>
 
-  <p>In code, only the actor update changes from FPO. Rollout collection, the critic and the deterministic ODE sampler all stay the same.</p>
+  <p>LRR only changes the actor update in FPO.</p>
   <figure>
   <div class="code-diff" role="region" aria-label="Pseudocode diff from FPO to LRR: minus lines are FPO, plus lines are LRR">
     <div>
