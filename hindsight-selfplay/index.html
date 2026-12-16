@@ -2,7 +2,7 @@
 layout: project
 title: "Hindsight Self-Play: Scaling RL from Failed Experience"
 seo_title: "HSP: Hindsight Self-Play — Scaling RL from Failed Experience"
-description: "Hindsight Self-Play (HSP) scales off-policy RL by letting an agent's own critic ensemble locate the exploration frontier—no separate goal proposer, density model, or threshold hyperparameters needed."
+description: "Hindsight Self-Play (HSP) scales off-policy RL from failed experience. The agent picks its own practice goals at the edge of its ability and learns from every trajectory, failures included."
 abstract: "Off-policy reinforcement learning trades environment interaction for computation by taking more gradient updates per collected step. Even when periodic parameter resets preserve network plasticity, extra gradient updates hit an experience barrier under passive exploration: without new experience, the agent keeps replaying transitions near the start. We present Hindsight Self-Play (HSP), an off-policy self-play loop that grows the replay buffer using only the critic ensemble the agent already trains—with no separate goal proposer, density model, discriminator, or threshold hyperparameters. At each reset, HSP scores candidate goals with its critic ensemble to target the edge of competence and retains every trajectory in replay. Failed episodes serve two roles simultaneously: hindsight or contrastive replay extracts subgoal supervision from every intermediate state visited, while repeated failures pull all critic heads to the failure floor so impossible goals self-suppress. Across 24 continuous control tasks and four off-policy backbones, HSP breaks the high-UTD plateau (7.1x on FetchPush-v4), reaches 0.805 rliable IQM and 0.814 mean across sparse MuJoCo manipulation, and delivers a 2.5x gain on 5-seed GPU-vectorized MJX AntPush."
 keywords: ["Hindsight Self-Play", "HSP", "off-policy reinforcement learning", "goal-conditioned RL", "hindsight experience replay", "HER", "self-play", "UTD scaling", "replay ratio", "randomized prior functions", "epistemic uncertainty", "Contrastive RL", "JaxGCRL", "HL-Gauss", "FetchPush", "HandReach", "Shadow Hand", "robot learning"]
 authors:
@@ -13,6 +13,7 @@ venue: "Work in progress"
 year: 2026
 last_modified_at: 2026-12-16
 og_image: og.jpg
+og_alt: "Two mazes after 50k training steps. Passive SAC+HER solves 47% of goals and never reaches the top corridor. Hindsight Self-Play solves 85% and has explored all three corridors."
 mathjax: true
 jump:
   - {label: Overview, id: overview}
@@ -77,9 +78,9 @@ bibtex: |
       <span class="hsp-step" id="hsp-step">0k of 50k steps</span>
     </div>
     <div class="hsp-leg" aria-hidden="true">
-      <span><i class="hsp-ring"></i>current goal</span>
-      <span><i class="hsp-dot"></i>where it has been</span>
-      <span><i class="hsp-ln"></i>current try</span>
+      <span><i class="hsp-ring"></i>frontier goal</span>
+      <span><i class="hsp-dot"></i>replayed experience</span>
+      <span><i class="hsp-ln"></i>self-play rollout</span>
     </div>
   </figure>
   <p>These are two real training runs in the same maze, ManifoldMaze-8D, for 50k steps each. The passive agent never reaches the top corridor. HSP keeps choosing goals at the edge of what it can do, so even its failed episodes become stepping stones across the maze.</p>

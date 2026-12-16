@@ -13,6 +13,7 @@ figure/table slots in <name>/index.html. Front matter fields:
        under 5 MB, or Google Scholar ignores it
   seo_title: browser/search title, e.g. with the acronym (default: title)
   keywords: list of search terms
+  og_image, og_alt: share thumbnail (1200 x 630) and what it shows; og_size: [width, height] if it is another size
   authors: list of {name, url, note}   (note is a marker like "*")
   affiliations: one line of text
   abstract: full abstract, for search engines and llms-full.txt only; the page itself opens with a TL;DR
@@ -42,6 +43,12 @@ placeholder box.
     <meta property="og:url" content="{{ page.url | prepend: site.baseurl | prepend: site.url }}">
     {%- if page.og_image %}
     <meta property="og:image" content="{{ page.og_image | prepend: page.url | prepend: site.baseurl | prepend: site.url }}">
+    {%- assign og_w = page.og_size[0] | default: 1200 %}{% assign og_h = page.og_size[1] | default: 630 %}
+    <meta property="og:image:width" content="{{ og_w }}">
+    <meta property="og:image:height" content="{{ og_h }}">
+    {%- if page.og_alt %}
+    <meta property="og:image:alt" content="{{ page.og_alt | escape }}">
+    {%- endif %}
     {%- endif %}
     <meta property="og:site_name" content="{{ site.SEOTitle }}">
     <meta name="twitter:card" content="summary_large_image">
