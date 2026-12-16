@@ -153,7 +153,7 @@ bibtex: |
 </section>
 
 <section id="manipulation">
-  <h2>Pushing, picking, sliding and reaching</h2>
+  <h2>Learning to push, pick, slide and reach</h2>
   <p>We evaluate HSP across <strong>24 continuous control tasks</strong> and <strong>four off-policy backbones</strong> against six families of curricula: passive <a href="https://arxiv.org/abs/1707.01495">HER</a>, value disagreement (<a href="https://arxiv.org/abs/2006.09641">VDS</a>), density maximization (<a href="https://arxiv.org/abs/2007.02832">MEGA</a>), regret (<a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>), adversarial distance (<a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>), and discrete frontier filtering (SGS+HER).</p>
   <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 IQM</strong><sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and <strong>0.814 mean</strong>, ahead of every baseline family, with 95% confidence intervals that do not overlap on either metric. The margin is widest on 20-DoF HandReach, and HSP still beats or ties VDS and MEGA on every task when both get the same pool of candidate goals as HSP.</p>
   <p>It does not win everywhere against the default baselines. On FetchSlide-v4, where the puck has to be hit and left to slide, it finishes third (0.695), behind SGS+HER and passive HER. Comparing methods pair by pair, HSP has a 77% to 91% chance of doing better than each of the six baselines.</p>
@@ -165,7 +165,7 @@ bibtex: |
 </section>
 
 <section id="jaxgcrl">
-  <h2>Ants, arms and humanoids in JaxGCRL</h2>
+  <h2>Scaling up to ants, arms and humanoids</h2>
   <p>We also added HSP to <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a>, which runs on the GPU. There it trains reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a> in 256 parallel environments for 12M to 30M steps. On <code>ant_push</code>, unified CRL+HSP learns on all five seeds and reaches <strong>2.5&times;</strong> the success of official passive CRL (and <strong>1.9&times;</strong> that of unified CRL+VDS). On the open-room <code>ant_big_maze</code>, it matches unified VDS.</p>
   <p>Access to the desired goals matters here. Methods that only pick from goals they have already achieved stall on four of the five tasks. Passive CRL stays ahead on AntHard (0.177 against 0.128) and slightly ahead on the humanoid maze (0.117 against 0.094).</p>
 
@@ -176,7 +176,7 @@ bibtex: |
 </section>
 
 <section id="ablations">
-  <h2>Ablations and other backbones</h2>
+  <h2>What makes HSP work</h2>
   <p>We checked two other explanations for these gains. One is the extra exploration after reaching a goal. Without it, HSP is still more than 2&times; ahead of passive HER on FetchPush-v4, and 4&times; ahead of VDS that does have it (left). The other is the pool of candidate goals. Both halves of the pool matter on 20-DoF HandReach, but HSP still leads when VDS and MEGA get the same pool (middle).</p>
   <p>HSP also works with SAC, TD3, reward-free Contrastive RL, and 51-bin <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> distributional critics (right). With HL-Gauss, success on ManifoldMaze-8D goes from 0.447 with passive HER to <strong>0.964</strong> with HSP.</p>
 
