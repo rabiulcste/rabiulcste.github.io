@@ -39,7 +39,7 @@ bibtex: |
 <section id="overview" aria-label="Overview">
   <figure class="fig fig--video fig--bleed">
     <div class="fig-img">
-      <video src="hsp_frontier.mp4" poster="hsp_frontier.webp" width="1440" height="836" muted loop playsinline preload="metadata" style="width:100%;height:auto;display:block;border-radius:var(--radius);" aria-label="Side-by-side training rollouts on ManifoldMaze-8D over 50k environment steps: Passive SAC+HER stays trapped in the lower half while Hindsight Self-Play expands an active frontier wave across the entire maze."></video>
+      <video src="hsp_frontier.mp4" poster="hsp_frontier.webp" width="1440" height="836" muted loop playsinline preload="metadata" style="width:100%;height:auto;display:block;border-radius:var(--radius);" aria-label="Side-by-side training rollouts on ManifoldMaze-8D over 50k environment steps: Passive SAC+HER never reaches the top corridor while Hindsight Self-Play expands an active frontier wave across the entire maze."></video>
     </div>
     <script>(function () {
       var fig = document.currentScript.previousElementSibling, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -48,7 +48,7 @@ bibtex: |
         v.preload = "auto"; v.autoplay = true; v.play().catch(function () { v.controls = true; });
       });
     })();</script>
-    <figcaption>Real 50k-step training rollouts on ManifoldMaze-8D. Passive SAC+HER stays trapped in the lower corridor, whereas Hindsight Self-Play reads its own critic ensemble to place frontier targets at the edge of competence—turning even failed episodes into stepping stones that sweep across the maze.</figcaption>
+    <figcaption>Real 50k-step training rollouts on ManifoldMaze-8D. Passive SAC+HER never reaches the top corridor, whereas Hindsight Self-Play reads its own critic ensemble to place frontier targets at the edge of competence—turning even failed episodes into stepping stones that sweep across the maze.</figcaption>
   </figure>
 </section>
 
