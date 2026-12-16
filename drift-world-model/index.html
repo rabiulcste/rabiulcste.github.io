@@ -66,52 +66,9 @@ main h2 + h3 { margin-top: 0; }
     <h2>One network to imagine and act</h2>
     <p>I was excited by <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a>’s use of diffusion for online RL. It left me with a question: could the policy learn from the simulator’s own features? DIAMOND uses a separate policy network that learns from generated rollouts. In <a href="https://arxiv.org/abs/2301.04104">Dreamer</a>, the policy learns on the world model’s latent state. I wanted to try that idea with a diffusion transformer and a continuous latent state.</p>
     <p>In DRIFT, the actor and critic read a control state from the same Flow Transformer that generates imagined frames.</p>
-    <figure class="fig">
-    <div class="panels">
-<div>
-<div class="chart-head"><strong>Prior diffusion agents</strong><span class="chart-sub">two networks</span></div>
-<svg class="drift-svg drift-diagram" viewBox="0 22 301 148" role="img" aria-labelledby="tw-t"><title id="tw-t">A world model denoises each imagined frame over several steps. A separate policy network acts on the frame, and the action goes back to the world model.</title><defs><marker id="tw-ln" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd" d="M0 0L6 3L0 6z"/></marker><marker id="tw-amb" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd-amb" d="M0 0L6 3L0 6z"/></marker></defs>
-<image class="tile" href="tile_obs.webp" x="8" y="38" width="36" height="36"/><rect class="tile-f" x="8" y="38" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="4" y="42" width="36" height="36"/><rect class="tile-f" x="4" y="42" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="0" y="46" width="36" height="36"/><rect class="tile-f" x="0" y="46" width="36" height="36" rx="4"/>
-<path class="ln" d="M46 64H58" marker-end="url(#tw-ln)"/>
-<rect class="mod" x="60" y="34" width="72" height="60" rx="6"/>
-<text class="lb" x="96" y="56" text-anchor="middle" dominant-baseline="central">World</text>
-<text class="lb" x="96" y="73" text-anchor="middle" dominant-baseline="central">model</text>
-<path class="ln" d="M133 64H145" marker-end="url(#tw-ln)"/>
-<image class="tile" href="tile_noise1.webp" x="148" y="44" width="40" height="40"/><rect class="tile-f" x="148" y="44" width="40" height="40" rx="4"/>
-<path class="ln" d="M190 64H201" marker-end="url(#tw-ln)"/>
-<image class="tile" href="tile_noise2.webp" x="204" y="44" width="40" height="40"/><rect class="tile-f" x="204" y="44" width="40" height="40" rx="4"/>
-<path class="ln" d="M246 64H257" marker-end="url(#tw-ln)"/>
-<image class="tile" href="tile_pix7.webp" x="260" y="44" width="40" height="40"/><rect class="tile-f" x="260" y="44" width="40" height="40" rx="4"/>
-<text class="lab" x="224" y="30" text-anchor="middle" dominant-baseline="central">several denoising steps</text>
-<path class="ln" d="M280 86V117" marker-end="url(#tw-ln)"/>
-<rect class="mod-amb" x="244" y="120" width="56" height="30" rx="6"/>
-<text class="lb-amb" x="272" y="135" text-anchor="middle" dominant-baseline="central">Policy</text>
-<text class="math-amb" x="190" y="133" text-anchor="middle" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
-<path class="ln-amb" d="M242 135H204" marker-end="url(#tw-amb)"/>
-<path class="ln-amb" d="M180 135H96V97" marker-end="url(#tw-amb)"/></svg>
-</div>
-<div>
-<div class="chart-head"><strong>DRIFT</strong><span class="chart-sub">one network</span></div>
-<svg class="drift-svg drift-diagram" viewBox="0 22 301 148" role="img" aria-labelledby="on-t"><title id="on-t">One Flow Transformer, world model plus policy, imagines each frame in one denoising step and also gives the action, which goes back into it.</title><defs><marker id="on-ln" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd" d="M0 0L6 3L0 6z"/></marker><marker id="on-amb" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd-amb" d="M0 0L6 3L0 6z"/></marker></defs>
-<image class="tile" href="tile_obs.webp" x="8" y="38" width="36" height="36"/><rect class="tile-f" x="8" y="38" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="4" y="42" width="36" height="36"/><rect class="tile-f" x="4" y="42" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="0" y="46" width="36" height="36"/><rect class="tile-f" x="0" y="46" width="36" height="36" rx="4"/>
-<path class="ln" d="M46 64H58" marker-end="url(#on-ln)"/>
-<rect class="hero" x="60" y="34" width="112" height="116" rx="6"/>
-<text class="hero-s" x="116" y="56" text-anchor="middle" dominant-baseline="central">Flow</text>
-<text class="hero-s" x="116" y="75" text-anchor="middle" dominant-baseline="central">Transformer</text>
-<text class="hero-l" x="116" y="108" text-anchor="middle" dominant-baseline="central">world model</text>
-<text class="hero-l" x="116" y="126" text-anchor="middle" dominant-baseline="central">+ policy</text>
-<path class="ln" d="M173 64H257" marker-end="url(#on-ln)"/>
-<text class="lab" x="232" y="30" text-anchor="middle" dominant-baseline="central">1 denoising step</text>
-<image class="tile" href="tile_imag7.webp" x="260" y="44" width="40" height="40"/><rect class="tile-f" x="260" y="44" width="40" height="40" rx="4"/>
-<path class="ln-amb" d="M173 135H264" marker-end="url(#on-amb)"/>
-<text class="math-amb" x="274" y="133" text-anchor="middle" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
-<path class="ln-amb" d="M274 147V168H116V153" marker-end="url(#on-amb)"/></svg>
-</div>
-    </div>
-    </figure>
-    <p>Reading the control state directly from the denoising features gave a weak policy. I added a self-supervised objective that trains the control state to predict a future feature given the action. The ablations below show what this changed. The difficulty of learning useful features through denoising also led me to <a href="/dem-denoising-embeddings/">DEM</a>.</p>
     <p>On a napkin, the idea looks like this. DRIFT plays the real game a little, then dreams many more steps of it with the same network. In the dream it picks the moves and learns which ones score. Then it goes back to the real game and plays better.</p>
     <figure class="fig"><picture><source media="(max-width: 767px)" srcset="dream-phone.svg" width="380" height="534"><img src="dream.svg" alt="Hand-drawn sketch titled learn to play in a dream. One, DRIFT plays a little of a brick-breaking game, and the real frames train one network. Two, the network dreams a lot, one denoising step for each frame, picking a move after every frame. Three, it learns from the dream what scores, and plays again, better. The dreamer and the player are one network." width="720" height="322" loading="lazy"></picture></figure>
+    <p>Reading the control state directly from the denoising features gave a weak policy. I added a self-supervised objective that trains the control state to predict a future feature given the action. The ablations below show what this changed. The difficulty of learning useful features through denoising also led me to <a href="/dem-denoising-embeddings/">DEM</a>.</p>
 </section>
 
 <section id="method">
