@@ -135,13 +135,9 @@ placeholder box.
             <p class="meta">{{ page.venue }}</p>
             {%- endif %}
 
-            {%- assign live_links = page.links | where_exp: "l", "l.url and l.url != ''" %}
-            {%- if live_links.size > 0 %}
-            <ul class="links" role="list">
-                {%- for l in live_links %}
-                <li><a class="btn" href="{{ l.url }}">{{ l.label }}</a></li>
-                {%- endfor %}
-            </ul>
+            {%- capture live_links %}{% for l in page.links %}{% if l.url contains "://" %}<li><a class="btn" href="{{ l.url }}">{{ l.label }}</a></li>{% endif %}{% endfor %}{% endcapture %}
+            {%- if live_links != "" %}
+            <ul class="links" role="list">{{ live_links }}</ul>
             {%- endif %}
 
             {%- if page.jump %}
