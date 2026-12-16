@@ -1,5 +1,6 @@
 ---
 title: "Flow policies"
+description: "A short note on flow policies for robot learning: they turn noise into actions by denoising, so they can learn multimodal action distributions that Gaussian policies cannot."
 author: "Rabiul Awal"
 layout: post
 date: 2026-06-18
