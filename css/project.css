@@ -288,18 +288,22 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 /* Square clip tiles: the box stays square before the clip loads; two across on phones. */
 .tiles--sq :is(img, video) { aspect-ratio: 1 / 1; object-fit: cover; }
 
-/* Side-by-side pseudocode diff: removed lines tinted with the notice red, added lines with the accent. */
-.code-diff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }  /* FPO above LRR, at the text-column width */
+/* Algorithms, set like the tables: a heavy rule, the name, a thin rule, numbered steps, a closing rule, on the code well.
+   Steps the methods share recede; the steps that differ are in full ink with a coloured mark (.is-del the baseline, .is-add ours). */
+.code-diff { display: grid; gap: 20px; }
+.code-diff > div { background: var(--well); border-block: 1.5px solid var(--text); }
+.code-diff h4 { margin: 0 var(--well-pad); padding: 9px 0 8px; border-bottom: 1px solid var(--border); font-size: var(--text-small); font-weight: 600; }
+.code-diff pre { padding: 10px 0 12px; background: none; border-radius: 0; font-size: 12.5px; line-height: 1.75; }
+.code-diff code { display: flex; flex-direction: column; min-width: max-content; counter-reset: step; }   /* flex drops the newlines between line spans */
+.code-diff .cl { padding: 0 var(--well-pad); color: var(--muted); border-left: 3px solid transparent; }
+.code-diff .cl::before { counter-increment: step; content: counter(step); display: inline-block; width: 2ch; margin-right: 2ch; text-align: right; color: var(--muted); user-select: none; }
+.code-diff :is(.is-del, .is-add) { color: var(--text); }
+.code-diff .is-del { border-left-color: var(--notice); }
+.code-diff .is-add { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.code-diff .cc { color: var(--muted); font-style: italic; }
 /* A labelled group of clips: a plain heading above a .tiles grid (domain name, muted subtitle). */
 .tiles-head { margin-block: 24px 8px; font-size: var(--text-small); font-weight: 600; }
 .tiles-head .muted { margin-left: 6px; font-weight: 400; }
-.code-diff h4 { margin: 0 0 8px; font-size: var(--text-small); font-weight: 600; }
-.code-diff pre { padding: 0; background: none; border: 0; border-radius: 0; font-size: 12px; }
-.code-diff code { display: flex; flex-direction: column; min-width: max-content; }   /* flex drops the newlines between line spans */
-.code-diff .cl { padding: 0 8px; border-left: 2px solid transparent; }
-.code-diff .is-del { background: color-mix(in srgb, var(--notice) 9%, transparent); border-left-color: var(--notice); }
-.code-diff .is-add { background: color-mix(in srgb, var(--accent) 11%, transparent); border-left-color: var(--accent); }
-.code-diff .cc { color: var(--muted); }
 
 /* Learning-curve small multiples drawn into SVG by a page script, with a hover readout; legend entries toggle curves. */
 .curve-mult { display: grid; gap: 16px 24px; }
@@ -324,7 +328,6 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
 
 @media (max-width: 767px) {
     .tiles--sq { --cols: 2; gap: 8px 4px; }
-    .code-diff { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .code-diff pre { font-size: 11px; }
     .curve-panel { height: 160px; }
 }
