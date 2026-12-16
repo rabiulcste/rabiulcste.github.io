@@ -64,10 +64,8 @@ bibtex: |
   <div class="scroll">\[w_k \;=\; \class{mc-teal}{\bar{\tau}(s_0, g_k)} \cdot \class{mc-amber}{\bigl(1 - \bar{\tau}(s_0, g_k)\bigr)} \cdot \class{mc-blue}{\hat{\sigma}_V(s_0, g_k)}, \qquad P(g^* = g_k) \;=\; \frac{w_k}{\sum_{j=1}^K w_j}.\]</div>
   <p>Each factor has a clear job: <span class="mc-teal">distance \(\bar{\tau}\)</span> skips trivial nearby states, <span class="mc-amber">feasibility \((1-\bar{\tau})\)</span> rejects unreachable targets with no threshold to tune, and <span class="mc-blue">uncertainty \(\hat{\sigma}_V\)</span> points toward frontier goals where the critics still disagree rather than settled regions where all heads agree.</p>
 
-  <figure class="fig">
-    <img src="fig_method_empirical.svg" alt="Closed-loop Hindsight Self-Play architecture and peak-normalized empirical frontier weight regimes across 400 evaluated candidates" loading="lazy">
-    <figcaption><strong>(a)</strong> HSP scores replay candidates with the agent&rsquo;s own critic ensemble and saves every episode back to replay—no auxiliary proposer, density estimator, or discriminator required. <strong>(b)</strong> On ManifoldMaze-8D, multiplying distance, feasibility, and ensemble spread forms a natural band-pass filter that peaks on active frontier goals and vanishes for mastered (\(\bar{\tau} \to 0\)) and unreachable (\(\bar{\tau} \to 1\)) targets.</figcaption>
-  </figure>
+  <p>On a napkin, it looks like this. The agent asks its critics which goals are just right, tries one, and keeps the attempt even when it fails. The plot is sketched, but the data is real: across 400 candidate goals on ManifoldMaze-8D, the score peaks in the middle and drops close to zero at both ends.</p>
+  <figure class="fig"><picture><source media="(max-width: 767px)" srcset="loop-phone.svg" width="380" height="668"><img src="loop.svg" alt="Hand-drawn sketch titled practice at the edge. A robot&rsquo;s critics sort goals into too easy, just right and too hard. It tries a just-right goal, puts the attempt in replay whether it worked or failed, and picks again. Next to it, the measured score of 400 candidate goals against the time to reach them: near zero for easy goals, highest for goals in the middle, near zero again for goals out of reach." width="720" height="346" loading="lazy"></picture></figure>
 
   <figure>
     <div class="code-diff" role="region" aria-label="Pseudocode diff from SAC+HER to HSP: minus lines are SAC+HER, plus lines are HSP">

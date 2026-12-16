@@ -1,10 +1,11 @@
-"""Draws the site's napkin sketches as pen strokes: the FPO vs LRR sums (mirror descent RL) and the one-network idea (DEM).
+"""Draws the site's napkin sketches as pen strokes: the FPO vs LRR sums (mirror descent RL) the one-network idea (DEM),
+and the practice loop with its measured frontier (HSP; the numbers are in hsp-frontier.json).
 
 Run from the repo root:  python3 _tools/napkin.py
 Each sketch has a wide version and a stacked -phone version. No fonts: every letter is a few strokes, jittered a
 little each time it is written, so repeated letters differ the way handwriting does.
 """
-import math, random
+import json, math, random
 
 # glyph: (advance, strokes). Baseline 0, x-height 10, capitals 16, y up. "|" lifts the pen, "!" marks a sharp corner.
 G = {
@@ -112,7 +113,7 @@ class Sheet:
         s.curve(pts, color, width)
     def blob(s, x, y, color, r=2.6):
         s.curve([(x - .6, y), (x + .7, y + .4), (x - .2, y - .5)], color, r * 2.6)
-    def save(s, name, label):
+    def save(s, name, label, css=""):
         g, grid = {}, "".join("M%d %dh.01" % (x, y) for x in range(20, s.w, 40) for y in range(16, s.h, 40))
         for c, w, d in s.p: g.setdefault((c, round(w, 2)), []).append(d)
         body = "\n".join('<path class="%s" stroke-width="%s" d="%s"/>' % (c, w, "".join(d)) for (c, w), d in g.items())
@@ -121,7 +122,7 @@ class Sheet:
 <style>
 path {{ fill: none; stroke-linecap: round; stroke-linejoin: round; }}
 .ink {{ stroke: #141413; }} .soft {{ stroke: #5e5d5a; }} .fpo {{ stroke: #b83a3a; }} .lrr {{ stroke: #007759; }} .net {{ stroke: #1e5eea; }} .emb {{ stroke: #7c3aed; }} .pix {{ stroke: #aa4f09; }} .hatch {{ stroke: #007759; opacity: .38; }} .dots {{ stroke: #c3c8d2; }}
-@media (prefers-color-scheme: dark) {{ .ink {{ stroke: #ececec; }} .soft {{ stroke: #a3a3a9; }} .fpo {{ stroke: #f97066; }} .lrr {{ stroke: #3fbf94; }} .net {{ stroke: #60a5fa; }} .emb {{ stroke: #a78bfa; }} .pix {{ stroke: #fbbf24; }} .hatch {{ stroke: #3fbf94; }} .dots {{ stroke: #34343b; }} }}
+@media (prefers-color-scheme: dark) {{ .ink {{ stroke: #ececec; }} .soft {{ stroke: #a3a3a9; }} .fpo {{ stroke: #f97066; }} .lrr {{ stroke: #3fbf94; }} .net {{ stroke: #60a5fa; }} .emb {{ stroke: #a78bfa; }} .pix {{ stroke: #fbbf24; }} .hatch {{ stroke: #3fbf94; }} .dots {{ stroke: #34343b; }} }}{css}
 </style>
 <path class="dots" stroke-width="2" d="{grid}"/>
 {body}
@@ -218,6 +219,73 @@ def idea(s, wide):
         s.write(212, 420, "what does it", .92); s.write(212, 440, "look like?", .92); s.write(212, 464, "generation", .92, "pix", 2)
         s.write(8, 506, "both jobs are just denoising :)", .95, "soft", 1.8)
 
+def robot(s, x, y):
+    """The homepage robot, about 62 by 84; (x, y) is the top left."""
+    box(s, x + 8, y + 10, 46, 30, "ink", 2.1)
+    s.line([(x + 31, y + 9), (x + 32, y)], "ink", 1.8); s.blob(x + 32, y - 1, "net", 1.8)
+    for q in (21, 42): s.blob(x + q, y + 22, "ink", 1.9)
+    s.curve([(x + 25, y + 32), (x + 31, y + 34.5), (x + 38, y + 31.5)], "ink", 1.7)
+    box(s, x + 16, y + 44, 30, 24, "ink", 2.1)
+    s.curve([(x + 15, y + 48), (x + 4, y + 54), (x + 1, y + 63)], "ink", 2); s.curve([(x + 47, y + 48), (x + 58, y + 46), (x + 65, y + 38)], "ink", 2)
+    for q in (23, 39): s.line([(x + q, y + 69), (x + q, y + 82), (x + q + (5 if q > 30 else -5), y + 82)], "ink", 2, .4)
+
+def loop(s, x, y):
+    """Pick a goal at the edge of ability, try it, keep the attempt. About 320 wide and 280 tall."""
+    robot(s, x + 8, y)
+    s.write(x + 104, y + 8, "my critics say", .86, "soft", 1.7)
+    s.write(x + 124, y + 36, "too easy", .95, "soft", 1.8)
+    e = s.write(x + 124, y + 70, "just right", 1.05, "net", 2.3); s.ring(x + 113, y + 47, e + 8, y + 81, "pix", 2.2)
+    s.write(x + 124, y + 104, "too hard", .95, "soft", 1.8)
+    s.arrow([(x + 80, y + 50), (x + 106, y + 62)])
+    s.curve([(e + 14, y + 64), (e + 46, y + 78), (e + 54, y + 116), (e + 46, y + 162)], "ink", 1.9)
+    s.curve([(e + 41, y + 151), (e + 45.5, y + 164), (e + 55, y + 154)], "ink", 1.9, (1,)); s.write(e + 2, y + 138, "try it", .95)
+    bx, by, bw = x + 8, y + 172, e + 72 - x - 8
+    box(s, bx, by, bw, 46, "net", 2.3); s.write(bx + 14, by + 30, "replay", 1.1, "net", 2.2)
+    for i, ok in enumerate((0, 0, 1, 0, 1)):                            # attempts: crosses failed, ticks worked
+        a, b = bx + 104 + i * 30, by + 23
+        if ok: s.curve([(a - 7, b + 1), (a - 2, b + 8), (a + 9, b - 9)], "lrr", 2.3, (1,))
+        else: s.line([(a - 6, b - 7), (a + 6, b + 7)], "fpo", 2.2, .5); s.line([(a + 6, b - 7), (a - 6, b + 7)], "fpo", 2.2, .5)
+    s.arrow([(x + 36, by - 6), (x + 36, y + 94)]); s.write(x + 47, y + 138, "pick again", .86, "soft", 1.7)
+    s.write(bx, by + 76, "keep everything, even the fails :)", .9, "soft", 1.7)
+
+def frontier(s, x0, y0, w, h):
+    """The measured candidates and curves at their real positions; (x0, y0) is the origin corner."""
+    D = json.load(open("_tools/hsp-frontier.json")); X = lambda v: x0 + v * w; Y = lambda v: y0 - v * h
+    def at(c, v):
+        for a, b in zip(c, c[1:]):
+            if a[0] <= v <= b[0]: return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0])
+    def dashes(pts, color, width, on, off):
+        pos, n = 0, 0; seg = []
+        for a, b in zip(pts, pts[1:]):
+            L = math.dist(a, b); k = max(1, round(L))
+            for t in range(k):
+                if pos % (on + off) < on: seg.append((a[0] + (b[0]-a[0]) * t / k, a[1] + (b[1]-a[1]) * t / k))
+                elif seg:
+                    if len(seg) > 1: s.curve([seg[0], seg[-1]], color, width)
+                    seg = []
+                pos += L / k
+    for v in [.27 + i * .03 for i in range(16)]: s.line([(X(v), Y(.015)), (X(v + .015), Y(at(D["score"], v + .015) - .03))], "wash", 1.5, .5, 60)
+    for a, b in D["replay"]: s.blob(X(a), Y(b), "net", .9)
+    for a, b in D["off"]:
+        a, b = X(a), Y(b); s.curve([(a - 2, b - 2), (a + 2, b + 2)], "miss", 1.2); s.curve([(a + 2, b - 2), (a - 2, b + 2)], "miss", 1.2)
+    for v in (.25, .75): dashes([(X(v), Y(0)), (X(v), Y(1.2))], "soft", 1.4, 5, 5)
+    dashes([(X(a), Y(b)) for a, b in D["spread"]], "emb", 2, 3, 5)
+    s.line([(X(a), Y(b)) for a, b in D["score"]], "net", 2.8, .25, 14)
+    for a, b in D["score"]: s.blob(X(a), Y(b), "net", 1.9)
+    s.arrow([(x0, y0 + 2), (x0, Y(1.24))]); s.arrow([(x0 - 2, y0), (X(1.06), y0)])
+    s.write(x0 - 2, Y(1.24) - 10, "score", .86); s.write(X(0) - 3, y0 + 22, "0", .8); s.write(X(1) - 5, y0 + 22, "1", .8)
+    s.write(X(.5) - 66, y0 + 22, "time to reach it", .86)
+    s.write(X(.125) - 29, Y(1.12), "too easy", .7, "soft", 1.6); s.write(X(.5) - 42, Y(1.12), "just right", .95, "net", 2.1); s.write(X(.885) - 30, Y(1.12), "too hard", .7, "soft", 1.6)
+
+def key(s, x, y):
+    s.line([(x, y - 5), (x + 22, y - 5)], "net", 2.8, .3); e = s.write(x + 29, y, "score", .8, "net", 1.8)
+    for q in range(3): s.line([(e + 16 + q * 8, y - 5), (e + 19 + q * 8, y - 5)], "emb", 2, .2)
+    s.write(e + 44, y, "critics disagree", .8, "emb", 1.7); y += 22
+    for a, b in ((2, -3), (9, -6), (15, -3)): s.blob(x + a, y + b, "net", 1.1)
+    e = s.write(x + 29, y, "replay", .8, "net", 1.8)
+    for q in (16, 27): s.curve([(e + q - 3, y - 8), (e + q + 3, y - 2)], "fpo", 1.5); s.curve([(e + q + 3, y - 8), (e + q - 3, y - 2)], "fpo", 1.5)
+    s.write(e + 38, y, "off-manifold goals", .8, "fpo", 1.7)
+
 ALT = "Napkin math for one bad action, A = -1 with a noisy estimate of +6. FPO pushes 403 times, LRR pushes 7 times."
 s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr.svg", ALT)
 s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr-phone.svg", ALT)
@@ -225,3 +293,10 @@ s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mir
 ALT = "Sketch of one network doing two jobs. Given a view, it finds the embedding, which says what is in the image. Given noise and that embedding, it draws the image."
 s = Sheet(720, 322, 7); idea(s, True); s.save("dem-denoising-embeddings/idea.svg", ALT)
 s = Sheet(380, 520, 7); idea(s, False); s.save("dem-denoising-embeddings/idea-phone.svg", ALT)
+
+CSS = """
+.wash { stroke: #1e5eea; opacity: .28; } .miss { stroke: #b83a3a; opacity: .5; }
+@media (prefers-color-scheme: dark) { .wash { stroke: #60a5fa; } .miss { stroke: #f97066; } }"""
+ALT = "Sketch of the practice loop. The robot's critics sort goals into too easy, just right and too hard. It tries a just-right one and keeps the attempt, even a failed one. Next to it, the measured score over 400 candidate goals peaks in the middle."
+s = Sheet(720, 346, 11); s.write(6, 26, "practice at the edge", 1.1); loop(s, 2, 62); frontier(s, 396, 270, 292, 178); key(s, 440, 316); s.save("hindsight-selfplay/loop.svg", ALT, CSS)
+s = Sheet(380, 668, 11); s.write(8, 26, "practice at the edge", 1.1); loop(s, 4, 62); frontier(s, 28, 586, 310, 186); key(s, 70, 634); s.save("hindsight-selfplay/loop-phone.svg", ALT, CSS)
