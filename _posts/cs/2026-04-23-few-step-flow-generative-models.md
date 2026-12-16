@@ -1216,7 +1216,7 @@ Empirically, a small AYF student beats much larger distillation baselines at few
 ## MeanFlow
 {: #meanflow-ground-truth-for-the-jump-function}
 
-MeanFlow <sup class="cite"><a href="#ref-meanflow2025">[6]</a></sup> finds a quantity the network can predict whose true value is computable directly from data, with no teacher at all: the **average velocity**.
+MeanFlow <sup class="cite"><a href="#ref-meanflow2025">[6]</a></sup> has the network predict the **average velocity**, and finds a way to train it from data with no pretrained teacher.
 
 <span id="average-velocity-a-ground-truth-two-time-quantity"></span>
 
@@ -1225,22 +1225,14 @@ MeanFlow <sup class="cite"><a href="#ref-meanflow2025">[6]</a></sup> finds a qua
 <div class="eq">$$\bar{u}(z_t,\, r,\, t) \;=\; \frac{z_t - z_r}{t - r}$$</div>
 <div class="eq-label">$z_r$ is the point reached by following the PF-ODE from $z_t$ back to time $r$. ($r$ here plays the same role as the target time $s$ did for CTM and AYF; I keep the MeanFlow paper's letter.)</div>
 
-This looks unhelpful at first, since $z_r$ is exactly the thing we cannot compute without integrating the ODE. But the linear interpolation paths make the numerator easy. Because $z_t = (1-t)x_0 + tx_1$, the difference $z_t - z_r$ simplifies. Subtract the two interpolations:
-
-<div class="eq">$$z_t - z_r \;=\; \bigl[(1-t)x_0 + t\,x_1\bigr] - \bigl[(1-r)x_0 + r\,x_1\bigr] \;=\; (t - r)(x_1 - x_0)$$</div>
-<div class="eq-label">The $x_0$ and $x_1$ coefficients combine into a single $(t-r)$ factor.</div>
-
-Divide by $(t-r)$ and the time variables cancel completely:
-
-<div class="eq">$$\bar{u}(z_t,\, r,\, t) \;=\; \frac{z_t - z_r}{t - r} \;=\; x_1 - x_0$$</div>
-<div class="eq-label">The average velocity over any interval is just $x_1 - x_0$, with the $r$ and $t$ dependence gone and no integration required.</div>
-
-It is a fixed quantity for each training pair, read straight off the data with no network evaluation or approximation. This is the same quantity a shortcut model approximated with two half-steps, except MeanFlow has it in closed form, with no composition error. And it makes one-step generation exact in principle: start at pure noise, subtract the average velocity over the full interval, and the result is $x_0$ in a single move, with no integration error to accumulate.
+With the average velocity in hand, one-step generation is a single subtraction. Start at pure noise, subtract the average velocity over the full interval, and you land on the clean image:
 
 <div class="eq">$$x_0 \;=\; z_1 \;-\; \bar{u}_\theta(z_1,\, 0,\, 1)$$</div>
 <div class="eq-label">One network call.</div>
 
-There is a catch. This identity is only directly usable on the full interval $[0, 1]$, where ground-truth $(x_0, x_1)$ pairs are available. For an arbitrary intermediate triple $(z_t, r, t)$ during training, $z_r$ is unknown, and computing it means running the ODE, the slow integration we set out to avoid.
+The hard part is getting a target for $\bar u$. It is tempting to use the straight line between a training pair. On that line $z_t - z_r = (t - r)(x_1 - x_0)$, so the average velocity would be $x_1 - x_0$ over any interval. But that only holds for one pair at a time. The network sees $z_t$, and many pairs pass through the same $z_t$, which is the same reason the marginal field was curved in the flow matching section. If we trained a one-step network on $x_1 - x_0$, it would learn the average over all those pairs, and from pure noise it would output a blurry mean of the dataset.
+
+The $\bar u$ we want follows the curved PF-ODE path, so $z_r$ has to be a point on that path. Finding it means running the ODE, the slow integration we set out to avoid.
 
 ### The MeanFlow identity
 
@@ -1252,9 +1244,9 @@ MeanFlow's way around this is to rewrite the average velocity so it never mentio
 Now differentiate both sides with respect to $t$. The right side uses the fundamental theorem of calculus; the left side uses the product rule:
 
 <div class="eq">$$\bar{u}(z_t,\, r,\, t) \;=\; v(z_t,\, t) \;-\; (t - r)\cdot \frac{d\bar{u}}{dt}$$</div>
-<div class="eq-label">The MeanFlow identity. $v(z_t, t)$ is the instantaneous flow matching velocity (ground truth from data). $d\bar{u}/dt$ is the total time derivative of the network output.</div>
+<div class="eq-label">The MeanFlow identity. $v(z_t, t)$ is the instantaneous velocity of the marginal field. $d\bar{u}/dt$ is the total time derivative of the network output.</div>
 
-This gives a target for $\bar{u}$ with no integrals and no ODE simulation. The first term, $v(z_t, t)$, is the same data-supervised velocity flow matching uses. The second, $d\bar{u}/dt$, is the network differentiating its own output, so the target is part data supervision and part self-reference. The identity is exact, but that self-referential half is what has to be stabilised, and it is where the training difficulty comes from.
+This gives a target for $\bar{u}$ with no integrals and no ODE simulation. The first term, $v(z_t, t)$, is the velocity flow matching learns, and as in flow matching, training can use $x_1 - x_0$ in its place because the two agree on average. The second, $d\bar{u}/dt$, is the network differentiating its own output, so the target is part data supervision and part self-reference. The identity is exact, but that self-referential half is what has to be stabilised, and it is where the training difficulty comes from.
 
 <span id="computing-dbarudt-the-jacobian-vector-product"></span>
 
@@ -1265,7 +1257,7 @@ The term $d\bar{u}/dt$ is a total derivative: how the network output changes as 
 The full training loss applies stop-gradient to the entire target to avoid second-order gradients:
 
 <div class="eq">$$\mathcal{L}_\text{MF} \;=\; \mathbb{E}\,\bigl\lVert \bar{u}_\theta(z_t,\,r,\,t) \;-\; \operatorname{sg}\!\Bigl[v_\text{FM}(z_t,t) \;-\; (t-r)\cdot\tfrac{d\bar{u}_\theta}{dt}\Bigr] \bigr\rVert^2$$</div>
-<div class="eq-label">Stop-gradient prevents gradients from flowing through the target. $v_\text{FM}$ is the flow matching ground-truth velocity.</div>
+<div class="eq-label">Stop-gradient prevents gradients from flowing through the target. $v_\text{FM} = x_1 - x_0$ is the flow matching target, and it is also the velocity used inside $d\bar{u}_\theta/dt$.</div>
 
 ### Training difficulties
 {: #why-this-loss-is-hard-to-train}
@@ -1343,7 +1335,7 @@ Here are all of them in one table.
 </tr>
 </tbody>
 </table>
-<p class="post-table-note">MeanFlow is the only row with a ground-truth target and one-step inference; it pays with the JVP and the training conflict from the previous section.</p>
+<p class="post-table-note">MeanFlow trains from data with an exact identity and samples in one step; it pays with the JVP and the training conflict from the previous section.</p>
 </div>
 
 A local velocity is cheap to measure; the whole jump is not, and nothing measures it directly. So the network learns against a lagged copy of itself, which only works once the data-supervised part has converged, hence the curricula. The exception is having a good pretrained model to distil from, which replaces the lagged copy with a real target.
@@ -1421,7 +1413,7 @@ The benchmark numbers have largely caught up to multi-step diffusion. CIFAR-10 a
 
 This is one branch of the one-step literature. [Flow rectification](https://arxiv.org/abs/2209.03003), [distribution matching distillation](https://arxiv.org/abs/2311.18828) and [adversarial distillation](https://arxiv.org/abs/2311.17042) currently dominate at SDXL-scale text-to-image, and I don't cover them here.
 
-A few things feel unresolved to me. Guidance is the obvious one. CFG is what makes large-scale conditional diffusion deployable, and none of the one-step methods have a clean equivalent. AYF's autoguidance is the best answer so far, but it needs a second trained model and only works in distillation. The architectures are also borrowed: every model here is a diffusion U-Net or DiT being repurposed, with the skip/output split from EDM and the two-time conditioning bolted on as an extra input embedding. I haven't seen anyone ask what a network designed for the one-step objective from scratch would look like. MeanFlow's $\bar u = x_1 - x_0$ identity is more fragile than it looks too; it relies on linear interpolation paths, and the moment you want curved schedules (which matter for sample quality at scale) the algebra stops and you are back to the integral form. And the benchmarks here are all ImageNet at 64, 256, and 512. A real one-step video model doesn't exist yet.
+A few things feel unresolved to me. Guidance is the obvious one. CFG is what makes large-scale conditional diffusion deployable, and it does not carry over to one step for free. MeanFlow builds guidance into its training target, which keeps sampling at one step but fixes the guidance scale during training. AYF uses autoguidance, which needs a second trained model and only works in distillation. The architectures are also borrowed: every model here is a diffusion U-Net or DiT being repurposed, with the skip/output split from EDM and the two-time conditioning bolted on as an extra input embedding. I haven't seen anyone ask what a network designed for the one-step objective from scratch would look like. The benchmarks here are all ImageNet at 64, 256, and 512. A real one-step video model doesn't exist yet.
 
 My guess is the next jump is either an architecture redesign that bakes in the boundary and composition constraints, or a clean way to do guidance at one step.
 

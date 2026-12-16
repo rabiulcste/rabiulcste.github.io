@@ -58,7 +58,7 @@ bibtex: |
 <section id="overview">
   <h2>Log-Ratio Regression for flow policies</h2>
   <p><a href="https://arxiv.org/abs/2303.04137">Diffusion</a> and <a href="https://arxiv.org/abs/2210.02747">flow-matching</a> policies capture multimodal behaviors, correlated joints, and action chunks that diagonal Gaussians miss. Most are still trained by imitation learning, which caps performance at the demonstrations. Going further, or learning flow policies from scratch, needs on-policy RL as simple and reliable as <a href="https://arxiv.org/abs/1707.06347">PPO</a> is for Gaussians, without computing intractable ODE likelihoods.</p>
-  <p>There are two main ways around exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) inject Gaussian noise at every sampling step, which alters the deterministic ODE sampler, adds noise schedules or networks, and requires backpropagating through sampling. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the ODE sampler by placing flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio, where raw differences drift with action spread and positive noise on negative advantages escapes clipping and blows up gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties and per-domain tuning but keep the exponentiated ratio. We instead drop likelihood ratios and fit the <a href="https://arxiv.org/abs/2005.09814">mirror-descent update</a> directly.</p>
+  <p>There are two main ways around exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) add noise at every sampling step, which changes the ODE sampler and means backpropagating through it. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the sampler and put flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio. There, noise on a bad action can slip past the clipping and blow up the gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties but keep the ratio. We drop the ratio and fit the <a href="https://arxiv.org/abs/2005.09814">mirror-descent update</a> directly.</p>
   <p>Here's a little sketch of one update. The policy turns noise into actions, and here it has two habits, a good one and a bad one. After one update, more of the noise flows to the good action and less to the bad one. The second plot shows how far each action moves, which is fitted directly to how good it was.</p>
   <figure class="fig"><picture><source media="(max-width: 767px)" srcset="update-phone.svg" width="380" height="596"><img src="update.svg" alt="Hand-drawn sketch titled more of the good, less of the bad. On the left, flow paths carry noise to two groups of actions, before and after one LRR update: after it, the good group is larger and the bad group smaller. On the right, how much each action moves is plotted against how good it was, and the points follow the target line. No clipping, just a fit." width="720" height="322" loading="lazy"></picture></figure>
   <p>In symbols, one mirror-descent step tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
@@ -71,10 +71,10 @@ bibtex: |
   <p>To estimate \(\class{mc-new}{\hat\ell_\theta}\) without ODE likelihoods, LRR compares how well the <span class="mc-new">current</span> and <span class="mc-ref">reference</span> velocity fields denoise each action under shared draws,</p>
   <div class="scroll">\[\class{mc-new}{\hat\ell_\theta(s,a)} \;=\; -\frac{1}{N}\sum_{n=1}^{N}\sum_{j=1}^{D}\frac{(\class{mc-new}{v_{\theta,j}}-u_{n,j})^2-(\class{mc-ref}{v_{\mathrm{ref},j}}-u_{n,j})^2}{\class{mc-scale}{c_j}},\]</div>
   <p>where \(\bar c_j = \mathbb{E}[(v_{\mathrm{old},j}-u_j)^2]\) is the rollout network&rsquo;s mean squared flow-matching error in dimension \(j\) over the minibatch.</p>
-  <p>The scale \(\class{mc-scale}{c_j}\) sets how strongly each action dimension is updated. For a Gaussian policy, expected flow-matching error equals \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) (<em>per-dimension scale</em>) recovers exact nats but its curvature grows as \(1/\sigma_j\) on sharp dimensions, while dividing by \(c_0=\frac{\pi}{2}\) (<em>constant scale</em>) bounds curvature but vanishes on sharp dimensions. Their capped geometric mean, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), equalizes output-space curvature below the cap and keeps poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
+  <p>The scale \(\class{mc-scale}{c_j}\) sets how strongly each action dimension is updated. Where the policy is already precise, dividing by \(\bar c_j\) makes the loss too steep, and dividing by a constant \(c_0=\frac{\pi}{2}\) makes it almost flat. LRR takes a middle point, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), and the cap keeps poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
   <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by over \(20\times\).</p>
 
-  <p>In code, only the actor update changes from FPO. Rollout collection, the critic and the deterministic ODE sampler all stay the same.</p>
+  <p>LRR only changes the actor update in FPO.</p>
   <figure>
   <div class="code-diff" role="region" aria-label="Pseudocode diff from FPO to LRR: minus lines are FPO, plus lines are LRR">
     <div>
@@ -110,9 +110,10 @@ bibtex: |
 </section>
 
 <section id="results">
-  <h2>Robot and control benchmarks</h2>
+  <h2>Learning to pick, stack, walk and balance</h2>
   <p>We evaluate LRR on fourteen benchmarks across manipulation, continuous control, locomotion, and humanoid tracking, from scratch and when fine-tuning pretrained flow or diffusion policies. We compare against <a href="https://arxiv.org/abs/2507.21053">FPO</a>, <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a>, <a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>, and Gaussian PPO, keeping one LRR setting across all tasks in each benchmark.</p>
-  <p>LRR leads the ratio-based flow baselines on most suites, especially where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. When only the policy loss is swapped in DPPO&rsquo;s setup, LRR stays close to DPPO on Gym, Lift, and Can, but trails it on state-based Square and Transport (mean success 0.46 and 0.27 against 0.99 and 0.92).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
+  <p>LRR leads the ratio-based flow baselines on most suites, most clearly where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control.</p>
+  <p>It does not lead everywhere. When only the policy loss is swapped in DPPO&rsquo;s setup, LRR stays close to DPPO on Gym, Lift, and Can, but trails it on state-based Square and Transport (mean success 0.46 and 0.27 against 0.99 and 0.92).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
   <div id="rollouts-more">
     <h4 class="tiles-head wide">Picking, stacking and pushing <span class="muted"><a href="https://arxiv.org/abs/2410.00425">ManiSkill3</a>, trained from scratch</span></h4>
@@ -155,20 +156,20 @@ bibtex: |
     <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
     <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
   </div>
-    <p>We did not pick the best clips. Each one shows the first episodes from a fixed seed, sampled with the deterministic ODE, so you will see a few failures too, like the second PickSingleYCB episode and the first Lift Tray one. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and Symmetric StackCube shows both stacking orders. Long episodes are sped up. Each assembly clip is one whole episode: the peg goes into its 8 mm hole within the first second, and the gear is lowered onto its shaft.</p>
+    <p>We did not pick the best clips. Each one shows the first episodes from a fixed seed, sampled with the deterministic ODE, so you will see a few failures too, like the second PickSingleYCB episode and the first Lift Tray one. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and Symmetric StackCube shows both stacking orders. Long episodes are sped up.</p>
   </div>
 
 </section>
 
 <section id="stability">
-  <h2>Training stability</h2>
+  <h2>Stable where prior flow policies diverge</h2>
     <p>With one setting per suite, none of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol.<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
     <p>Part of the reason is the loss. On a bad action, with \(\tilde A = -1\), the FPO and FPO++ losses blow up exponentially, while LRR&rsquo;s is a simple bowl (left). You can see the effect during training on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a>: every LRR run stays near the action box, while FPO++&rsquo;s actions grow without bound (right).</p>
     <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy"></figure>
 </section>
 
 <section id="multimodal">
-  <h2>Multimodal actions</h2>
+  <h2>Learning both ways to stack</h2>
     <div class="split">
       <p>Symmetric StackCube is solved by stacking either cube on the other. Gaussian PPO stays near 0% and FPO++ diverges on every seed, while the best LRR seed reaches 93% and completes both orders. Symmetric Push-T remains unsolved by every method, at most 14%.</p>
       <div class="tiles tiles--sq" style="--cols: 2">
@@ -180,7 +181,7 @@ bibtex: |
 
 <section id="pixels">
   <h2>Learning from pixels</h2>
-    <p>Three of our fine-tuning trainers learn from camera images, ReinFlow&rsquo;s, FPO++&rsquo;s and DPPO&rsquo;s. LRR runs in all three with the same loss and settings and never collapses, while the FPO++ loss falls below 5% success on Can and Square inside ReinFlow&rsquo;s trainer. Each trainer&rsquo;s own method still leads at home, most on Threading. The plots show one panel per trainer, averaged over seeds, with the band showing the spread. FPO++ ends early inside ReinFlow&rsquo;s trainer because that trainer stops any run below 5% success. LRR in DPPO&rsquo;s image trainer still uses our earlier constant scale, and runs with the current scale are planned.</p>
+    <p>Three of our fine-tuning trainers learn from camera images, ReinFlow&rsquo;s, FPO++&rsquo;s and DPPO&rsquo;s. LRR runs in all three with the same loss and settings and never collapses, while the FPO++ loss falls below 5% success on Can and Square inside ReinFlow&rsquo;s trainer, which then stops the run. Each trainer&rsquo;s own method still leads at home, most on Threading. LRR in DPPO&rsquo;s image trainer still uses our earlier constant scale, and runs with the current scale are planned.</p>
     <figure class="fig wide">
       <div class="legend" id="pixlegend"></div>
       <div class="curve-mult" id="pixmult"></div>
@@ -188,7 +189,7 @@ bibtex: |
 </section>
 
 <section id="benchmarks">
-  <h2>Learning curves</h2>
+  <h2>LRR policies across diverse domains</h2>
     <p>Select a benchmark to see per-task learning curves. LRR with output-space normalization is the solid green line, each baseline is shown at its best setting, and clicking a legend entry hides that method.</p>
     <div class="tabbar wide" id="tabs" role="tablist" aria-label="Benchmark"></div>
     <figure class="fig wide">
@@ -200,7 +201,7 @@ bibtex: |
 
 <section id="notes" aria-label="Notes">
   <ol class="footnotes">
-    <li id="fn1">For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn1">For a Gaussian policy, the expected flow-matching error is \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) then gives the log-ratio in exact nats, but with curvature that grows as \(1/\sigma_j\). For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
     <li id="fn2">\(N=8\) on DM Control and the CPU suites. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
     <li id="fn3">Walker2d scores above DPPO, while Hopper and HalfCheetah remain within about 11% below. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
     <li id="fn4">Mean success 0.84 against LRR&rsquo;s 0.72. <a href="#fnref4" aria-label="Back to text">&#8617;</a></li>

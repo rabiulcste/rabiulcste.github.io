@@ -9,7 +9,7 @@ authors:
   - name: Rabiul Awal
     url: /
 affiliations: "Mila, Université de Montréal"
-venue: "Accepted at an RLC 2026 workshop. Full paper under review"
+venue: "Accepted at an RLC 2026 workshop. Full paper in preparation"
 year: 2026
 last_modified_at: 2026-12-11
 links:
@@ -265,7 +265,7 @@ bibtex: |
 </section>
 
 <section class="intro">
-    <p>A useful world model should generate plausible future frames and also represent how an action changes the state. Diffusion world models such as <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a> and <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a> are trained by reconstruction alone. Each future frame is denoised from a corrupted copy, given the past frames and actions under causal attention. A frame shows what the action did, but also texture, lighting and background that have nothing to do with it, and the loss weighs both the same. Nothing in training asks the model's state to encode where the actions lead.</p>
+    <p>A useful world model should generate plausible future frames and also represent how an action changes the state. Diffusion world models such as <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a> and <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a> are trained by reconstruction alone. They learn to denoise each future frame, given the past frames and actions. A frame shows what the action did, but also texture, lighting and background that have nothing to do with it, and the loss weighs both the same. Nothing in training asks the model's state to encode where the actions lead.</p>
     <p>Dynamics Forcing adds a second target. Given the current features and the intervening actions, the model predicts the features of a later frame. The denoising objective still trains the model to generate each frame.</p>
 </section>
 
@@ -288,9 +288,10 @@ bibtex: |
     <h3>Diffusion world model</h3>
     <p>The world model is a 12-layer causal Transformer over latent frames. Each frame is corrupted independently, and the model denoises each future frame given the past frames and actions. It is trained with Shortcut Forcing, the objective of <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a>, and samples each frame in 4 steps. The same model is the baseline, and Dynamics Forcing leaves it unchanged.</p>
     <h3>Self-supervised dynamics target</h3>
-    <p>The added objective is a student-teacher loss in latent space. The student is the world model itself. Its layer-4 feature of frame <em>t</em> and the actions <em>a<sub>t</sub></em> to <em>a<sub>t+k&minus;1</sub></em> go through a small prediction head, which predicts the layer-8 feature of frame <em>t+k</em>. The teacher is an EMA copy of the model; it reads frame <em>t+k</em> at a lower noise level and receives no gradients. The loss is the cosine distance between the two features, and causal attention hides frame <em>t+k</em> from the student. Feature prediction alone admits trivial solutions. As in <a href="https://arxiv.org/abs/2006.07733">BYOL</a>, the asymmetry and the stopped gradients prevent them, and the denoising loss anchors the features.</p>
+    <p>The added objective is a student-teacher loss in latent space. The student is the world model itself. Its layer-4 feature of frame <em>t</em> and the actions <em>a<sub>t</sub></em> to <em>a<sub>t+k&minus;1</sub></em> go through a small head, which predicts the layer-8 feature of frame <em>t+k</em>. The student never sees that frame. The teacher, an EMA copy of the model, reads it at a lower noise level and receives no gradients. The loss is the cosine distance between the two features.</p>
+    <p>Feature prediction alone could collapse to a trivial answer. As in <a href="https://arxiv.org/abs/2006.07733">BYOL</a>, the asymmetry and the stopped gradients prevent that, and the denoising loss anchors the features.</p>
     <h3>Multi-horizon lookahead</h3>
-    <p>The offset <em>k</em> is drawn per clip from 1 to <em>H</em>, with <em>H</em> = 8 on every dataset, so one objective covers short and long lookahead. A next-frame target may be met largely by copying the current state; a target several frames ahead should require the change the actions cause. Layer 4 predicts layer 8 of 12, so the later layers remain for the generative loss. The prediction head and the teacher are discarded after training, so inference cost is unchanged.</p>
+    <p>The offset <em>k</em> is drawn per clip from 1 to <em>H</em>, with <em>H</em> = 8 on every dataset. The next frame can mostly be predicted by copying the current one, while a frame several steps ahead should depend on what the actions did. Layer 4 predicts layer 8 of 12, so the later layers remain for the generative loss. The head and the teacher are dropped after training, so inference costs the same.</p>
     <figure class="fig">
 <!-- diagram:begin (written by build_svgs.py) -->
 <div class="drift-media wide only-desk"><svg class="drift-svg drift-diagram" viewBox="0 0 837 392" role="img" aria-labelledby="dfd-t"><title id="dfd-t">Dynamics Forcing training step, after the paper's figure. Two identical causal Transformers: the student reads frame t with sampled noise, the EMA teacher reads frame t+k at lower noise, with k at most H. The diffusion head reads the student's top block and renders the denoised frame. The prediction head reads a shallow student block l_s and the actions a_t to a_t+k-1, and predicts the teacher's deeper block l_d with a cosine-similarity loss. The teacher is an exponential moving average of the student.</title><defs><marker id="dfd-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd"/></marker><marker id="dfd-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-amb"/></marker><marker id="dfd-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-teal"/></marker><marker id="dfd-blu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-blu"/></marker></defs><rect class="mod" x="180.0" y="225.6" width="132.0" height="22.8" rx="3"/>
@@ -397,7 +398,8 @@ bibtex: |
 <section id="baseline">
     <h2>Shortcut Forcing baseline</h2>
     <p>The baseline is Shortcut Forcing, the world-model objective of <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a>, on the same 124M-parameter causal Transformer: 12 layers, 2&times;2 latent patches with 2D <a href="https://arxiv.org/abs/2104.09864">rotary embeddings</a>, sampled in 4 shortcut steps. Both variants share the backbone, data and recipe, and differ only in the added feature loss.</p>
-    <p>Under the protocol of published world models, Shortcut Forcing reaches 13.5 FVD<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> on RT-1, about 4.6 times lower than the best published model (62.8). Dynamics Forcing reaches 15.3. On BridgeData V2 at the 250k-step budget, Shortcut Forcing reaches 12.40 FVD and Dynamics Forcing 12.42, both lower than every published model (the best, <a href="https://arxiv.org/abs/2607.15065">DriftWorld</a>, has 46.05). Both also improve on DriftWorld in LPIPS (0.046 against 0.091), SSIM (0.893 and 0.895 against 0.835) and PSNR (25.7 and 25.6 against 22.7). Published models differ in architecture and scale, and the RT-1 data split could not be verified, so the matched comparison below is the main evidence.</p>
+    <p>Under the protocol of published world models, Shortcut Forcing reaches 13.5 FVD<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> on RT-1, about 4.6 times lower than the best published model (62.8). Dynamics Forcing reaches 15.3. On BridgeData V2 at the 250k-step budget, Shortcut Forcing reaches 12.40 FVD and Dynamics Forcing 12.42, both lower than every published model (the best, <a href="https://arxiv.org/abs/2607.15065">DriftWorld</a>, has 46.05). Both are also better than DriftWorld in LPIPS, SSIM and PSNR.<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup></p>
+    <p>Published models differ in architecture and scale, and the RT-1 data split could not be verified, so the matched comparison below is the main evidence.</p>
     <figure class="fig">
 <div class="panels">
 <div>
@@ -429,7 +431,8 @@ bibtex: |
 
 <section id="results">
     <h2>Video quality</h2>
-    <p>Both variants are trained and scored the same way. On BridgeData V2, Dynamics Forcing has lower FVD early in training, from 50k through 125k steps (72.1 against 97.2 at 100k). From 150k steps the two are on par in FVD and LPIPS (12.4 FVD and 0.046 LPIPS for both at 250k). Its LPIPS is lower at 50k and 75k and slightly higher at 100k and 125k. On RT-1 it is behind at first and ahead at 100k. At 125k the two are equal in FVD, and Dynamics Forcing has slightly lower LPIPS. RT-1 training continues to 250k steps, so its curves are early observations. <a href="https://arxiv.org/abs/2210.06407">Language Table</a> and DMLab results will be added.</p>
+    <p>Both variants are trained and scored the same way. On BridgeData V2, Dynamics Forcing has lower FVD early in training, from 50k through 125k steps (72.1 against 97.2 at 100k). From 150k steps the two are on par in FVD and LPIPS (12.4 FVD and 0.046 LPIPS for both at 250k). Its LPIPS is lower at 50k and 75k but slightly higher at 100k and 125k.</p>
+    <p>On RT-1 it is behind at first and ahead at 100k. At 125k the two are equal in FVD, and Dynamics Forcing has slightly lower LPIPS. RT-1 training continues to 250k steps, so its curves are early observations. <a href="https://arxiv.org/abs/2210.06407">Language Table</a> and DMLab results will be added.</p>
     <figure class="fig">
 <!-- curves:begin (written by build_svgs.py) -->
 <div class="legend" aria-hidden="true"><span class="c-alt">Shortcut Forcing</span><span class="c-ours">Dynamics Forcing</span></div>
@@ -590,7 +593,7 @@ bibtex: |
 </section>
 
 <section id="actions">
-    <h2>Action control</h2>
+    <h2>Do the rollouts follow the actions?</h2>
     <p>The PSNR drop is the loss in PSNR against the real video when the true actions are replaced; a larger drop means the rollout depends more on the actions. On RT-1, Dynamics Forcing's rollouts depend more on the actions under all four changes. On BridgeData V2, they depend more under negated and other-episode actions. Both are mid-training checkpoints: BridgeData V2 has since finished training, and RT-1 training continues.</p>
     <figure class="fig">
 <div class="panels">
@@ -622,6 +625,7 @@ bibtex: |
 <section id="notes" aria-label="Notes">
   <ol class="footnotes">
     <li id="fn1"><a href="https://arxiv.org/abs/1812.01717">FVD</a> compares the statistics of generated and real videos, so it judges a whole set of clips. <a href="https://arxiv.org/abs/1801.03924">LPIPS</a>, SSIM and PSNR compare each generated frame with the real one. Lower is better for FVD and LPIPS, higher for the other two. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn2">LPIPS is 0.046 for both, against 0.091 for DriftWorld. SSIM is 0.893 for Shortcut Forcing and 0.895 for Dynamics Forcing, against 0.835. PSNR is 25.7 and 25.6, against 22.7. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
   </ol>
 </section>
 

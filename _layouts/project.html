@@ -17,7 +17,7 @@ figure/table slots in <name>/index.html. Front matter fields:
   authors: list of {name, url, note}   (note is a marker like "*")
   affiliations: one line of text
   abstract: full abstract, for search engines and llms-full.txt only; the page itself opens with a TL;DR
-  links: list of {label, url}           (empty url renders as "coming soon")
+  links: list of {label, url}           (shown once the url is filled in)
   bibtex: block string
   jump: list of {label, id}            section links under the title
   mathjax: true                         typeset \( \) and \[ \] math
@@ -135,14 +135,12 @@ placeholder box.
             <p class="meta">{{ page.venue }}</p>
             {%- endif %}
 
-            {%- if page.links %}
+            {%- assign live_links = page.links | where_exp: "l", "l.url and l.url != ''" %}
+            {%- if live_links.size > 0 %}
             <ul class="links" role="list">
-                {%- for l in page.links %}
-                <li>{% if l.url and l.url != "" %}<a class="btn" href="{{ l.url }}">{{ l.label }}</a>{% else %}<span class="btn" aria-disabled="true" title="Coming soon">{{ l.label }}</span>{% endif %}</li>
+                {%- for l in live_links %}
+                <li><a class="btn" href="{{ l.url }}">{{ l.label }}</a></li>
                 {%- endfor %}
-                {%- if page.bibtex %}
-                <li><a class="btn" href="#bibtex">BibTeX</a></li>
-                {%- endif %}
             </ul>
             {%- endif %}
 
