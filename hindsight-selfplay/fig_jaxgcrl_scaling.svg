@@ -20,31 +20,31 @@
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}
 :root {
   --bg: transparent;
-  --card: var(--card);
+  --card: #ffffff;
   --ink: #141413;
-  --ink-2: var(--ink-2);
-  --muted: var(--muted);
-  --muted-2: var(--muted-2);
-  --grid: var(--grid);
-  --border: var(--border);
-  --hsp: var(--hsp);
-  --amber: var(--amber);
-  --teal: var(--teal);
-  --violet: var(--violet);
-  --rose: var(--rose);
-  --orange: var(--orange);
-  --orange-d: var(--orange-d);
-  --emerald: var(--emerald);
-  --tint-blue: var(--tint-blue);
-  --tint-teal: var(--tint-teal);
-  --tint-amber: var(--tint-amber);
+  --ink-2: #334155;
+  --muted: #475569;
+  --muted-2: #64748b;
+  --grid: #e2e8f0;
+  --border: #cbd5e1;
+  --hsp: #1d4ed8;
+  --amber: #d97706;
+  --teal: #0d9488;
+  --violet: #7c3aed;
+  --rose: #e11d48;
+  --orange: #ea580c;
+  --orange-d: #c2410c;
+  --emerald: #059669;
+  --tint-blue: #eff6ff;
+  --tint-teal: #f0fdfa;
+  --tint-amber: #fff7ed;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: transparent;
     --card: #18181b;
     --ink: #ececec;
-    --ink-2: var(--border);
+    --ink-2: #cbd5e1;
     --muted: #a1a1aa;
     --muted-2: #94a3b8;
     --grid: #27272c;
