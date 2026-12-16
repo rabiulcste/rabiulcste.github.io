@@ -3,7 +3,7 @@ layout: project
 title: "Hindsight Self-Play: Scaling RL from Failed Experience"
 seo_title: "HSP: Hindsight Self-Play — Scaling RL from Failed Experience"
 description: "Hindsight Self-Play (HSP) scales off-policy RL compute by letting the agent's own independent critic ensemble locate the exploration frontier—with no separate goal proposer, density model, discriminator, or world model, and zero threshold hyperparameters."
-abstract: "Off-policy reinforcement learning trades environment interaction for computation by taking more gradient updates per collected step. Even when periodic parameter resets preserve network plasticity, however, scaling offline updates still hits an experience barrier under passive exploration: extra updates merely refit transitions near the initial distribution unless the replay buffer expands. We present Hindsight Self-Play (HSP), an off-policy self-play loop that expands an agent's replay buffer using only the value-function ensemble it already trains, with no separate goal proposer, density model, discriminator, or world model, and no threshold or weighting hyperparameters in its frontier score. At episode reset, HSP scores candidate goals in replay with its independent critic ensemble to sample targets at the edge of current competence—neither mastered nor unreachable, and still uncertain—and retains every trajectory in replay whether it succeeds or fails. Retaining failed episodes serves two roles simultaneously: hindsight or contrastive replay extracts subgoal supervision from every intermediate state reached along a failed path, while repeated failures drive all critic heads to the failure floor so unreachable goals self-suppress. Across 27 online continuous control tasks spanning thin high-dimensional manifolds, sparse contact manipulation, 20-DoF dexterous hands, key–door bottlenecks, and GPU-vectorized 12M–30M-step legged and manipulation environments (JaxGCRL), HSP breaks the high-UTD plateau (7.1x passive SAC+HER with resets on FetchPush-v4), reaches 0.805 rliable IQM and 0.814 mean across 5-seed sparse manipulation, transfers unchanged across four off-policy backbones—GoalSAC, GoalTD3, HL-Gauss distributional critics (0.964 on ManifoldMaze-8D), and reward-free Contrastive RL—and achieves a 2.5x gain over official JaxGCRL (1.9x over unified-pool CRL+VDS) on 5-seed MJX AntPush."
+abstract: "Off-policy reinforcement learning trades environment interaction for computation by taking more gradient updates per collected step. Even when periodic parameter resets preserve network plasticity, however, scaling offline updates still hits an experience barrier under passive exploration: extra updates merely refit transitions near the initial distribution unless the replay buffer expands. We present Hindsight Self-Play (HSP), an off-policy self-play loop that expands an agent's replay buffer using only the value-function ensemble it already trains, with no separate goal proposer, density model, discriminator, or world model, and no threshold or weighting hyperparameters in its frontier score. At episode reset, HSP scores candidate goals in replay with its independent critic ensemble to sample targets at the edge of current competence—neither mastered nor unreachable, and still uncertain—and retains all trajectories, successes and failures alike, in replay. Failed episodes serve two roles simultaneously: hindsight or contrastive replay extracts subgoal supervision from every intermediate state reached along a failed path, while repeated failures drive all critic heads to the failure floor so unreachable goals self-suppress. Across 24 online continuous control tasks (plus 6 offline-calibrated negative controls) spanning thin high-dimensional manifolds, sparse contact manipulation, 20-DoF dexterous hands, key–door bottlenecks, and 12M–30M-step GPU-vectorized JaxGCRL environments, HSP breaks the high-UTD plateau (7.1x passive SAC+HER with resets on FetchPush-v4), reaches 0.805 rliable IQM and 0.814 mean across sparse MuJoCo manipulation with non-overlapping 95% confidence intervals on both metrics over all six baseline families, transfers across four off-policy backbones (GoalSAC, GoalTD3, HL-Gauss distributional critics at 0.964 on ManifoldMaze-8D, and reward-free Contrastive RL), and yields a 2.5x gain over official JaxGCRL (1.9x over unified-pool CRL+VDS) on 5-seed MJX AntPush."
 keywords: ["Hindsight Self-Play", "HSP", "off-policy reinforcement learning", "goal-conditioned RL", "hindsight experience replay", "HER", "self-play", "UTD scaling", "replay ratio", "randomized prior functions", "epistemic uncertainty", "Contrastive RL", "JaxGCRL", "HL-Gauss", "FetchPush", "HandReach", "Shadow Hand", "robot learning"]
 authors:
   - name: Rabiul Awal
@@ -56,35 +56,6 @@ bibtex: |
   .mc-teal { color: var(--mc-teal); }
   .mc-amber { color: var(--mc-amber); }
   .mc-blue { color: var(--mc-blue); }
-
-  .hsp-stats {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-block: 0 36px;
-  }
-  .hsp-stat {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius, 8px);
-    padding: 14px 12px;
-    text-align: center;
-  }
-  .hsp-stat strong {
-    display: block;
-    font-size: 1.55rem;
-    font-weight: 600;
-    line-height: 1.15;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .hsp-stat span {
-    display: block;
-    margin-top: 4px;
-    font-size: 12px;
-    line-height: 1.35;
-    color: var(--muted);
-  }
 
   .hsp-sim {
     background: var(--surface);
@@ -162,7 +133,6 @@ bibtex: |
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
-  @media (max-width: 640px) { .hsp-stats { grid-template-columns: repeat(2, 1fr); } }
 </style>
 
 <p class="notice">Work in progress. Last updated December 16, 2026.</p>
@@ -171,18 +141,11 @@ bibtex: |
   <p class="tldr"><strong>TL;DR:</strong> Scaling offline gradient updates hits an <em>experience barrier</em> under passive exploration—even with periodic parameter resets. <strong>Hindsight Self-Play (HSP)</strong> breaks this ceiling using only the agent's own independent critic ensemble to sample frontier goals via a single threshold-free product \(\bar{\tau}(1-\bar{\tau})\hat{\sigma}_V\), retaining <em>every</em> failed trajectory as fuel.</p>
 </section>
 
-<div class="hsp-stats" aria-label="Headline results">
-  <div class="hsp-stat"><strong>7.1&times;</strong><span>FetchPush high-UTD scaling<br>vs. passive SAC+HER w/ resets</span></div>
-  <div class="hsp-stat"><strong>0.805</strong><span>5-seed rliable IQM (Mean 0.814)<br>#1 across 6 baseline families</span></div>
-  <div class="hsp-stat"><strong>0.964</strong><span>HL-Gauss GoalDist (8D)<br>95.5% far-half in 50k steps</span></div>
-  <div class="hsp-stat"><strong>2.5&times;</strong><span>JaxGCRL AntPush (20M, 5s)<br>1.9&times; over unified CRL+VDS</span></div>
-</div>
-
 {% include project/figure.html
    src="fig_hero_teaser.png"
    bleed=true
    alt="Hindsight Self-Play hero teaser: empirical frontier wave and five diverse morphologies, 7.1x FetchPush UTD scaling, and 8.4x failure-retention scaling"
-   caption="<strong>Hindsight Self-Play (HSP) at a glance.</strong> <strong>(a)</strong> Empirical replay expansion on ManifoldMaze-8D (50k) and five distinct morphologies from our 27-task, 4-backbone suite. <strong>(b)</strong> Breaking the offline compute ceiling on FetchPush-v4 (7.1&times; passive+resets across 16&times; UTD). <strong>(c)</strong> Scaling from failed experience: binary pass/fail filtering (<em>p</em><sub>fail</sub>=0) collapses to 0.10, while retaining failures lifts success 7.6&times;–8.4&times;." %}
+   caption="<strong>Hindsight Self-Play (HSP) at a glance.</strong> <strong>(a)</strong> Empirical replay expansion on ManifoldMaze-8D (50k) and five distinct morphologies from our 24-task, 4-backbone suite. <strong>(b)</strong> Breaking the offline compute ceiling on FetchPush-v4 (7.1&times; passive+resets across 16&times; UTD). <strong>(c)</strong> Scaling from failed experience: binary pass/fail filtering (<em>p</em><sub>fail</sub>=0) collapses to 0.10, while retaining failures lifts FetchPush 8.4&times; (0.84) and ManifoldMaze-8D 7.6&times; at 25% retention (0.76; 0.65 at 100%)." %}
 
 <section id="scaling">
   <h2>Breaking the offline compute ceiling</h2>
@@ -276,19 +239,19 @@ bibtex: |
 
 <section id="results">
   <h2>Multi-domain results, fairness controls, and scaling</h2>
-  <p>Evaluated across <strong>27 online tasks</strong> and <strong>four off-policy backbones</strong>. Across 5-seed sparse MuJoCo manipulation, HSP reaches <strong>0.805 rliable IQM</strong> ([0.752, 0.850]) and <strong>0.814 mean</strong> ([0.779, 0.846]), including <strong>1.000 &plusmn; 0.000</strong> on FetchPickAndPlace-v4 and <strong>0.720 &plusmn; 0.019</strong> on 20-DoF HandReach-v3 (+30.5 points over every default baseline with 8&times; lower variance).</p>
+  <p>Evaluated across <strong>24 online tasks</strong> and <strong>four off-policy backbones</strong>. Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 rliable IQM</strong> ([0.752, 0.850]) and <strong>0.814 mean</strong> ([0.779, 0.846])—non-overlapping 95% CIs on both metrics over all six baseline families—including <strong>1.000 &plusmn; 0.000</strong> on FetchPickAndPlace-v4 and <strong>0.720 &plusmn; 0.019</strong> on 20-DoF HandReach-v3 (+30.5 points over every default baseline with 8&times; lower variance).</p>
 
   {% include project/figure.html
      src="fig_task_suite.png"
      bleed=true
-     alt="Seven representative environments from the 27-task benchmark suite"
-     caption="Representative morphologies from our 27-task suite: thin 8D/20D manifolds, 7-DoF 3D lifting, 20-DoF fingertip reaching and in-hand SO(3) rotation, H=800 multi-room mazes, 8-DoF legged quadrupeds, and 17-DoF bipedal humanoids." %}
+     alt="Seven representative environments from the 24-task benchmark suite"
+     caption="Representative morphologies from our 24-task suite: thin 8D/20D manifolds, 7-DoF 3D lifting, 20-DoF fingertip reaching and in-hand SO(3) rotation, H=800 multi-room mazes, 8-DoF legged quadrupeds, and 17-DoF bipedal humanoids." %}
 
   {% include project/figure.html
      src="fig_rliable_and_curves.png"
      bleed=true
-     alt="5-seed sparse MuJoCo manipulation learning curves and rliable IQM and probability of improvement"
-     caption="<strong>5-seed sparse MuJoCo manipulation &amp; rliable aggregation.</strong> HSP achieves non-overlapping 95% mean CI over all six baseline families and 77%–91% pairwise probability of improvement." %}
+     alt="Sparse MuJoCo manipulation learning curves and task-equalized rliable IQM and probability of improvement"
+     caption="<strong>Sparse MuJoCo manipulation &amp; task-equalized rliable aggregation.</strong> HSP achieves non-overlapping 95% CIs on both IQM and mean over all six baseline families and 77%–91% pairwise probability of improvement." %}
 
   <div class="table-wrap">
     <table class="summary">
