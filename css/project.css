@@ -98,10 +98,14 @@ p { margin-block: 0 16px; }
 
 /* Figures */
 .fig { margin-block: 0 32px; }
-/* Paper figures are drawn for white paper, so they sit on a white card (visible in dark mode). */
-.fig-img { background: #fff; border-radius: var(--radius); padding: 12px; }
-/* In dark mode the white paper figures and clips are dimmed a little so they do not glare. */
-@media (prefers-color-scheme: dark) { .fig-img { filter: brightness(0.86); } }
+main p + :is(figure, .table-wrap) { margin-top: 24px; }   /* a figure follows its sentence with a little air */
+/* Paper figures are drawn on white. In light mode multiply turns that white into the page colour, so no box shows;
+   in dark mode they keep a white sheet, dimmed a little so it does not glare. */
+.fig-img img { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) {
+    .fig-img { background: #fff; padding: 12px; filter: brightness(0.86); }
+    .fig-img img { mix-blend-mode: normal; }
+}
 .fig img { display: block; width: 100%; height: auto; }
 .fig--wide .fig-img { overflow-x: auto; }
 @media (max-width: 600px) { .fig--wide img { width: 600px; max-width: none; } }
@@ -124,7 +128,7 @@ p { margin-block: 0 16px; }
 }
 figcaption, .caption { margin-top: 12px; color: var(--muted); font-size: var(--text-secondary); line-height: 1.5; }
 /* Captions keep the text column even under a wide figure (a caption split under two diagram halves is the exception). */
-.wide figcaption:not(.drift-steps), figure.wide > figcaption, figure:has(> .wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
+.wide figcaption:not(.drift-steps), figure.wide > figcaption, figure:has(> .wide) > figcaption:not(.drift-steps) { max-width: var(--col); margin-left: auto; margin-right: auto; }
 
 /* Footnotes: a small raised number in the text, the notes in a quiet list at the end of the page. */
 sup.fn { font-size: 0.7em; line-height: 0; }
@@ -164,13 +168,12 @@ table.summary { min-width: min(100%, 640px); }
 .summary td.ours { padding-right: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 
 /* BibTeX */
-pre {   /* BibTeX: on the card surface */
+pre {   /* BibTeX: in a well */
     margin: 0;
     overflow-x: auto;
-    background: var(--card-bg);
-    border: var(--card-border);
-    border-radius: var(--card-radius);
-    padding: var(--card-pad);
+    background: var(--well);
+    border-radius: var(--well-radius);
+    padding: var(--well-pad);
     font: var(--text-caption)/1.6 var(--mono);
 }
 
@@ -180,7 +183,7 @@ footer.site a { color: var(--muted); text-decoration: none; }
 /* Shared pieces used by every project page ------------------------------------------------ */
 /* Wider than the text column on large screens, the column on phones. */
 /* Layout owns horizontal placement; components set only vertical spacing (margin-block), so they never undo this. */
-/* A figure holding a wide child takes the wide geometry itself, so its card wraps the whole diagram. */
+/* A figure holding a wide child takes the wide geometry itself, so its caption and controls line up with the diagram. */
 .wide, figure:has(> .wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
 figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .scroll { overflow-x: auto; }
@@ -280,6 +283,7 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 /* Videos: no card, the clip blends with the page */
 .fig video { display: block; width: 100%; height: auto; }
 .fig--video .fig-img { background: none; padding: 0; }
+@media (prefers-color-scheme: light) { .drift-clip { mix-blend-mode: multiply; } }   /* its white canvas takes the page colour */
 
 /* Square clip tiles: the box stays square before the clip loads; two across on phones. */
 .tiles--sq :is(img, video) { aspect-ratio: 1 / 1; object-fit: cover; }

@@ -14,8 +14,8 @@ tag: [flow-matching, diffusion, one-step-generation]
 
 <style>
 :root {
-  --fig-paper:    var(--card-bg);   /* figures draw on the card, in the site's neutral paper greys */
-  --fig-panel:    #f2f2f0;
+  --fig-paper:    var(--bg-page);   /* figures draw on the page, in the site's neutral paper greys */
+  --fig-panel:    var(--well);
   --fig-frame:    var(--border-muted);
   --fig-ink:      #3a3a38;
   --fig-ink-soft: #656563;
@@ -51,7 +51,7 @@ tag: [flow-matching, diffusion, one-step-generation]
     --fig-amber-ink: var(--fig-amber);
   }
 }
-.fig-card {   /* background, border, corners and padding come from the shared card in base.css */
+.fig-card {
   margin: 1.4rem 0 0.4rem;
   position: relative;
 }
@@ -64,9 +64,9 @@ tag: [flow-matching, diffusion, one-step-generation]
   letter-spacing: 0.01em;
   margin: 0 0 10px;
 }
-.fig-card-inner {
+.fig-card-inner:has(button, input) {   /* a demo with controls sits in a well; plain figures sit on the page */
   background: var(--fig-panel);
-  border-radius: 6px;
+  border-radius: var(--well-radius);
   padding: 14px;
 }
 .fig-card svg, .fig-card canvas {
@@ -96,6 +96,7 @@ figure.fig-card > figcaption {
   margin: 0 0 8px;
 }
 .fig-paper img { display: block; width: 100%; height: auto; border-radius: 4px; }
+@media (prefers-color-scheme: light) { .fig-paper img { mix-blend-mode: multiply; } }   /* white sheets blend into the page */
 .fig-paper > figcaption,
 figure.fig-paper > figcaption {
   font-size: 13px;
@@ -137,19 +138,18 @@ figure.fig-paper > figcaption {
 @media (max-width: 540px) {
   #unifiedGrid { grid-template-columns: repeat(2, 1fr) !important; }
 }
-.trajectory-sketch {   /* a card, like code blocks */
-  background: var(--card-bg);
-  padding: var(--card-pad);
-  border-radius: var(--card-radius);
+.trajectory-sketch {   /* a well, like code blocks */
+  background: var(--well);
+  padding: var(--well-pad);
+  border-radius: var(--well-radius);
   margin: 1rem 0 0.4rem;
-  border: var(--card-border);
   overflow-x: auto;
   font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.55;
   color: var(--text);
 }
-.trajectory-sketch pre {   /* the sketch is the card; its pre is plain */
+.trajectory-sketch pre {   /* the sketch is the well; its pre is plain */
   margin: 0;
   padding: 0;
   border: 0;
@@ -407,7 +407,7 @@ Standard diffusion and flow models learn to estimate the PF-ODE velocity locally
 <text font-size="10.5" fill="var(--fig-ink-mute)" x="60" y="248">time runs this way →</text>
 </svg>
 </div>
-<figcaption>The PF-ODE moves a probability distribution from pure noise at $t=1$ into the data distribution at $t=0$. The five snapshots show the cloud progressively contracting and structuring itself as time decreases. A single sample $z_t$ rides along this flow; every one-step method in the post is trying to skip directly from one snapshot to another.</figcaption>
+<figcaption>Five snapshots of one flow. Every one-step method in this post tries to skip directly from one snapshot to another.</figcaption>
 </figure>
 
 The core problem with step-by-step integration is that the local velocity at $z_t$ says nothing about where the trajectory ends up globally. The flow has to be followed closely, one small step at a time, or it drifts off course and ends up somewhere wrong. Following it that closely is what makes it expensive.
@@ -429,7 +429,7 @@ The velocity along this path is constant: $v = \frac{dz_t}{dt} = x_1 - x_0$. It 
 
 Inference is still slow, though. Each individual path $x_0 \leftrightarrow x_1$ is a straight line, but the *marginal* velocity field is not. At any given noisy image $z_t$, many different clean images $x_0$ are plausible, and each candidate has its own straight-line velocity pointing in a slightly different direction. The network has to output the probability-weighted average of all those directions, which traces a curved path through image space. Following a curved path with only local velocity information takes many small steps.
 
-Scrub the demo below to watch this happen: at $t=1$ the field points toward the centroid (no cluster has been chosen), and as $t$ decreases the weights concentrate and particles fan out toward different clusters. Try the *candidates* buttons (1, 3, 5) to see how a single cluster gives a uniform field while multiple clusters force curvature.
+Scrub the demo below to watch this happen: at $t=1$ the field points toward the centroid (no cluster has been chosen), and as $t$ decreases the weights concentrate and particles fan out toward different clusters. Try the *candidates* buttons (1, 3, 5) to see how a single cluster gives a uniform field, where one step is exact, while multiple clusters force curvature.
 
 <style>
 .mv-label { font-size: 11px; color: var(--fig-ink-mute); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
@@ -457,7 +457,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     <p id="mvCapR" style="font-size:12px;color:var(--fig-ink-soft);margin:0;flex:1;text-align:right;"></p>
   </div>
 </div>
-<figcaption>The marginal velocity field $v(z,t)$ (amber arrows) and its live weight decomposition (bottom panel). Each cluster on the right represents a region of data space: cats, dogs, cars. At $t=1$ (pure noise) the Gaussian weights $w_i \propto \exp(-\|z - z_t^{(i)}\|^2 / 2\sigma^2)$ over all clusters are nearly equal: the particle has no information about which cluster it will become, so the field averages all their directions and points toward the centroid. As $t$ decreases the weights concentrate: the particle's position becomes informative about which cluster it is heading to, and the field progressively commits. With one cluster the field is uniform and one step is exact. With multiple clusters, a single large step follows the initial average direction and lands between all clusters. The red ghost shows exactly where.</figcaption>
+<figcaption>Amber arrows are the marginal velocity field $v(z,t)$. The bottom panel shows the weight of each cluster, $w_i \propto \exp(-\|z - z_t^{(i)}\|^2 / 2\sigma^2)$. Each cluster stands for a region of data space: cats, dogs, cars. The red ghost shows where a single large step lands, between all clusters.</figcaption>
 </figure>
 
 <script>
@@ -475,10 +475,9 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
 
   function setupCanvas(){
     var dpr  = window.devicePixelRatio || 1;
-    var cssW = cv.parentElement.clientWidth || LW;
+    var cssW = cv.clientWidth || LW;
     var cssH = Math.round(cssW * LH / LW);
     cv.width  = cssW * dpr; cv.height = cssH * dpr;
-    cv.style.width  = cssW + 'px';
     cv.style.height = cssH + 'px';
     ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
   }
@@ -925,7 +924,6 @@ The **consistency condition**: any two points on the *same* PF-ODE trajectory mu
 <div class="fig-paper-title">From the paper · Song et al. 2023, Fig. 1</div>
 <img src="https://ar5iv.labs.arxiv.org/html/2303.01469/assets/figures/scheme.jpg"
      alt="Figure 1 from Song et al. (2023). A row of images along the probability flow ODE from clean data (a dog) at t=0 progressively to pure noise at t=T. Red arrows below show the consistency function f_theta mapping multiple noisy intermediate points (x_t, x_t', x_T) all back to the same clean endpoint x_0.">
-<figcaption>The consistency function $f_\theta$ takes any point on the PF-ODE trajectory and maps it back to the same clean endpoint $x_0$. The condition is consistency across the whole trajectory, not just at individual points.</figcaption>
 </figure>
 
 Building $f_\theta$ so the boundary identity actually holds takes some care. The naive way is piecewise: set $f_\theta(x, t) = x$ at $t = \varepsilon$ and $f_\theta(x, t) = F_\theta(x, t)$ otherwise, with $F_\theta$ a free neural network. That works for the discrete-time loss but breaks under continuous-time training, since the function is no longer differentiable at $\varepsilon$.
@@ -1012,7 +1010,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
 <canvas id="cvDisc" style="width:100%;display:block;border-radius:4px;"></canvas>
 <p id="discCap" style="font-size:12px;color:var(--fig-ink-soft);margin:6px 0 0;text-align:center;">N=1: one step covers the whole trajectory. The tangent step at z_t lands far from the true curve. Large training signal, noisy target.</p>
 </div>
-<figcaption>The PF-ODE trajectory (grey) curves because the marginal velocity field curves. At each marked time step, the tangent arrow shows the local velocity. A single Euler step along that tangent departs from the true curve; the error is the red gap. More steps reduce the gap but shrink the per-step gradient.</figcaption>
+<figcaption>Arrows show the local velocity at each time step. The red gap is the error of a single Euler step along that tangent.</figcaption>
 </figure>
 
 <script>
@@ -1022,10 +1020,10 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
   const ctx = cv.getContext('2d');
   function setupDisc(){
     const dpr = window.devicePixelRatio || 1;
-    const cssW = cv.parentElement.clientWidth || LW;
+    const cssW = cv.clientWidth || LW;
     const cssH = Math.round(cssW * LH / LW);
     cv.width = cssW * dpr; cv.height = cssH * dpr;
-    cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+    cv.style.height = cssH + 'px';
     ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
   }
   requestAnimationFrame(()=>{ setupDisc(); draw(); });
@@ -1237,7 +1235,6 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
 <canvas id="cvSemi" style="width:100%;display:block;border-radius:4px;"></canvas>
 <p style="font-size:12px;color:var(--fig-ink-soft);margin:6px 0 0;text-align:center;">Drag the split point. Both routes (direct and two-step) always land at the same destination.</p>
 </div>
-<figcaption>The semigroup property: one jump from $t$ to $r$ equals two composed jumps through any intermediate $u$. Every flow-map method enforces exactly this constraint.</figcaption>
 </figure>
 
 <script>
@@ -1247,10 +1244,10 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
   const ctx = cv.getContext('2d');
   function setupSemi(){
     const dpr = window.devicePixelRatio || 1;
-    const cssW = cv.parentElement.clientWidth || LW;
+    const cssW = cv.clientWidth || LW;
     const cssH = Math.round(cssW * LH / LW);
     cv.width = cssW * dpr; cv.height = cssH * dpr;
-    cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+    cv.style.height = cssH + 'px';
     ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
   }
   requestAnimationFrame(()=>{ setupSemi(); draw(); });
@@ -1420,7 +1417,7 @@ The training procedure has to work around one problem: the ground-truth $z_{t-d}
 <text font-size="12" font-style="italic" fill="var(--fig-blue-ink)" x="352" y="196" text-anchor="middle">student: one full step (what we are training)</text>
 </svg>
 </div>
-<figcaption>Read right-to-left in time. Starting from $z_t$, the EMA network takes one half-step (amber) to reach $z_{t-d/2}$, then another half-step (sage) to land at $z_{t-d}$. The composition of those two half-steps becomes the target. The student (dashed blue) is trained to match it in a single jump of size $d$.</figcaption>
+<figcaption>Read right to left in time. Amber and sage are the EMA network's two half-steps; dashed blue is the student's single jump of size $d$.</figcaption>
 </figure>
 
 In equations, this is the semigroup property enforced discretely:
@@ -1436,7 +1433,7 @@ Frans et al. draw the same construction with the actual loss notation overlaid:
 <div class="fig-paper-title">From the paper · Frans et al. 2024, Fig. 3</div>
 <img src="https://arxiv.org/html/2410.12557/x3.png"
      alt="Figure 3 from Frans et al. (2024). Overview of shortcut model training: at d≈0 the objective reduces to flow matching against the empirical velocity x1−x0; targets for larger d are constructed by concatenating two d/2 shortcuts, with the network conditioning on the step size d.">
-<figcaption>Same idea as the schematic above, drawn the way the paper presents it: at $d \to 0$ the loss matches the empirical flow-matching velocity $x_1 - x_0$; for larger $d$, the target is built by composing two half-step predictions from the EMA model.</figcaption>
+<figcaption>At $d \to 0$ the loss matches the empirical flow-matching velocity $x_1 - x_0$; for larger $d$, the target composes two half-step predictions from the EMA model.</figcaption>
 </figure>
 
 Shortcut models enforce composition by directly comparing network outputs: no differentiation through the network, no JVP, just a fast per-step update. The tradeoff is that the discrete half-step approximation introduces small errors that compound across many composed steps, and like CTM and consistency models before it, the training target is still self-referential. The next two methods both reduce that self-reference, in opposite ways. Align Your Flow brings in external ground truth from a pretrained teacher; MeanFlow finds internal ground truth, an exact identity that lets the network supervise itself against quantities computable directly from data.
