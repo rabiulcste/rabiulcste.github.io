@@ -86,7 +86,6 @@ tag: [flow-matching, one-step-generation, representation-learning]
     .fs .bx { stroke-width: 1.5; } .fs .bx.sl { fill: var(--sl-f); stroke: var(--sl); } .fs .bx.acc-f { fill: var(--acc-f); stroke: var(--acc); }
     .fs .bt { font-weight: 600; }
     .fs text.rep, .fs .hd-rep { fill: var(--rep); } .fs .ln.rep { stroke: var(--rep); } .fs .blk.rep { fill: var(--rep); stroke: var(--rep); } .fs .bx.rep-f { fill: var(--rep-f); stroke: var(--rep); }
-    .fe-concept { max-width: 640px; margin-left: auto; margin-right: auto; }
     /* Method figure buttons: parts outside the chosen loss dim; without JS everything stays lit. */
     .method .u { transition: opacity 0.2s; }
     @media (prefers-reduced-motion: reduce) { .method .u { transition: none; } }
@@ -159,7 +158,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <rect class="blk" x="34" y="80" width="56" height="12" rx="2"/>
 <rect class="blk" x="190" y="80" width="56" height="12" rx="2"/>
 <path class="ln acc" d="M93,158 C150,158 130,104 186,104" marker-end="url(#ts-acc)"/>
-<text class="lb acc" x="140" y="127.0" text-anchor="middle">predicts</text>
+<text class="lb acc" x="120" y="112" text-anchor="middle">predicts</text>
 <image href="/img/ifeco/view_noisier.webp" x="34" y="194" width="56" height="56"/>
 <image href="/img/ifeco/view_cleaner.webp" x="190" y="194" width="56" height="56"/>
 <path class="ln mut dash" d="M94,222 H185" marker-end="url(#ts-mut)"/>
@@ -202,62 +201,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <section id="free">
     <h2 id="feature-targets">The representation alignment target</h2>
     <p>In <a href="https://arxiv.org/abs/2406.07507">flow map matching</a>, one long jump should land where two shorter jumps land. The first short jump gives a cleaner view of the same image. iFeCo uses deep features from that view as a target for the student's early layers.</p>
-    <figure class="fe-fig">
-        <div class="fe-media fe-concept">
-            <div class="only-desk"><svg class="fs concept" viewBox="0 0 560 250" role="img" aria-labelledby="tc-t">
-<title id="tc-t">A trajectory from noise to an image. The student makes one long jump from the noisier view; two shorter jumps through the cleaner view land at the same point. Below, the student at the noisier view and the teacher at the cleaner view; the consistency loss makes the student's early features predict the teacher's deep features.</title>
-<defs><marker id="ah-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-txt" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ah-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<line class="traj" x1="64" y1="70" x2="496" y2="70"/>
-<image href="/img/ifeco/view_noise.webp" x="12" y="46.0" width="48" height="48"/><text class="lb" x="36.0" y="110.0" text-anchor="middle">noise</text>
-<image href="/img/ifeco/view_image.webp" x="500" y="46.0" width="48" height="48"/><text class="lb" x="524.0" y="110.0" text-anchor="middle">image</text>
-<path class="jump" d="M177,65 Q300.0,-34 424,65" marker-end="url(#ah-txt)"/>
-<text class="lb strong" x="300.0" y="14" text-anchor="middle">student jump</text>
-<path class="jump dash" d="M177,64 Q255.0,22 331,63" marker-end="url(#ah-mut)"/>
-<path class="jump dash" d="M349,63 Q385.0,30 424,65" marker-end="url(#ah-mut)"/>
-<text class="lb" x="259.0" y="96" text-anchor="middle">two shorter jumps</text>
-<circle class="land" cx="430" cy="70" r="4"/>
-<circle class="ring" cx="340" cy="70" r="8"/>
-<circle class="dot" cx="170" cy="70" r="6"/>
-<line class="lead" x1="170" y1="79" x2="170" y2="102"/>
-<image href="/img/ifeco/view_noisier.webp" x="146.0" y="104" width="48" height="48"/>
-<text class="lb" x="170" y="168" text-anchor="middle">noisier view, <tspan class='it'>t</tspan><tspan class='sub'>2</tspan></text>
-<text class="strong" x="170" y="188" text-anchor="middle">student</text>
-<line class="lead" x1="340" y1="79" x2="340" y2="102"/>
-<image href="/img/ifeco/view_cleaner.webp" x="316.0" y="104" width="48" height="48"/>
-<text class="lb" x="340" y="168" text-anchor="middle">cleaner view, <tspan class='it'>t</tspan><tspan class='sub'>1</tspan></text>
-<text class="strong acc" x="340" y="188" text-anchor="middle">teacher</text>
-<line class="arr" x1="180" y1="214" x2="326" y2="214" marker-end="url(#ah-acc)"/>
-<text class="lb acc" x="255.0" y="206" text-anchor="middle">early features predict deep features</text>
-<text class="lb" x="255.0" y="234" text-anchor="middle">consistency loss, no extra pass</text>
-</svg></div>
-            <div class="only-phone"><svg class="fs concept concept--phone" viewBox="0 0 400 256" role="img" aria-labelledby="tcp-t">
-<title id="tcp-t">A trajectory from noise to an image. The student makes one long jump from the noisier view; two shorter jumps through the cleaner view land at the same point. Below, the student at the noisier view and the teacher at the cleaner view; the consistency loss makes the student's early features predict the teacher's deep features.</title>
-<defs><marker id="ahp-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-txt" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ahp-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="ahp-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<line class="traj" x1="48" y1="60" x2="352" y2="60"/>
-<image href="/img/ifeco/view_noise.webp" x="4" y="40.0" width="40" height="40"/><text class="lb" x="24.0" y="96.0" text-anchor="middle">noise</text>
-<image href="/img/ifeco/view_image.webp" x="356" y="40.0" width="40" height="40"/><text class="lb" x="376.0" y="96.0" text-anchor="middle">image</text>
-<path class="jump" d="M137,55 Q215.0,-16 294,55" marker-end="url(#ahp-txt)"/>
-<text class="lb strong" x="215.0" y="14" text-anchor="middle">student jump</text>
-<path class="jump dash" d="M137,54 Q185.0,26 231,53" marker-end="url(#ahp-mut)"/>
-<path class="jump dash" d="M249,53 Q270.0,32 294,55" marker-end="url(#ahp-mut)"/>
-<text class="lb" x="189.0" y="86" text-anchor="middle">two shorter jumps</text>
-<circle class="land" cx="300" cy="60" r="4"/>
-<circle class="ring" cx="240" cy="60" r="8"/>
-<circle class="dot" cx="130" cy="60" r="6"/>
-<line class="lead" x1="130" y1="69" x2="130" y2="92"/>
-<image href="/img/ifeco/view_noisier.webp" x="110.0" y="94" width="40" height="40"/>
-<text class="lb" x="130" y="150" text-anchor="middle">noisier view, <tspan class='it'>t</tspan><tspan class='sub'>2</tspan></text>
-<text class="strong" x="130" y="170" text-anchor="middle">student</text>
-<line class="lead" x1="240" y1="69" x2="240" y2="92"/>
-<image href="/img/ifeco/view_cleaner.webp" x="220.0" y="94" width="40" height="40"/>
-<text class="lb" x="240" y="150" text-anchor="middle">cleaner view, <tspan class='it'>t</tspan><tspan class='sub'>1</tspan></text>
-<text class="strong acc" x="240" y="170" text-anchor="middle">teacher</text>
-<line class="arr" x1="140" y1="196" x2="226" y2="196" marker-end="url(#ahp-acc)"/>
-<text class="lb acc" x="185.0" y="188" text-anchor="middle">early features predict deep features</text>
-<text class="lb" x="185.0" y="216" text-anchor="middle">consistency loss, no extra pass</text>
-</svg></div>
-        </div>
-    </figure>
+    <figure class="fig"><picture><source media="(max-width: 767px)" srcset="/img/ifeco/lunch-phone.svg" width="380" height="470"><img src="/img/ifeco/lunch.svg" alt="Hand-drawn sketch titled &quot;the free lunch&quot;: one long jump from a noisier view lands where two short jumps do. The teacher already runs on the cleaner halfway view, so an early layer of the student learns to predict a deep layer of the teacher." width="720" height="350" loading="lazy"></picture></figure>
     <p id="ema-targets">In Shortcut and LSD, the teacher is an exponential moving average (EMA) of the model's weights. Shortcut runs that teacher twice to take two half steps. I read its features at the start of the second step, when the image is already cleaner. LSD runs its teacher where the student's jump lands, so I take the features there.</p>
     <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which measures how fast the features change along that path. I use that rate for a first-order estimate and stop the gradient through it.<sup id="fnref:mf-teacher" role="doc-noteref"><a href="#fn:mf-teacher" class="footnote" rel="footnote">1</a></sup></p>
     <figure class="fe-fig" id="fe-free">
@@ -337,7 +281,6 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <text class="small" x="854.5" y="266.8" text-anchor="middle">student jump</text>
             <line class="arc-d" x1="934.3" y1="190.0" x2="948.3" y2="159.0" marker-end="url(#tm-mut)"/>
             <text class="mut small" x="940.3" y="151.0" text-anchor="middle">EMA velocity</text>
-            <circle class="pt" cx="854.2" cy="204.3" r="4"/>
             <circle class="cv" cx="926.3" cy="197.0" r="8"/>
             <circle class="dot" cx="782.8" cy="210.8" r="5.5"/>
             <text class="mut small" x="723.3" y="246" text-anchor="middle">noise</text>
@@ -346,7 +289,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <text class="acc small" x="867" y="318" text-anchor="middle">landing point</text>
         </svg>
         </div>
-        <figcaption>Black dot: the noisier view, where the student starts. Amber ring: the cleaner view, where the teacher reads its deep features. Dashed: steps the training target already takes, in <a href="https://arxiv.org/abs/2410.12557">Shortcut Models</a>, <a href="https://arxiv.org/abs/2505.13447">MeanFlow</a> and <a href="https://arxiv.org/abs/2505.18825">LSD</a>.</figcaption>
+        <figcaption>Black dot: the noisier view, where the student starts. Orange ring: the cleaner view, where the teacher reads its deep features. Dashed: steps the training target already takes, in <a href="https://arxiv.org/abs/2410.12557">Shortcut Models</a>, <a href="https://arxiv.org/abs/2505.13447">MeanFlow</a> and <a href="https://arxiv.org/abs/2505.18825">LSD</a>.</figcaption>
     </figure>
 </section>
 
@@ -528,7 +471,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <g class="pt-g"><title>iFeCo, 200k steps: FID 13.67</title><circle class="pt ours" cx="84.7" cy="67.3" r="7"/></g>
 <g class="pt-g"><title>iFeCo, 300k steps: FID 9.82</title><circle class="pt ours" cx="104.1" cy="99.7" r="7"/></g>
 <g class="pt-g"><title>iFeCo, 400k steps: FID 8.03</title><circle class="pt ours" cx="123.4" cy="119.3" r="7"/></g>
-<polyline class="ln all" points="72.7,30.0 84.7,74.1 104.1,105.7 123.4,122.2 142.8,131.5 162.2,139.6 181.5,147.2 200.9,149.4 220.2,152.8 239.6,154.2"/>
+<polyline class="ln all" points="72.7,30.0 84.7,74.1 104.1,105.7 123.4,122.2 142.8,131.5 162.2,139.6 181.5,147.2 200.9,149.4 220.2,152.8 239.6,154.2 278.3,158.7"/>
 <g class="pt-g"><title>iFeCo, all rows, 200k steps: FID 12.75</title><circle class="pt ours" cx="84.7" cy="74.1" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 300k steps: FID 9.22</title><circle class="pt ours" cx="104.1" cy="105.7" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 400k steps: FID 7.80</title><circle class="pt ours" cx="123.4" cy="122.2" r="7"/></g>
@@ -538,6 +481,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <g class="pt-g"><title>iFeCo, all rows, 800k steps: FID 5.90</title><circle class="pt ours" cx="200.9" cy="149.4" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 900k steps: FID 5.70</title><circle class="pt ours" cx="220.2" cy="152.8" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 1000k steps: FID 5.62</title><circle class="pt ours" cx="239.6" cy="154.2" r="7"/></g>
+<g class="pt-g"><title>iFeCo, all rows, 1200k steps: FID 5.37</title><circle class="pt ours" cx="278.3" cy="158.7" r="7"/></g>
 <text class="spd" x="284" y="46" text-anchor="end">1.8&times; sooner, all rows</text><polyline class="ln lsync" points="74.6,30.0 84.7,63.6 104.1,99.4 123.4,118.2 142.8,127.8 162.2,136.7 181.5,141.7 200.9,146.8 220.2,150.9 239.6,153.6 258.9,157.5 278.3,158.4"/>
 <g class="pt-g"><title>LayerSync, 200k steps: FID 14.19</title><circle class="pt ours" cx="84.7" cy="63.6" r="7"/></g>
 <g class="pt-g"><title>LayerSync, 300k steps: FID 9.84</title><circle class="pt ours" cx="104.1" cy="99.4" r="7"/></g>
@@ -707,15 +651,15 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <g class="pt-g"><title>iFeCo, all rows, 800k steps: FID 11.07</title><circle class="pt ours" cx="200.9" cy="166.1" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 900k steps: FID 10.74</title><circle class="pt ours" cx="220.2" cy="169.1" r="7"/></g>
 <g class="pt-g"><title>iFeCo, all rows, 1000k steps: FID 10.97</title><circle class="pt ours" cx="239.6" cy="167.0" r="7"/></g><g class="pt-g"><title>iFeCo, all rows, 1100k steps: FID 10.82</title><circle class="pt ours" cx="258.9" cy="168.3" r="7"/></g></svg>
-<svg class="fs curve fam-0" viewBox="0 0 300 210" role="img" aria-label="MeanFlow SiT-XL/2, 1-step FID over training steps. Vanilla ends at 3.50 after 1200k steps; iFeCo ends at 3.15 after 1100k steps."><text class="ttl" x="46" y="18" text-anchor="start"><tspan class="sz">SiT-XL/2</tspan></text>
-<line class="grid" x1="46" y1="155.8" x2="288" y2="155.8"/>
-<text class="tick" x="40" y="159.8" text-anchor="end">4</text>
-<line class="grid" x1="46" y1="119.0" x2="288" y2="119.0"/>
-<text class="tick" x="40" y="123.0" text-anchor="end">6</text>
-<line class="grid" x1="46" y1="92.9" x2="288" y2="92.9"/>
-<text class="tick" x="40" y="96.9" text-anchor="end">8</text>
-<line class="grid" x1="46" y1="56.1" x2="288" y2="56.1"/>
-<text class="tick" x="40" y="60.1" text-anchor="end">12</text>
+<svg class="fs curve fam-0" viewBox="0 0 300 210" role="img" aria-label="MeanFlow SiT-XL/2, 1-step FID over training steps. Vanilla ends at 3.50 after 1200k steps; iFeCo ends at 3.15 after 1100k steps."><text class="ttl" x="46" y="18" text-anchor="start">MeanFlow <tspan class="sz">SiT-XL/2</tspan></text>
+<line class="grid" x1="46" y1="150.1" x2="288" y2="150.1"/>
+<text class="tick" x="40" y="154.1" text-anchor="end">4</text>
+<line class="grid" x1="46" y1="115.0" x2="288" y2="115.0"/>
+<text class="tick" x="40" y="119.0" text-anchor="end">6</text>
+<line class="grid" x1="46" y1="90.1" x2="288" y2="90.1"/>
+<text class="tick" x="40" y="94.1" text-anchor="end">8</text>
+<line class="grid" x1="46" y1="54.9" x2="288" y2="54.9"/>
+<text class="tick" x="40" y="58.9" text-anchor="end">12</text>
 <line class="grid" x1="46.0" y1="30" x2="46.0" y2="176"/>
 <text class="tick" x="46.0" y="192" text-anchor="middle">0</text>
 <line class="grid" x1="123.4" y1="30" x2="123.4" y2="176"/>
@@ -727,32 +671,32 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <line class="axis" x1="46" y1="176" x2="288" y2="176"/>
 <line class="axis" x1="46" y1="30" x2="46" y2="176"/>
 <text class="ax" transform="translate(13 103.0) rotate(-90)" text-anchor="middle">1-step FID</text>
-<polyline class="ln base" points="65.4,34.4 84.7,99.4 104.1,131.1 123.4,147.1 142.8,160.4 162.2,160.7 181.5,160.9 200.9,162.1 220.2,172.4 239.6,169.7 258.9,168.7 278.3,167.9"/>
-<g class="pt-g"><title>Vanilla, 100k steps: FID 15.25</title><circle class="pt base" cx="65.4" cy="34.4" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 200k steps: FID 7.45</title><circle class="pt base" cx="84.7" cy="99.4" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 300k steps: FID 5.25</title><circle class="pt base" cx="104.1" cy="131.1" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 400k steps: FID 4.40</title><circle class="pt base" cx="123.4" cy="147.1" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 500k steps: FID 3.80</title><circle class="pt base" cx="142.8" cy="160.4" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 600k steps: FID 3.79</title><circle class="pt base" cx="162.2" cy="160.7" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 700k steps: FID 3.78</title><circle class="pt base" cx="181.5" cy="160.9" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 800k steps: FID 3.73</title><circle class="pt base" cx="200.9" cy="162.1" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 900k steps: FID 3.33</title><circle class="pt base" cx="220.2" cy="172.4" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 1000k steps: FID 3.43</title><circle class="pt base" cx="239.6" cy="169.7" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 1100k steps: FID 3.47</title><circle class="pt base" cx="258.9" cy="168.7" r="7"/></g>
-<g class="pt-g"><title>Vanilla, 1200k steps: FID 3.50</title><circle class="pt base" cx="278.3" cy="167.9" r="7"/></g>
-<polyline class="ln ours" points="65.4,38.8 84.7,102.4 104.1,132.8 123.4,146.7 142.8,156.9 162.2,137.8 181.5,165.4 200.9,166.4 220.2,169.5 239.6,172.4 258.9,177.5"/>
-<g class="pt-g"><title>iFeCo, 100k steps: FID 14.52</title><circle class="pt ours" cx="65.4" cy="38.8" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 200k steps: FID 7.20</title><circle class="pt ours" cx="84.7" cy="102.4" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 300k steps: FID 5.15</title><circle class="pt ours" cx="104.1" cy="132.8" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 400k steps: FID 4.42</title><circle class="pt ours" cx="123.4" cy="146.7" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 500k steps: FID 3.95</title><circle class="pt ours" cx="142.8" cy="156.9" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 600k steps: FID 4.88</title><circle class="pt ours" cx="162.2" cy="137.8" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 700k steps: FID 3.60</title><circle class="pt ours" cx="181.5" cy="165.4" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 800k steps: FID 3.56</title><circle class="pt ours" cx="200.9" cy="166.4" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 900k steps: FID 3.44</title><circle class="pt ours" cx="220.2" cy="169.5" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 1000k steps: FID 3.33</title><circle class="pt ours" cx="239.6" cy="172.4" r="7"/></g>
-<g class="pt-g"><title>iFeCo, 1100k steps: FID 3.15</title><circle class="pt ours" cx="258.9" cy="177.5" r="7"/></g></svg>
-<svg class="fs curve fam-1" viewBox="0 0 300 210" role="img" aria-label="Shortcut DiT-XL/2, 1-step FID over training steps. Vanilla ends at 18.6 after 1200k steps; iFeCo ends at 12.7 after 1200k steps."><text class="ttl" x="46" y="18" text-anchor="start"><tspan class="sz">DiT-XL/2</tspan></text>
+<polyline class="ln base" points="65.4,34.2 84.7,96.3 104.1,126.6 123.4,141.8 142.8,154.5 162.2,154.8 181.5,155.0 200.9,156.2 220.2,166.0 239.6,163.4 258.9,162.5 278.3,161.7"/>
+<g class="pt-g"><title>Vanilla, 100k steps: FID 15.25</title><circle class="pt base" cx="65.4" cy="34.2" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 200k steps: FID 7.45</title><circle class="pt base" cx="84.7" cy="96.3" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 300k steps: FID 5.25</title><circle class="pt base" cx="104.1" cy="126.6" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 400k steps: FID 4.40</title><circle class="pt base" cx="123.4" cy="141.8" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 500k steps: FID 3.80</title><circle class="pt base" cx="142.8" cy="154.5" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 600k steps: FID 3.79</title><circle class="pt base" cx="162.2" cy="154.8" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 700k steps: FID 3.78</title><circle class="pt base" cx="181.5" cy="155.0" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 800k steps: FID 3.73</title><circle class="pt base" cx="200.9" cy="156.2" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 900k steps: FID 3.33</title><circle class="pt base" cx="220.2" cy="166.0" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 1000k steps: FID 3.43</title><circle class="pt base" cx="239.6" cy="163.4" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 1100k steps: FID 3.47</title><circle class="pt base" cx="258.9" cy="162.5" r="7"/></g>
+<g class="pt-g"><title>Vanilla, 1200k steps: FID 3.50</title><circle class="pt base" cx="278.3" cy="161.7" r="7"/></g>
+<polyline class="ln ours" points="65.4,38.4 84.7,99.1 104.1,128.2 123.4,141.4 142.8,151.2 162.2,132.9 181.5,159.3 200.9,160.3 220.2,163.2 239.6,166.0 258.9,170.9"/>
+<g class="pt-g"><title>iFeCo, 100k steps: FID 14.52</title><circle class="pt ours" cx="65.4" cy="38.4" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 200k steps: FID 7.20</title><circle class="pt ours" cx="84.7" cy="99.1" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 300k steps: FID 5.15</title><circle class="pt ours" cx="104.1" cy="128.2" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 400k steps: FID 4.42</title><circle class="pt ours" cx="123.4" cy="141.4" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 500k steps: FID 3.95</title><circle class="pt ours" cx="142.8" cy="151.2" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 600k steps: FID 4.88</title><circle class="pt ours" cx="162.2" cy="132.9" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 700k steps: FID 3.60</title><circle class="pt ours" cx="181.5" cy="159.3" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 800k steps: FID 3.56</title><circle class="pt ours" cx="200.9" cy="160.3" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 900k steps: FID 3.44</title><circle class="pt ours" cx="220.2" cy="163.2" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 1000k steps: FID 3.33</title><circle class="pt ours" cx="239.6" cy="166.0" r="7"/></g>
+<g class="pt-g"><title>iFeCo, 1100k steps: FID 3.15</title><circle class="pt ours" cx="258.9" cy="170.9" r="7"/></g></svg>
+<svg class="fs curve fam-1" viewBox="0 0 300 210" role="img" aria-label="Shortcut DiT-XL/2, 1-step FID over training steps. Vanilla ends at 18.6 after 1200k steps; iFeCo ends at 12.7 after 1200k steps."><text class="ttl" x="46" y="18" text-anchor="start">Shortcut <tspan class="sz">DiT-XL/2</tspan></text>
 <line class="grid" x1="46" y1="155.8" x2="288" y2="155.8"/>
 <text class="tick" x="40" y="159.8" text-anchor="end">15</text>
 <line class="grid" x1="46" y1="129.7" x2="288" y2="129.7"/>
@@ -984,7 +928,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
   // Method figure: a button lights the parts its loss uses and dims the rest; without JS every part stays lit.
   var text = {
     "": "One training step. The teacher's forward pass builds the flow-map target and, in the same pass, supplies the deep features that the student's early features learn to predict.",
-    flow: "Flow-map loss, unchanged. The student at the noisier view predicts a jump along the trajectory. Its target comes from the EMA teacher evaluated at the cleaner view; the next figure shows how each family builds it.",
+    flow: "Flow-map loss, unchanged. The student at the noisier view predicts a jump along the trajectory. Its target comes from the EMA teacher evaluated at the cleaner view; the figure above shows how each family builds it.",
     cons: "Consistency loss. The predictor maps the student's block-2 features of the noisier view to the teacher's block-7 features of the cleaner view, token by token. No gradient reaches the teacher."
   };
   var fig = document.getElementById("fe-method"), bar = fig.querySelector(".fe-btns"), out = fig.querySelector(".fe-task-text");

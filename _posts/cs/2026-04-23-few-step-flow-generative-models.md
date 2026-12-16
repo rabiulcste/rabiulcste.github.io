@@ -271,144 +271,13 @@ The post leans on a small set of symbols, collected here for reference. Each is 
 
 Generating a sample (say, an image of a dog) means moving probability mass from a noise distribution to the data distribution. This transport can be stochastic (a forward and reverse diffusion SDE) or deterministic (an ODE); every method in this post lives in the deterministic regime, on a path called the probability flow ODE (PF-ODE) <sup class="cite"><a href="#ref-songsde2021">[11]</a></sup>.[^pfode-marginal] Parameterise it by time $t$ running from $t=1$ (pure Gaussian noise) to $t=0$ (clean data). Write $z_t$ for the point on the trajectory at time $t$, and $x_0$ for the clean sample at $t=0$. Because it is deterministic, the path can be run forwards or backwards exactly.
 
-[^pfode-marginal]: This marginal-equivalence is the result that opened up the entire deterministic-sampler line of work in diffusion (DDIM-style integrators, exact likelihood evaluation, every method in this post). The claim: the PF-ODE shares the same time-marginal distributions $p_t(x)$ as the stochastic diffusion process for every $t$, even though one is deterministic and the other is not. The PF-ODE drift is $\frac{dx}{dt} = f(x,t) - \tfrac{1}{2}g(t)^2 \nabla_x \log p_t(x)$, with $f$ and $g$ the SDE's drift and diffusion coefficients. The proof is direct: both processes induce the same Fokker–Planck equation for $p_t(x)$, so any solution to one is a solution to the other at the marginal level (Song et al. 2021, Appendix D.1). Trajectories differ, marginals do not.
-
-Think of a soap bubble. Press it slowly and the surface deforms; every point on the film follows a smooth path. Release the pressure and it snaps back along the exact same path. The PF-ODE is that elastic surface in probability space, and $z_t$ is one spot on the surface at time $t$.
+[^pfode-marginal]: Every deterministic sampler in diffusion relies on this result, including DDIM and the methods in this post. The PF-ODE shares the same time-marginal distributions $p_t(x)$ as the stochastic diffusion process for every $t$. The PF-ODE drift is $\frac{dx}{dt} = f(x,t) - \tfrac{1}{2}g(t)^2 \nabla_x \log p_t(x)$, with $f$ and $g$ the SDE's drift and diffusion coefficients. Both processes induce the same Fokker–Planck equation for $p_t(x)$, so any solution to one is a solution to the other at the marginal level (Song et al. 2021, Appendix D.1). Trajectories differ, marginals do not.
 
 Standard diffusion and flow models learn to estimate the PF-ODE velocity locally, then numerically solve the learned ODE step by step from noise to data. At each $z_t$ the network gives the speed and direction to move to keep heading toward the dog (or whatever target the trajectory points to). Apply that, take a step, repeat.
 
-<figure class="fig-card">
-<div class="fig-card-title">A noise distribution flowing into a data distribution</div>
-<div class="fig-card-inner">
-<svg viewBox="0 0 680 260" role="img" style="font-family:var(--font-sans);">
-<title>Distribution snapshots along the PF-ODE from noise to data</title>
-<desc>Five snapshots of a probability distribution along the trajectory from t=1 to t=0. At t=1 the points form a wide diffuse Gaussian cloud (noise). At each subsequent snapshot the cloud progressively contracts and structures itself, until at t=0 the points form a tight cluster on the data manifold.</desc>
-<defs>
-  <marker id="flowArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  </marker>
-  <radialGradient id="cloudFade" cx="50%" cy="50%" r="50%">
-    <stop offset="0%" stop-color="var(--fig-ink-soft)" stop-opacity="0.18"/>
-    <stop offset="100%" stop-color="var(--fig-ink-soft)" stop-opacity="0"/>
-  </radialGradient>
-</defs>
+Here are a few snapshots of one such flow. Every one-step method in this post tries to skip straight from one of them to another.
 
-<!-- Snapshot 1: t=1, pure noise, wide diffuse cloud -->
-<g transform="translate(70,110)">
-  <circle r="58" fill="url(#cloudFade)"/>
-  <circle cx="-22" cy="-32" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="18" cy="-26" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="-34" cy="-6" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="28" cy="4" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="-10" cy="18" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="14" cy="30" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="-28" cy="32" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="34" cy="-12" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="2" cy="-12" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="-6" cy="42" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="22" cy="40" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <circle cx="-40" cy="14" r="2.2" fill="var(--fig-ink-soft)" opacity="0.55"/>
-  <text font-size="11" fill="var(--fig-ink-mute)" y="84" text-anchor="middle">t = 1.0</text>
-  <text font-size="10" fill="var(--fig-ink-mute)" y="98" text-anchor="middle" font-style="italic">noise</text>
-</g>
-
-<!-- Snapshot 2: t=0.75, slightly concentrated -->
-<g transform="translate(210,110)">
-  <circle r="44" fill="url(#cloudFade)"/>
-  <circle cx="-14" cy="-22" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="14" cy="-18" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="-24" cy="0" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="20" cy="2" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="-6" cy="14" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="10" cy="22" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="-18" cy="24" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="24" cy="-8" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="0" cy="-8" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="-2" cy="32" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="16" cy="28" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <circle cx="-28" cy="10" r="2.2" fill="var(--fig-ink-soft)" opacity="0.7"/>
-  <text font-size="11" fill="var(--fig-ink-mute)" y="84" text-anchor="middle">t = 0.75</text>
-</g>
-
-<!-- Snapshot 3: t=0.5, modes starting to separate -->
-<g transform="translate(340,110)">
-  <ellipse rx="34" ry="24" fill="url(#cloudFade)"/>
-  <!-- early hints of three modes: top-left, top-right, bottom -->
-  <circle cx="-22" cy="-12" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="-16" cy="-6" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="-26" cy="-4" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="-12" cy="-14" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="22" cy="-12" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="18" cy="-4" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="26" cy="-6" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="12" cy="-10" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="-4" cy="14" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="4" cy="16" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="0" cy="20" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <circle cx="-8" cy="18" r="2.2" fill="var(--fig-blue)" opacity="0.7"/>
-  <text font-size="11" fill="var(--fig-ink-mute)" y="84" text-anchor="middle">t = 0.5</text>
-</g>
-
-<!-- Snapshot 4: t=0.25, three modes clearly separating -->
-<g transform="translate(470,110)">
-  <!-- top-left blob -->
-  <ellipse cx="-18" cy="-10" rx="10" ry="7" fill="var(--fig-sage)" opacity="0.10"/>
-  <circle cx="-20" cy="-12" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="-14" cy="-10" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="-22" cy="-8" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="-16" cy="-14" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <!-- top-right blob -->
-  <ellipse cx="18" cy="-10" rx="10" ry="7" fill="var(--fig-sage)" opacity="0.10"/>
-  <circle cx="20" cy="-12" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="14" cy="-10" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="22" cy="-8" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="16" cy="-14" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <!-- bottom blob -->
-  <ellipse cx="0" cy="14" rx="10" ry="7" fill="var(--fig-sage)" opacity="0.10"/>
-  <circle cx="-2" cy="12" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="4" cy="14" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="-4" cy="16" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <circle cx="2" cy="18" r="2.3" fill="var(--fig-sage)" opacity="0.85"/>
-  <text font-size="11" fill="var(--fig-ink-mute)" y="84" text-anchor="middle">t = 0.25</text>
-</g>
-
-<!-- Snapshot 5: t=0, three tight data modes ("cats / dogs / cars") -->
-<g transform="translate(600,110)">
-  <!-- top-left: dogs -->
-  <ellipse cx="-15" cy="-12" rx="6" ry="4" fill="var(--fig-sage)" opacity="0.20"/>
-  <circle cx="-17" cy="-13" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <circle cx="-13" cy="-12" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <circle cx="-15" cy="-10" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <text font-size="8.5" fill="var(--fig-sage-ink)" x="-15" y="-22" text-anchor="middle" font-style="italic">dogs</text>
-  <!-- top-right: cats -->
-  <ellipse cx="15" cy="-12" rx="6" ry="4" fill="var(--fig-sage)" opacity="0.20"/>
-  <circle cx="13" cy="-13" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <circle cx="17" cy="-12" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <circle cx="15" cy="-10" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <text font-size="8.5" fill="var(--fig-sage-ink)" x="15" y="-22" text-anchor="middle" font-style="italic">cats</text>
-  <!-- bottom: cars -->
-  <ellipse cx="0" cy="14" rx="6" ry="4" fill="var(--fig-sage)" opacity="0.20"/>
-  <circle cx="-2" cy="13" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <circle cx="2" cy="14" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <circle cx="0" cy="16" r="2.5" fill="var(--fig-sage)" opacity="0.95"/>
-  <text font-size="8.5" fill="var(--fig-sage-ink)" x="0" y="30" text-anchor="middle" font-style="italic">cars</text>
-  <text font-size="11" fill="var(--fig-sage-ink)" y="84" text-anchor="middle">t = 0.0</text>
-  <text font-size="10" fill="var(--fig-sage-ink)" y="98" text-anchor="middle" font-style="italic">data manifold</text>
-</g>
-
-<!-- Flow arrows between snapshots, drawn faintly -->
-<path d="M 138 110 L 162 110" stroke="var(--fig-ink-mute)" stroke-width="1" opacity="0.5" marker-end="url(#flowArrow)"/>
-<path d="M 262 110 L 288 110" stroke="var(--fig-ink-mute)" stroke-width="1" opacity="0.5" marker-end="url(#flowArrow)"/>
-<path d="M 384 110 L 420 110" stroke="var(--fig-ink-mute)" stroke-width="1" opacity="0.5" marker-end="url(#flowArrow)"/>
-<path d="M 500 110 L 574 110" stroke="var(--fig-ink-mute)" stroke-width="1" opacity="0.5" marker-end="url(#flowArrow)"/>
-
-<!-- Time axis at bottom -->
-<line x1="60" y1="232" x2="620" y2="232" stroke="var(--fig-frame)" stroke-width="0.8"/>
-<text font-size="10.5" fill="var(--fig-ink-mute)" x="60" y="248">time runs this way →</text>
-</svg>
-</div>
-<figcaption>Five snapshots of one flow. Every one-step method in this post tries to skip directly from one snapshot to another.</figcaption>
-</figure>
+<figure class="fig"><picture><source media="(max-width: 767px)" srcset="/img/one-step/flow-phone.svg" width="380" height="318"><img src="/img/one-step/flow.svg" alt="Hand-drawn sketch titled &quot;from noise to data&quot;: a noise cloud at t = 1 splits into clusters of dogs, cats and cars by t = 0, and a long arrow asks whether one step could jump the whole way." width="720" height="320" loading="lazy"></picture></figure>
 
 The core problem with step-by-step integration is that the local velocity at $z_t$ says nothing about where the trajectory ends up globally. The flow has to be followed closely, one small step at a time, or it drifts off course and ends up somewhere wrong. Following it that closely is what makes it expensive.
 
@@ -429,13 +298,13 @@ The velocity along this path is constant: $v = \frac{dz_t}{dt} = x_1 - x_0$. It 
 
 Inference is still slow, though. Each individual path $x_0 \leftrightarrow x_1$ is a straight line, but the *marginal* velocity field is not. At any given noisy image $z_t$, many different clean images $x_0$ are plausible, and each candidate has its own straight-line velocity pointing in a slightly different direction. The network has to output the probability-weighted average of all those directions, which traces a curved path through image space. Following a curved path with only local velocity information takes many small steps.
 
-Scrub the demo below to watch this happen: at $t=1$ the field points toward the centroid (no cluster has been chosen), and as $t$ decreases the weights concentrate and particles fan out toward different clusters. Try the *candidates* buttons (1, 3, 5) to see how a single cluster gives a uniform field, where one step is exact, while multiple clusters force curvature.
+Scrub the demo below to watch this happen: at $t=1$ the field points toward the average of the candidates (none has been chosen), and as $t$ decreases the weights concentrate and particles fan out toward different ones. Try the *candidates* buttons (1, 3, 5): with a single candidate every path is straight and one step is exact, while several candidates force curvature.
 
 <style>
 .mv-label { font-size: 11px; color: var(--fig-ink-mute); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
 </style>
 <figure class="fig-card">
-<div class="fig-card-title">Marginal velocity field with k clusters</div>
+<div class="fig-card-title">The field averages over every image it could become</div>
 <div class="fig-card-inner">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
     <button id="mvPlay" class="btn">&#9654; play</button>
@@ -453,18 +322,17 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
   </div>
   <canvas id="cvMarginal" style="width:100%;display:block;border-radius:4px;"></canvas>
   <div style="display:flex;justify-content:space-between;margin-top:8px;gap:8px;">
-    <p id="mvCapL" style="font-size:12px;color:var(--fig-ink-soft);margin:0;flex:1;">1 destination: field is uniform everywhere. A single step from any noise point lands exactly at x₀.</p>
-    <p id="mvCapR" style="font-size:12px;color:var(--fig-ink-soft);margin:0;flex:1;text-align:right;"></p>
+    <p id="mvCapL" style="font-size:12px;color:var(--fig-ink-soft);margin:0;flex:1;">One candidate: every arrow points straight at it, so a single step from any noise point lands exactly on the data.</p>
   </div>
 </div>
-<figcaption>Amber arrows are the marginal velocity field $v(z,t)$. The bottom panel shows the weight of each cluster, $w_i \propto \exp(-\|z - z_t^{(i)}\|^2 / 2\sigma^2)$. Each cluster stands for a region of data space: cats, dogs, cars. The red ghost shows where a single large step lands, between all clusters.</figcaption>
+<figcaption>Amber arrows are the marginal velocity field $v(z,t)$ for a one-dimensional toy; time runs across. The bars show each candidate's weight, $w_i \propto \exp(-(z - z_t^{(i)})^2 / 2t^2\sigma^2)$, where $z_t^{(i)}$ is the average position at time $t$ on the way to candidate $i$ and $\sigma$ is the spread of the noise.</figcaption>
 </figure>
 
 <script>
 (function(){
   var cv  = document.getElementById('cvMarginal');
   var ctx = cv.getContext('2d');
-  var LW = 640, LH = 400, MAIN_H = LH - 110;
+  var LW = 640, LH = 400, MAIN_H = LH - 118;
   var TRAJ_STEPS = 400, N_CLOUD = 26, ANIM_DUR = 4200;
   function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function palette(){
@@ -482,40 +350,32 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
   }
 
-  function margV(px, py, t, noisePts, modes){
-    var sigma = 38, wx = 0, wy = 0, ws = 0, i, cpx, cpy, d2, w;
-    for(i = 0; i < modes.length; i++){
-      cpx = (1-t)*modes[i].x + t*noisePts[i].x;
-      cpy = (1-t)*modes[i].y + t*noisePts[i].y;
-      d2  = (px-cpx)*(px-cpx) + (py-cpy)*(py-cpy);
-      w   = Math.exp(-d2 / (2*sigma*sigma));
-      wx += w * (modes[i].x - noisePts[i].x);
-      wy += w * (modes[i].y - noisePts[i].y);
-      ws += w;
-    }
-    return ws < 1e-9 ? {x:0, y:0} : {x: wx/ws, y: wy/ws};
+  // Horizontal position is time; the vertical axis is the one data dimension. Noise is N(CY, NSD^2) and each candidate is a
+  // single clean sample m, so z_t given m is N((1-t) m + t CY, (t NSD)^2), and the field is exact: v = sum_i w_i (m_i - z) / t.
+  var X0 = 82, X1 = 530, CY = MAIN_H / 2, NSD = 58;
+  function xAt(t){ return X0 + (1 - t) * (X1 - X0); }
+
+  function weights(y, t, modes){
+    var d2 = modes.map(function(m){ var r = (y - (1-t)*m - t*CY) / (Math.max(t, 1e-4) * NSD); return r*r; });
+    var lo = Math.min.apply(null, d2), w = d2.map(function(d){ return Math.exp(-(d - lo) / 2); });
+    var sum = w.reduce(function(a, b){ return a + b; }, 0);
+    return w.map(function(x){ return x / sum; });
   }
 
-  function tracePath(start, noisePts, modes){
-    var pts = [{x: start.x, y: start.y}], i, t, p, v;
+  function velocity(y, t, modes){
+    var w = weights(y, t, modes), v = 0, i;
+    for(i = 0; i < modes.length; i++) v += w[i] * (modes[i] - y);
+    return v / Math.max(t, 1e-4);
+  }
+
+  function tracePath(y, modes){
+    var pts = [{x: X0, y: y}], i, t;
     for(i = 0; i < TRAJ_STEPS; i++){
       t = 1 - i / TRAJ_STEPS;
-      p = pts[pts.length - 1];
-      v = margV(p.x, p.y, t, noisePts, modes);
-      pts.push({x: p.x + v.x / TRAJ_STEPS, y: p.y + v.y / TRAJ_STEPS});
+      y += velocity(y, t, modes) / TRAJ_STEPS;
+      pts.push({x: xAt(1 - (i + 1) / TRAJ_STEPS), y: y});
     }
     return pts;
-  }
-
-  function rawWeights(px, py, t, noisePts, modes){
-    var sigma = 38, i, cpx, cpy, d2, out = [];
-    for(i = 0; i < modes.length; i++){
-      cpx = (1-t)*modes[i].x + t*noisePts[i].x;
-      cpy = (1-t)*modes[i].y + t*noisePts[i].y;
-      d2  = (px-cpx)*(px-cpx) + (py-cpy)*(py-cpy);
-      out.push(Math.exp(-d2 / (2*sigma*sigma)));
-    }
-    return out;
   }
 
   function arrowHead(x, y, angle, size, col){
@@ -525,77 +385,18 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
   }
 
-  // Seeded LCG for deterministic randomness
-  function seededRand(seed){
-    var s = seed >>> 0;
-    return function(){ s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 0x100000000; };
-  }
+  // Candidates are unevenly spaced, so their average (where one big step lands) falls in a gap between them.
+  var FRAC = {1: [0.5], 3: [0.06, 0.34, 0.94], 5: [0.04, 0.22, 0.38, 0.76, 0.96]};
+  // Highlighted particles start at evenly spaced quantiles of the noise.
+  var Z = {1: [0.9], 3: [-0.97, 0, 0.97], 5: [-1.28, -0.52, 0, 0.52, 1.28]};
 
   function makeScenario(n){
-    var noiseX = 82, dataX = 530, cy = MAIN_H / 2;
-    var dataSpread = n === 1 ? 0 : Math.min(n * 46, MAIN_H - 56);
-
-    // --- cluster centres (modes) evenly spaced vertically ---
-    var modes = [], i, frac;
-    for(i = 0; i < n; i++){
-      frac = n === 1 ? 0.5 : i / (n - 1);
-      modes.push({x: dataX, y: cy + (frac - 0.5) * dataSpread});
-    }
-
-    // Noise samples scatter inside the noise blob (roughly ±14px around noiseX),
-    // not stacked on a single vertical line. Mirrors what samples from a 2D
-    // Gaussian actually look like.
-    var NOISE_JITTER = 14;
-    function noiseJX(r){ return noiseX + (r - 0.5) * 2 * NOISE_JITTER; }
-
-    // --- MANY random (noise, mode) pairs that define the marginal field ---
-    // Each pair assigns a random noise point to a random cluster.
-    // This creates the genuine mixture: the field at any point averages over
-    // all nearby conditional paths, producing a curved marginal field.
-    var N_PAIRS = 40;
-    var rand = seededRand(n * 7919 + 1);
-    var noisePts = [], pairModes = [];
-    for(i = 0; i < N_PAIRS; i++){
-      var clusterIdx = Math.floor(rand() * n);
-      noisePts.push({x: noiseJX(rand()), y: 18 + rand() * (MAIN_H - 36)});
-      pairModes.push(modes[clusterIdx]);
-    }
-
-    // --- highlighted particles: fixed starting positions, NOT matching any pair ---
-    // These experience the ambiguous marginal field and must curve to sort.
-    // Use a separate seeded jitter so positions are deterministic per n but
-    // visually scattered like real noise samples.
-    var pRand = seededRand(n * 104729 + 13);
-    var particleStarts = [];
-    if(n === 1){
-      particleStarts = [{x: noiseX, y: cy}];
-    } else {
-      for(i = 0; i < n; i++){
-        frac = i / (n - 1);
-        particleStarts.push({x: noiseJX(pRand()), y: 22 + frac * (MAIN_H - 44)});
-      }
-    }
-    var exactPaths = particleStarts.map(function(s){ return tracePath(s, noisePts, pairModes); });
-
-    // --- cloud: scattered starts show full field structure ---
-    var cRand = seededRand(n * 31 + 7);
-    var cloudStarts = [], cloudPaths;
-    for(i = 0; i < N_CLOUD; i++){
-      cloudStarts.push({x: noiseJX(cRand()), y: 14 + i * (MAIN_H - 28) / (N_CLOUD - 1)});
-    }
-    cloudPaths = cloudStarts.map(function(s){ return tracePath(s, noisePts, pairModes); });
-
-    // --- ghost: one large step from the middle highlighted particle ---
-    // Stretch along the velocity until x reaches dataX; this is what a 1-step
-    // Euler integrator from t=1 to t=0 would do.
-    var midIdx = Math.floor(particleStarts.length / 2);
-    var ghostStart = particleStarts[midIdx];
-    var v0 = margV(ghostStart.x, ghostStart.y, 1.0, noisePts, pairModes);
-    var ghost = {x: dataX, y: ghostStart.y + v0.y * (dataX - ghostStart.x) / Math.max(1e-6, v0.x)};
-
-    return {n: n, modes: modes, noisePts: noisePts, pairModes: pairModes,
-            dataSpread: dataSpread, exactPaths: exactPaths,
-            cloudPaths: cloudPaths, ghost: ghost};
+    var modes = FRAC[n].map(function(f){ return 20 + f * (MAIN_H - 40); });
+    var cloud = [], i, mean = modes.reduce(function(a, b){ return a + b; }, 0) / n;
+    for(i = 0; i < N_CLOUD; i++) cloud.push(tracePath(CY + (i / (N_CLOUD - 1) - 0.5) * 4.2 * NSD, modes));
+    return {n: n, modes: modes, cloudPaths: cloud,
+            exactPaths: Z[n].map(function(z){ return tracePath(CY + z * NSD, modes); }),
+            ghost: {x: X1, y: mean}};
   }
 
   function drawScene(sc, t){
@@ -620,16 +421,15 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     ctx.strokeStyle = FRAME; ctx.lineWidth = 0.5; ctx.stroke();
 
     // velocity field
-    for(gi = 0; gi < 11; gi++){
+    for(gi = 0; gi < 12; gi++){
+      var ta = 1 - gi / 12;
+      px = xAt(ta);
       for(gj = 0; gj < 8; gj++){
-        px = 50 + gi * (LW - 100) / 10;
         py = 14 + gj * (MAIN_H - 28) / 7;
-        v  = margV(px, py, t, sc.noisePts, sc.pairModes);
+        v  = {x: X1 - X0, y: velocity(py, ta, sc.modes)};
         vl = Math.sqrt(v.x*v.x + v.y*v.y);
-        if(vl < 0.5) continue;
         ex = px + v.x / vl * 20; ey = py + v.y / vl * 20;
-        alpha = n === 1 ? 0.14 : Math.min(0.50, 0.08 + vl / 300);
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = Math.abs(ta - t) < 0.05 ? 0.95 : 0.34;   // the column at the current time stands out
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey);
         ctx.strokeStyle = AMBER; ctx.lineWidth = 1.1; ctx.stroke();
         arrowHead(ex, ey, Math.atan2(v.y, v.x), 5, AMBER);
@@ -683,41 +483,21 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       ctx.globalAlpha = 0.4; ctx.fillStyle = ROSE; ctx.fill(); ctx.globalAlpha = 1;
       ctx.font = '9px Inter,system-ui,sans-serif'; ctx.textAlign = 'center';
       ctx.fillStyle = ROSE; ctx.globalAlpha = 0.75;
-      ctx.fillText('1-step lands here', sc.ghost.x, sc.ghost.y - 11);
+      ctx.fillText('1-step lands here', sc.ghost.x, sc.ghost.y + 18);
       ctx.globalAlpha = 1;
     }
 
-    // data clusters, drawn as sideways Gaussian density bumps
-    // Each cluster cy±spread shows a filled bell curve extending leftward from dataX,
-    // communicating "this is a region of probability mass, not just a point"
-    var CLUSTER_NAMES = ['cats','dogs','cars','birds','boats'];
-    var clusterSigma = n === 1 ? 30 : Math.max(8, Math.min(24, sc.dataSpread / (n * 1.8)));
+    // candidates: single clean samples on the data side
+    var CLUSTER_NAMES = ['cat','dog','car','bird','boat'];
     for(i = 0; i < sc.modes.length; i++){
-      col = n === 1 ? PAL[0] : PAL[i % PAL.length];
-      var mx = sc.modes[i].x, my = sc.modes[i].y;
-      // sideways bell extending LEFT from the data wall; fills space toward trajectory
-      var bSteps = 32, bMaxW = 28, bSig = clusterSigma, k;
-      ctx.beginPath();
-      ctx.moveTo(mx, my - bSig * 2.2);
-      for(k = 0; k <= bSteps; k++){
-        var dy = -bSig * 2.2 + k * (bSig * 4.4 / bSteps);
-        var bx2 = mx - bMaxW * Math.exp(-(dy * dy) / (2 * bSig * bSig));
-        ctx.lineTo(bx2, my + dy);
-      }
-      ctx.lineTo(mx, my + bSig * 2.2);
-      ctx.closePath();
-      ctx.fillStyle = col; ctx.globalAlpha = 0.15; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.6; ctx.stroke(); ctx.globalAlpha = 1;
-      // centre dot on the wall
-      ctx.beginPath(); ctx.arc(mx, my, 3.5, 0, Math.PI*2);
+      col = PAL[i % PAL.length];
+      ctx.beginPath(); ctx.arc(X1, sc.modes[i], 5, 0, Math.PI*2);
       ctx.fillStyle = col; ctx.fill();
-      // label to the right of the wall
-      ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
-      var clabel = n === 1 ? 'data' : CLUSTER_NAMES[i] || ('cluster ' + (i+1));
-      ctx.fillText(clabel, mx + 7, my + 4);
+      ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(n === 1 ? 'data (x₀)' : CLUSTER_NAMES[i], X1 + 11, sc.modes[i] + 4);
     }
     // noise side: single wide Gaussian bell extending rightward; unstructured, no clusters
-    var noiseSig = MAIN_H * 0.22, noiseBMaxW = 22, noiseX2 = 80, noiseCY = MAIN_H / 2;
+    var noiseSig = NSD, noiseBMaxW = 22, noiseX2 = X0, noiseCY = MAIN_H / 2;
     ctx.beginPath();
     ctx.moveTo(noiseX2, noiseCY - noiseSig * 2.2);
     for(var ns = 0; ns <= 32; ns++){
@@ -747,28 +527,11 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       // Track the middle particle, the same one the ghost is computed from.
       var midI = Math.floor(sc.exactPaths.length / 2);
       cp = sc.exactPaths[midI][Math.min(stepIdx, sc.exactPaths[midI].length - 1)];
-      // raw per-pair weights
-      ws = rawWeights(cp.x, cp.y, t, sc.noisePts, sc.pairModes);
-      // sum into cluster buckets by matching pairMode y to nearest mode y
-      var clusterW = [], ci;
-      for(ci = 0; ci < n; ci++) clusterW.push(0);
-      for(i = 0; i < ws.length; i++){
-        // find which cluster this pair belongs to
-        var bestC = 0, bestD = Infinity;
-        for(ci = 0; ci < n; ci++){
-          var dd = Math.abs(sc.pairModes[i].y - sc.modes[ci].y);
-          if(dd < bestD){ bestD = dd; bestC = ci; }
-        }
-        clusterW[bestC] += ws[i];
-      }
-      wsSum = 0;
-      for(ci = 0; ci < n; ci++) wsSum += clusterW[ci];
-      if(wsSum < 1e-9) wsSum = 1;
-      wNorm = clusterW.map(function(x){ return x / wsSum; });
+      wNorm = weights(cp.y, Math.max(1 - stepIdx / TRAJ_STEPS, 0), sc.modes);
 
       ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
       ctx.fillStyle = INK_S;
-      ctx.fillText('w(z,t) at the middle particle: how much does each cluster pull?', 8, PY + 10);
+      ctx.fillText('middle particle: how much does each candidate pull?', 8, PY + 10);
 
       bx = 8; blw = 78; bw = 190; bh = 10;
       maxW = 0;
@@ -789,7 +552,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
         ctx.fillText((w * 100).toFixed(0) + '%', bx + blw - 3, by + bh - 1);
       }
 
-      note = maxW > 0.75 ? 'committed: particle knows its cluster'
+      note = maxW > 0.9 ? 'committed to one candidate'
            : maxW > 0.45 ? 'concentrating: ambiguity resolving'
            :               'near-equal: destination unknown';
       ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fontStyle = 'italic'; ctx.textAlign = 'left';
@@ -813,14 +576,12 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
 
   function updateCap(){
     var caps1 = [
-      [1.0, 0.55, 'One data cluster: the field is uniform everywhere. Marginal velocity = conditional velocity. A single Euler step from any noise point lands exactly on the data.'],
-      [0.55, 0.1, 'One data cluster: particle streams straight, no curvature. One step is always exact.'],
-      [0.1,  0.0, 'One data cluster: arrived. Single-step generation is perfect here.']
+      [1.0, 0.0, 'One candidate: every arrow points straight at it, so paths are straight lines and a single step from any noise point lands exactly on the data.']
     ];
     var capsM = [
-      [1.0, 0.60, 'Near t=1 (noise): the particle could become any cluster (cats, dogs, cars). The field averages all their directions equally, pointing toward the centroid. No cluster has been chosen yet. Watch the weight bars.'],
-      [0.60, 0.15, 'Mid-journey: one cluster pulling ahead in the weights. Paths fan apart. A naive single large step from t=1 follows that initial average direction and lands between all clusters, reaching none of them.'],
-      [0.15, 0.0, 'Near t=0 (data): weights fully concentrated on one cluster. Particles have sorted. The red ghost shows where the single-step shortcut would have landed: between clusters, reaching none of them.']
+      [1.0, 0.60, 'Near t = 1 every candidate is still possible, so the field points at their average. Nothing has been chosen yet.'],
+      [0.60, 0.15, 'Partway through, one candidate pulls ahead and the paths fan apart. One big step from t = 1 would have kept the first average direction and landed in between.'],
+      [0.15, 0.0, 'Near t = 0 each particle has settled on one candidate. The dashed ring shows where a single step from t = 1 would have landed: on none of them.']
     ];
     var caps = nActive === 1 ? caps1 : capsM;
     var text = caps[caps.length - 1][2], k;
@@ -828,9 +589,6 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       if(tVal <= caps[k][0] && tVal >= caps[k][1]){ text = caps[k][2]; break; }
     }
     document.getElementById('mvCapL').textContent = text;
-    document.getElementById('mvCapR').textContent = nActive > 1
-      ? (tVal > 0.62 ? 'ambiguity unresolved' : tVal > 0.18 ? 'structure emerging' : 'fully resolved')
-      : '';
   }
 
   function animate(ts){
@@ -928,7 +686,7 @@ The **consistency condition**: any two points on the *same* PF-ODE trajectory mu
 
 Building $f_\theta$ so the boundary identity actually holds takes some care. The naive way is piecewise: set $f_\theta(x, t) = x$ at $t = \varepsilon$ and $f_\theta(x, t) = F_\theta(x, t)$ otherwise, with $F_\theta$ a free neural network. That works for the discrete-time loss but breaks under continuous-time training, since the function is no longer differentiable at $\varepsilon$.
 
-The solution, which has stuck since, is to **wire the boundary identity into the architecture** with a skip / output split:
+The fix is to build the identity into the architecture with a skip / output split:
 
 <div class="eq">$$f_\theta(x, t) \;=\; c_\text{skip}(t)\, x \;+\; c_\text{out}(t)\, F_\theta(x, t)$$</div>
 <div class="eq-label">Two scalar schedules $c_\text{skip}(t)$ and $c_\text{out}(t)$ are differentiable functions of $t$ designed so that $c_\text{skip}(\varepsilon) = 1$ and $c_\text{out}(\varepsilon) = 0$.</div>
@@ -937,40 +695,34 @@ At $t = \varepsilon$ the formula collapses to $f_\theta(x, \varepsilon) = 1 \cdo
 
 The specific functional forms for $c_\text{skip}$ and $c_\text{out}$ are inherited directly from the EDM (elucidating diffusion models) preconditioning <sup class="cite"><a href="#ref-karras2022">[10]</a></sup>.[^edm-precond]
 
-[^edm-precond]: This is a deliberate inheritance choice, not a derivation. EDM uses these schedules to keep the network's input and output magnitudes well-conditioned across noise levels (specifically $c_\text{skip}(t) = \sigma_\text{data}^2 / (\sigma_\text{data}^2 + t^2)$ and $c_\text{out}(t) = t \cdot \sigma_\text{data} / \sqrt{\sigma_\text{data}^2 + t^2}$ in the EDM noise parameterisation). Borrowing them lets consistency models drop into existing diffusion architectures with no structural changes, just a different head and loss.
+[^edm-precond]: EDM uses these schedules to keep the network's input and output magnitudes well-conditioned across noise levels (specifically $c_\text{skip}(t) = \sigma_\text{data}^2 / (\sigma_\text{data}^2 + t^2)$ and $c_\text{out}(t) = t \cdot \sigma_\text{data} / \sqrt{\sigma_\text{data}^2 + t^2}$ in the EDM noise parameterisation, where $t$ is the noise level itself and runs up to about 80 rather than 1; consistency models replace $t$ by $t-\varepsilon$ in $c_\text{skip}$ and in the numerator of $c_\text{out}$, so the identity is exact at $\varepsilon$, and the plot uses $\sigma_\text{data} = 0.5$). Borrowing them lets consistency models drop into existing diffusion architectures with no structural changes, just a different head and loss.
+
+Far out in the noise the skip weight is near zero, so the network writes almost the whole answer. As the sample gets cleaner the skip weight climbs to exactly one and the output weight drops to exactly zero, so the input passes straight through.
 
 <figure class="fig-card">
-<div class="fig-card-title">Schedule weights along the PF-ODE</div>
+<div class="fig-card-title">How much of the input passes straight through</div>
 <div class="fig-card-inner">
 <svg viewBox="0 0 760 240" role="img" style="font-family:var(--font-sans);">
-<title>Schedule weights c_skip and c_out along the PF-ODE</title>
-<desc>Two curves on a coefficient axis. The skip weight rises toward 1 near the clean end; the trunk weight falls toward 0.</desc>
-<!-- axes -->
+<title>Schedule weights c_skip and c_out against noise level</title>
+<desc>At high noise c_skip is near 0 and c_out is near one half. As the noise level falls to epsilon, c_skip rises to exactly 1 and c_out falls to exactly 0.</desc>
 <line x1="92" y1="186" x2="708" y2="186" stroke="var(--fig-ink-mute)" stroke-width="1"/>
-<line x1="92" y1="186" x2="92"  y2="50"  stroke="var(--fig-ink-mute)" stroke-width="1"/>
-<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="56"  text-anchor="end">1</text>
-<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="121" text-anchor="end">½</text>
+<line x1="92" y1="186" x2="92" y2="50" stroke="var(--fig-ink-mute)" stroke-width="1"/>
+<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="60" text-anchor="end">1</text>
+<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="125" text-anchor="end">½</text>
 <text font-size="11" fill="var(--fig-ink-mute)" x="84" y="190" text-anchor="end">0</text>
-<line x1="92" y1="118" x2="708" y2="118" stroke="var(--fig-frame)" stroke-width="0.5" stroke-dasharray="2 4"/>
-<!-- curves -->
-<path d="M 92 158 C 230 146 380 96 708 60"  fill="none" stroke="var(--fig-blue)"  stroke-width="2.2" stroke-linecap="round"/>
-<path d="M 92 72  C 230 88  380 130 708 178" fill="none" stroke="var(--fig-amber)" stroke-width="2.2" stroke-linecap="round"/>
-<!-- clean-end guide -->
-<line x1="668" y1="50" x2="668" y2="186" stroke="var(--fig-ink-mute)" stroke-width="0.8" stroke-dasharray="3 4" opacity="0.7"/>
-<!-- x-axis labels -->
-<text font-size="11.5" fill="var(--fig-ink-soft)" x="92"  y="208" text-anchor="start">noisy (t→1)</text>
-<text font-size="11.5" font-style="italic" fill="var(--fig-ink-mute)" x="400" y="208" text-anchor="middle">PF-ODE toward data →</text>
-<text font-size="11.5" fill="var(--fig-ink-soft)" x="708" y="208" text-anchor="end">clean (t→0)</text>
-<!-- legend (inline labels on curves) -->
-<text font-size="12" fill="var(--fig-blue-ink)"  x="708" y="48"  text-anchor="end">c_skip(t)</text>
-<text font-size="12" fill="var(--fig-amber-ink)" x="708" y="195" text-anchor="end">c_out(t)</text>
-<!-- annotation at clean end -->
-<text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="660" y="232" text-anchor="end">at t→ε:  c_skip→1, c_out→0,  output ≈ z_t ≈ x₀</text>
+<line x1="92" y1="121" x2="708" y2="121" stroke="var(--fig-frame)" stroke-width="0.5" stroke-dasharray="2 4"/>
+<path d="M92.0 186.0 L102.3 186.0 L112.5 186.0 L122.8 186.0 L133.1 186.0 L143.3 186.0 L153.6 186.0 L163.9 185.9 L174.1 185.9 L184.4 185.9 L194.7 185.8 L204.9 185.8 L215.2 185.6 L225.5 185.5 L235.7 185.3 L246.0 185.0 L256.3 184.6 L266.5 184.0 L276.8 183.1 L287.1 182.0 L297.3 180.3 L307.6 178.0 L317.9 175.0 L328.1 170.8 L338.4 165.4 L348.7 158.5 L358.9 150.0 L369.2 140.2 L379.5 129.2 L389.7 117.7 L400.0 106.4 L410.3 96.0 L420.5 86.9 L430.8 79.3 L441.1 73.2 L451.3 68.5 L461.6 65.0 L471.9 62.4 L482.1 60.6 L492.4 59.2 L502.7 58.3 L512.9 57.6 L523.2 57.1 L533.5 56.8 L543.7 56.5 L554.0 56.4 L564.3 56.2 L574.5 56.2 L584.8 56.1 L595.1 56.1 L605.3 56.0 L615.6 56.0 L625.9 56.0 L636.1 56.0 L646.4 56.0 L656.7 56.0 L666.9 56.0 L677.2 56.0 L687.5 56.0 L697.7 56.0 L708.0 56.0" fill="none" stroke="var(--fig-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92.0 121.0 L102.3 121.0 L112.5 121.0 L122.8 121.0 L133.1 121.0 L143.3 121.0 L153.6 121.0 L163.9 121.0 L174.1 121.0 L184.4 121.0 L194.7 121.1 L204.9 121.1 L215.2 121.1 L225.5 121.1 L235.7 121.2 L246.0 121.3 L256.3 121.4 L266.5 121.5 L276.8 121.8 L287.1 122.1 L297.3 122.5 L307.6 123.1 L317.9 123.9 L328.1 125.0 L338.4 126.5 L348.7 128.4 L358.9 130.8 L369.2 133.8 L379.5 137.3 L389.7 141.3 L400.0 145.6 L410.3 150.0 L420.5 154.4 L430.8 158.5 L441.1 162.4 L451.3 165.8 L461.6 168.9 L471.9 171.5 L482.1 173.8 L492.4 175.8 L502.7 177.4 L512.9 178.9 L523.2 180.0 L533.5 181.0 L543.7 181.9 L554.0 182.6 L564.3 183.2 L574.5 183.7 L584.8 184.1 L595.1 184.4 L605.3 184.7 L615.6 185.0 L625.9 185.2 L636.1 185.4 L646.4 185.5 L656.7 185.6 L666.9 185.7 L677.2 185.8 L687.5 185.9 L697.7 185.9 L708.0 186.0" fill="none" stroke="var(--fig-amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-size="11" fill="var(--fig-ink-mute)" x="92" y="203" text-anchor="middle">80</text>
+<text font-size="11" fill="var(--fig-ink-mute)" x="387" y="203" text-anchor="middle">0.5</text>
+<text font-size="11" fill="var(--fig-ink-mute)" x="708" y="203" text-anchor="end">ε = 0.002</text>
+<text font-size="12" fill="var(--fig-ink-soft)" x="92" y="226">noisy</text>
+<text font-size="12" fill="var(--fig-ink-mute)" x="400" y="226" text-anchor="middle">noise level t, log scale</text>
+<text font-size="12" fill="var(--fig-ink-soft)" x="708" y="226" text-anchor="end">clean</text>
+<text font-size="13" fill="var(--fig-blue-ink)" x="640" y="46" text-anchor="end">skip weight</text>
+<text font-size="13" fill="var(--fig-amber-ink)" x="200" y="110">output weight</text>
 </svg>
 </div>
-<figcaption markdown="1">
-The two schedules cross as $t \to \varepsilon$: the skip weight $c_{\mathrm{skip}}(t)$ rises toward one while the trunk weight $c_{\mathrm{out}}(t)$ falls to zero, leaving $f_\theta \approx z_t$ at the clean end.
-</figcaption>
 </figure>
 
 <span id="enforcing-consistency-via-self-distillation"></span>
@@ -996,7 +748,7 @@ Small $N$ means a large gap. The two points are far apart on the trajectory, so 
 
 Large $N$ means a small gap. A tiny ODE step is nearly exact, so the targets are accurate, but the two points are so close that their predictions already agree and the gradient is too small to learn from.
 
-Neither extreme works. The remedy is a curriculum: start small (strong signal, rough targets), then grow $N$ (weak signal, accurate targets), so the network learns a coarse consistency function and refines it. Slide $N$ in the demo below: at $N=1$ the Euler step from $z_t$ falls far off the true curve (large red gap, strong gradient); at $N=8$ it tracks the curve but barely moves the network.
+Neither extreme works. The remedy is a curriculum: start small (strong signal, rough targets), then grow $N$ (weak signal, accurate targets), so the network learns a coarse consistency function and refines it. Slide $N$ in the demo below: at $N=1$ the Euler step from $z_t$ falls far off the true curve (large red gap, strong gradient); at $N=8$ it tracks the curve, but each pair has little left to teach.
 
 <figure class="fig-card">
 <div class="fig-card-title">Discretisation tradeoff: signal vs target accuracy</div>
@@ -1008,7 +760,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
   <span id="nStepsOut" style="font-size:13px;font-weight:500;color:var(--fig-ink-soft);min-width:46px;text-align:right;">N = 1</span>
 </div>
 <canvas id="cvDisc" style="width:100%;display:block;border-radius:4px;"></canvas>
-<p id="discCap" style="font-size:12px;color:var(--fig-ink-soft);margin:6px 0 0;text-align:center;">N=1: one step covers the whole trajectory. The tangent step at z_t lands far from the true curve. Large training signal, noisy target.</p>
+<p id="discCap" style="font-size:12px;color:var(--fig-ink-soft);margin:6px 0 0;text-align:center;">N = 1: one step covers the whole trajectory. Following the starting velocity all the way misses the data by a lot. Strong training signal, wrong target.</p>
 </div>
 <figcaption>Arrows show the local velocity at each time step. The red gap is the error of a single Euler step along that tangent.</figcaption>
 </figure>
@@ -1016,7 +768,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
 <script>
 (function(){
   const cv = document.getElementById('cvDisc');
-  const LW = 640, LH = 210;
+  const LW = 640, LH = 240;
   const ctx = cv.getContext('2d');
   function setupDisc(){
     const dpr = window.devicePixelRatio || 1;
@@ -1033,9 +785,9 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
 
   // True marginal path: a quadratic bezier in canvas space
   // t=1 (noise) at left, t=0 (data) at right, curving downward in middle
-  const P0={x:60,  y:80};   // t=1, noise end
-  const P1={x:340, y:175};  // control point (curve bends down then up)
-  const P2={x:580, y:65};   // t=0, data end
+  const P0={x:60,  y:56};   // t=1, noise end
+  const P1={x:320, y:130};  // control point (curve bends down then up)
+  const P2={x:580, y:56};   // t=0, data end
 
   function truePt(s){ // s in [0,1], 0=noise side (t=1), 1=data side (t=0)
     const t=s;
@@ -1045,9 +797,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
     };
   }
   function trueTangent(s){
-    const eps=0.004;
-    const a=truePt(Math.min(s+eps,1)), b=truePt(Math.max(s-eps,0));
-    return {x:(a.x-b.x)/(2*eps), y:(a.y-b.y)/(2*eps)};
+    return { x: 2*(1-s)*(P1.x-P0.x) + 2*s*(P2.x-P1.x), y: 2*(1-s)*(P1.y-P0.y) + 2*s*(P2.y-P1.y) };
   }
 
   function arrowHead(x,y,angle,size,color){
@@ -1092,8 +842,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
       const tang=trueTangent(s0);
       const tl=Math.sqrt(tang.x**2+tang.y**2);
 
-      // Euler step: move along tangent for the distance of s1-s0 of the arc
-      // Scale so that one full step from s=0 reaches the right horizontal distance
+      // Euler step: velocity at the start times the step size
       const ds=s1-s0;
       const eulerEnd={x:start.x+tang.x*ds, y:start.y+tang.y*ds};
 
@@ -1112,7 +861,7 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
       // Error gap (red)
       const err=Math.sqrt((eulerEnd.x-trueNext.x)**2+(eulerEnd.y-trueNext.y)**2);
       totalErr+=err;
-      if(err>3){
+      if(err>1){
         ctx.beginPath(); ctx.moveTo(trueNext.x,trueNext.y); ctx.lineTo(eulerEnd.x,eulerEnd.y);
         ctx.strokeStyle=red; ctx.lineWidth=1.5; ctx.setLineDash([2,2]); ctx.stroke();
         ctx.setLineDash([]);
@@ -1137,28 +886,30 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
     // Labels
     ctx.font='11px Inter,system-ui,sans-serif'; ctx.setLineDash([]);
     ctx.fillStyle=muted; ctx.textAlign='left';
-    ctx.fillText('x₁  noise  t=1',noiseEnd.x+10,noiseEnd.y+4);
+    ctx.fillText('x₁  noise  t=1',noiseEnd.x-10,noiseEnd.y-16);
     ctx.fillStyle=teal;
-    ctx.fillText('x₀  data  t=0',dataEnd.x-80,dataEnd.y-10);
+    ctx.fillText('x₀  data  t=0',dataEnd.x-66,dataEnd.y-16);
     ctx.fillStyle=muted;
-    ctx.fillText('true PF-ODE trajectory',truePt(0.38).x+8,truePt(0.38).y-8);
+    ctx.fillText('true PF-ODE trajectory',truePt(0.5).x-62,truePt(0.5).y-10);
     ctx.fillStyle=amber;
-    ctx.fillText('local velocity',truePt(0.15).x+8,truePt(0.15).y+14);
-    if(totalErr>5){
+    ctx.fillText('local velocity',noiseEnd.x-10,noiseEnd.y+44);
+    if(N<5){
       ctx.fillStyle=red;
-      ctx.fillText('tangent error',truePt(0.5).x+8,truePt(0.5).y+16);
+      const gap=truePt(1/N), end=truePt(0), v=trueTangent(0);
+      ctx.textAlign=N===1?'right':'left';
+      ctx.fillText('error',gap.x+(N===1?-10:8),(gap.y+end.y+v.y/N)/2+6);
+      ctx.textAlign='left';
     }
 
-    const avgErr=(totalErr/N).toFixed(1);
     const caps=[
-      'N=1: one step, Δt=1. The tangent at z_t points straight; a single Euler step overshoots the curve significantly. Large training signal, inaccurate target.',
-      'N=2: two steps, Δt=0.5. Each step is shorter; curvature error per step roughly halves. Still noisy targets but more manageable.',
-      'N=3: three steps. Errors continue shrinking. The network is trained on finer pairs with smaller per-step gradients.',
-      'N=4: four steps. The Euler path tracks the curve much better. Targets are getting accurate.',
-      'N=5: five steps. Small steps, small errors. The training signal per pair is weaker.',
-      'N=6: six steps. Targets are nearly on the true curve. Very small gradient per step.',
-      'N=7: seven steps. Near-exact. Almost no visible error gap. Gradient signal is minimal.',
-      'N=8: eight steps. The Euler path and true curve are nearly identical. Curriculum ends here in practice.',
+      'N = 1: one step covers the whole trajectory. Following the starting velocity all the way misses the data by a lot. Strong training signal, wrong target.',
+      'N = 2: each step is half as long, and each error is about a quarter of the size. Still a rough target.',
+      'N = 3: errors keep shrinking with the square of the step.',
+      'N = 4: the steps follow the curve much better, so the targets are getting accurate.',
+      'N = 5: small steps, small errors, and a weaker training signal from each pair.',
+      'N = 6: targets are nearly on the true curve.',
+      'N = 7: almost no visible gap, and little left to learn from each pair.',
+      'N = 8: each error is 1/64 of the one at N = 1. In practice the curriculum keeps going, to a hundred steps or more.',
     ];
     document.getElementById('discCap').textContent=caps[N-1];
   }
@@ -1204,7 +955,7 @@ Both formulations are hard to train in their basic form. iCT (improved consisten
 
 The training target here is always *behavioural*: it constrains what the network outputs at adjacent pairs of points, not what the underlying field should be. There is no ground truth for $f(z_t, t)$ independent of the network. The optimal function is defined only implicitly, through the consistency and boundary conditions, and the only way to learn it is to have the network agree with itself across adjacent pairs. That is inherently noisy and sensitive to hyperparameters.
 
-A deeper limitation: consistency models are stuck on a single destination, the endpoint $x_0$. The signature is $f(z_t, t) = x_0$: given a point and its time, the network predicts the endpoint and nothing else. There is no way to ask it to jump to an intermediate point, so multi-step generation means running the network repeatedly and renoising between evaluations, a workaround that does not actually use the trajectory structure. The natural fix is to let the jump function land anywhere, not just $x_0$.
+Consistency models can also only go to one place, the endpoint $x_0$. There is no way to ask for a jump to an intermediate point, so multi-step generation means running the network repeatedly and renoising between evaluations, which does not use the trajectory at all. The natural fix is to let the jump function land anywhere, not just $x_0$.
 
 ---
 
@@ -1219,7 +970,7 @@ CTM <sup class="cite"><a href="#ref-ctm2024">[4]</a></sup> generalises consisten
 With this object a sampler can take large or small steps, land at any intermediate point on the trajectory, and compose multiple jumps to refine a generation. For this to be well-posed, the function has to satisfy the **semigroup property**. A jump from $t$ to some intermediate $u$ followed by a jump from $u$ to $s$ should give the same result as a direct jump from $t$ to $s$:
 
 <div class="eq">$$G_\theta(z_t,\, t,\, s) \;=\; G_\theta\!\bigl(G_\theta(z_t,\, t,\, u),\; u,\; s\bigr) \qquad \text{for any } u \in (s,t)$$</div>
-<div class="eq-label">One large jump = two composed smaller jumps. This is the composition rule at the heart of every flow-map method.</div>
+<div class="eq-label">One large jump = two composed smaller jumps. Every flow-map method builds on this rule.</div>
 
 Drag the split point $u$ in the figure below to see this in action: the direct jump (top arc) and the two-leg composition (bottom arcs) always end at the same destination, wherever the split falls.
 
@@ -1254,7 +1005,7 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
   window.addEventListener('resize', ()=>{ setupSemi(); draw(); });
   // Redraw once Inter has loaded, so canvas labels use the site font.
   if (document.fonts) document.fonts.ready.then(()=>{ setupSemi(); draw(); });
-  const rX = 60, tX = 580, baseY = 115;
+  const rX = 60, tX = 580, baseY = 96;
 
   function curvedArrow(x1,y1,x2,y2,bulge,color,lw){
     const mx=(x1+x2)/2, my=(y1+y2)/2;
@@ -1292,16 +1043,16 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
     // time axis label
     ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=muted; ctx.fontStyle='italic';
-    ctx.fillText('← time flows this way (t=1 is noise, t=0 is data)',LW/2,baseY+44);
+    ctx.fillText('← generation runs this way (t = 1 is noise, t = 0 is data)',LW/2,baseY+74);
 
     const sX = rX + pct*(tX-rX);
 
     // direct jump arc (grey, above)
-    curvedArrow(tX,baseY,rX,baseY,-58,muted,1.8);
+    curvedArrow(tX-9,baseY-4,rX+9,baseY-4,104,muted,1.8);
 
     // two-leg arcs (below axis)
-    curvedArrow(tX,baseY,sX,baseY,46,amber,2);
-    curvedArrow(sX,baseY,rX,baseY,46,teal,2);
+    curvedArrow(tX-9,baseY+4,sX+7,baseY+4,-46,amber,2);
+    curvedArrow(sX-7,baseY+4,rX+9,baseY+4,-46,teal,2);
 
     // nodes: r, u, t
     [{x:rX,label:'r = 0',primary:true,color:blue},{x:sX,label:'u = '+pct.toFixed(2),primary:false,color:muted},{x:tX,label:'t = 1',primary:true,color:blue}].forEach(n=>{
@@ -1312,17 +1063,17 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
 
     ctx.font='12px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=blue;
-    ctx.fillText('r = 0',rX,baseY+24);
-    ctx.fillText('t = 1',tX,baseY+24);
+    ctx.fillText('r = 0',rX,baseY+28);
+    ctx.fillText('t = 1',tX,baseY+28);
     ctx.fillStyle=muted;
-    ctx.fillText('u = '+pct.toFixed(2),sX,baseY+24);
+    ctx.fillText('u = '+pct.toFixed(2),sX,baseY+26);
 
     ctx.fillStyle=muted;
-    ctx.fillText('direct: G(zₜ, t→r)',(rX+tX)/2,baseY-63);
+    ctx.fillText('direct: G(zₜ, t→r)',(rX+tX)/2,baseY-62);
     ctx.fillStyle=amber;
-    ctx.fillText('1st leg: t→u',(sX+tX)/2,baseY+76);
+    ctx.fillText('1st leg: t→u',(sX+tX)/2,baseY+46);
     ctx.fillStyle=teal;
-    ctx.fillText('2nd leg: u→r',(rX+sX)/2,baseY+76);
+    ctx.fillText('2nd leg: u→r',(rX+sX)/2,baseY+46);
 
     ctx.fillStyle=inkSoft; ctx.font='11px Inter,system-ui,sans-serif';
     ctx.fillText('semigroup:  G(zₜ, t, r) = G( G(zₜ, t, u), u, r )  for any u',LW/2,LH-8);
@@ -1383,42 +1134,7 @@ A plain flow matching network only knows "I am at noise level $t$." A shortcut m
 
 The training procedure has to work around one problem: the ground-truth $z_{t-d}$ cannot be computed directly without running the full ODE. So the target is built from *smaller* steps the network can already make: two half-steps from the (stop-gradient) EMA copy are composed into a single full-step target the student matches. The picture first, then the equations.
 
-<figure class="fig-card">
-<div class="fig-card-title">Shortcut bootstrapping: half-steps teach full steps</div>
-<div class="fig-card-inner">
-<svg viewBox="0 0 680 230" role="img" style="font-family:var(--font-sans);">
-<title>Shortcut model bootstrapping: one large step = two composed half-steps</title>
-<desc>Three points on a noise timeline. The EMA network takes two half-steps to produce a composed target. The student takes the full step in one shot.</desc>
-<defs>
-  <marker id="ar4b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-    <path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-  </marker>
-</defs>
-<!-- baseline -->
-<line x1="60" y1="110" x2="630" y2="110" stroke="var(--fig-frame)" stroke-width="0.5"/>
-<!-- nodes -->
-<circle cx="100" cy="110" r="7.5" fill="var(--fig-sage)" opacity="0.9"/>
-<circle cx="356" cy="110" r="6"   fill="var(--fig-paper)" stroke="var(--fig-ink-soft)" stroke-width="1.3"/>
-<circle cx="600" cy="110" r="7.5" fill="var(--fig-paper)" stroke="var(--fig-ink-soft)" stroke-width="1.5"/>
-<!-- labels under nodes -->
-<text font-size="12" fill="var(--fig-sage-ink)"     x="100" y="134" text-anchor="middle">z<tspan font-size="9" baseline-shift="sub">t−d</tspan></text>
-<text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="100" y="150" text-anchor="middle">landing point</text>
-<text font-size="12" fill="var(--fig-ink-soft)" x="356" y="134" text-anchor="middle">z<tspan font-size="9" baseline-shift="sub">t−d/2</tspan></text>
-<text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="356" y="150" text-anchor="middle">halfway</text>
-<text font-size="12" fill="var(--fig-ink-soft)" x="600" y="134" text-anchor="middle">z<tspan font-size="9" baseline-shift="sub">t</tspan></text>
-<text font-size="10.5" font-style="italic" fill="var(--fig-ink-mute)" x="600" y="150" text-anchor="middle">start</text>
-<!-- EMA half-step arcs (drawn left-to-right but read right-to-left in time) -->
-<path d="M 108 110 Q 228 58 348 110" fill="none" stroke="var(--fig-sage)"  stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar4b)"/>
-<path d="M 364 110 Q 480 58 592 110" fill="none" stroke="var(--fig-amber)" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ar4b)"/>
-<text font-size="11" fill="var(--fig-sage-ink)"  x="228" y="54" text-anchor="middle">EMA: 2nd half-step</text>
-<text font-size="11" fill="var(--fig-amber-ink)" x="480" y="54" text-anchor="middle">EMA: 1st half-step</text>
-<!-- student full step (dashed) -->
-<path d="M 108 110 Q 354 180 592 110" fill="none" stroke="var(--fig-blue)" stroke-width="1.8" stroke-dasharray="6 3" stroke-linecap="round" marker-end="url(#ar4b)"/>
-<text font-size="12" font-style="italic" fill="var(--fig-blue-ink)" x="352" y="196" text-anchor="middle">student: one full step (what we are training)</text>
-</svg>
-</div>
-<figcaption>Read right to left in time. Amber and sage are the EMA network's two half-steps; dashed blue is the student's single jump of size $d$.</figcaption>
-</figure>
+<figure class="fig"><picture><source media="(max-width: 767px)" srcset="/img/one-step/shortcut-phone.svg" width="380" height="350"><img src="/img/one-step/shortcut.svg" alt="Hand-drawn sketch titled &quot;two small steps teach one big one&quot;: a slow copy of the network takes two half steps from z_t through z_{t-d/2} to z_{t-d}, and the student learns to land there in one step of size d." width="720" height="300" loading="lazy"></picture></figure>
 
 In equations, this is the semigroup property enforced discretely:
 
@@ -1436,7 +1152,7 @@ Frans et al. draw the same construction with the actual loss notation overlaid:
 <figcaption>At $d \to 0$ the loss matches the empirical flow-matching velocity $x_1 - x_0$; for larger $d$, the target composes two half-step predictions from the EMA model.</figcaption>
 </figure>
 
-Shortcut models enforce composition by directly comparing network outputs: no differentiation through the network, no JVP, just a fast per-step update. The tradeoff is that the discrete half-step approximation introduces small errors that compound across many composed steps, and like CTM and consistency models before it, the training target is still self-referential. The next two methods both reduce that self-reference, in opposite ways. Align Your Flow brings in external ground truth from a pretrained teacher; MeanFlow finds internal ground truth, an exact identity that lets the network supervise itself against quantities computable directly from data.
+Shortcut models enforce composition by directly comparing network outputs: no differentiation through the network, no JVP, just a fast per-step update. The tradeoff is that the discrete half-step approximation introduces small errors that compound across many composed steps, and like CTM and consistency models before it, the training target is still self-referential. The next two methods both reduce that self-reference. Align Your Flow gets its targets from a pretrained teacher. MeanFlow uses an exact identity whose main term can be read off the data.
 
 ---
 
@@ -1452,13 +1168,13 @@ CTM and Shortcut both train the flow map $G_\theta(z_t, t, s) = z_s$ from scratc
 <figcaption>Flow maps generalise both consistency models and flow matching by connecting any two noise levels $(s, t)$ in a single step. Setting $s=0$ recovers a consistency model; letting $s \to t$ recovers standard flow matching.</figcaption>
 </figure>
 
-This fixes a blind spot in CTM. CTM trains the jump function so composed short jumps reproduce long ones, but it only ever checks the jumps against each other, never against a correct answer. The teacher supplies that answer: the student's jumps are trained to trace real ODE trajectories, so internal consistency now rests on an external anchor instead of standing alone.
+CTM trains the jump function so composed short jumps reproduce long ones, but it only ever checks the jumps against each other, never against a correct answer. The teacher supplies that answer, since the student's jumps are trained to follow its ODE trajectories.
 
 The paper also proves consistency models eventually get *worse* with more steps. **Theorem 3.1**: for an isotropic Gaussian, there exist consistency models arbitrarily close to optimal in $L_2$ for which adding sampling steps beyond some $N$ *increases* the Wasserstein-2 distance to the true distribution.[^ayf-thm] Fig. 5 of the paper shows it empirically: multi-step CM sampling peaks around 2 steps, then degrades. The mechanism is renoising. CMs jump to clean and reinject Gaussian noise to get back onto the trajectory, and over many steps that noise drifts off the teacher's PF-ODE, so errors compound.
 
-[^ayf-thm]: To be precise about the existential form: the theorem says that for any $\delta > 0$, there exists a consistency model $f$ with $\mathbb{E}\lVert f(z_t,t) - f^{\ast}(z_t,t)\rVert_2^2 < \delta$ uniformly in $t$, *and* some $N$ beyond which extra sampling steps make the generated distribution worse in $W_2$. It is therefore not a statement about every imperfect CM, but about the existence of arbitrarily-close-to-optimal ones with this pathology, which is enough to make the theorem load-bearing in the post's argument: the failure mode is not a "you trained badly" artifact. The proof and the Gaussian assumption together yield a closed-form analysis; whether the result extends to non-Gaussian data is not formally settled.
+[^ayf-thm]: The theorem says that for any $\delta > 0$, there exists a consistency model $f$ with $\mathbb{E}\lVert f(z_t,t) - f^{\ast}(z_t,t)\rVert_2^2 < \delta$ uniformly in $t$, *and* some $N$ beyond which extra sampling steps make the generated distribution worse in $W_2$. It says nothing about every imperfect CM, only that there are arbitrarily-close-to-optimal ones with this pathology, so the problem is not just poor training. The proof assumes Gaussian data; whether it extends beyond that is open.
 
-Flow maps avoid this failure by construction, because they step directly between noise levels and never renoise. The paper does not prove they improve monotonically, but empirically they keep getting better with more steps, exactly where CMs fall apart.
+Flow maps avoid this because they step directly between noise levels and never renoise. The paper does not prove they always improve, but in its experiments they keep getting better with more steps.
 
 <span id="eulerian-and-lagrangian-distillation-losses"></span>
 
@@ -1522,7 +1238,7 @@ Divide by $(t-r)$ and the time variables cancel completely:
 It is a fixed quantity for each training pair, read straight off the data with no network evaluation or approximation. This is the same quantity a shortcut model approximated with two half-steps, except MeanFlow has it in closed form, with no composition error. And it makes one-step generation exact in principle: start at pure noise, subtract the average velocity over the full interval, and the result is $x_0$ in a single move, with no integration error to accumulate.
 
 <div class="eq">$$x_0 \;=\; z_1 \;-\; \bar{u}_\theta(z_1,\, 0,\, 1)$$</div>
-<div class="eq-label">One network call. The whole reason MeanFlow exists.</div>
+<div class="eq-label">One network call.</div>
 
 There is a catch. This identity is only directly usable on the full interval $[0, 1]$, where ground-truth $(x_0, x_1)$ pairs are available. For an arbitrary intermediate triple $(z_t, r, t)$ during training, $z_r$ is unknown, and computing it means running the ODE, the slow integration we set out to avoid.
 
@@ -1569,7 +1285,7 @@ The TC gradient runs the Jacobian of the network output with respect to $z_t$ ag
 
 So at high $t$ the TC gradients are large, random vectors that actively conflict with the TFM gradients. α-Flow documents this conflict and uses it to motivate a curriculum: a parameter $\lambda \in [0,1]$ interpolates between pure TFM ($\lambda=0$, just flow matching, completely stable) and full MeanFlow ($\lambda=1$). Training starts at $\lambda=0$ and increases as the velocity field converges, by which time the Jacobian at high $t$ begins to encode which direction the trajectory is heading, and the JVP carries real signal.
 
-It's the same coarse-to-fine principle as the discretisation curriculum in consistency models, applied to a continuous parameter instead of a step count: stabilise the data-supervised component first, then turn on the self-referential one only after the velocity field has converged enough for the JVP to mean something.
+It's the same coarse-to-fine principle as the discretisation curriculum in consistency models, applied to a continuous parameter instead of a step count.
 
 ---
 
@@ -1703,13 +1419,13 @@ The benchmark numbers have largely caught up to multi-step diffusion. CIFAR-10 a
 <p class="post-table-note">IN = ImageNet. NFE = network function evaluations. AYF-S at 4 NFE (FID 1.70, 0.24s) outperforms sCD-XXL at 2 NFE (FID 1.88, 0.50s) using 5× fewer parameters.</p>
 </div>
 
-This is one branch of the one-step literature. Parallel lines of work — flow rectification, distribution matching distillation, adversarial distillation — currently dominate at SDXL-scale text-to-image, and I don't cover them here.
+This is one branch of the one-step literature. Flow rectification, distribution matching distillation and adversarial distillation currently dominate at SDXL-scale text-to-image, and I don't cover them here.
 
 A few things feel unresolved to me. Guidance is the obvious one. CFG is what makes large-scale conditional diffusion deployable, and none of the one-step methods have a clean equivalent. AYF's autoguidance is the best answer so far, but it needs a second trained model and only works in distillation. The architectures are also borrowed: every model here is a diffusion U-Net or DiT being repurposed, with the skip/output split from EDM and the two-time conditioning bolted on as an extra input embedding. I haven't seen anyone ask what a network designed for the one-step objective from scratch would look like. MeanFlow's $\bar u = x_1 - x_0$ identity is more fragile than it looks too; it relies on linear interpolation paths, and the moment you want curved schedules (which matter for sample quality at scale) the algebra stops and you are back to the integral form. And the benchmarks here are all ImageNet at 64, 256, and 512. A real one-step video model doesn't exist yet.
 
-My guess is the next jump is either an architecture redesign that bakes in the boundary and composition constraints, or a clean way to do guidance at one step. The compositional principle feels right. What is missing is the engineering around it.
+My guess is the next jump is either an architecture redesign that bakes in the boundary and composition constraints, or a clean way to do guidance at one step.
 
-What I find satisfying is that all five are answering one question: how do you make a long jump equal its composed shorter jumps without an integrator? The curricula, the EMA copies, the JVPs are just different ways of paying for that constraint.
+What I like is that the few-step methods all answer one question: how do you make a long jump land where its shorter jumps do, without an integrator? The curricula, EMA copies and JVPs are different ways of paying for that.
 
 ---
 
