@@ -165,7 +165,7 @@ bibtex: |
 </section>
 
 <section id="jaxgcrl">
-  <h2>Scaling up to ants, arms and humanoids</h2>
+  <h2>Scaling to millions of simulation steps in JaxGCRL</h2>
   <p>We also added HSP to <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a>, which runs on the GPU. There it trains reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a> in 256 parallel environments for 12M to 30M steps. On <code>ant_push</code>, unified CRL+HSP learns on all five seeds and reaches <strong>2.5&times;</strong> the success of official passive CRL (and <strong>1.9&times;</strong> that of unified CRL+VDS). On the open-room <code>ant_big_maze</code>, it matches unified VDS.</p>
   <p>Access to the desired goals matters here. Methods that only pick from goals they have already achieved stall on four of the five tasks. Passive CRL stays ahead on AntHard (0.177 against 0.128) and slightly ahead on the humanoid maze (0.117 against 0.094).</p>
 
