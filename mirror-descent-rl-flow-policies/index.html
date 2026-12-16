@@ -74,39 +74,32 @@ bibtex: |
   <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by over \(20\times\).</p>
 
   <figure>
-  <div class="code-diff" role="region" aria-label="Pseudocode comparison between FPO and LRR">
+  <div class="code-diff" role="region" aria-label="Pseudocode diff from FPO to LRR: minus lines are FPO, plus lines are LRR">
     <div>
-      <h4>Flow Policy Optimization (FPO)</h4>
-      <pre><code><span class="cl"><span class="cc"># Rollout, GAE advantages, ODE sampler</span></span>
+      <h4><span class="ps">$</span> diff fpo.py lrr.py</h4>
+      <pre><code><span class="cl"><span class="cc"># rollout, GAE advantages, ODE sampler</span></span>
 <span class="cl">s, a, A = collect_rollout(v_old)</span>
 <span class="cl is-del">t, eps  = sample_time_noise(a, N)</span>
+<span class="cl is-add">t, eps  = sample_stratified_antithetic(a, N)</span>
 <span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
 <span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
 <span class="cl is-del">err_ref = (v_old(x_t, t, s)   - u) ** 2</span>
+<span class="cl is-add">err_ref = (v_ref(x_t, t, s)   - u) ** 2</span>
 <span class="cl is-del">l_hat   = -(err_new - err_ref).sum(-1).mean(0)</span>
 <span class="cl is-del">r_hat   = exp(l_hat)</span>
 <span class="cl is-del">r_clip  = clip(r_hat, 1 - eps_c, 1 + eps_c)</span>
 <span class="cl is-del">loss    = -min(r_hat * A, r_clip * A).mean()</span>
-<span class="cl">optimizer.step(loss)</span>
-<span class="cl is-del">v_old   = copy(v_theta)  <span class="cc"># hard sync</span></span></code></pre>
-    </div>
-    <div>
-      <h4>Log-Ratio Regression (LRR)</h4>
-      <pre><code><span class="cl"><span class="cc"># Same rollout, GAE advantages, ODE sampler</span></span>
-<span class="cl">s, a, A = collect_rollout(v_old)</span>
-<span class="cl is-add">t, eps  = sample_stratified_antithetic(a, N)</span>
-<span class="cl">u       = a - eps;  x_t = (1 - t)*a + t*eps</span>
-<span class="cl">err_new = (v_theta(x_t, t, s) - u) ** 2</span>
-<span class="cl is-add">err_ref = (v_ref(x_t, t, s)   - u) ** 2</span>
 <span class="cl is-add">c       = sqrt(minimum(err_old_mean, pi/2) * pi/2)</span>
 <span class="cl is-add">l_hat   = -((err_new - err_ref) / c).sum(-1).mean(0)</span>
 <span class="cl is-add">A_tilde = recenter(arsinh(standardize(A)))</span>
 <span class="cl is-add">loss    = ((l_hat - kappa * A_tilde) ** 2).mean()</span>
 <span class="cl">optimizer.step(loss)</span>
-<span class="cl is-add">v_ref   = 0.5 * v_ref + 0.5 * v_theta  <span class="cc"># EMA</span></span></code></pre>
+<span class="cl is-del">v_old   = copy(v_theta)  <span class="cc"># hard sync</span></span>
+<span class="cl is-add">v_ref   = 0.5 * v_ref + 0.5 * v_theta  <span class="cc"># EMA</span></span>
+<span class="end" aria-hidden="true"><span class="ps">$</span> </span></code></pre>
     </div>
   </div>
-  <figcaption>Only the actor update differs between FPO and LRR. Rollout collection, the critic, and the deterministic ODE sampler stay the same.</figcaption>
+  <figcaption>Only the actor update differs between FPO (&minus;) and LRR (+). Rollout collection, the critic, and the deterministic ODE sampler stay the same.</figcaption>
   </figure>
 </section>
 
