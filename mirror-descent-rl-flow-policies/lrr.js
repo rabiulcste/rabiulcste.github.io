@@ -1,10 +1,4 @@
-// LRR page: benchmark tabs, learning curves and final-score tables (data in results.js).
-// Final-score headers stack the method (all-caps) over its variant so columns stay compact.
-const hd = s => {  // leading acronym words as the header, the rest (setting) on a muted second line
-  const w = s.replace(/[()]/g, '').split(' ');
-  const k = w.findIndex(x => !/^[A-Z+]+,?$/.test(x));
-  return k > 0 ? `${w.slice(0, k).join(' ').replace(/,$/, '')}<span class="q">${w.slice(k).join(' ')}</span>` : s;
-};
+// LRR page: benchmark tabs and learning curves (data in results.js).
 {
   // LRR lines: output-space normalization (keyed as 'LRR, velocity scale' in results.js) is the solid lead where present,
   // falling back to per-dimension. Retired variants are filtered out so a data refresh cannot reintroduce them.
@@ -45,7 +39,6 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
         key: b.name,
         name: TABNAME[b.name] || b.name,
         xname: b.xname,
-        grouped: 1,
         ft: b.finetune,
         caption: b.caption,
         tasks: fix(b.tiers.flatMap(T => T.tasks.map(t => ({
@@ -62,7 +55,7 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
   const CAPS = {
     'ManiSkill/Standard benchmark': 'Ten ManiSkill3 manipulation and control tasks at official PPO settings, scored by deterministic policy success at the end of training.',
     'ManiSkill/Speedrun tasks': 'Ten additional ManiSkill3 tasks including TriFinger and two humanoids, scored by success (and return for the humanoids) at the end of training.',
-    'DM Control': 'The 24 DeepMind Control tasks of MuJoCo Playground, grouped by difficulty and scored by final evaluation return.',
+    'DM Control': 'The 24 DeepMind Control tasks of MuJoCo Playground, ordered easy, medium, hard, then untiered.',
     'Isaac Lab/FPO++ locomotion': 'The four legged and humanoid robots from FPO++ in its official trainer, scored by mean training reward over the final iterations.',
     'Isaac Lab/GenPO tasks': 'The eight Isaac Lab tasks from GenPO, from Ant to a dexterous hand, scored by mean training reward over the final iterations.',
     'Isaac Lab/G1 motion tracking': 'A G1 humanoid imitating recorded human motions from FPO++, scored by mean training reward over the final iterations.',
@@ -77,36 +70,36 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
 
   const DASH = '6 3.5';
   const STYLE = {
-    'LRR, velocity scale': { c: 'var(--accent)', label: 'LRR (output-space)', short: 'LRR (output)' },
-    'LRR, per-dimension scale': { c: 'var(--accent)', dash: DASH, label: 'LRR (per-dim)', short: 'LRR (per-dim)' },
-    'LRR, constant scale': { c: 'var(--accent)', dash: '2 2.5', label: 'LRR (const)', short: 'LRR (const)' },
-    'Gaussian PPO': { c: 'var(--gauss)', short: 'Gaussian PPO' },
-    'Gaussian PPO (lr 1e-3, clip 0.2)': { c: 'var(--gauss)', label: 'Gaussian PPO', short: 'Gaussian PPO' },
+    'LRR, velocity scale': { c: 'var(--accent)', label: 'LRR (output-space)' },
+    'LRR, per-dimension scale': { c: 'var(--accent)', dash: DASH, label: 'LRR (per-dim)' },
+    'LRR, constant scale': { c: 'var(--accent)', dash: '2 2.5', label: 'LRR (const)' },
+    'Gaussian PPO': { c: 'var(--gauss)' },
+    'Gaussian PPO (lr 1e-3, clip 0.2)': { c: 'var(--gauss)', label: 'Gaussian PPO' },
     'ReinFlow': { c: 'var(--reinflow)' },
     'FPO': { c: 'var(--fpo)' },
-    'FPO (original settings)': { c: 'var(--fpo)', label: 'FPO', short: 'FPO' },
-    'FPO, adapted (lr 1e-4, clip 0.1)': { c: 'var(--fpo)', dash: DASH, label: 'FPO (adapted)', short: 'FPO adapted' },
-    "FPO with FPO++'s ratio stabilizers": { c: 'var(--fpopp)', label: 'FPO + FPO++ ratio', short: 'FPO + FPO++ ratio' },
-    'FPO, lr 3e-4, clip 0.01': { c: 'var(--fpo)', dash: DASH, label: 'FPO (clip 0.01)', short: 'FPO clip 0.01' },
-    'FPO++ (released settings)': { c: 'var(--fpopp)', label: 'FPO++', short: 'FPO++' },
-    'FPO++, lr 1e-4, clip 0.3': { c: 'var(--fpopp)', dash: DASH, label: 'FPO++ (lr 1e-4)', short: 'FPO++ lr 1e-4' },
-    'FPO++, PickCube retune (lr 3e-4, clip 0.2)': { c: 'var(--fpopp)', label: 'FPO++ (retuned)', short: 'FPO++ retune' },
-    "FPO loss in FPO++'s trainer": { c: 'var(--fpo)', dash: DASH, label: 'FPO loss', short: 'FPO loss' },
-    "FPO loss in FPO++'s trainer, lr 3e-5, clip 0.02": { c: 'var(--fpo)', label: 'FPO loss (lr 3e-5)', short: 'FPO loss, lr 3e-5' },
-    "FPO++ loss in ReinFlow's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss', short: 'FPO++ loss' },
-    "FPO++ loss in DPPO's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss', short: 'FPO++ loss' },
-    "FPO loss in ReinFlow's fine-tuning setup": { c: 'var(--fpo)', label: 'FPO loss', short: 'FPO loss' },
-    'FPO++ (official code)': { c: 'var(--fpopp)', label: 'FPO++', short: 'FPO++' },
+    'FPO (original settings)': { c: 'var(--fpo)', label: 'FPO' },
+    'FPO, adapted (lr 1e-4, clip 0.1)': { c: 'var(--fpo)', dash: DASH, label: 'FPO (adapted)' },
+    "FPO with FPO++'s ratio stabilizers": { c: 'var(--fpopp)', label: 'FPO + FPO++ ratio' },
+    'FPO, lr 3e-4, clip 0.01': { c: 'var(--fpo)', dash: DASH, label: 'FPO (clip 0.01)' },
+    'FPO++ (released settings)': { c: 'var(--fpopp)', label: 'FPO++' },
+    'FPO++, lr 1e-4, clip 0.3': { c: 'var(--fpopp)', dash: DASH, label: 'FPO++ (lr 1e-4)' },
+    'FPO++, PickCube retune (lr 3e-4, clip 0.2)': { c: 'var(--fpopp)', label: 'FPO++ (retuned)' },
+    "FPO loss in FPO++'s trainer": { c: 'var(--fpo)', dash: DASH, label: 'FPO loss' },
+    "FPO loss in FPO++'s trainer, lr 3e-5, clip 0.02": { c: 'var(--fpo)', label: 'FPO loss (lr 3e-5)' },
+    "FPO++ loss in ReinFlow's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss' },
+    "FPO++ loss in DPPO's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss' },
+    "FPO loss in ReinFlow's fine-tuning setup": { c: 'var(--fpo)', label: 'FPO loss' },
+    'FPO++ (official code)': { c: 'var(--fpopp)', label: 'FPO++' },
     'DPPO': { c: 'var(--dppo)' },
     'GMM PPO': { c: 'var(--gauss)', dash: DASH },
-    'FPO, running normalizer': { c: 'var(--fpo)', label: 'FPO (running norm)', short: 'FPO, running norm' },
-    'FPO++, running normalizer': { c: 'var(--fpopp)', label: 'FPO++ (running norm)', short: 'FPO++, running norm' }
+    'FPO, running normalizer': { c: 'var(--fpo)', label: 'FPO (running norm)' },
+    'FPO++, running normalizer': { c: 'var(--fpopp)', label: 'FPO++ (running norm)' }
   };
   const sty = n => STYLE[n] || (
     /^FPO\+\+ loss, shared/.test(n)
-      ? { c: 'var(--fpopp)', label: 'FPO++ loss' + (/original/.test(n) ? ' (orig)' : ''), short: 'FPO++ loss' + (/original/.test(n) ? ', orig' : ''), ...(/original/.test(n) ? { dash: DASH } : {}) }
+      ? { c: 'var(--fpopp)', label: 'FPO++ loss' + (/original/.test(n) ? ' (orig)' : ''), ...(/original/.test(n) ? { dash: DASH } : {}) }
       : /^FPO loss, shared/.test(n)
-        ? { c: 'var(--fpo)', label: 'FPO loss' + (/original/.test(n) ? ' (orig)' : ''), short: 'FPO loss' + (/original/.test(n) ? ', orig' : ''), ...(/original/.test(n) ? { dash: DASH } : {}) }
+        ? { c: 'var(--fpo)', label: 'FPO loss' + (/original/.test(n) ? ' (orig)' : ''), ...(/original/.test(n) ? { dash: DASH } : {}) }
         : {}
   );
 
@@ -118,16 +111,15 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
     for (const n of live) {
       const s = sty(n);
       const disp = (n === cur && nLrr === 1) ? 'LRR' : (s.label || n);
-      const short = (n === cur && nLrr === 1) ? 'LRR' : (s.short || disp);
       L[n] = n == cur
-        ? { ...s, label: disp, short, c: 'var(--accent)', dash: undefined, w: 2.2, z: 2, cur: 1 }
-        : { ...s, label: disp, short, w: s.dash ? 1.2 : 1.4, o: s.dash ? 0.7 : 0.85, z: 0 };
+        ? { ...s, label: disp, c: 'var(--accent)', dash: undefined, w: 2.2, z: 2, cur: 1 }
+        : { ...s, label: disp, w: s.dash ? 1.2 : 1.4, o: s.dash ? 0.7 : 0.85, z: 0 };
     }
     return { cur, L, order: live.filter(n => n == cur).concat(live.filter(n => n != cur)) };
   }
 
   // One line per method: the lead LRR and, per baseline family (same colour), its setting with the best mean rank over
-  // the tab's tasks; other LRR scales and baseline settings are dropped. Legend toggles drive both the curves and the table.
+  // the tab's tasks; other LRR scales and baseline settings are dropped. Legend toggles hide a method's curve.
   const offs = {};
   function dropped(B, order, L) {
     const lead = order.find(n => L[n].cur), fam = {};
@@ -282,6 +274,8 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
     });
     document.getElementById('legend').innerHTML = order.map(n => `<button type="button" data-n="${n}" aria-pressed="${!off.has(n)}"${n == lead ? ' class="ours"' : ''}>${swatch(L[n])}${L[n].label}</button>`).join('') + (B.tasks.some(t => t.methods.some(m => (m.div || []).some(Boolean))) ? '<b><svg class="sw" width="20" height="8" aria-hidden="true"><path class="dv" d="M6 1L14 7M6 7L14 1" stroke="currentColor"/></svg>diverged</b>' : '');
 
+    // A name that appears twice in a tab carries its group, e.g. Can (state) and Can (pixels).
+    const title = t => B.tasks.filter(o => o.name == t.name).length > 1 ? `${t.name} (${(t.tier.match(/\((.*)\)/) || [, t.tier])[1]})` : t.name;
     const mult = document.getElementById('mult'), n = B.tasks.length;
     const cols = innerWidth < 600 ? 2 : n % 4 == 0 || n > 7 ? 4 : 3;
     const sameX = B.tasks.every(t => t.budget == B.tasks[0].budget);
@@ -292,7 +286,7 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
       const show = { xt: bottom || !sameX, xn: bottom, yn: i % cols == 0 || t.metric != B.tasks[i - 1].metric };
       plot(
         document.getElementById('p' + i),
-        t.name,
+        title(t),
         named(t),
         t.budget,
         t.metric == 'ratio' ? 'ratio' : t.metric != 'return',
@@ -304,35 +298,6 @@ const hd = s => {  // leading acronym words as the header, the rest (setting) on
       );
     });
     document.getElementById('cap').textContent = CAPS[B.key] || B.caption || '';
-
-    const fin = r => r.length ? r[r.length - 1] : null;
-    const stat = (m, t) => {
-      if (!m) return null;
-      const f = m.runs.map(fin).filter(Boolean);
-      if (!f.length) return null;
-      if (m.div && m.div.every(Boolean) && !m.final) return { dead: 1, mean: -1e9 };
-      const v = m.final || f.map(p => t.metric == 'success' ? p[1] * 100 : p[1]);
-      return {
-        some: (m.div || []).some(Boolean),  // some seeds diverged (they keep their last score): marked †
-        mean: v.reduce((a, x) => a + x, 0) / v.length,
-        part: m.runs.some((r, j) => r.length && !(m.div || [])[j] && r[r.length - 1][0] < 0.85 * t.budget) || (m.stopped || []).some(Boolean) || (m.running || []).some(Boolean)
-      };
-    };
-    const num = (x, t) => Math.abs(x.mean) >= 1e6 ? x.mean.toExponential(0).replace('e+', 'e') : t.digits ? x.mean.toFixed(t.digits) : Math.round(x.mean);
-    document.getElementById('finaltitle').textContent = B.name + ', final score.';
-    const shown = order.filter(n => !off.has(n));
-    document.getElementById('final').innerHTML = !shown.length ? '' :
-      '<thead><tr><th>Task</th>' + shown.map(n => `<th${n == lead ? ' class="ours"' : ''}>${hd(L[n].short || n)}</th>`).join('') + '</tr></thead><tbody>' +
-      B.tasks.map((t, i) => {
-        const st = shown.map(n => stat(t.methods.find(x => x.name == n), t));
-        const best = Math.max(...st.map(x => x ? x.mean : -1e9));
-        const head = B.grouped && (!i || t.tier != B.tasks[i - 1].tier) ? `<tr class="grp"><td colspan="${shown.length + 1}">${t.tier}</td></tr>` : '';
-        return head + `<tr><td>${t.name}</td>` + st.map((x, j) =>
-          x && x.dead ? '<td class="muted">&times;</td>'
-          : x ? `<td${shown[j] == lead ? ' class="ours"' : ''}>${x.mean == best && shown.length > 1 ? `<b>${num(x, t)}</b>` : num(x, t)}${x.part ? '*' : ''}${x.some ? '&dagger;' : ''}</td>`
-          : '<td class="muted">&ndash;</td>'
-        ).join('') + '</tr>';
-      }).join('') + '</tbody>';
   }
 
   document.getElementById('legend').addEventListener('click', e => {
