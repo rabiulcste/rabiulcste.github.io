@@ -241,7 +241,7 @@ main h2 + h3 { margin-top: 0; }
 </svg></div>
         <figcaption class="drift-steps wide"><p><strong>World-model training</strong></p><p><strong>Actor&ndash;critic learning in imagination</strong></p></figcaption>
     </figure>
-    <h3>Denoising features alone are not enough</h3>
+    <h3>Self-supervised features for control</h3>
     <p>Denoising features alone make a weak policy state. Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, DRIFT trains the control state to predict the next frame's latent, given the action. This lifts IQM<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> from 0.24 to 0.82 (left), and the state explains more of the player's motion beyond the actions (right).</p>
     <figure class="fig">
         <div class="legend" aria-hidden="true"><span class="c-alt">w/ next-latent</span><span class="c-base">w/o next-latent</span></div>
@@ -270,7 +270,7 @@ main h2 + h3 { margin-top: 0; }
 </div>
         </div>
     </figure>
-    <h3>Training on its own dreams</h3>
+    <h3>Training on generated rollouts</h3>
     <div class="split" style="align-items: start">
 <div>
     <p>In imagination, the model builds on its own generations, and errors compound. Following <a href="https://arxiv.org/abs/2506.08009">Self Forcing</a>, DRIFT also trains on its own short rollouts. The reward and continuation heads learn to score them, and the backbone learns to continue from them. This lifts IQM on all 26 games from 0.45 to 0.67.</p>
@@ -290,7 +290,7 @@ main h2 + h3 { margin-top: 0; }
 </section>
 
 <section id="results">
-    <h2 id="imagination">The dream next to the real game</h2>
+    <h2 id="imagination">Imagined Atari games</h2>
     <p>The real game is on the left, and DRIFT's imagination of the same actions is on the right, 32 frames after 8 real ones. Each clip is the median of 10 rollouts, so misses stay in.</p>
     <div class="tiles tiles--pair wide">
     <figure><video data-src="vid/pair_boxing.mp4" poster="vid/pair_boxing.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Boxing, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Boxing</strong><span>Imagined</span></figcaption></figure>
@@ -305,7 +305,7 @@ main h2 + h3 { margin-top: 0; }
 </section>
 
 <section id="one-step">
-    <h2>One step is enough</h2>
+    <h2>Number of denoising steps</h2>
     <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as <a href="https://arxiv.org/abs/2301.04104">DreamerV3</a> still train faster.</p>
     <figure class="fig">
         <div class="panels panels--steps">
@@ -339,7 +339,7 @@ main h2 + h3 { margin-top: 0; }
 </section>
 
 <section id="atari">
-    <h2>On par with DIAMOND on Atari 100k</h2>
+    <h2>Atari 100k</h2>
     <p>DRIFT is competitive with DIAMOND, the closest prior diffusion world model, with a higher IQM and median and a lower mean, and their intervals overlap. <a href="https://arxiv.org/abs/2503.04416">TWISTER</a>, a latent world model without per-seed scores, reports a higher mean and median. Full results are in the paper.</p>
     <figure class="fig">
         <div class="chart chart--cols" role="img" aria-label="Atari 100k human-normalized score over 26 games. IQM: DreamerV3 0.47, DIAMOND 0.64, DRIFT 0.67. Median: DreamerV3 0.44, DIAMOND 0.37, DRIFT 0.52. Mean: DreamerV3 1.18, DIAMOND 1.46, DRIFT 1.35.">
@@ -353,7 +353,7 @@ main h2 + h3 { margin-top: 0; }
 </section>
 
 <section id="crafter">
-    <h2>More than three times DIAMOND on Crafter</h2>
+    <h2>Crafter</h2>
     <p>On <a href="https://arxiv.org/abs/2109.06780">Crafter</a>, DRIFT scores above <a href="https://arxiv.org/abs/2010.02193">DreamerV2</a> by 1M steps and more than three times higher than DIAMOND, the diffusion world model baseline.</p>
     <figure class="fig">
         <div class="chart chart--bars" role="img" aria-label="Crafter score at 1M environment steps: DreamerV3 14.5, DRIFT 14.0, DreamerV2 13.1, Rainbow 5.3, PPO 5.0, DIAMOND 3.8.">
