@@ -290,7 +290,7 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 
 /* Algorithms, set like the tables: a heavy rule, the name, a thin rule, numbered steps, a closing rule, on the code well.
    Steps the methods share recede; the steps that differ are in full ink with a coloured mark (.is-del the baseline, .is-add ours). */
-.code-diff { display: grid; gap: 20px; }
+.code-diff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }   /* long lines scroll inside the block on phones */
 .code-diff > div { background: var(--well); border-block: 1.5px solid var(--text); }
 .code-diff h4 { margin: 0 var(--well-pad); padding: 9px 0 8px; border-bottom: 1px solid var(--border); font-size: var(--text-small); font-weight: 600; }
 .code-diff pre { padding: 10px 0 12px; background: none; border-radius: 0; font-size: 12.5px; line-height: 1.75; }
