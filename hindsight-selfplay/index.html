@@ -179,10 +179,10 @@ bibtex: |
 </div>
 
 {% include project/figure.html
-   src="fig_task_suite.png"
+   src="fig_hero_teaser.png"
    bleed=true
-   alt="Benchmark suite spanning ManifoldMaze-8D/20D, FetchPush-v4, FetchPickAndPlace-v4, PointMaze-Large, AntMaze-UMaze, and 20-DoF HandReach-v3"
-   caption="Evaluated across <strong>27 online tasks</strong> spanning thin 8D/20D manifolds, sparse contact manipulation, 20-DoF dexterous hands, key–door bottlenecks, and 12M–30M GPU-vectorized JaxGCRL—across <strong>GoalSAC</strong>, <strong>GoalTD3</strong>, <strong>HL-Gauss GoalDist</strong>, and reward-free <strong>GoalCRL</strong>." %}
+   alt="Hindsight Self-Play hero teaser: empirical frontier wave and five diverse morphologies, 7.1x FetchPush UTD scaling, and 8.4x failure-retention scaling"
+   caption="<strong>Hindsight Self-Play (HSP) at a glance.</strong> <strong>(a)</strong> Empirical replay expansion on ManifoldMaze-8D (50k) and five distinct morphologies from our 27-task, 4-backbone suite. <strong>(b)</strong> Breaking the offline compute ceiling on FetchPush-v4 (7.1&times; passive+resets across 16&times; UTD). <strong>(c)</strong> Scaling from failed experience: binary pass/fail filtering (<em>p</em><sub>fail</sub>=0) collapses to 0.10, while retaining failures lifts success 7.6&times;–8.4&times;." %}
 
 <section id="scaling">
   <h2>Breaking the offline compute ceiling</h2>
@@ -190,8 +190,8 @@ bibtex: |
   {% include project/figure.html
      src="fig_utd_scaling.png"
      bleed=true
-     alt="UTD compute scaling with periodic resets on ManifoldMaze-8D and FetchPush-v4"
-     caption="<strong>Breaking the experience barrier under fixed interaction budgets</strong> (3 seeds, shaded &plusmn;1 std). On real-physics FetchPush-v4 (60k steps, 16&times; UTD sweep), passive SAC+HER with resets stalls at 0.092, while HSP scales smoothly to <strong>0.650 &plusmn; 0.054</strong> (7.1&times; passive, +16.6 points above MEGA+resets at UTD=2, 1.7&times; lower variance at UTD=4)." %}
+     alt="Full UTD compute scaling with periodic resets on ManifoldMaze-8D and FetchPush-v4"
+     caption="<strong>Full compute-scaling sweeps under fixed interaction budgets</strong> (3 seeds, shaded &plusmn;1 std). On ManifoldMaze-8D (30k), HSP climbs monotonically to 0.718 (0.506 far-half, 26&times; passive). On real-physics FetchPush-v4 (60k, 16&times; UTD sweep), passive SAC+HER+resets stalls at 0.092, while HSP+resets scales to <strong>0.650 &plusmn; 0.054</strong> (7.1&times; passive, +16.6 points above MEGA+resets at UTD=2, 1.7&times; lower variance at UTD=4)." %}
 </section>
 
 <section id="method">
@@ -199,6 +199,12 @@ bibtex: |
   <p>HSP trains \(M=5\) independently updated critic heads with frozen <em>action-free</em> randomized priors \(p_m(s,g)\). Because \(p_m\) does not depend on \(a\), within-head actor gradients \(\nabla_a Q_m = \nabla_a f_m\) stay exact while epistemic spread survives across backup horizons. At episode reset \(s_0\), HSP scores \(K\) candidates from the unified replay pool \(\mathcal{C}_{\mathrm{achieved}} \cup \mathcal{C}_{\mathrm{desired}}\) in one forward pass and samples proportionally to a single threshold-free score:</p>
   <div class="scroll">\[w_k \;=\; \class{mc-teal}{\bar{\tau}(s_0, g_k)} \cdot \class{mc-amber}{\bigl(1 - \bar{\tau}(s_0, g_k)\bigr)} \cdot \class{mc-blue}{\hat{\sigma}_V(s_0, g_k)}, \qquad P(g^* = g_k) \;=\; \frac{w_k}{\sum_{j=1}^K w_j}.\]</div>
   <p><span class="mc-teal">Normalized distance \(\bar{\tau}\)</span> suppresses mastered nearby states, <span class="mc-amber">feasibility \((1-\bar{\tau})\)</span> rejects unreachable targets without a cutoff hyperparameter, and <span class="mc-blue">epistemic spread \(\hat{\sigma}_V\)</span> separates active frontiers from mastered dead ends. Retaining <em>all</em> episodes—successes and failures—supplies hindsight/contrastive subgoal supervision while driving repeated failures to the value floor so impossible targets self-suppress.</p>
+
+  {% include project/figure.html
+     src="fig_method_empirical.png"
+     bleed=true
+     alt="Closed-loop Hindsight Self-Play architecture and empirical frontier weight regimes across 400 evaluated candidates"
+     caption="<strong>(a)</strong> Closed-loop HSP requires zero auxiliary networks or thresholds. <strong>(b)</strong> Empirical evaluation of 400 replay and off-manifold candidates on ManifoldMaze-8D (50k): multiplying \(\bar{\tau}(1-\bar{\tau})\) by empirical ensemble spread \(\hat{\sigma}_V\) peaks inside the active frontier and self-suppresses unreachable targets as \(\bar{\tau} \to 1\)." %}
 
   <div class="hsp-sim" aria-label="Interactive frontier-wave demonstration">
     <div class="hsp-sim-bar">
@@ -264,19 +270,25 @@ bibtex: |
   {% include project/figure.html
      src="fig_prop1_collapse.png"
      bleed=true
-     alt="Epistemic mechanism: shared-target collapse, HandReach calibration, and emergent 82% frontier data diet"
-     caption="<strong>(a)</strong> Shared REDQ collapses failed-goal spread to 0.002–0.004 while HSP preserves 15&times;–31&times; spread. <strong>(b)</strong> Frozen action-free priors yield 2.92&times; failed/solved contrast and 4.3&times; lower MAE than VDS on 5-seed HandReach-v3. <strong>(c)</strong> Emergent proposal data diet on ManifoldMaze-8D (3 seeds): HSP places 82% of goals in the frontier band (0% hard) vs. 18% for passive HER (82% hard)." %}
+     alt="Epistemic mechanism: shared-target collapse, same-proposer HandReach control, and emergent 82% frontier data diet"
+     caption="<strong>(a)</strong> Shared REDQ collapses failed-goal spread to 0.002–0.004 while HSP preserves 15&times;–31&times; spread. <strong>(b)</strong> Under the identical HSP proposer on 20-DoF HandReach-v3, shared REDQ collapses contrast to 1.15&times;, removing priors degrades calibration (MAE 0.170), and frozen action-free priors yield 2.92&times; contrast with tight MAE (0.107). <strong>(c)</strong> Emergent proposal data diet on ManifoldMaze-8D (3 seeds): HSP places 82% of goals in the frontier band (0% hard) vs. 18% for passive HER (82% hard)." %}
 </section>
 
 <section id="results">
   <h2>Multi-domain results, fairness controls, and scaling</h2>
-  <p>Across 5-seed sparse MuJoCo manipulation, HSP reaches <strong>0.805 rliable IQM</strong> ([0.752, 0.850]) and <strong>0.814 mean</strong> ([0.779, 0.846]), including <strong>1.000 &plusmn; 0.000</strong> on FetchPickAndPlace-v4 and <strong>0.720 &plusmn; 0.019</strong> on 20-DoF HandReach-v3 (+30.5 points over every default baseline with 8&times; lower variance).</p>
+  <p>Evaluated across <strong>27 online tasks</strong> and <strong>four off-policy backbones</strong>. Across 5-seed sparse MuJoCo manipulation, HSP reaches <strong>0.805 rliable IQM</strong> ([0.752, 0.850]) and <strong>0.814 mean</strong> ([0.779, 0.846]), including <strong>1.000 &plusmn; 0.000</strong> on FetchPickAndPlace-v4 and <strong>0.720 &plusmn; 0.019</strong> on 20-DoF HandReach-v3 (+30.5 points over every default baseline with 8&times; lower variance).</p>
+
+  {% include project/figure.html
+     src="fig_task_suite.png"
+     bleed=true
+     alt="Seven representative environments from the 27-task benchmark suite"
+     caption="Representative morphologies from our 27-task suite: thin 8D/20D manifolds, 7-DoF 3D lifting, 20-DoF fingertip reaching and in-hand SO(3) rotation, H=800 multi-room mazes, 8-DoF legged quadrupeds, and 17-DoF bipedal humanoids." %}
 
   {% include project/figure.html
      src="fig_rliable_and_curves.png"
      bleed=true
      alt="5-seed sparse MuJoCo manipulation learning curves and rliable IQM and probability of improvement"
-     caption="<strong>5-seed sparse MuJoCo manipulation &amp; rliable aggregation.</strong> HSP achieves non-overlapping 95% mean CI over all six baseline families and 75%–92% pairwise probability of improvement." %}
+     caption="<strong>5-seed sparse MuJoCo manipulation &amp; rliable aggregation.</strong> HSP achieves non-overlapping 95% mean CI over all six baseline families and 77%–91% pairwise probability of improvement." %}
 
   <div class="table-wrap">
     <table class="summary">
@@ -319,8 +331,8 @@ bibtex: |
   {% include project/figure.html
      src="fig_multitask_ablations.png"
      bleed=true
-     alt="Fairness controls, failure-retention spectrum, and four-backbone generality including HL-Gauss distributional critics"
-     caption="<strong>(a)</strong> Disabling Go-Explore (HSP \(K_{\mathrm{ext}}{=}0\)) still reaches 0.667 (3.6&times; passive, 4.0&times; VDS+GoExplore); on HandReach, unified HSP (0.720) beats both desired-only (0.575) and achieved-only (0.033). <strong>(b)</strong> Binary success-only filtering (\(p_{\mathrm{fail}}{=}0\)) collapses both tasks to 0.100; retaining failures lifts success 7.6&times;–8.4&times;. <strong>(c)</strong> Unchanged transfer across four backbones—GoalSAC, GoalTD3, HL-Gauss distributional critics (<strong>0.964 &plusmn; 0.012</strong>, 95.5% far-half), and reward-free GoalCRL." %}
+     alt="FetchPush Go-Explore control, 20-DoF HandReach unified-pool control, and four-backbone generality including HL-Gauss distributional critics"
+     caption="<strong>(a)</strong> Disabling Go-Explore (HSP \(K_{\mathrm{ext}}{=}0\)) still reaches 0.667 (2.1&times; passive, 4.0&times; VDS+GoExplore). <strong>(b)</strong> On 5-seed HandReach-v3, unified HSP (0.720) beats unified VDS (0.685), desired-only HSP (0.575), unified MEGA (0.365), and achieved-only HSP (0.033). <strong>(c)</strong> Unchanged transfer across four backbones—GoalSAC, GoalTD3, HL-Gauss distributional critics (<strong>0.964 &plusmn; 0.012</strong>, 95.5% far-half), and reward-free GoalCRL." %}
 </section>
 
 {% include project/abstract.html %}
