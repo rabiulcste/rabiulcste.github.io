@@ -1,12 +1,11 @@
-"""Draws the napkin-math figure on the mirror descent RL page (FPO vs LRR on one bad action) as pen strokes.
+"""Draws the site's napkin sketches as pen strokes: the FPO vs LRR sums (mirror descent RL) and the one-network idea (DEM).
 
 Run from the repo root:  python3 _tools/napkin.py
-Writes fpo-vs-lrr.svg (wide) and fpo-vs-lrr-phone.svg (stacked). No fonts: every letter is a few strokes, jittered a
+Each sketch has a wide version and a stacked -phone version. No fonts: every letter is a few strokes, jittered a
 little each time it is written, so repeated letters differ the way handwriting does.
 """
 import math, random
 
-OUT = "mirror-descent-rl-flow-policies/"
 # glyph: (advance, strokes). Baseline 0, x-height 10, capitals 16, y up. "|" lifts the pen, "!" marks a sharp corner.
 G = {
  "a": (11, "8,9 5,10.4 1.5,8 1,3 3.5,0 7,2 8,6|8.3,10 8,4 8.8,.5 10,.3"),
@@ -39,6 +38,8 @@ G = {
  "O": (14.3, "7,16.6 2,13.5 1,6.5 4,.3 9.5,.5 12.7,6.5 11.5,13.8 6.5,16.7"),
  "P": (11, "1.2,16.3 1,0|1.1,16 6,16.7 9.6,13.5 8,9 1.2,7.8"),
  "R": (11.5, "1.2,16.3 1,0|1.1,16 6,16.7 9.4,13.5 8,9.2 1.2,8|4,8 10,0"),
+ "T": (10.5, "5.3,16.2 5.1,0|.5,16.2 10,16.6"), "V": (11.5, ".6,16.5 5.6,0! 10.8,16.7"),
+ "z": (9.3, "1,9.8 7.8,10! 1,.3! 8.3,.5"), "'": (3.5, "1.8,16.8 1.4,13.4"),
  "0": (10.5, "5,16.3 1.5,13 1,6 3.5,.2 7,.9 9,7.5 8,14 4.8,16.4"),
  "1": (7, "1,13 4,16.4! 4,0"),
  "2": (10.3, "1.2,12.8 4,16.3 7.9,14 7.3,9.5 1,.3! 9,.4"),
@@ -115,12 +116,12 @@ class Sheet:
         g, grid = {}, "".join("M%d %dh.01" % (x, y) for x in range(20, s.w, 40) for y in range(16, s.h, 40))
         for c, w, d in s.p: g.setdefault((c, round(w, 2)), []).append(d)
         body = "\n".join('<path class="%s" stroke-width="%s" d="%s"/>' % (c, w, "".join(d)) for (c, w), d in g.items())
-        open(OUT + name, "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" aria-label="{label}">
+        open(name, "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" aria-label="{label}">
 <!-- drawn by _tools/napkin.py -->
 <style>
 path {{ fill: none; stroke-linecap: round; stroke-linejoin: round; }}
-.ink {{ stroke: #141413; }} .soft {{ stroke: #5e5d5a; }} .fpo {{ stroke: #b83a3a; }} .lrr {{ stroke: #007759; }} .hatch {{ stroke: #007759; opacity: .38; }} .dots {{ stroke: #c3c8d2; }}
-@media (prefers-color-scheme: dark) {{ .ink {{ stroke: #ececec; }} .soft {{ stroke: #a3a3a9; }} .fpo {{ stroke: #f97066; }} .lrr {{ stroke: #3fbf94; }} .hatch {{ stroke: #3fbf94; }} .dots {{ stroke: #34343b; }} }}
+.ink {{ stroke: #141413; }} .soft {{ stroke: #5e5d5a; }} .fpo {{ stroke: #b83a3a; }} .lrr {{ stroke: #007759; }} .net {{ stroke: #1e5eea; }} .emb {{ stroke: #7c3aed; }} .pix {{ stroke: #aa4f09; }} .hatch {{ stroke: #007759; opacity: .38; }} .dots {{ stroke: #c3c8d2; }}
+@media (prefers-color-scheme: dark) {{ .ink {{ stroke: #ececec; }} .soft {{ stroke: #a3a3a9; }} .fpo {{ stroke: #f97066; }} .lrr {{ stroke: #3fbf94; }} .net {{ stroke: #60a5fa; }} .emb {{ stroke: #a78bfa; }} .pix {{ stroke: #fbbf24; }} .hatch {{ stroke: #3fbf94; }} .dots {{ stroke: #34343b; }} }}
 </style>
 <path class="dots" stroke-width="2" d="{grid}"/>
 {body}
@@ -159,6 +160,68 @@ def plot(s, x0, y0, w, h):
     s.write(X(2.36) + 12, Y(10.4), "FPO", 1, "fpo", 2.2); s.write(X(2.36) + 12, Y(10.4) + 22, "403x at 6", .86, "fpo", 1.8)
     s.write(X(6) - 46, Y(7) - 14, "LRR 7x", 1, "lrr", 2.2)
 
+def box(s, x, y, w, h, color="ink", width=2):
+    for a, b in (((x, y), (x + w, y)), ((x + w, y - 1), (x + w, y + h)), ((x + w + 1, y + h), (x - 1, y + h)), ((x, y + h + 1), (x, y - 2))):
+        s.line([a, b], color, width, .8, 34)
+
+def bird(s, x, y, k=1.0, color="ink"):
+    """A framed picture of a bird on a branch, 70 by 62 at k = 1; (x, y) is the top left."""
+    P = lambda t: [(x + float(a) * k, y + float(b) * k) for a, b in (q.split(",") for q in t.split())]
+    box(s, x, y, 70 * k, 62 * k, color, 1.9)
+    s.curve(P("14,33 24,31 29,24 31,16 38,11 46,14 48,21 47,32 40,41 30,43 21,38 14,33"), color, 1.8, (0,))   # body, tail to head
+    s.curve(P("47,18 56,21 47,23"), color, 1.7, (1,)); s.curve(P("40,18.4 40.5,18.8"), color, 2.8)             # beak, eye
+    s.curve(P("25,32 32,37 39,33 41,27"), color, 1.6)                                                        # wing
+    s.curve(P("33,43 32,50"), color, 1.6); s.curve(P("39,42 39,50"), color, 1.6)                             # legs
+    s.curve(P("8,51 24,50 44,51 62,49"), color, 1.9)                                                         # branch
+
+def static(s, x, y, w, h):
+    """A framed picture of noise: short random ticks."""
+    box(s, x, y, w, h, "ink", 1.9)
+    for r in range(6):
+        for c in range(7):
+            a, b = x + 7 + c * (w - 14) / 6 + s.j(2), y + 7 + r * (h - 14) / 5 + s.j(2); q = s.r.uniform(0, 3.14)
+            s.curve([(a, b), (a + 4 * math.cos(q), b + 4 * math.sin(q))], "soft", 1.6)
+
+def cells(s, x, y, n=5, c=17):
+    """An embedding: a strip of n cells, some shaded."""
+    box(s, x, y, n * c, c, "emb", 2)
+    for i in range(1, n): s.line([(x + i * c, y), (x + i * c, y + c)], "emb", 1.6, .5)
+    for i in (0, 2, 3):
+        for t in range(2 + i % 2 * 2): s.line([(x + i * c + 3 + t * 4, y + c - 3), (x + i * c + 6 + t * 4, y + 3)], "emb", 1.4, .3)
+
+def idea(s, wide):
+    """One network read two ways: a view in, an embedding out; noise in with that embedding, an image out."""
+    if wide:
+        s.write(6, 26, "one network, two jobs", 1.1)
+        bird(s, 14, 58); s.write(26, 141, "a view", .86, "soft", 1.7)
+        static(s, 14, 186, 70, 62); s.write(26, 269, "noise", .86, "soft", 1.7)
+        box(s, 190, 54, 130, 198, "net", 2.5); e = s.write(222, 148, "one", 1.15, "net", 2.3); s.write(224, 178, "ViT", 1.25, "net", 2.5)
+        s.arrow([(96, 88), (182, 88)]); s.arrow([(96, 217), (182, 217)])
+        s.arrow([(328, 88), (404, 88)], "emb", 2.3); cells(s, 418, 79); s.write(512, 96, "z", 1.15, "emb", 2.3)
+        s.write(548, 84, "what is in it?", .95); s.write(548, 108, "representation", .95, "emb", 2)
+        s.curve([(460, 104), (456, 136), (424, 158), (376, 164), (334, 166)], "emb", 2.1); s.curve([(343, 160), (332, 166), (343, 173)], "emb", 2.1, (1,))
+        s.write(462, 160, "now draw that", .86, "soft", 1.7)
+        s.arrow([(328, 217), (422, 217)], "pix", 2.3); bird(s, 436, 186, 1, "pix")
+        s.write(548, 213, "what does it", .95); s.write(548, 232, "look like?", .95); s.write(548, 256, "generation", .95, "pix", 2)
+        s.write(6, 306, "both jobs are just denoising :)", .95, "soft", 1.8)
+    else:
+        s.write(8, 26, "one network, two jobs", 1.1)
+        bird(s, 48, 52); s.write(60, 135, "a view", .86, "soft", 1.7)
+        static(s, 262, 52, 70, 62); s.write(274, 135, "noise", .86, "soft", 1.7)
+        box(s, 40, 190, 300, 74, "net", 2.5); s.write(150, 234, "one ViT", 1.25, "net", 2.5)
+        s.arrow([(83, 146), (83, 182)]); s.arrow([(297, 146), (297, 182)])
+        s.arrow([(83, 272), (83, 318)], "emb", 2.3); cells(s, 40, 330); s.write(132, 347, "z", 1.15, "emb", 2.3)
+        s.curve([(148, 336), (178, 322), (192, 298), (194, 274)], "emb", 2.1); s.curve([(187, 284), (194, 272), (201, 284)], "emb", 2.1, (1,))
+        s.write(204, 300, "now draw", .8, "soft", 1.7); s.write(204, 318, "that", .8, "soft", 1.7)
+        s.arrow([(297, 272), (297, 318)], "pix", 2.3); bird(s, 262, 330, 1, "pix")
+        s.write(24, 382, "what is in it?", .92); s.write(24, 406, "representation", .92, "emb", 2)
+        s.write(212, 420, "what does it", .92); s.write(212, 440, "look like?", .92); s.write(212, 464, "generation", .92, "pix", 2)
+        s.write(8, 506, "both jobs are just denoising :)", .95, "soft", 1.8)
+
 ALT = "Napkin math for one bad action, A = -1 with a noisy estimate of +6. FPO pushes 403 times, LRR pushes 7 times."
-s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("fpo-vs-lrr.svg", ALT)
-s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("fpo-vs-lrr-phone.svg", ALT)
+s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr.svg", ALT)
+s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr-phone.svg", ALT)
+
+ALT = "Sketch of one network doing two jobs. Given a view, it finds the embedding, which says what is in the image. Given noise and that embedding, it draws the image."
+s = Sheet(720, 322, 7); idea(s, True); s.save("dem-denoising-embeddings/idea.svg", ALT)
+s = Sheet(380, 520, 7); idea(s, False); s.save("dem-denoising-embeddings/idea-phone.svg", ALT)
