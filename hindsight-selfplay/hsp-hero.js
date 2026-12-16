@@ -1,4 +1,4 @@
-// Native rabiul.me Retina frontier replay viewer (real 50k-step ManifoldMaze-8D traces).
+// Frontier replay viewer (real 50k-step ManifoldMaze-8D traces).
 (function () {
   const root = document.getElementById("hsp-hero");
   if (!root) return;
@@ -35,7 +35,6 @@
       dark,
       well: get("--well", dark ? "#161618" : "#f0f0ed"),
       wall: dark ? "#2a2a2f" : "#d6d5d0",
-      wallEdge: dark ? "#3f3f46" : "#b8b7b2",
       pasPt: dark ? "rgba(154,154,160,0.34)" : "rgba(94,93,90,0.28)",
       pasLine: dark ? "rgba(180,180,186,0.75)" : "rgba(71,85,105,0.75)",
       pasLineOld: dark ? "rgba(154,154,160,0.20)" : "rgba(94,93,90,0.20)",
@@ -105,13 +104,10 @@
 
     // 3. Maze walls (clean warm neutral blocks)
     ctx.fillStyle = th.wall;
-    ctx.strokeStyle = th.wallEdge;
-    ctx.lineWidth = 1;
     for (const [x0, y0, x1, y1] of data.walls) {
-      const rx = mx(x0), ry = my(y1);
-      const rw = mx(x1) - rx, rh = my(y0) - ry;
+      const rx = x0 <= -0.99 ? 0 : mx(x0), ry = my(y1);   // walls on the maze border run to the panel edge
+      const rw = (x1 >= 0.99 ? w : mx(x1)) - rx, rh = my(y0) - ry;
       ctx.fillRect(rx, ry, rw, rh);
-      ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
     }
 
     // 4. Recent rollout episodes up to tStep
@@ -211,10 +207,14 @@
     ctx.strokeStyle = th.card;
     ctx.lineWidth = 1.8;
     ctx.stroke();
-    ctx.font = '600 11px "Inter", -apple-system, sans-serif';
+    ctx.font = '600 13px "Inter", -apple-system, sans-serif';
+    ctx.strokeStyle = th.well;   // halo, so the label stays readable over the dots
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
     ctx.fillStyle = th.teal;
     ctx.textBaseline = "middle";
-    ctx.fillText("start", sx + 9, sy);
+    ctx.strokeText("start", sx + 10, sy);
+    ctx.fillText("start", sx + 10, sy);
 
     ctx.restore();
   }
@@ -229,10 +229,12 @@
 
     const zL = Math.round(interpScore(data.pas, tStep) * 100);
     const zR = Math.round(interpScore(data.hsp, tStep) * 100);
-    stL.textContent = zL + "% solved";
-    stR.textContent = zR + "% solved";
-    stepEl.textContent = (tStep / 1000).toFixed(1) + "k / 50k steps";
+    stL.textContent = zL + "%";
+    stR.textContent = zR + "%";
+    stepEl.textContent = Math.round(tStep / 1000) + "k of 50k steps";
     scrub.value = String(Math.round(u * 1000));
+    scrub.style.setProperty("--p", (u * 100).toFixed(1) + "%");
+    scrub.setAttribute("aria-valuetext", stepEl.textContent);
   }
 
   function tick(ts) {
@@ -259,7 +261,6 @@
     holdTimer = 0;
     playing = false;
     btn.textContent = "Play";
-    btn.setAttribute("aria-pressed", "true");
     render();
   });
 
@@ -267,7 +268,6 @@
     playing = !playing;
     if (playing && progress >= 1.0) { progress = 0.0; holdTimer = 0.0; }
     btn.textContent = playing ? "Pause" : "Play";
-    btn.setAttribute("aria-pressed", String(!playing));
   });
 
   darkMQ.addEventListener("change", render);

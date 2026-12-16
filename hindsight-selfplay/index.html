@@ -33,29 +33,28 @@ bibtex: |
   @media (prefers-color-scheme: dark) { :root { --accent: #60a5fa; --mc-teal: #2dd4bf; --mc-amber: #fbbf24; --mc-blue: #60a5fa; } }
   .mc-teal { color: var(--mc-teal); } .mc-amber { color: var(--mc-amber); } .mc-blue { color: var(--mc-blue); }
 
-  /* Native rabiul.me Retina frontier replay viewer */
-  .hsp-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .hsp-pane-hd { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: var(--text-small); }
-  .hsp-pane-hd strong { font-weight: 600; color: var(--text); }
-  .hsp-pane-hd strong.ours { color: var(--accent); }
-  .hsp-pane-hd span { color: var(--text-muted); font-variant-numeric: tabular-nums; font-size: var(--text-caption); }
-  .hsp-pane-hd span.ours { color: var(--accent); font-weight: 500; }
-  .hsp-cv { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--well); border: 1px solid var(--border-hairline); border-radius: var(--well-radius); }
-  .hsp-bar { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: var(--text-caption); color: var(--text-muted); }
-  .hsp-bar button { background: none; border: 1px solid var(--border-muted); color: var(--text); font: inherit; padding: 2px 10px; cursor: pointer; line-height: 1.5; }
-  .hsp-bar button:hover { border-color: var(--text); }
-  .hsp-bar input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; margin: 0; }
-  .hsp-bar .hsp-step { font-variant-numeric: tabular-nums; min-width: 112px; text-align: right; }
-  .hsp-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: var(--text-caption); color: var(--text-muted); }
-  .hsp-leg span { display: inline-flex; align-items: center; gap: 5px; }
-  .hsp-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-  .hsp-ring { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--mc-amber); display: inline-block; box-sizing: border-box; }
-  /* Phones keep the two runs side by side, so they can be compared; the score goes under the name. */
-  @media (max-width: 600px) {
-    .hsp-hero-grid { gap: 8px; }
-    .hsp-pane-hd { flex-direction: column; margin-bottom: 6px; font-size: var(--text-caption); line-height: 1.4; }
-  }
-  .hsp-ln { width: 14px; height: 2px; background: var(--accent); display: inline-block; }
+  /* Replay viewer */
+  .hsp-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vw, 20px); }
+  .hsp-pane-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 0 0 8px; font-size: var(--text-secondary); line-height: 1.3; }
+  .hsp-pane-hd strong { font-weight: 600; }
+  .hsp-pane-hd span { color: var(--text-muted); font-size: var(--text-small); }
+  .hsp-pane-hd b { margin-right: 3px; font-size: var(--text-title-lg); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .hsp-pane-hd .ours, .hsp-pane-hd .ours b { color: var(--accent); }
+  .hsp-cv { display: block; width: 100%; aspect-ratio: 1 / 1; background: var(--well); border-radius: var(--well-radius); }
+  .hsp-bar { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: var(--text-small); color: var(--text-muted); }
+  .hsp-bar .btn { min-width: 5em; justify-content: center; }
+  .hsp-bar input { --p: 0%; flex: 1; min-width: 0; height: 20px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .hsp-bar input::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--text) var(--p), var(--border-muted) var(--p)); }
+  .hsp-bar input::-moz-range-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, var(--text) var(--p), var(--border-muted) var(--p)); }
+  .hsp-bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--text); }
+  .hsp-bar input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--text); }
+  .hsp-bar input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+  .hsp-step { min-width: 6.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  .hsp-leg { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: var(--text-small); color: var(--text-muted); }
+  .hsp-leg span { display: inline-flex; align-items: center; gap: 6px; }
+  .hsp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.45; }
+  .hsp-ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--mc-amber); box-sizing: border-box; }
+  .hsp-ln { width: 14px; height: 2px; background: var(--accent); }
 </style>
 
 <p class="notice">Work in progress. Last updated December 16, 2026.</p>
@@ -64,24 +63,23 @@ bibtex: |
   <figure class="fig wide" id="hsp-hero">
     <div class="hsp-hero-grid">
       <div>
-        <div class="hsp-pane-hd"><strong>Passive SAC + HER</strong><span id="hsp-st-pas">47% solved</span></div>
+        <div class="hsp-pane-hd"><strong>Passive SAC + HER</strong><span><b id="hsp-st-pas">47%</b> solved</span></div>
         <canvas class="hsp-cv" id="hsp-cv-pas" aria-label="Passive SAC+HER replay buffer, which never reaches the top corridor of ManifoldMaze-8D"></canvas>
       </div>
       <div>
-        <div class="hsp-pane-hd"><strong class="ours">Hindsight Self-Play (Ours)</strong><span class="ours" id="hsp-st-hsp">85% solved</span></div>
+        <div class="hsp-pane-hd"><strong class="ours">Hindsight Self-Play</strong><span class="ours"><b id="hsp-st-hsp">85%</b> solved</span></div>
         <canvas class="hsp-cv" id="hsp-cv-hsp" aria-label="Hindsight Self-Play expanding a frontier wave across ManifoldMaze-8D"></canvas>
       </div>
     </div>
     <div class="hsp-bar">
-      <button type="button" id="hsp-toggle" aria-pressed="false">Pause</button>
+      <button type="button" class="btn" id="hsp-toggle">Pause</button>
       <input type="range" id="hsp-scrub" min="0" max="1000" value="0" aria-label="Training progress from 0 to 50k steps">
-      <span class="hsp-step" id="hsp-step">0.0k / 50k steps</span>
+      <span class="hsp-step" id="hsp-step">0k of 50k steps</span>
     </div>
     <div class="hsp-leg" aria-hidden="true">
-      <span><i class="hsp-dot" style="background:var(--mc-teal)"></i>start</span>
-      <span><i class="hsp-ring"></i>frontier goal g*</span>
-      <span><i class="hsp-dot" style="background:var(--accent);opacity:0.45"></i>replay buffer</span>
-      <span><i class="hsp-ln"></i>active rollout</span>
+      <span><i class="hsp-ring"></i>current goal</span>
+      <span><i class="hsp-dot"></i>where it has been</span>
+      <span><i class="hsp-ln"></i>current try</span>
     </div>
   </figure>
   <p>These are two real training runs in the same maze, ManifoldMaze-8D, for 50k steps each. The passive agent never reaches the top corridor. HSP keeps choosing goals at the edge of what it can do, so even its failed episodes become stepping stones across the maze.</p>
@@ -158,7 +156,7 @@ bibtex: |
     <img src="fig_rliable_and_curves.svg" alt="Sparse MuJoCo manipulation learning curves and task-equalized rliable IQM and probability of improvement" loading="lazy">
   </figure>
 
-  <p>Dropped directly into GPU-vectorized <a href="https://arxiv.org/abs/2410.06805">JaxGCRL</a>, the same frontier rule scales reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a> to 256 parallel environments and 12M–30M steps. On contact-rich MJX <code>ant_push</code>, unified CRL+HSP solves all five seeds for a <strong>2.5&times;</strong> gain over official passive CRL (and <strong>1.9&times;</strong> over unified CRL+VDS). On the open-room <code>ant_big_maze</code>, it matches unified VDS. Access to the desired goals matters here: methods that only pick from goals they have already achieved stall on four of the five tasks.</p>
+  <p>Dropped directly into GPU-vectorized <a href="https://arxiv.org/abs/2410.06805">JaxGCRL</a>, the same frontier rule scales reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a> to 256 parallel environments and 12M–30M steps. On contact-rich MJX <code>ant_push</code>, unified CRL+HSP learns on all five seeds and reaches <strong>2.5&times;</strong> the success of official passive CRL (and <strong>1.9&times;</strong> that of unified CRL+VDS). On the open-room <code>ant_big_maze</code>, it matches unified VDS. Access to the desired goals matters here: methods that only pick from goals they have already achieved stall on four of the five tasks. HSP does not win everywhere here either: passive CRL stays ahead on AntHard (0.177 against 0.128) and slightly ahead on the humanoid maze (0.117 against 0.094).</p>
 
   <figure class="fig wide">
     <img src="fig_jaxgcrl_scaling.svg" alt="Official GPU-vectorized JaxGCRL scaling across 12.1M to 30M steps" loading="lazy">
