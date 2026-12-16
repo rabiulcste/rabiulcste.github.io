@@ -6,7 +6,7 @@
    ====================================== */
 :root {
     /* Light mode is paper: an off-white page with near-black text and greys from one barely warm neutral scale
-       (#ffffff cards > #f8f8f6 page > #e2e1dc panels > #d2d1cc borders > #878682 > #5e5d5a > #141413). */
+       (#f8f8f6 page > #f0f0ed wells > #e2e1dc panels > #d2d1cc borders > #878682 > #5e5d5a > #141413). */
     --text: #141413;
     --text-muted: #5e5d5a;  /* 6.3:1 on the page */
     --bg-page: #f8f8f6;
@@ -16,13 +16,11 @@
     --line: #878682;        /* link underlines and control outlines: at least 3:1 against the page (3.5:1) */
     --grid: #e2e1dc;        /* chart gridlines and axes on every page */
     --radius: 0;            /* square corners for panels, buttons and code */
-    /* Cards: figures, charts and tables sit on a lighter surface with soft corners, set apart from the text.
-       Inside a card the local background tokens become the card colour, so diagrams that fill shapes with the
-       page colour (to mask lines) still blend in. Pages opt elements in with one selector list. */
-    --card-bg: #ffffff;
-    --card-border: 1px solid var(--border-hairline);
-    --card-radius: 12px;
-    --card-pad: clamp(12px, 2.5vw, 20px);
+    /* Figures, charts and tables sit straight on the page; white space and captions set them apart.
+       A well is the one quiet background, for things you copy or operate: code, BibTeX, demos with controls. */
+    --well: #f0f0ed;
+    --well-radius: 8px;
+    --well-pad: clamp(12px, 2.5vw, 18px);
     --radius-soft: var(--radius);
     --radius-pill: var(--radius);
     --focus-ring: var(--text);
@@ -95,7 +93,7 @@
 @media (prefers-color-scheme: dark) {
     :root {
         --grid: #222225;
-        --card-bg: #161618;
+        --well: #161618;
         --gradient-era: linear-gradient(
             118deg,
             #0d9488 0%,
@@ -121,19 +119,6 @@
     }
 }
 
-
-/* The card. Opted in: any element with .card, and on project pages (main) and posts (.post-container) every
-   top-level figure, table (.table-wrap) and chart pair (.panels). Nested figures, video tiles, side figures beside
-   text (.split), full-bleed figures and the page's opening (thumbnail) figure stay flat. */
-.card,
-:is(main, .post-container) :is(figure:not(figure figure, .tiles figure, .split figure, .fig--bleed, section:first-of-type > figure:first-child), :is(.table-wrap, .panels):not(figure *)) {
-    background: var(--card-bg);
-    border: var(--card-border);
-    border-radius: var(--card-radius);
-    padding: var(--card-pad);
-    --bg: var(--card-bg);
-    --bg-page: var(--card-bg);
-}
 
 /* Arial with Inter's metrics, shown until Inter loads, so text does not reflow when it arrives. */
 @font-face {

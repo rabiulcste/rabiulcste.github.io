@@ -33,7 +33,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 .ifeco tbody tr:first-child > * { padding-top: 10px; }
 .ifeco tbody tr:last-child > * { padding-bottom: 10px; }
 .ifeco tbody th[colspan] { padding-top: 12px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: left; }
-/* A figure holding a wide child takes the wide geometry itself, so its card wraps the whole figure. */
+/* A figure holding a wide child takes the wide geometry itself, so its caption and controls line up with it. */
 .ifeco .wide, .ifeco figure:has(.wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
 .ifeco figure:has(.wide) .wide { width: auto; margin-left: 0; }
 .ifeco figure:has(.wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
@@ -166,7 +166,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <text class="lb" x="140" y="214" text-anchor="middle">flow-map step</text>
 <text class="lb" x="62.0" y="268" text-anchor="middle">noisier view</text>
 <text class="lb" x="218.0" y="268" text-anchor="middle">cleaner view</text></svg>
-        <figcaption>An early block on the noisier view predicts a deep block on the cleaner view. The teacher is the same model (or its EMA), and training already computes that view.</figcaption>
+        <figcaption>An early block on the noisier view predicts a deep block on the cleaner view.</figcaption>
     </figure>
     <p>Generating an image with a flow-matching model usually takes many small steps. At each step the network predicts which way to move from noise toward the image. A flow map learns to jump between two points on that path, sometimes going all the way from noise to an image in one step. I covered how that works in my <a href="https://rabiul.me/cs/2026/04/23/few-step-flow-generative-models/">earlier post on one-step generative models</a>. This post is about making them faster to train.</p>
     <p><a href="https://arxiv.org/abs/2410.06940">Representation alignment</a> (REPA) speeds up diffusion training by having early layers predict features from DINOv2, a pretrained image encoder. My goal was the same effect without the encoder, using features the flow map learns for itself. A flow map has a natural pair of views for self-supervision. One long jump should land where two shorter jumps land. Partway through, the image is still noisy, but more of its content is visible. The model already uses that relationship for <a href="https://arxiv.org/abs/2505.18825">self-distillation</a> when it learns where to land.</p>
@@ -181,6 +181,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 
 <section id="samples" class="wide">
     <h2 id="one-step-samples">One-step samples</h2>
+    <p>Both models start from the same noise and class label and generate an image in one step, so you can compare the same position in the two grids.</p>
     <figure class="fe-fig" id="fe-samples" data-on="shortcut">
         <div class="tabs fe-tabs" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="shortcut" aria-pressed="true">Shortcut<span class="fe-long"> DiT-B/2</span></button>
@@ -194,12 +195,13 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <figure><figcaption>Vanilla</figcaption><img src="/img/ifeco/samples_meanflow_baseline.webp" width="768" height="768" alt="MeanFlow vanilla model, one-step samples: four classes, four samples each." loading="lazy"></figure>
             <figure><figcaption class="ours">iFeCo</figcaption><img src="/img/ifeco/samples_meanflow_feco.webp" width="768" height="768" alt="MeanFlow with iFeCo, one-step samples with the same classes and noise as the vanilla model." loading="lazy"></figure>
         </div>
-        <figcaption>Compare the same position in the two grids. Both models start from the same noise and class label and generate an image in one step. These are uncurated ImageNet 256&times;256 samples after 1.2M training steps.</figcaption>
+        <figcaption>Uncurated ImageNet 256&times;256 samples after 1.2M training steps.</figcaption>
     </figure>
 </section>
 
 <section id="free">
     <h2 id="feature-targets">The representation alignment target</h2>
+    <p>In <a href="https://arxiv.org/abs/2406.07507">flow map matching</a>, one long jump should land where two shorter jumps land. The first short jump gives a cleaner view of the same image. iFeCo uses deep features from that view as a target for the student's early layers.</p>
     <figure class="fe-fig">
         <div class="fe-media fe-concept">
             <div class="only-desk"><svg class="fs concept" viewBox="0 0 560 250" role="img" aria-labelledby="tc-t">
@@ -255,7 +257,6 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <text class="lb" x="185.0" y="216" text-anchor="middle">consistency loss, no extra pass</text>
 </svg></div>
         </div>
-        <figcaption>In <a href="https://arxiv.org/abs/2406.07507">flow map matching</a>, one long jump should land where two shorter jumps land. The first short jump gives a cleaner view of the same image. iFeCo uses deep features from that view as a target for the student's early layers.</figcaption>
     </figure>
     <p id="ema-targets">In Shortcut and LSD, the teacher is an exponential moving average (EMA) of the model's weights. Shortcut runs that teacher twice to take two half steps. I read its features at the start of the second step, when the image is already cleaner. LSD runs its teacher where the student's jump lands, so I take the features there.</p>
     <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which measures how fast the features change along that path. I use that rate for a first-order estimate and stop the gradient through it.<sup id="fnref:mf-teacher" role="doc-noteref"><a href="#fn:mf-teacher" class="footnote" rel="footnote">1</a></sup></p>
@@ -345,13 +346,13 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <text class="acc small" x="867" y="318" text-anchor="middle">landing point</text>
         </svg>
         </div>
-        <figcaption>Black dot: the noisier view, where the student starts. Amber ring: the cleaner view, where the teacher reads its deep features. Dashed: steps the training target already takes, in <a href="https://arxiv.org/abs/2410.12557">Shortcut Models</a>, <a href="https://arxiv.org/abs/2505.13447">MeanFlow</a> and <a href="https://arxiv.org/abs/2505.18825">LSD</a>. The added cost is the small predictor and its loss: each training step takes at most about 2% more time.</figcaption>
+        <figcaption>Black dot: the noisier view, where the student starts. Amber ring: the cleaner view, where the teacher reads its deep features. Dashed: steps the training target already takes, in <a href="https://arxiv.org/abs/2410.12557">Shortcut Models</a>, <a href="https://arxiv.org/abs/2505.13447">MeanFlow</a> and <a href="https://arxiv.org/abs/2505.18825">LSD</a>.</figcaption>
     </figure>
 </section>
 
 <section id="method">
     <h2 id="feature-consistency-loss">A nearly free feature consistency loss</h2>
-    <p>The loss itself is the same for all three models. The student still learns where its jump should land. A small predictor attached to an early block also learns to match the deeper features from the cleaner view.</p>
+    <p>The loss itself is the same for all three models. The student still learns where its jump should land. A small predictor attached to an early block also learns to match the deeper features from the cleaner view. That predictor and its loss are the only added cost, at most about 2% more time per training step.</p>
     <figure class="fe-fig fe-btnfig" id="fe-method">
         <div class="tabs fe-btns" role="group" aria-label="Losses" hidden>
             <button type="button" class="btn" data-task="" aria-pressed="true">Both<span class="fe-long"> losses</span></button>
@@ -460,13 +461,14 @@ tag: [flow-matching, one-step-generation, representation-learning]
 </svg></div>
         <p class="caption fe-task-text" aria-live="polite">One training step. The teacher's forward pass builds the flow-map target and, in the same pass, supplies the deep features that the student's early features learn to predict.</p>
     </figure>
-    <p class="caption">The predictor is a two-layer MLP. For each token, the loss is the cosine distance between its prediction and the teacher's features. The predictor is only used during training. Across all three families I used a loss weight of 0.25, a student block at a quarter of the depth (block 2 of 12 at B/2), and a teacher block at 70% (block 7 of 12).</p>
+    <p>The predictor is a two-layer MLP. For each token, the loss is the cosine distance between its prediction and the teacher's features. The predictor is only used during training. Across all three families I used a loss weight of 0.25, a student block at a quarter of the depth (block 2 of 12 at B/2), and a teacher block at 70% (block 7 of 12).</p>
 </section>
 
 <section id="results">
     <h2 id="training-results">Experiments and results</h2>
     <p>I trained Shortcut, LSD, and MeanFlow with and without iFeCo on ImageNet-1k at 256&times;256 resolution, using a batch size of 256.<sup id="fnref:setup" role="doc-noteref"><a href="#fn:setup" class="footnote" rel="footnote">2</a></sup> For the main comparison, I measured FID on 50,000 images generated in one sampling step each.</p>
     <p id="steps-to-target">To measure training speed, I took the final one-step FID from each vanilla run and counted how many training steps iFeCo needed to reach it. On Shortcut and LSD, it took about a third to half as many steps, with under 2% extra time per step.<sup id="fnref:cost" role="doc-noteref"><a href="#fn:cost" class="footnote" rel="footnote">3</a></sup> The dashed curves include the feature loss on training examples without a jump. This costs no extra forward pass and helps most early on, especially on MeanFlow. On LSD the two settings finish about even.</p>
+    <p>The B/2 plots also show two references. REPA uses a frozen DINOv2 encoder. LayerSync, on Shortcut and MeanFlow, aligns a weaker block with a deeper block of the same forward pass.</p>
     <figure class="fe-fig" id="fe-curves">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">MeanFlow</button>
@@ -800,7 +802,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <g class="pt-g"><title>iFeCo, 1200k steps: FID 12.71</title><circle class="pt ours" cx="278.3" cy="170.8" r="7"/></g>
 <text class="spd" x="284" y="46" text-anchor="end">3.1&times; sooner</text></svg>
         </div>
-        <figcaption>one-step FID-50k over training steps on ImageNet 256&times;256 (log scale). The label gives how many times sooner iFeCo reaches the vanilla model's final FID. Dashed: iFeCo with the loss on all rows. The default MeanFlow iFeCo curves stop at 400k (B/2) and 1.1M (XL/2) steps, so the MeanFlow B/2 label uses the all-rows model. REPA, shown at B/2, is my reference with a frozen DINOv2 encoder; LayerSync, shown on Shortcut B/2 and MeanFlow B/2, aligns a weaker block with a deeper block of the same forward pass.</figcaption>
+        <figcaption>One-step FID-50k on ImageNet 256&times;256 (log scale). Labels give how many times sooner iFeCo reaches the vanilla model's final FID. Dashed: iFeCo with the loss on all rows. The default MeanFlow iFeCo curves stop at 400k (B/2) and 1.1M (XL/2) steps, so the MeanFlow B/2 label uses the all-rows model.</figcaption>
     </figure>
     <div id="checkpoint-fid" class="table-wrap">
         <table class="res">
@@ -823,9 +825,10 @@ tag: [flow-matching, one-step-generation, representation-learning]
             </tbody>
         </table>
     </div>
-    <p class="caption">one-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest training step of each model; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump. MeanFlow XL/2 is still training. LayerSync at MeanFlow XL/2 has reached 600k steps so far, where it scores 3.53, against 3.79 for vanilla and 4.88 for iFeCo. At MeanFlow XL/2, iFeCo was behind the vanilla model at 500k, 600k and 900k steps and is ahead at 1.0M and 1.1M; the two curves have crossed before, so I will wait for 1.2M before calling it a gain.</p>
+    <p class="caption">One-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest training step of each model; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump.</p>
+    <p>MeanFlow XL/2 is still training. There, iFeCo was behind the vanilla model at 500k, 600k and 900k steps and is ahead at 1.0M and 1.1M. The two curves have crossed before, so I will wait for 1.2M before calling it a gain. LayerSync has reached 600k steps so far, where it scores 3.53, against 3.79 for vanilla and 4.88 for iFeCo.</p>
     <h2 id="representation-quality">Representation quality</h2>
-    <p>FID measures the quality of the generated images. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block.</p>
+    <p>FID measures the quality of the generated images. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block. With iFeCo, the class is easier to predict from early blocks. On Shortcut, REPA scores higher at block 2, but iFeCo gives better one-step FID (28.03 versus 36.11).</p>
     <figure class="fe-fig" id="fe-probe">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
             <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
@@ -940,7 +943,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <g class="pt-g"><title>iFeCo, block 8: 46.2%</title><circle class="dot-ours" cx="270.7" cy="69.7" r="3"/></g>
 <text class="spd" x="284" y="160" text-anchor="end">+15 points at block 2</text></svg>
         </div>
-        <figcaption>The shaded block is the one trained to predict block 7. With iFeCo, the class is easier to predict from early blocks. On Shortcut, REPA scores higher at block 2, but iFeCo gives better one-step FID (28.03 versus 36.11). All probes use B/2 models at a noise fraction of 0.25. The MeanFlow and LSD probes use an earlier iFeCo variant with an extra teacher pass.</figcaption>
+        <figcaption>The shaded block is the one trained to predict block 7. All probes use B/2 models at a noise fraction of 0.25. The MeanFlow and LSD probes use an earlier iFeCo variant with an extra teacher pass.</figcaption>
     </figure>
 
     <p>REPA's frozen DINOv2 target still does better on MeanFlow and when sampling takes several steps.<sup id="fnref:repa" role="doc-noteref"><a href="#fn:repa" class="footnote" rel="footnote">4</a></sup> Pretrained encoders give strong features, and some work leans on them even harder, generating directly in the encoder's feature space (<a href="https://arxiv.org/abs/2510.11690">representation autoencoders</a>) or sampling the features before the image (<a href="https://arxiv.org/abs/2312.03701">representation generation</a>). I wanted to see how far a flow map could get without one.</p>
@@ -960,7 +963,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
             </tbody>
         </table>
     </div>
-    <p class="caption">one-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
+    <p class="caption">One-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
     <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2, and at four sampling steps on LSD and MeanFlow. On MeanFlow B/2 it leads by a small margin from 300k to 1.0M steps, but LayerSync catches up, and at 1.2M the two are level (5.37 against 5.38). On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view.<sup id="fnref:seed" role="doc-noteref"><a href="#fn:seed" class="footnote" rel="footnote">6</a></sup></p>
     <p>I started this project to see whether a flow map could learn useful features from its own training signal. That worked. What I hadn't expected was how well LayerSync would do with both layers seeing the same image. I don't have the compute to run the comparisons I'd want to do next, so I'm sharing what I have here.</p>
 

@@ -320,7 +320,7 @@
     }
   });
 
-  // Breadth line in the abstract, generated directly from RESULTS.versus.
+  // Breadth line in the TL;DR, generated directly from RESULTS.versus.
   {
     const V = RESULTS.versus || [];
     const chk = V.filter(g => g.lrrdiv[0] !== null), scr = chk.filter(g => g.setting == 'scratch');
