@@ -247,8 +247,6 @@ bibtex: |
     <p class="tldr"><strong>TL;DR:</strong> DEM learns visual embeddings and generates images in one network using denoising at two levels. On ImageNet-100, its linear probe reaches 77.2% accuracy against 76.2% for the DINOv2 baseline. The same network also generates images without labels.</p>
 </section>
 
-{% include project/abstract.html %}
-
 <section class="intro">
     <p>Generative models learn representations that still trail those of self-supervised methods. The reason lies in what they have to encode. A model that has to redraw an image must keep its low-level details, down to the exact shade of the grass and where the frame cuts off, while a recognizer needs only the high-level semantics. So most methods learn a representation first and build <a href="https://arxiv.org/abs/2312.03701">a generator on top of it</a>, or train <a href="https://arxiv.org/abs/2211.09117">one model on a separately learned tokenizer</a>.</p>
     <p>A denoising embedding model (DEM) gives these two jobs to different levels of the same network. At the first level, it denoises an image embedding conditioned on another view of the image. At the second, it generates pixels conditioned on that embedding. The embedding can capture what the views share while the pixel denoiser models details that vary across views.</p>
