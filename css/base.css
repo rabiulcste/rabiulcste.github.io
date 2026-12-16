@@ -302,3 +302,8 @@
 }
 
 .navbar a { text-decoration: none; }
+
+/* A figure or sketch at column width, on project pages and in posts */
+.fig { margin: 0 0 32px; }
+.fig img { display: block; width: 100%; height: auto; }
+p + .fig { margin-top: 24px; }

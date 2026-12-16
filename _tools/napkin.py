@@ -400,3 +400,112 @@ CSS = """
 ALT = "Sketch of one LRR update. Noise flows to a good action and a bad one. After the update more of it flows to the good action and less to the bad one. How much each action moves is fitted to how good it was, with no clipping."
 s = Sheet(720, 322, 9); nudge(s, True); s.save("mirror-descent-rl-flow-policies/update.svg", ALT, CSS)
 s = Sheet(380, 596, 9); nudge(s, False); s.save("mirror-descent-rl-flow-policies/update-phone.svg", ALT, CSS)
+
+# ---- blog posts ----
+
+def arc(s, a, b, lift, color, width, dashed=False):
+    """A hop from a to b, lifted by `lift` (negative hangs below), with an arrowhead at b."""
+    pts = [(a[0] + (b[0] - a[0]) * t / 10, a[1] + (b[1] - a[1]) * t / 10 - lift * 4 * (t / 10) * (1 - t / 10)) for t in range(11)]
+    if dashed: dashes(s, pts, color, width, 7, 6)
+    else: s.curve(pts, color, width)
+    q = math.atan2(b[1] - pts[-2][1], b[0] - pts[-2][0])
+    s.curve([(b[0] - 9 * math.cos(q + d), b[1] - 9 * math.sin(q + d)) for d in (.5,)] + [b] + [(b[0] - 9 * math.cos(q - .55), b[1] - 9 * math.sin(q - .55))], color, width, (1,))
+
+def view(s, x, y, k, ticks):
+    """The framed bird with some noise over it: `ticks` pen ticks."""
+    bird(s, x, y, k)
+    for _ in range(ticks):
+        a, b, q = x + s.r.uniform(6, 64) * k, y + s.r.uniform(6, 56) * k, s.r.uniform(0, 3.14)
+        s.curve([(a, b), (a + 5 * k * math.cos(q), b + 5 * k * math.sin(q))], "pix", 1.5)
+
+def layers(s, x, y, w, hot, fill):
+    """Six network layers, first one on top; layer `hot` is the one in use."""
+    for i in range(6):
+        c = "net" if i == hot else "soft"; box(s, x, y + i * 13, w, 8, c, 2.2 if i == hot else 1.4)
+        if i == hot and fill:
+            for t in range(int(w / 5) - 1): s.line([(x + 3 + t * 5, y + i * 13 + 7), (x + 6 + t * 5, y + i * 13 + 1)], c, 1.5, .3)
+
+def lunch(s, wide):
+    """iFeCo: one long jump lands where two short ones do, and the pass at the halfway point doubles as the feature teacher."""
+    s.write(6 if wide else 8, 26, "the free lunch", 1.1)
+    if wide: y, k, nx, sx, mx, ex, bx = 126, 1, 8, 190, 340, 490, 640
+    else: y, k, nx, sx, mx, ex, bx = 126, .72, 6, 106, 190, 274, 322
+    ph = 31 * k; static(s, nx, y - ph, 70 * k, 62 * k); bird(s, bx, y - ph, k)
+    s.write(nx + 8 * k, y + ph + 20, "noise", .86, "soft", 1.7); s.write(bx + 4 * k, y + ph + 20, "image", .86, "soft", 1.7)
+    s.line([(nx + 70 * k + 6, y), (bx - 6, y)], "soft", 1.5)
+    arc(s, (sx, y - 6), (ex - 3, y - 8), 56, "ink", 2.5)
+    arc(s, (sx + 4, y - 4), (mx - 8, y - 9), 22, "soft", 1.8, True); arc(s, (mx + 8, y - 9), (ex - 8, y - 4), 22, "soft", 1.8, True)
+    s.write((sx + ex) / 2 - 54, y - 70, "one long jump", .95)
+    s.write(*((ex + 8, y + 24) if wide else (ex - 34, y + 78)), "two short" if not wide else "two short jumps", .8, "soft", 1.7)
+    if not wide: s.write(ex - 34, y + 97, "jumps land", .8, "soft", 1.7); s.write(ex - 34, y + 116, "there too", .8, "soft", 1.7)
+    else: s.write(ex + 8, y + 45, "land there too", .8, "soft", 1.7)
+    s.blob(sx, y, "ink", 4); s.ring(mx - 7, y - 7, mx + 7, y + 7, "net", 2.3); s.blob(ex, y, "ink", 2.6)
+    vk = .9 if wide else .8; vw = 70 * vk; vy = y + 34
+    for x, n in ((sx, 46), (mx, 11)):
+        s.line([(x, y + 11), (x, vy - 5)], "soft", 1.4); view(s, x - vw / 2, vy, vk, n)
+    ly = vy + 62 * vk + (12 if wide else 34)
+    if wide: s.write(sx - vw / 2 - 66, vy + 34, "noisier", .86, "soft", 1.7); s.write(mx + vw / 2 + 10, vy + 34, "cleaner", .86, "soft", 1.7)
+    else: s.write(sx - 27, ly - 12, "noisier", .86, "soft", 1.7); s.write(mx - 27, ly - 12, "cleaner", .86, "soft", 1.7)
+    layers(s, sx - vw / 2, ly, vw, 1, True); layers(s, mx - vw / 2, ly, vw, 4, False)
+    a, b = (sx + vw / 2 + 5, ly + 17), (mx - vw / 2 - 5, ly + 56)
+    s.arrow([a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), b], "net", 2.4)
+    s.write(sx - 31, ly + 98, "student", .92); s.write(mx - 31, ly + 98, "teacher", .92, "net", 2)
+    tx, ty = (mx + vw / 2 + 30, ly + 6) if wide else (30, ly + 136)
+    s.write(tx, ty + 10, "an early layer predicts a", .92); s.write(tx, ty + 34, "deep one on a cleaner view", .92)
+    s.write(tx, ty + 66, "that pass was already paid for :)", .86, "lrr", 1.8)
+
+def shortcut(s, wide):
+    """Shortcut models: the EMA copy's two half steps set the target for the student's one full step."""
+    s.write(6 if wide else 8, 26, "two small steps teach one big one", 1.1 if wide else 1)
+    a, m, b, y = (70, 356, 642, 152) if wide else (34, 190, 346, 176)
+    s.line([(a - 30, y), (b + 30, y)], "soft", 1.3)
+    arc(s, (a + 5, y - 8), (m - 8, y - 9), 46, "pix", 2.4); arc(s, (m + 8, y - 9), (b - 6, y - 8), 46, "pix", 2.4)
+    arc(s, (a + 5, y + 8), (b - 6, y + 9), -86 if wide else -94, "net", 2.6)
+    s.blob(a, y, "ink", 4); s.ring(m - 6, y - 6, m + 6, y + 6, "ink", 2); s.blob(b, y, "ink", 4)
+    if wide: s.write((a + m) / 2 - 62, y - 64, "first half step", .92, "pix", 1.9); s.write((m + b) / 2 - 70, y - 64, "second half step", .92, "pix", 1.9)
+    else: s.write((a + m) / 2 - 42, y - 64, "half step", .92, "pix", 1.9); s.write((m + b) / 2 - 42, y - 64, "half step", .92, "pix", 1.9)
+    def z(x, sub, note, dx):
+        e = s.write(x, y + 27, "z", 1.05); s.write(e, y + 33, sub, .66, "ink", 1.6); s.write(x + dx, y + 50, note, .8, "soft", 1.6)
+    z(a - 22, "t", "start", -10) if wide else z(a - 20, "t", "start", -6)
+    z(m - 18, "t-d/2", "halfway", -14); z(b - 4, "t-d", "lands here", -36) if wide else z(b - 10, "t-d", "lands", -8)
+    tx, ty = (a + 130, y + 126) if wide else (46, y + 136)
+    if wide: s.write(tx, ty, "the student learns to do it in one step of size d", .92, "net", 1.9)
+    else: s.write(tx, ty, "the student learns to do", .92, "net", 1.9); s.write(tx, ty + 23, "it in one step of size d", .92, "net", 1.9)
+    s.write(*((a + 178, 62) if wide else (76, 72)), "the EMA copy already can".replace("EMA", "slow"), .86, "soft", 1.7)
+
+def flow(s, wide):
+    """Snapshots of the exact probability flow from a Gaussian to three tight clusters: every dot follows the true marginal velocity."""
+    modes, sd = [(-1.5, -1.0), (1.5, -1.15), (.1, 1.5)], .14; col = ("net", "pix", "lrr")
+    r = random.Random(3); pts = [(r.gauss(0, 1), r.gauss(0, 1)) for _ in range(34)]; N = 400; snap = {1.0: pts}
+    for i in range(N):
+        t = 1 - i / N; var = ((1 - t) * sd) ** 2 + t * t; new = []
+        for p in pts:
+            w = [math.exp(-((p[0] - (1-t) * m[0]) ** 2 + (p[1] - (1-t) * m[1]) ** 2) / (2 * var)) for m in modes]; W = sum(w) or 1
+            g = ((1 - t) * sd * sd - t) / var                             # E[x0 - x1 | z] = m + g (z - (1-t) m) for one cluster
+            v = [sum(a * (m[d] + g * (p[d] - (1-t) * m[d])) for a, m in zip(w, modes)) / W for d in (0, 1)]
+            new.append((p[0] + v[0] / N, p[1] + v[1] / N))
+        pts = new; snap[round(1 - (i + 1) / N, 4)] = pts
+    home = [min(range(3), key=lambda k: math.dist(p, modes[k])) for p in pts]
+    times = (1.0, .75, .5, .25, 0.0) if wide else (1.0, .5, 0.0)
+    k, gap, x0, y = (25, 146, 68, 132) if wide else (24, 130, 60, 136)
+    s.write(6 if wide else 8, 26, "from noise to data", 1.1)
+    for i, t in enumerate(times):
+        cx = x0 + i * gap
+        for (a, b), h in zip(snap[t], home): s.blob(cx + max(-2.5, min(2.5, a)) * k, y + max(-2.6, min(2.6, b)) * k, col[h], 1.9)
+        lab = "t = " + ("%g" % t); s.write(cx - 5 * len(lab) + 2, y + 92, lab, .9)
+        if i: s.arrow([(cx - gap / 2 - 11, y), (cx - gap / 2 + 11, y)], "soft", 1.8)
+    cx = x0 + (len(times) - 1) * gap
+    s.write(cx - 58, y - 44, "dogs", .8, "net", 1.7); s.write(cx + 18, y - 48, "cats", .8, "pix", 1.7); s.write(cx - 14, y + 64, "cars", .8, "lrr", 1.7)
+    arc(s, (x0 + 4, y + 104), (cx - 4, y + 104), -40 if wide else -34, "ink", 2.4)
+    if wide: s.write(x0 + 176, y + 170, "can we jump there in one step?", .95)
+    else: s.write(54, y + 164, "can we jump there in one step?", .86)
+
+ALT = "Sketch of iFeCo. One long jump from a noisier view lands where two short jumps do. The teacher's pass at the cleaner halfway view is already computed, so an early student layer learns to predict a deep teacher layer there."
+s = Sheet(720, 350, 13); lunch(s, True); s.save("img/ifeco/lunch.svg", ALT)
+s = Sheet(380, 470, 13); lunch(s, False); s.save("img/ifeco/lunch-phone.svg", ALT)
+ALT = "Sketch of shortcut training. From the start, a slow copy of the network takes two half steps of size d/2. The student learns to land in the same place with one step of size d."
+s = Sheet(720, 300, 15); shortcut(s, True); s.save("img/one-step/shortcut.svg", ALT)
+s = Sheet(380, 350, 15); shortcut(s, False); s.save("img/one-step/shortcut-phone.svg", ALT)
+ALT = "Sketch of a noise cloud at t = 1 splitting into three clusters, dogs, cats and cars, by t = 0. One long arrow asks whether a single step could jump the whole way."
+s = Sheet(720, 320, 17); flow(s, True); s.save("img/one-step/flow.svg", ALT)
+s = Sheet(380, 318, 17); flow(s, False); s.save("img/one-step/flow-phone.svg", ALT)
