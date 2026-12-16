@@ -1,0 +1,406 @@
+---
+layout: project
+title: "Hindsight Self-Play: Scaling RL from Failed Experience"
+seo_title: "HSP: Hindsight Self-Play — Scaling RL from Failed Experience"
+description: "Hindsight Self-Play (HSP) scales off-policy RL compute by letting the agent's own independent critic ensemble locate the exploration frontier—with no separate goal proposer, density model, discriminator, or world model, and zero threshold hyperparameters."
+abstract: "Off-policy reinforcement learning trades environment interaction for computation by taking more gradient updates per collected step. Even when periodic parameter resets preserve network plasticity, however, scaling offline updates still hits an experience barrier under passive exploration: extra updates merely refit transitions near the initial distribution unless the replay buffer expands. We present Hindsight Self-Play (HSP), an off-policy self-play loop that expands an agent's replay buffer using only the value-function ensemble it already trains, with no separate goal proposer, density model, discriminator, or world model, and no threshold or weighting hyperparameters in its frontier score. At episode reset, HSP scores candidate goals in replay with its independent critic ensemble to sample targets at the edge of current competence—neither mastered nor unreachable, and still uncertain—and retains every trajectory in replay whether it succeeds or fails. Retaining failed episodes serves two roles simultaneously: hindsight or contrastive replay extracts subgoal supervision from every intermediate state reached along a failed path, while repeated failures drive all critic heads to the failure floor so unreachable goals self-suppress. Across 27 online continuous control tasks spanning thin high-dimensional manifolds, sparse contact manipulation, 20-DoF dexterous hands, key–door bottlenecks, and GPU-vectorized 12M–30M-step legged and manipulation environments (JaxGCRL), HSP breaks the high-UTD plateau (7.1x passive SAC+HER with resets on FetchPush-v4), reaches 0.805 rliable IQM and 0.814 mean across 5-seed sparse manipulation, transfers unchanged across four off-policy backbones—GoalSAC, GoalTD3, HL-Gauss distributional critics (0.964 on ManifoldMaze-8D), and reward-free Contrastive RL—and achieves a 2.5x gain over official JaxGCRL (1.9x over unified-pool CRL+VDS) on 5-seed MJX AntPush."
+keywords: ["Hindsight Self-Play", "HSP", "off-policy reinforcement learning", "goal-conditioned RL", "hindsight experience replay", "HER", "self-play", "UTD scaling", "replay ratio", "randomized prior functions", "epistemic uncertainty", "Contrastive RL", "JaxGCRL", "HL-Gauss", "FetchPush", "HandReach", "Shadow Hand", "robot learning"]
+authors:
+  - name: Rabiul Awal
+    url: /
+affiliations: "Mila, Université de Montréal"
+venue: "Work in progress"
+year: 2026
+last_modified_at: 2026-12-16
+pdf: paper.pdf
+og_image: og.jpg
+mathjax: true
+links:
+  - label: Paper (PDF)
+    url: "paper.pdf"
+  - label: Code
+    url: ""
+jump:
+  - {label: Scaling, id: scaling}
+  - {label: Method, id: method}
+  - {label: Mechanism, id: mechanism}
+  - {label: Results, id: results}
+  - {label: Abstract, id: abstract}
+  - {label: BibTeX, id: bibtex}
+bibtex: |
+  @misc{awal2026hsp,
+    title  = {Hindsight Self-Play: Scaling RL from Failed Experience},
+    author = {Awal, Rabiul},
+    year   = {2026},
+    note   = {Work in progress},
+    url    = {https://rabiul.me/hindsight-selfplay/}
+  }
+---
+<style>
+  :root {
+    --accent: #1b4f9c;
+    --mc-teal: #0f766e;
+    --mc-amber: #b45309;
+    --mc-blue: #1b4f9c;
+    --mc-red: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #60a5fa;
+      --mc-teal: #2dd4bf;
+      --mc-amber: #fbbf24;
+      --mc-blue: #60a5fa;
+      --mc-red: #f87171;
+    }
+  }
+  .mc-teal { color: var(--mc-teal); }
+  .mc-amber { color: var(--mc-amber); }
+  .mc-blue { color: var(--mc-blue); }
+
+  .hsp-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-block: 0 36px;
+  }
+  .hsp-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 14px 12px;
+    text-align: center;
+  }
+  .hsp-stat strong {
+    display: block;
+    font-size: 1.55rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .hsp-stat span {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .hsp-sim {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+    margin-block: 24px 32px;
+  }
+  .hsp-sim-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .hsp-seg {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px;
+  }
+  .hsp-seg button, .hsp-play {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 500 13px/1 var(--font);
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .hsp-seg button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .hsp-play {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+  }
+  #hspCanvas {
+    width: 100%;
+    height: 240px;
+    display: block;
+    border-radius: 6px;
+    background: #0f172a;
+  }
+  .hsp-slider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .hsp-slider input { flex: 1; accent-color: var(--accent); }
+  .hsp-diet {
+    height: 9px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    margin-top: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .hsp-diet-e { background: #14b8a6; transition: width 0.2s; }
+  .hsp-diet-f { background: #2563eb; transition: width 0.2s; }
+  .hsp-diet-h { background: #ef4444; transition: width 0.2s; }
+  .hsp-diet-lbl {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) { .hsp-stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+
+<p class="notice">Work in progress. Last updated December 16, 2026.</p>
+
+<section id="tldr">
+  <p class="tldr"><strong>TL;DR:</strong> Scaling offline gradient updates hits an <em>experience barrier</em> under passive exploration—even with periodic parameter resets. <strong>Hindsight Self-Play (HSP)</strong> breaks this ceiling using only the agent's own independent critic ensemble to sample frontier goals via a single threshold-free product \(\bar{\tau}(1-\bar{\tau})\hat{\sigma}_V\), retaining <em>every</em> failed trajectory as fuel.</p>
+</section>
+
+<div class="hsp-stats" aria-label="Headline results">
+  <div class="hsp-stat"><strong>7.1&times;</strong><span>FetchPush high-UTD scaling<br>vs. passive SAC+HER w/ resets</span></div>
+  <div class="hsp-stat"><strong>0.805</strong><span>5-seed rliable IQM (Mean 0.814)<br>#1 across 6 baseline families</span></div>
+  <div class="hsp-stat"><strong>0.964</strong><span>HL-Gauss GoalDist (8D)<br>95.5% far-half in 50k steps</span></div>
+  <div class="hsp-stat"><strong>2.5&times;</strong><span>JaxGCRL AntPush (20M, 5s)<br>1.9&times; over unified CRL+VDS</span></div>
+</div>
+
+{% include project/figure.html
+   src="fig_task_suite.png"
+   bleed=true
+   alt="Benchmark suite spanning ManifoldMaze-8D/20D, FetchPush-v4, FetchPickAndPlace-v4, PointMaze-Large, AntMaze-UMaze, and 20-DoF HandReach-v3"
+   caption="Evaluated across <strong>27 online tasks</strong> spanning thin 8D/20D manifolds, sparse contact manipulation, 20-DoF dexterous hands, key–door bottlenecks, and 12M–30M GPU-vectorized JaxGCRL—across <strong>GoalSAC</strong>, <strong>GoalTD3</strong>, <strong>HL-Gauss GoalDist</strong>, and reward-free <strong>GoalCRL</strong>." %}
+
+<section id="scaling">
+  <h2>Breaking the offline compute ceiling</h2>
+  <p>Raising the update-to-data (UTD) ratio with periodic parameter resets solves plasticity loss, yet passive replay still plateaus: extra updates merely refit near-start transitions. Expanding the replay buffer via HSP turns additional offline compute into steady zero-shot gains on both thin 8D manifolds and real-physics MuJoCo contact.</p>
+  {% include project/figure.html
+     src="fig_utd_scaling.png"
+     bleed=true
+     alt="UTD compute scaling with periodic resets on ManifoldMaze-8D and FetchPush-v4"
+     caption="<strong>Breaking the experience barrier under fixed interaction budgets</strong> (3 seeds, shaded &plusmn;1 std). On real-physics FetchPush-v4 (60k steps, 16&times; UTD sweep), passive SAC+HER with resets stalls at 0.092, while HSP scales smoothly to <strong>0.650 &plusmn; 0.054</strong> (7.1&times; passive, +16.6 points above MEGA+resets at UTD=2, 1.7&times; lower variance at UTD=4)." %}
+</section>
+
+<section id="method">
+  <h2>How Hindsight Self-Play works</h2>
+  <p>HSP trains \(M=5\) independently updated critic heads with frozen <em>action-free</em> randomized priors \(p_m(s,g)\). Because \(p_m\) does not depend on \(a\), within-head actor gradients \(\nabla_a Q_m = \nabla_a f_m\) stay exact while epistemic spread survives across backup horizons. At episode reset \(s_0\), HSP scores \(K\) candidates from the unified replay pool \(\mathcal{C}_{\mathrm{achieved}} \cup \mathcal{C}_{\mathrm{desired}}\) in one forward pass and samples proportionally to a single threshold-free score:</p>
+  <div class="scroll">\[w_k \;=\; \class{mc-teal}{\bar{\tau}(s_0, g_k)} \cdot \class{mc-amber}{\bigl(1 - \bar{\tau}(s_0, g_k)\bigr)} \cdot \class{mc-blue}{\hat{\sigma}_V(s_0, g_k)}, \qquad P(g^* = g_k) \;=\; \frac{w_k}{\sum_{j=1}^K w_j}.\]</div>
+  <p><span class="mc-teal">Normalized distance \(\bar{\tau}\)</span> suppresses mastered nearby states, <span class="mc-amber">feasibility \((1-\bar{\tau})\)</span> rejects unreachable targets without a cutoff hyperparameter, and <span class="mc-blue">epistemic spread \(\hat{\sigma}_V\)</span> separates active frontiers from mastered dead ends. Retaining <em>all</em> episodes—successes and failures—supplies hindsight/contrastive subgoal supervision while driving repeated failures to the value floor so impossible targets self-suppress.</p>
+
+  <div class="hsp-sim" aria-label="Interactive frontier-wave demonstration">
+    <div class="hsp-sim-bar">
+      <div class="hsp-seg" id="hspSeg">
+        <button class="active" data-m="hsp">HSP (Ours)</button>
+        <button data-m="vds">VDS (Spread only)</button>
+        <button data-m="passive">Passive HER</button>
+      </div>
+      <button class="hsp-play" id="hspPlay" type="button">Pause</button>
+    </div>
+    <canvas id="hspCanvas" width="760" height="240"></canvas>
+    <div class="hsp-slider">
+      <span>Training progress</span>
+      <input type="range" id="hspSlider" min="0" max="100" value="35">
+      <strong id="hspStep" style="min-width:38px; text-align:right; color:var(--text);">35%</strong>
+    </div>
+    <div class="hsp-diet" aria-label="Measured proposal data diet on ManifoldMaze-8D">
+      <div class="hsp-diet-e" id="dEasy" style="width:18%"></div>
+      <div class="hsp-diet-f" id="dFront" style="width:82%"></div>
+      <div class="hsp-diet-h" id="dHard" style="width:0%"></div>
+    </div>
+    <div class="hsp-diet-lbl">
+      <span class="mc-teal" id="lEasy">Easy (&tau;&#772; &lt; 0.25): 18%</span>
+      <span class="mc-blue" id="lFront">Frontier (0.25–0.75): 82%</span>
+      <span style="color:var(--mc-red)" id="lHard">Hard (&tau;&#772; &gt; 0.75): 0%</span>
+    </div>
+  </div>
+
+  <figure>
+    <div class="code-diff" role="region" aria-label="Pseudocode diff between Passive HER and Hindsight Self-Play">
+      <div>
+        <h4>Passive SAC + HER</h4>
+        <pre><code><span class="cl">s0, g_env = env.reset()</span>
+<span class="cl is-del">g = g_env</span>
+<span class="cl">traj = rollout(policy, s0, g)</span>
+<span class="cl">D.add(traj)</span>
+<span class="cl"></span>
+<span class="cl"><span class="cc"># Shared REDQ target collapses spread</span></span>
+<span class="cl is-del">q_next = min_pair(Q_targ(s', a', g))</span>
+<span class="cl">y = clip(r + gamma * q_next, -H_eff, 0)</span>
+<span class="cl">update_critics_and_actor(y)</span></code></pre>
+      </div>
+      <div>
+        <h4>Hindsight Self-Play (HSP)</h4>
+        <pre><code><span class="cl">s0, g_env = env.reset(); D.add_desired(g_env)</span>
+<span class="cl is-add">cands = D.sample_unified(K)</span>
+<span class="cl is-add">q = Q(s0, mu(s0, cands), cands) / H_eff</span>
+<span class="cl is-add">tau, sig = -q.mean(0), q.std(0)</span>
+<span class="cl is-add">g = sample(cands, p=tau*(1-tau)*sig)</span>
+<span class="cl">traj = rollout(policy, s0, g); D.add(traj)</span>
+<span class="cl is-add">q_next = Q_targ(s', a', g) <span class="cc"># indep. heads</span></span>
+<span class="cl">y = clip(r + gamma * q_next, -H_eff, 0)</span>
+<span class="cl">update_critics_and_actor(y)</span></code></pre>
+      </div>
+    </div>
+    <figcaption>HSP keeps the exact off-policy actor, replay buffer, and relabeling pipeline of SAC+HER, TD3+HER, HL-Gauss, or Contrastive RL—adding only independent action-free priors and a single batched frontier forward pass at reset (+0.4%–2.0% wall-clock).</figcaption>
+  </figure>
+</section>
+
+<section id="mechanism">
+  <h2>Why independent action-free priors and failures work</h2>
+  <p>Shared targets (REDQ) contract cross-head spread geometrically to zero regardless of downstream uncertainty (Proposition 1), while unprioritized independent critics (VDS) suffer 4.3&times; worse hitting-time calibration. Even under a controlled same-proposer test on HandReach-v3, shared REDQ collapses to \(\hat{\sigma}_V = 0.0038\) (34&times; lower than HSP). Without a single threshold, HSP concentrates <strong>82%</strong> of proposed goals inside the frontier band while maintaining a 33% informative training-failure rate.</p>
+  {% include project/figure.html
+     src="fig_prop1_collapse.png"
+     bleed=true
+     alt="Epistemic mechanism: shared-target collapse, HandReach calibration, and emergent 82% frontier data diet"
+     caption="<strong>(a)</strong> Shared REDQ collapses failed-goal spread to 0.002–0.004 while HSP preserves 15&times;–31&times; spread. <strong>(b)</strong> Frozen action-free priors yield 2.92&times; failed/solved contrast and 4.3&times; lower MAE than VDS on 5-seed HandReach-v3. <strong>(c)</strong> Emergent proposal data diet on ManifoldMaze-8D (3 seeds): HSP places 82% of goals in the frontier band (0% hard) vs. 18% for passive HER (82% hard)." %}
+</section>
+
+<section id="results">
+  <h2>Multi-domain results, fairness controls, and scaling</h2>
+  <p>Across 5-seed sparse MuJoCo manipulation, HSP reaches <strong>0.805 rliable IQM</strong> ([0.752, 0.850]) and <strong>0.814 mean</strong> ([0.779, 0.846]), including <strong>1.000 &plusmn; 0.000</strong> on FetchPickAndPlace-v4 and <strong>0.720 &plusmn; 0.019</strong> on 20-DoF HandReach-v3 (+30.5 points over every default baseline with 8&times; lower variance).</p>
+
+  {% include project/figure.html
+     src="fig_rliable_and_curves.png"
+     bleed=true
+     alt="5-seed sparse MuJoCo manipulation learning curves and rliable IQM and probability of improvement"
+     caption="<strong>5-seed sparse MuJoCo manipulation &amp; rliable aggregation.</strong> HSP achieves non-overlapping 95% mean CI over all six baseline families and 75%–92% pairwise probability of improvement." %}
+
+  <div class="table-wrap">
+    <table class="summary">
+      <thead>
+        <tr>
+          <th>Method (Unified Pool)</th>
+          <th>Key–Door</th>
+          <th>Push</th>
+          <th>PickPlace</th>
+          <th>Slide</th>
+          <th>HandReach</th>
+          <th>IQM</th>
+          <th>Mean</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>MEGA (unified)</td>
+          <td>0.491</td><td>0.785</td><td>0.550</td><td>0.565</td><td>0.365</td><td>0.557</td><td>0.566</td>
+        </tr>
+        <tr>
+          <td>VDS (unified)</td>
+          <td>0.728</td><td>0.275</td><td><strong>1.000</strong></td><td>0.675</td><td>0.685</td><td>0.705</td><td>0.659</td>
+        </tr>
+        <tr class="ours">
+          <td class="ours">HSP (Ours)</td>
+          <td class="ours"><strong>0.978</strong></td><td class="ours"><strong>0.840</strong></td><td class="ours"><strong>1.000</strong></td><td class="ours"><strong>0.695</strong></td><td class="ours"><strong>0.720</strong></td><td class="ours"><strong>0.805</strong></td><td class="ours"><strong>0.814</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption"><strong>Unified-pool fairness control</strong> (identical \(\mathcal{C}_{\mathrm{achieved}} \cup \mathcal{C}_{\mathrm{desired}}\) pool; 5 seeds on all four manipulation tasks, 3 seeds on Key–Door). Even with identical candidate-pool access, HSP beats or ties both unified baselines on every task, with non-overlapping 95% bootstrap Mean CIs over both.</p>
+
+  {% include project/figure.html
+     src="fig_jaxgcrl_scaling.png"
+     bleed=true
+     alt="Official GPU-vectorized JaxGCRL scaling across 12M to 30M steps"
+     caption="<strong>GPU-vectorized JaxGCRL scaling (12M–30M steps, reward-free Contrastive RL).</strong> On 5-seed contact-rich MJX <code>ant_push</code> (20M), CRL+HSP reaches <strong>0.409 &plusmn; 0.206</strong> (5/5 seeds solving, 147.6 steps) vs. 0.164 &plusmn; 0.135 passive CRL (2.5&times;) and 0.211 &plusmn; 0.184 unified CRL+VDS (1.9&times;), while unified CRL+VDS matches HSP on open-room <code>ant_big_maze</code> (0.312 vs. 0.286)." %}
+
+  {% include project/figure.html
+     src="fig_multitask_ablations.png"
+     bleed=true
+     alt="Fairness controls, failure-retention spectrum, and four-backbone generality including HL-Gauss distributional critics"
+     caption="<strong>(a)</strong> Disabling Go-Explore (HSP \(K_{\mathrm{ext}}{=}0\)) still reaches 0.667 (3.6&times; passive, 4.0&times; VDS+GoExplore); on HandReach, unified HSP (0.720) beats both desired-only (0.575) and achieved-only (0.033). <strong>(b)</strong> Binary success-only filtering (\(p_{\mathrm{fail}}{=}0\)) collapses both tasks to 0.100; retaining failures lifts success 7.6&times;–8.4&times;. <strong>(c)</strong> Unchanged transfer across four backbones—GoalSAC, GoalTD3, HL-Gauss distributional critics (<strong>0.964 &plusmn; 0.012</strong>, 95.5% far-half), and reward-free GoalCRL." %}
+</section>
+
+{% include project/abstract.html %}
+
+<script>
+(function() {
+  const canvas = document.getElementById('hspCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let mode = 'hsp', progress = 35, playing = true;
+  const pathPts = [[0.07, 0.84], [0.87, 0.84], [0.89, 0.50], [0.11, 0.50], [0.11, 0.16], [0.91, 0.16]];
+  const rngPts = Array.from({length: 140}, (_, i) => {
+    const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 19341.231;
+    return [a - Math.floor(a), b - Math.floor(b)];
+  });
+  function evalPath(t) {
+    const segs = pathPts.length - 1, u = Math.max(0, Math.min(1, t)) * segs;
+    const i = Math.min(segs - 1, Math.floor(u)), f = u - i;
+    return [pathPts[i][0] + (pathPts[i+1][0] - pathPts[i][0]) * f, pathPts[i][1] + (pathPts[i+1][1] - pathPts[i][1]) * f];
+  }
+  function updateDiet() {
+    const [e, f, h] = mode === 'hsp' ? [18, 82, 0] : mode === 'vds' ? [9, 61, 30] : [1, 18, 81];
+    document.getElementById('dEasy').style.width = e + '%';
+    document.getElementById('dFront').style.width = f + '%';
+    document.getElementById('dHard').style.width = h + '%';
+    document.getElementById('lEasy').textContent = `Easy (\u03C4\u0304 < 0.25): ${e}%`;
+    document.getElementById('lFront').textContent = `Frontier (0.25\u20130.75): ${f}%`;
+    document.getElementById('lHard').textContent = `Hard (\u03C4\u0304 > 0.75): ${h}%`;
+  }
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 42;
+    ctx.beginPath(); pathPts.forEach(([x, y], i) => i ? ctx.lineTo(x*W, y*H) : ctx.moveTo(x*W, y*H)); ctx.stroke();
+    ctx.strokeStyle = '#334155'; ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0.03*W, 0.67*H); ctx.lineTo(0.77*W, 0.67*H);
+    ctx.moveTo(0.23*W, 0.33*H); ctx.lineTo(0.97*W, 0.33*H); ctx.stroke();
+    const p = progress / 100;
+    const reach = mode === 'hsp' ? 0.14 + 0.84*p : mode === 'vds' ? 0.14 + 0.44*p : 0.12 + 0.20*p;
+    for (let k = 0; k <= 80; k++) {
+      const t = k / 80, [px, py] = evalPath(t);
+      const tau = Math.min(1, t / Math.max(0.08, reach * 1.15));
+      const sig = Math.exp(-Math.pow((t - reach) / 0.16, 2)) * 0.9 + (t > reach ? 0.35 : 0.05);
+      const sc = mode === 'hsp' ? 4*tau*(1-tau)*sig : mode === 'vds' ? sig*(t > reach*0.7 ? 1 : 0.25) : (t > 0.55 ? 0.65 : 0.12);
+      if (sc > 0.08) {
+        const rad = 22 + sc * 14, g = ctx.createRadialGradient(px*W, py*H, 2, px*W, py*H, rad);
+        g.addColorStop(0, mode === 'hsp' ? `rgba(59,130,246,${sc*0.55})` : mode === 'vds' ? `rgba(168,85,247,${sc*0.42})` : `rgba(239,68,68,${sc*0.35})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(px*W, py*H, rad, 0, Math.PI*2); ctx.fill();
+      }
+    }
+    const nAch = Math.floor(25 + reach * 95);
+    for (let i = 0; i < nAch; i++) {
+      const [px, py] = evalPath(rngPts[i][0] * reach);
+      ctx.fillStyle = 'rgba(20,184,166,0.75)';
+      ctx.beginPath(); ctx.arc(px*W + (rngPts[i][1]-0.5)*20, py*H + (rngPts[(i*7)%140][1]-0.5)*20, 2.3, 0, Math.PI*2); ctx.fill();
+    }
+    for (let j = 0; j < 7; j++) {
+      const gt = mode === 'hsp' ? Math.min(0.98, Math.max(0.05, reach*(0.78 + 0.32*rngPts[j+100][0]))) : mode === 'vds' ? Math.min(0.98, reach*0.65 + 0.55*rngPts[j+100][0]) : 0.45 + 0.53*rngPts[j+100][0];
+      const [gx, gy] = evalPath(gt);
+      ctx.fillStyle = mode === 'hsp' ? '#f59e0b' : mode === 'vds' ? '#c084fc' : '#f87171';
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(gx*W + (rngPts[j+110][1]-0.5)*16, gy*H + (rngPts[j+120][1]-0.5)*16, 5.2, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+    const [sx, sy] = evalPath(0);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx*W, sy*H, 7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('s0', sx*W, sy*H);
+    ctx.fillStyle = 'rgba(15,23,42,0.8)'; ctx.fillRect(10, 10, 220, 24);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`Replay coverage: ${Math.round(reach*100)}% \u00B7 Proposed g*`, 18, 22);
+  }
+  document.querySelectorAll('#hspSeg button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#hspSeg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); mode = b.dataset.m; updateDiet(); draw();
+  }));
+  const sl = document.getElementById('hspSlider'), st = document.getElementById('hspStep'), pb = document.getElementById('hspPlay');
+  sl.addEventListener('input', () => { progress = +sl.value; st.textContent = progress + '%'; playing = false; pb.textContent = 'Play'; draw(); });
+  pb.addEventListener('click', () => { playing = !playing; pb.textContent = playing ? 'Pause' : 'Play'; });
+  updateDiet(); draw();
+  setInterval(() => { if (!playing) return; progress = (progress + 0.6) % 100; sl.value = Math.round(progress); st.textContent = Math.round(progress) + '%'; draw(); }, 50);
+})();
+</script>
