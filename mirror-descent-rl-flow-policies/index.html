@@ -110,7 +110,7 @@ bibtex: |
 </section>
 
 <section id="results">
-  <h2>Results</h2>
+  <h2>LRR across fourteen benchmarks</h2>
   <p>We evaluate LRR on fourteen benchmarks across manipulation, continuous control, locomotion, and humanoid tracking, from scratch and when fine-tuning pretrained flow or diffusion policies. We compare against <a href="https://arxiv.org/abs/2507.21053">FPO</a>, <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a>, <a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>, and Gaussian PPO, keeping one LRR setting across all tasks in each benchmark.</p>
   <p>LRR leads the ratio-based flow baselines on most suites, especially where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. When only the policy loss is swapped in DPPO&rsquo;s setup, LRR stays close to DPPO on Gym, Lift, and Can, but trails it on state-based Square and Transport (mean success 0.46 and 0.27 against 0.99 and 0.92).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
@@ -158,15 +158,17 @@ bibtex: |
     <p>We did not pick the best clips. Each one shows the first episodes from a fixed seed, sampled with the deterministic ODE, so you will see a few failures too, like the second PickSingleYCB episode and the first Lift Tray one. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and Symmetric StackCube shows both stacking orders. Long episodes are sped up. Each assembly clip is one whole episode: the peg goes into its 8 mm hole within the first second, and the gear is lowered onto its shaft.</p>
   </div>
 
-  <div id="stability">
-    <h3>Stability</h3>
+</section>
+
+<section id="stability">
+  <h2>Training stays stable, except on G1 tracking</h2>
     <p>With one setting per suite, none of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol.<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
     <p>Part of the reason is the loss. On a bad action, with \(\tilde A = -1\), the FPO and FPO++ losses blow up exponentially, while LRR&rsquo;s is a simple bowl (left). You can see the effect during training on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a>: every LRR run stays near the action box, while FPO++&rsquo;s actions grow without bound (right).</p>
     <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy"></figure>
-  </div>
+</section>
 
-  <div id="multimodal">
-    <h3>Multimodality</h3>
+<section id="multimodal">
+  <h2>Stacking in both orders</h2>
     <div class="split">
       <p>Symmetric StackCube is solved by stacking either cube on the other. Gaussian PPO stays near 0% and FPO++ diverges on every seed, while the best LRR seed reaches 93% and completes both orders. Symmetric Push-T remains unsolved by every method, at most 14%.</p>
       <div class="tiles tiles--sq" style="--cols: 2">
@@ -174,19 +176,19 @@ bibtex: |
         <figure><video data-src="vid/lrr_StackCubeSym_red-on-blue.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, red cube stacked on blue"></video><figcaption>Red on blue</figcaption></figure>
       </div>
     </div>
-  </div>
+</section>
 
-  <div id="pixels">
-    <h3>Learning from pixels</h3>
+<section id="pixels">
+  <h2>Learning from pixels</h2>
     <p>Three of our fine-tuning trainers learn from camera images, ReinFlow&rsquo;s, FPO++&rsquo;s and DPPO&rsquo;s. LRR runs in all three with the same loss and settings and never collapses, while the FPO++ loss falls below 5% success on Can and Square inside ReinFlow&rsquo;s trainer. Each trainer&rsquo;s own method still leads at home, most on Threading. The plots show one panel per trainer, averaged over seeds, with the band showing the spread. FPO++ ends early inside ReinFlow&rsquo;s trainer because that trainer stops any run below 5% success. LRR in DPPO&rsquo;s image trainer still uses our earlier constant scale, and runs with the current scale are planned.</p>
     <figure class="fig wide">
       <div class="legend" id="pixlegend"></div>
       <div class="curve-mult" id="pixmult"></div>
     </figure>
-  </div>
+</section>
 
-  <div id="benchmarks">
-    <h3>Full results</h3>
+<section id="benchmarks">
+  <h2>Every learning curve</h2>
     <p>Select a benchmark to see per-task learning curves. LRR with output-space normalization is the solid green line, each baseline is shown at its best setting, and clicking a legend entry hides that method.</p>
     <div class="tabbar wide" id="tabs" role="tablist" aria-label="Benchmark"></div>
     <figure class="fig wide">
@@ -194,7 +196,6 @@ bibtex: |
       <div class="curve-mult" id="mult"></div>
       <figcaption id="cap"></figcaption>
     </figure>
-  </div>
 </section>
 
 <section id="notes" aria-label="Notes">

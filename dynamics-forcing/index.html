@@ -395,7 +395,7 @@ bibtex: |
 </section>
 
 <section id="baseline">
-    <h2>Shortcut Forcing baseline</h2>
+    <h2>Starting from a strong baseline</h2>
     <p>The baseline is Shortcut Forcing, the world-model objective of <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a>, on the same 124M-parameter causal Transformer: 12 layers, 2&times;2 latent patches with 2D <a href="https://arxiv.org/abs/2104.09864">rotary embeddings</a>, sampled in 4 shortcut steps. Both variants share the backbone, data and recipe, and differ only in the added feature loss.</p>
     <p>Under the protocol of published world models, Shortcut Forcing reaches 13.5 FVD<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> on RT-1, about 4.6 times lower than the best published model (62.8). Dynamics Forcing reaches 15.3. On BridgeData V2 at the 250k-step budget, Shortcut Forcing reaches 12.40 FVD and Dynamics Forcing 12.42, both lower than every published model (the best, <a href="https://arxiv.org/abs/2607.15065">DriftWorld</a>, has 46.05). Both also improve on DriftWorld in LPIPS (0.046 against 0.091), SSIM (0.893 and 0.895 against 0.835) and PSNR (25.7 and 25.6 against 22.7). Published models differ in architecture and scale, and the RT-1 data split could not be verified, so the matched comparison below is the main evidence.</p>
     <figure class="fig">
@@ -428,7 +428,7 @@ bibtex: |
 </section>
 
 <section id="results">
-    <h2>Results</h2>
+    <h2>Video quality during training</h2>
     <p>Both variants are trained and scored the same way. On BridgeData V2, Dynamics Forcing has lower FVD early in training, from 50k through 125k steps (72.1 against 97.2 at 100k). From 150k steps the two are on par in FVD and LPIPS (12.4 FVD and 0.046 LPIPS for both at 250k). Its LPIPS is lower at 50k and 75k and slightly higher at 100k and 125k. On RT-1 it is behind at first and ahead at 100k. At 125k the two are equal in FVD, and Dynamics Forcing has slightly lower LPIPS. RT-1 training continues to 250k steps, so its curves are early observations. <a href="https://arxiv.org/abs/2210.06407">Language Table</a> and DMLab results will be added.</p>
     <figure class="fig">
 <!-- curves:begin (written by build_svgs.py) -->
@@ -587,7 +587,10 @@ bibtex: |
         <figcaption>FVD (log scale, top) and LPIPS (bottom) on held-out episodes, lower is better. Hover a point for its value.</figcaption>
     </figure>
 
-    <h3>Action control</h3>
+</section>
+
+<section id="actions">
+    <h2>How much the rollouts depend on the actions</h2>
     <p>The PSNR drop is the loss in PSNR against the real video when the true actions are replaced; a larger drop means the rollout depends more on the actions. On RT-1, Dynamics Forcing's rollouts depend more on the actions under all four changes. On BridgeData V2, they depend more under negated and other-episode actions. Both are mid-training checkpoints: BridgeData V2 has since finished training, and RT-1 training continues.</p>
     <figure class="fig">
 <div class="panels">

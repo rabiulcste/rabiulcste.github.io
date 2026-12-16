@@ -499,7 +499,7 @@ bibtex: |
     </figure>
     </div>
 
-    <h3 id="autoencoder">An autoencoding interpretation</h3>
+    <h3 id="autoencoder">DEM as an autoencoder</h3>
     <p>DEM can also be read as a <a href="https://arxiv.org/abs/2111.15640">diffusion autoencoder</a>. An image is encoded into two latents, its embedding z, which holds the high-level semantics, and a pixel noise η, which holds the low-level details. The teacher gives z, and running the pixel denoiser's ODE from the image back to noise gives η. Decoding both reconstructs the image almost exactly (55 dB PSNR with ViT-S at 100k iterations), and a fresh η changes only the low-level details.</p>
     <figure class="dem-fig"><svg class="dem-svg dem-flow dem-sketch" viewBox="0 0 400 112" role="img" aria-labelledby="ae-t">
 <title id="ae-t">An autoencoder. The image x is encoded into its embedding z from the teacher and a pixel noise eta from ODE inversion. Together they form the bottleneck, and the pixel denoiser decodes them into the reconstruction x-hat.</title>
@@ -527,7 +527,7 @@ bibtex: |
     </figure>
     <div class="split">
 <div>
-    <h3 id="repa">Native representation alignment</h3>
+    <h3 id="repa">Alignment is built in</h3>
     <p><a href="https://arxiv.org/abs/2410.06940">REPA</a> (representation alignment) speeds up diffusion training by aligning the generator's features with a frozen, pretrained encoder such as <a href="https://arxiv.org/abs/2304.07193">DINOv2</a>. In DEM the network that generates pixels is also the one that learns the embedding, so the alignment is built in. Its target comes from its own EMA teacher, a representation whose linear probe matches DINOv2 (77.2% against 76.2%). No outside encoder is needed.</p>
 </div>
     <figure class="dem-fig"><svg class="dem-svg dem-flow dem-sketch" viewBox="0 0 400 176" role="img" aria-labelledby="repa-t">
@@ -552,7 +552,7 @@ bibtex: |
 
 
 <section id="results">
-    <h2>Results</h2>
+    <h2>How DEM compares with DINOv2 and RCG</h2>
     <p>DEM's linear probe matches DINOv2's, while its k-NN accuracy is lower. The same model generates images without labels, where <a href="https://arxiv.org/abs/2312.03701">RCG</a> trains three separate models. For class-conditional generation, DEM uses a linear probe fit on 1% of the labels, and we compare it with class-conditional <a href="https://arxiv.org/abs/2511.13720">JiT</a> trained on all labels.</p>
     <figure class="dem-fig">
         <div class="dem-media scroll"><svg class="dem-svg dem-plane" viewBox="0 0 640 352" role="img" aria-labelledby="sc-t">
