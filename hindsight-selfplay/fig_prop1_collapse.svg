@@ -17,7 +17,51 @@
   </rdf:RDF>
  </metadata>
  <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}
+:root {
+  --bg: transparent;
+  --card: var(--card);
+  --ink: #141413;
+  --ink-2: var(--ink-2);
+  --muted: var(--muted);
+  --muted-2: var(--muted-2);
+  --grid: var(--grid);
+  --border: var(--border);
+  --hsp: var(--hsp);
+  --amber: var(--amber);
+  --teal: var(--teal);
+  --violet: var(--violet);
+  --rose: var(--rose);
+  --orange: var(--orange);
+  --orange-d: var(--orange-d);
+  --emerald: var(--emerald);
+  --tint-blue: var(--tint-blue);
+  --tint-teal: var(--tint-teal);
+  --tint-amber: var(--tint-amber);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: transparent;
+    --card: #18181b;
+    --ink: #ececec;
+    --ink-2: var(--border);
+    --muted: #a1a1aa;
+    --muted-2: #94a3b8;
+    --grid: #27272c;
+    --border: #3f3f46;
+    --hsp: #60a5fa;
+    --amber: #fbbf24;
+    --teal: #2dd4bf;
+    --violet: #a78bfa;
+    --rose: #fb7185;
+    --orange: #fb923c;
+    --orange-d: #fb923c;
+    --emerald: #34d399;
+    --tint-blue: #172554;
+    --tint-teal: #042f2e;
+    --tint-amber: #431407;
+  }
+}</style>
  </defs>
  <g id="figure_1">
   <g id="patch_1">
@@ -26,7 +70,7 @@ L 728.007062 211.0824
 L 728.007062 0 
 L 0 0 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
@@ -35,7 +79,7 @@ L 229.49993 186.084
 L 229.49993 16.992 
 L 44.367063 16.992 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
@@ -43,15 +87,15 @@ z
       <defs>
        <path id="mc583d9d88b" d="M 0 0 
 L 0 2.8 
-" style="stroke: #0f172a; stroke-width: 0.65"/>
+" style="stroke: var(--ink); stroke-width: 0.65"/>
       </defs>
       <g>
-       <use xlink:href="#mc583d9d88b" x="76.34068" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="76.34068" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_1">
       <!-- FetchPush -->
-      <g style="fill: #0f172a" transform="translate(57.780945 198.156) scale(0.078 -0.078)">
+      <g style="fill: var(--ink)" transform="translate(57.780945 198.156) scale(0.078 -0.078)">
        <defs>
         <path id="IBMPlexSans-46" d="M 595 0 
 L 595 4467 
@@ -265,7 +309,7 @@ z
        <use xlink:href="#IBMPlexSans-68" x="419.09993"/>
       </g>
       <!-- (50k) -->
-      <g style="fill: #0f172a" transform="translate(66.992258 206.6424) scale(0.078 -0.078)">
+      <g style="fill: var(--ink)" transform="translate(66.992258 206.6424) scale(0.078 -0.078)">
        <defs>
         <path id="IBMPlexSans-28" d="M 531 1997 
 Q 531 2458 620 2886 
@@ -407,12 +451,12 @@ z
     <g id="xtick_2">
      <g id="line2d_2">
       <g>
-       <use xlink:href="#mc583d9d88b" x="136.933496" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="136.933496" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_2">
       <!-- HandReach -->
-      <g style="fill: #0f172a" transform="translate(116.719309 198.156) scale(0.078 -0.078)">
+      <g style="fill: var(--ink)" transform="translate(116.719309 198.156) scale(0.078 -0.078)">
        <defs>
         <path id="IBMPlexSans-48" d="M 3392 2022 
 L 1133 2022 
@@ -564,7 +608,7 @@ z
        <use xlink:href="#IBMPlexSans-68" x="461.499908"/>
       </g>
       <!-- (125k) -->
-      <g style="fill: #0f172a" transform="translate(125.245074 206.6424) scale(0.078 -0.078)">
+      <g style="fill: var(--ink)" transform="translate(125.245074 206.6424) scale(0.078 -0.078)">
        <defs>
         <path id="IBMPlexSans-31" d="M 563 0 
 L 563 474 
@@ -625,12 +669,12 @@ z
     <g id="xtick_3">
      <g id="line2d_3">
       <g>
-       <use xlink:href="#mc583d9d88b" x="197.526312" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="197.526312" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_3">
       <!-- PickPlace -->
-      <g style="fill: #0f172a" transform="translate(180.561312 198.156) scale(0.078 -0.078)">
+      <g style="fill: var(--ink)" transform="translate(180.561312 198.156) scale(0.078 -0.078)">
        <defs>
         <path id="IBMPlexSans-69" d="M 800 4077 
 Q 634 4077 560 4157 
@@ -674,7 +718,7 @@ z
        <use xlink:href="#IBMPlexSans-65" x="380.09993"/>
       </g>
       <!-- (250k) -->
-      <g style="fill: #0f172a" transform="translate(185.83789 206.6424) scale(0.078 -0.078)">
+      <g style="fill: var(--ink)" transform="translate(185.83789 206.6424) scale(0.078 -0.078)">
        <use xlink:href="#IBMPlexSans-28"/>
        <use xlink:href="#IBMPlexSans-32" x="33.499985"/>
        <use xlink:href="#IBMPlexSans-35" x="93.499969"/>
@@ -690,21 +734,21 @@ z
      <g id="line2d_4">
       <path d="M 44.367063 186.084 
 L 229.49993 186.084 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_5">
       <defs>
        <path id="mafb253be83" d="M 0 0 
 L -2.8 0 
-" style="stroke: #0f172a; stroke-width: 0.65"/>
+" style="stroke: var(--ink); stroke-width: 0.65"/>
       </defs>
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_4">
       <!-- 0.000 -->
-      <g style="fill: #0f172a" transform="translate(15.622 189.192) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 189.192) scale(0.084 -0.084)">
        <defs>
         <path id="IBMPlexSans-2e" d="M 870 -77 
 Q 666 -77 573 25 
@@ -732,16 +776,16 @@ z
      <g id="line2d_6">
       <path d="M 44.367063 164.9475 
 L 229.49993 164.9475 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_7">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="164.9475" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="164.9475" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_5">
       <!-- 0.025 -->
-      <g style="fill: #0f172a" transform="translate(15.622 168.0555) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 168.0555) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -754,16 +798,16 @@ L 229.49993 164.9475
      <g id="line2d_8">
       <path d="M 44.367063 143.811 
 L 229.49993 143.811 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_9">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="143.811" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="143.811" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_6">
       <!-- 0.050 -->
-      <g style="fill: #0f172a" transform="translate(15.622 146.919) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 146.919) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -776,16 +820,16 @@ L 229.49993 143.811
      <g id="line2d_10">
       <path d="M 44.367063 122.6745 
 L 229.49993 122.6745 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_11">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="122.6745" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="122.6745" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_7">
       <!-- 0.075 -->
-      <g style="fill: #0f172a" transform="translate(15.622 125.7825) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 125.7825) scale(0.084 -0.084)">
        <defs>
         <path id="IBMPlexSans-37" d="M 1120 0 
 L 2829 4006 
@@ -812,16 +856,16 @@ z
      <g id="line2d_12">
       <path d="M 44.367063 101.538 
 L 229.49993 101.538 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_13">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="101.538" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="101.538" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_8">
       <!-- 0.100 -->
-      <g style="fill: #0f172a" transform="translate(15.622 104.646) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 104.646) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-31" x="87.199982"/>
@@ -834,16 +878,16 @@ L 229.49993 101.538
      <g id="line2d_14">
       <path d="M 44.367063 80.4015 
 L 229.49993 80.4015 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_15">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="80.4015" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="80.4015" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_9">
       <!-- 0.125 -->
-      <g style="fill: #0f172a" transform="translate(15.622 83.5095) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 83.5095) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-31" x="87.199982"/>
@@ -856,16 +900,16 @@ L 229.49993 80.4015
      <g id="line2d_16">
       <path d="M 44.367063 59.265 
 L 229.49993 59.265 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_17">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="59.265" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="59.265" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_10">
       <!-- 0.150 -->
-      <g style="fill: #0f172a" transform="translate(15.622 62.373) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 62.373) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-31" x="87.199982"/>
@@ -878,16 +922,16 @@ L 229.49993 59.265
      <g id="line2d_18">
       <path d="M 44.367063 38.1285 
 L 229.49993 38.1285 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_19">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="38.1285" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="38.1285" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_11">
       <!-- 0.175 -->
-      <g style="fill: #0f172a" transform="translate(15.622 41.2365) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 41.2365) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-31" x="87.199982"/>
@@ -900,16 +944,16 @@ L 229.49993 38.1285
      <g id="line2d_20">
       <path d="M 44.367063 16.992 
 L 229.49993 16.992 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_21">
       <g>
-       <use xlink:href="#mafb253be83" x="44.367063" y="16.992" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="44.367063" y="16.992" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_12">
       <!-- 0.200 -->
-      <g style="fill: #0f172a" transform="translate(15.622 20.1) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(15.622 20.1) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-32" x="87.199982"/>
@@ -920,7 +964,7 @@ L 229.49993 16.992
     </g>
     <g id="text_13">
      <!-- Failed-Goal Spread $\hat{\sigma}_V$ -->
-     <g style="fill: #0f172a" transform="translate(9.762 147.387) rotate(-90) scale(0.093 -0.093)">
+     <g style="fill: var(--ink)" transform="translate(9.762 147.387) rotate(-90) scale(0.093 -0.093)">
       <defs>
        <path id="IBMPlexSans-2d" d="M 442 1670 
 L 442 2221 
@@ -1175,12 +1219,12 @@ z
    <g id="patch_3">
     <path d="M 44.367063 186.084 
 L 44.367063 16.992 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_4">
     <path d="M 44.367063 186.084 
 L 229.49993 186.084 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_5">
     <path d="M 52.782193 186.084 
@@ -1188,7 +1232,7 @@ L 67.179046 186.084
 L 67.179046 184.159025 
 L 52.782193 184.159025 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #fb923c; stroke: #ea580c; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #fb923c; stroke: var(--orange); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 113.375009 186.084 
@@ -1196,7 +1240,7 @@ L 127.771862 186.084
 L 127.771862 182.54911 
 L 113.375009 182.54911 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #fb923c; stroke: #ea580c; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #fb923c; stroke: var(--orange); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 173.967825 186.084 
@@ -1204,11 +1248,11 @@ L 188.364679 186.084
 L 188.364679 184.67911 
 L 173.967825 184.67911 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #fb923c; stroke: #ea580c; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #fb923c; stroke: var(--orange); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="text_14">
     <!-- 0.002 -->
-    <g style="fill: #ea580c" transform="translate(51.986119 178.785226) scale(0.059 -0.059)">
+    <g style="fill: var(--orange)" transform="translate(51.986119 178.785226) scale(0.059 -0.059)">
      <defs>
       <path id="IBMPlexSans-Bold-30" d="M 1920 -77 
 Q 1043 -77 620 531 
@@ -1291,7 +1335,7 @@ z
    </g>
    <g id="text_15">
     <!-- 0.004 -->
-    <g style="fill: #ea580c" transform="translate(112.578936 176.919302) scale(0.059 -0.059)">
+    <g style="fill: var(--orange)" transform="translate(112.578936 176.919302) scale(0.059 -0.059)">
      <defs>
       <path id="IBMPlexSans-Bold-34" d="M 2157 0 
 L 2157 858 
@@ -1323,7 +1367,7 @@ z
    </g>
    <g id="text_16">
     <!-- 0.002 -->
-    <g style="fill: #ea580c" transform="translate(173.171752 179.922482) scale(0.059 -0.059)">
+    <g style="fill: var(--orange)" transform="translate(173.171752 179.922482) scale(0.059 -0.059)">
      <use xlink:href="#IBMPlexSans-Bold-30"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-30" x="90.999969"/>
@@ -1337,7 +1381,7 @@ L 83.539106 186.084
 L 83.539106 164.509151 
 L 69.142253 164.509151 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #a78bfa; stroke: #7c3aed; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #a78bfa; stroke: var(--violet); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
     <path d="M 129.735069 186.084 
@@ -1345,7 +1389,7 @@ L 144.131923 186.084
 L 144.131923 107.27163 
 L 129.735069 107.27163 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #a78bfa; stroke: #7c3aed; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #a78bfa; stroke: var(--violet); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
     <path d="M 190.327886 186.084 
@@ -1353,11 +1397,11 @@ L 204.724739 186.084
 L 204.724739 146.790004 
 L 190.327886 146.790004 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #a78bfa; stroke: #7c3aed; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #a78bfa; stroke: var(--violet); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="text_17">
     <!-- 0.026 -->
-    <g style="fill: #7c3aed" transform="translate(68.34618 152.729014) scale(0.059 -0.059)">
+    <g style="fill: var(--violet)" transform="translate(68.34618 152.729014) scale(0.059 -0.059)">
      <defs>
       <path id="IBMPlexSans-Bold-36" d="M 1946 -77 
 Q 1549 -77 1235 48 
@@ -1410,7 +1454,7 @@ z
    </g>
    <g id="text_18">
     <!-- 0.093 -->
-    <g style="fill: #7c3aed" transform="translate(128.938996 78.088354) scale(0.059 -0.059)">
+    <g style="fill: var(--violet)" transform="translate(128.938996 78.088354) scale(0.059 -0.059)">
      <defs>
       <path id="IBMPlexSans-Bold-39" d="M 3571 2771 
 Q 3571 2298 3427 1882 
@@ -1510,7 +1554,7 @@ z
    </g>
    <g id="text_19">
     <!-- 0.046 -->
-    <g style="fill: #7c3aed" transform="translate(189.531812 126.893849) scale(0.059 -0.059)">
+    <g style="fill: var(--violet)" transform="translate(189.531812 126.893849) scale(0.059 -0.059)">
      <use xlink:href="#IBMPlexSans-Bold-30"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-30" x="90.999969"/>
@@ -1524,7 +1568,7 @@ L 99.899167 186.084
 L 99.899167 157.015576 
 L 85.502314 157.015576 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 146.09513 186.084 
@@ -1532,7 +1576,7 @@ L 160.491983 186.084
 L 160.491983 77.002648 
 L 146.09513 77.002648 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 206.687946 186.084 
@@ -1540,11 +1584,11 @@ L 221.084799 186.084
 L 221.084799 172.124107 
 L 206.687946 172.124107 
 z
-" clip-path="url(#p6386b1ad56)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p6386b1ad56)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="text_20">
     <!-- 0.034 -->
-    <g style="fill: #1d4ed8" transform="translate(84.70624 148.04115) scale(0.059 -0.059)">
+    <g style="fill: var(--hsp)" transform="translate(84.70624 148.04115) scale(0.059 -0.059)">
      <use xlink:href="#IBMPlexSans-Bold-30"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-30" x="90.999969"/>
@@ -1554,7 +1598,7 @@ z
    </g>
    <g id="text_21">
     <!-- 0.129 -->
-    <g style="fill: #1d4ed8" transform="translate(145.299056 44.007568) scale(0.059 -0.059)">
+    <g style="fill: var(--hsp)" transform="translate(145.299056 44.007568) scale(0.059 -0.059)">
      <defs>
       <path id="IBMPlexSans-Bold-31" d="M 602 0 
 L 602 774 
@@ -1581,7 +1625,7 @@ z
    </g>
    <g id="text_22">
     <!-- 0.017 -->
-    <g style="fill: #1d4ed8" transform="translate(205.891873 154.765311) scale(0.059 -0.059)">
+    <g style="fill: var(--hsp)" transform="translate(205.891873 154.765311) scale(0.059 -0.059)">
      <defs>
       <path id="IBMPlexSans-Bold-37" d="M 1062 0 
 L 2560 3686 
@@ -1605,7 +1649,7 @@ z
    </g>
    <g id="text_23">
     <!-- (a) Collapse vs. Independent Critics -->
-    <g style="fill: #0f172a" transform="translate(64.077113 9.492) scale(0.087 -0.087)">
+    <g style="fill: var(--ink)" transform="translate(64.077113 9.492) scale(0.087 -0.087)">
      <defs>
       <path id="IBMPlexSans-Bold-28" d="M 237 1997 
 Q 237 2458 323 2886 
@@ -2057,81 +2101,81 @@ z
    <g id="LineCollection_1">
     <path d="M 59.980619 184.970984 
 L 59.980619 183.347066 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 120.573436 183.617078 
 L 120.573436 181.481142 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 181.166252 184.873898 
 L 181.166252 184.484322 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
    </g>
    <g id="line2d_22">
     <defs>
      <path id="m4cf21f9059" d="M 2.3 0 
 L -2.3 -0 
-" style="stroke: #0f172a"/>
+" style="stroke: var(--ink)"/>
     </defs>
     <g clip-path="url(#p6386b1ad56)">
-     <use xlink:href="#m4cf21f9059" x="59.980619" y="184.970984" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="120.573436" y="183.617078" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="181.166252" y="184.873898" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#m4cf21f9059" x="59.980619" y="184.970984" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="120.573436" y="183.617078" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="181.166252" y="184.873898" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="line2d_23">
     <g clip-path="url(#p6386b1ad56)">
-     <use xlink:href="#m4cf21f9059" x="59.980619" y="183.347066" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="120.573436" y="181.481142" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="181.166252" y="184.484322" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#m4cf21f9059" x="59.980619" y="183.347066" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="120.573436" y="181.481142" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="181.166252" y="184.484322" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="LineCollection_2">
     <path d="M 76.34068 171.727447 
 L 76.34068 157.290854 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 136.933496 131.893067 
 L 136.933496 82.650194 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 197.526312 162.124319 
 L 197.526312 131.455689 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
    </g>
    <g id="line2d_24">
     <g clip-path="url(#p6386b1ad56)">
-     <use xlink:href="#m4cf21f9059" x="76.34068" y="171.727447" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="136.933496" y="131.893067" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="197.526312" y="162.124319" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#m4cf21f9059" x="76.34068" y="171.727447" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="136.933496" y="131.893067" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="197.526312" y="162.124319" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="line2d_25">
     <g clip-path="url(#p6386b1ad56)">
-     <use xlink:href="#m4cf21f9059" x="76.34068" y="157.290854" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="136.933496" y="82.650194" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="197.526312" y="131.455689" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#m4cf21f9059" x="76.34068" y="157.290854" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="136.933496" y="82.650194" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="197.526312" y="131.455689" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="LineCollection_3">
     <path d="M 92.70074 161.428162 
 L 92.70074 152.60299 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 153.293556 105.435888 
 L 153.293556 48.569408 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 213.886373 184.921063 
 L 213.886373 159.327151 
-" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p6386b1ad56)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
    </g>
    <g id="line2d_26">
     <g clip-path="url(#p6386b1ad56)">
-     <use xlink:href="#m4cf21f9059" x="92.70074" y="161.428162" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="153.293556" y="105.435888" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="213.886373" y="184.921063" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#m4cf21f9059" x="92.70074" y="161.428162" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="153.293556" y="105.435888" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="213.886373" y="184.921063" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="line2d_27">
     <g clip-path="url(#p6386b1ad56)">
-     <use xlink:href="#m4cf21f9059" x="92.70074" y="152.60299" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="153.293556" y="48.569408" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#m4cf21f9059" x="213.886373" y="159.327151" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#m4cf21f9059" x="92.70074" y="152.60299" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="153.293556" y="48.569408" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#m4cf21f9059" x="213.886373" y="159.327151" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="legend_1">
@@ -2141,11 +2185,11 @@ L 64.087063 28.144
 L 64.087063 23.384 
 L 50.487063 23.384 
 z
-" style="fill: #fb923c; stroke: #ea580c; stroke-width: 0.95; stroke-linejoin: miter"/>
+" style="fill: #fb923c; stroke: var(--orange); stroke-width: 0.95; stroke-linejoin: miter"/>
     </g>
     <g id="text_24">
      <!-- Shared REDQ -->
-     <g style="fill: #0f172a" transform="translate(69.527063 28.144) scale(0.068 -0.068)">
+     <g style="fill: var(--ink)" transform="translate(69.527063 28.144) scale(0.068 -0.068)">
       <defs>
        <path id="IBMPlexSans-45" d="M 595 0 
 L 595 4467 
@@ -2254,11 +2298,11 @@ L 64.087063 38.072
 L 64.087063 33.312 
 L 50.487063 33.312 
 z
-" style="fill: #a78bfa; stroke: #7c3aed; stroke-width: 0.95; stroke-linejoin: miter"/>
+" style="fill: #a78bfa; stroke: var(--violet); stroke-width: 0.95; stroke-linejoin: miter"/>
     </g>
     <g id="text_25">
      <!-- Indep. w/o Priors (VDS) -->
-     <g style="fill: #0f172a" transform="translate(69.527063 38.072) scale(0.068 -0.068)">
+     <g style="fill: var(--ink)" transform="translate(69.527063 38.072) scale(0.068 -0.068)">
       <defs>
        <path id="IBMPlexSans-49" d="M 384 0 
 L 384 448 
@@ -2352,11 +2396,11 @@ L 64.087063 48
 L 64.087063 43.24 
 L 50.487063 43.24 
 z
-" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
     </g>
     <g id="text_26">
      <!-- Indep. + Priors (HSP) -->
-     <g style="fill: #0f172a" transform="translate(69.527063 48) scale(0.068 -0.068)">
+     <g style="fill: var(--ink)" transform="translate(69.527063 48) scale(0.068 -0.068)">
       <defs>
        <path id="IBMPlexSans-2b" d="M 1677 397 
 L 1677 1734 
@@ -2406,18 +2450,18 @@ L 477.313496 186.084
 L 477.313496 16.992 
 L 312.016293 16.992 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
    </g>
    <g id="matplotlib.axis_3">
     <g id="xtick_4">
      <g id="line2d_28">
       <g>
-       <use xlink:href="#mc583d9d88b" x="337.873442" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="337.873442" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_27">
       <!-- Shared -->
-      <g style="fill: #0f172a" transform="translate(325.793004 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(325.793004 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-53"/>
        <use xlink:href="#IBMPlexSans-68" x="58.099991"/>
        <use xlink:href="#IBMPlexSans-61" x="114.899979"/>
@@ -2426,7 +2470,7 @@ z
        <use xlink:href="#IBMPlexSans-64" x="259.899963"/>
       </g>
       <!-- REDQ -->
-      <g style="fill: #0f172a" transform="translate(327.986317 206.2768) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(327.986317 206.2768) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-52"/>
        <use xlink:href="#IBMPlexSans-45" x="63.999985"/>
        <use xlink:href="#IBMPlexSans-44" x="122.299973"/>
@@ -2437,12 +2481,12 @@ z
     <g id="xtick_5">
      <g id="line2d_29">
       <g>
-       <use xlink:href="#mc583d9d88b" x="394.664895" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="394.664895" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_28">
       <!-- Indep. -->
-      <g style="fill: #0f172a" transform="translate(383.458457 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(383.458457 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-49"/>
        <use xlink:href="#IBMPlexSans-6e" x="39.999985"/>
        <use xlink:href="#IBMPlexSans-64" x="96.799973"/>
@@ -2451,7 +2495,7 @@ z
        <use xlink:href="#IBMPlexSans-2e" x="267.699936"/>
       </g>
       <!-- (no priors) -->
-      <g style="fill: #0f172a" transform="translate(377.013895 206.4592) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(377.013895 206.4592) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-28"/>
        <use xlink:href="#IBMPlexSans-6e" x="33.499985"/>
        <use xlink:href="#IBMPlexSans-6f" x="90.299973"/>
@@ -2469,18 +2513,18 @@ z
     <g id="xtick_6">
      <g id="line2d_30">
       <g>
-       <use xlink:href="#mc583d9d88b" x="451.456348" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="451.456348" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_29">
       <!-- HSP -->
-      <g style="fill: #0f172a" transform="translate(444.259504 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(444.259504 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-48"/>
        <use xlink:href="#IBMPlexSans-53" x="70.699982"/>
        <use xlink:href="#IBMPlexSans-50" x="128.799973"/>
       </g>
       <!-- (+priors) -->
-      <g style="fill: #0f172a" transform="translate(436.708191 206.4592) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(436.708191 206.4592) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-28"/>
        <use xlink:href="#IBMPlexSans-2b" x="33.499985"/>
        <use xlink:href="#IBMPlexSans-70" x="93.499969"/>
@@ -2499,16 +2543,16 @@ z
      <g id="line2d_31">
       <path d="M 312.016293 186.084 
 L 477.313496 186.084 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_32">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_30">
       <!-- 0.0 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 189.192) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 189.192) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -2519,16 +2563,16 @@ L 477.313496 186.084
      <g id="line2d_33">
       <path d="M 312.016293 165.71147 
 L 477.313496 165.71147 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_34">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="165.71147" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="165.71147" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_31">
       <!-- 0.5 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 168.81947) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 168.81947) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-35" x="87.199982"/>
@@ -2539,16 +2583,16 @@ L 477.313496 165.71147
      <g id="line2d_35">
       <path d="M 312.016293 145.33894 
 L 477.313496 145.33894 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_36">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="145.33894" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="145.33894" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_32">
       <!-- 1.0 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 148.44694) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 148.44694) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-31"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -2559,16 +2603,16 @@ L 477.313496 145.33894
      <g id="line2d_37">
       <path d="M 312.016293 124.96641 
 L 477.313496 124.96641 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_38">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="124.96641" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="124.96641" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_33">
       <!-- 1.5 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 128.07441) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 128.07441) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-31"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-35" x="87.199982"/>
@@ -2579,16 +2623,16 @@ L 477.313496 124.96641
      <g id="line2d_39">
       <path d="M 312.016293 104.59388 
 L 477.313496 104.59388 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_40">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="104.59388" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="104.59388" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_34">
       <!-- 2.0 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 107.70188) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 107.70188) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-32"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -2599,16 +2643,16 @@ L 477.313496 104.59388
      <g id="line2d_41">
       <path d="M 312.016293 84.221349 
 L 477.313496 84.221349 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_42">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="84.221349" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="84.221349" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_35">
       <!-- 2.5 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 87.329349) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 87.329349) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-32"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-35" x="87.199982"/>
@@ -2619,16 +2663,16 @@ L 477.313496 84.221349
      <g id="line2d_43">
       <path d="M 312.016293 63.848819 
 L 477.313496 63.848819 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_44">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="63.848819" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="63.848819" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_36">
       <!-- 3.0 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 66.956819) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 66.956819) scale(0.084 -0.084)">
        <defs>
         <path id="IBMPlexSans-33" d="M 1670 2573 
 Q 2125 2573 2352 2781 
@@ -2690,16 +2734,16 @@ z
      <g id="line2d_45">
       <path d="M 312.016293 43.476289 
 L 477.313496 43.476289 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_46">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="43.476289" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="43.476289" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_37">
       <!-- 3.5 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 46.584289) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 46.584289) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-33"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-35" x="87.199982"/>
@@ -2710,16 +2754,16 @@ L 477.313496 43.476289
      <g id="line2d_47">
       <path d="M 312.016293 23.103759 
 L 477.313496 23.103759 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_48">
       <g>
-       <use xlink:href="#mafb253be83" x="312.016293" y="23.103759" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="312.016293" y="23.103759" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_38">
       <!-- 4.0 -->
-      <g style="fill: #0f172a" transform="translate(293.351231 26.211759) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(293.351231 26.211759) scale(0.084 -0.084)">
        <defs>
         <path id="IBMPlexSans-34" d="M 2400 0 
 L 2400 877 
@@ -2750,7 +2794,7 @@ z
     </g>
     <g id="text_39">
      <!-- Failed / Solved Spread ($\uparrow$) -->
-     <g style="fill: #1d4ed8" transform="translate(287.491231 156.2685) rotate(-90) scale(0.093 -0.093)">
+     <g style="fill: var(--hsp)" transform="translate(287.491231 156.2685) rotate(-90) scale(0.093 -0.093)">
       <defs>
        <path id="IBMPlexSans-76" d="M 1274 0 
 L 115 3302 
@@ -2816,12 +2860,12 @@ z
    <g id="patch_18">
     <path d="M 312.016293 186.084 
 L 312.016293 16.992 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_19">
     <path d="M 312.016293 186.084 
 L 477.313496 186.084 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_20">
     <path d="M 319.529802 186.084 
@@ -2829,7 +2873,7 @@ L 336.907987 186.084
 L 336.907987 139.02399 
 L 319.529802 139.02399 
 z
-" clip-path="url(#p7e1c9a9e69)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_21">
     <path d="M 376.321255 186.084 
@@ -2837,7 +2881,7 @@ L 393.69944 186.084
 L 393.69944 87.701466 
 L 376.321255 87.701466 
 z
-" clip-path="url(#p7e1c9a9e69)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_22">
     <path d="M 433.112708 186.084 
@@ -2845,11 +2889,11 @@ L 450.490893 186.084
 L 450.490893 67.280541 
 L 433.112708 67.280541 
 z
-" clip-path="url(#p7e1c9a9e69)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="text_40">
     <!-- 1.15× -->
-    <g style="fill: #1d4ed8" transform="translate(318.869395 123.04767) scale(0.069 -0.069)">
+    <g style="fill: var(--hsp)" transform="translate(318.869395 123.04767) scale(0.069 -0.069)">
      <defs>
       <path id="IBMPlexSans-Bold-35" d="M 3341 3629 
 L 1312 3629 
@@ -2912,7 +2956,7 @@ z
    </g>
    <g id="text_41">
     <!-- 2.41× -->
-    <g style="fill: #1d4ed8" transform="translate(375.660848 64.173996) scale(0.069 -0.069)">
+    <g style="fill: var(--hsp)" transform="translate(375.660848 64.173996) scale(0.069 -0.069)">
      <use xlink:href="#IBMPlexSans-Bold-32"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-34" x="90.999969"/>
@@ -2922,7 +2966,7 @@ z
    </g>
    <g id="text_42">
     <!-- 2.92× -->
-    <g style="fill: #1d4ed8" transform="translate(432.452301 42.169725) scale(0.069 -0.069)">
+    <g style="fill: var(--hsp)" transform="translate(432.452301 42.169725) scale(0.069 -0.069)">
      <use xlink:href="#IBMPlexSans-Bold-32"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-39" x="90.999969"/>
@@ -2932,7 +2976,7 @@ z
    </g>
    <g id="text_43">
     <!-- (b) Same-Proposer Control (HandReach) -->
-    <g style="fill: #0f172a" transform="translate(313.54002 9.492) scale(0.086 -0.086)">
+    <g style="fill: var(--ink)" transform="translate(313.54002 9.492) scale(0.086 -0.086)">
      <defs>
       <path id="IBMPlexSans-Bold-62" d="M 442 4736 
 L 1389 4736 
@@ -3174,31 +3218,31 @@ z
    <g id="LineCollection_4">
     <path d="M 328.218895 150.360706 
 L 328.218895 127.687275 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 385.010348 106.589331 
 L 385.010348 68.813601 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 441.801801 87.751751 
 L 441.801801 46.80933 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
    </g>
    <g id="line2d_49">
     <defs>
      <path id="mb18049ea12" d="M 2.4 0 
 L -2.4 -0 
-" style="stroke: #0f172a"/>
+" style="stroke: var(--ink)"/>
     </defs>
     <g clip-path="url(#p7e1c9a9e69)">
-     <use xlink:href="#mb18049ea12" x="328.218895" y="150.360706" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="385.010348" y="106.589331" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="441.801801" y="87.751751" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#mb18049ea12" x="328.218895" y="150.360706" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="385.010348" y="106.589331" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="441.801801" y="87.751751" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="line2d_50">
     <g clip-path="url(#p7e1c9a9e69)">
-     <use xlink:href="#mb18049ea12" x="328.218895" y="127.687275" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="385.010348" y="68.813601" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="441.801801" y="46.80933" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#mb18049ea12" x="328.218895" y="127.687275" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="385.010348" y="68.813601" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="441.801801" y="46.80933" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="legend_2">
@@ -3208,11 +3252,11 @@ L 331.736293 28.144
 L 331.736293 23.384 
 L 318.136293 23.384 
 z
-" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.95; stroke-linejoin: miter"/>
+" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.95; stroke-linejoin: miter"/>
     </g>
     <g id="text_44">
      <!-- Contrast ($\uparrow$) -->
-     <g style="fill: #0f172a" transform="translate(337.176293 28.144) scale(0.068 -0.068)">
+     <g style="fill: var(--ink)" transform="translate(337.176293 28.144) scale(0.068 -0.068)">
       <defs>
        <path id="IBMPlexSans-43" d="M 2170 -77 
 Q 1318 -77 844 502 
@@ -3259,11 +3303,11 @@ L 331.736293 37.936
 L 331.736293 33.176 
 L 318.136293 33.176 
 z
-" style="fill: #fb7185; opacity: 0.85; stroke: #e11d48; stroke-width: 0.95; stroke-linejoin: miter"/>
+" style="fill: #fb7185; opacity: 0.85; stroke: var(--rose); stroke-width: 0.95; stroke-linejoin: miter"/>
     </g>
     <g id="text_45">
      <!-- MAE ($\downarrow$) -->
-     <g style="fill: #0f172a" transform="translate(337.176293 37.936) scale(0.068 -0.068)">
+     <g style="fill: var(--ink)" transform="translate(337.176293 37.936) scale(0.068 -0.068)">
       <defs>
        <path id="IBMPlexSans-4d" d="M 4077 3763 
 L 4045 3763 
@@ -3339,18 +3383,18 @@ L 725.127063 186.084
 L 725.127063 16.992 
 L 559.82986 16.992 
 z
-" style="fill: #ffffff"/>
+" style="fill: none"/>
    </g>
    <g id="matplotlib.axis_5">
     <g id="xtick_7">
      <g id="line2d_51">
       <g>
-       <use xlink:href="#mc583d9d88b" x="579.516093" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="579.516093" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_46">
       <!-- Passive -->
-      <g style="fill: #0f172a" transform="translate(566.5765 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(566.5765 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-50"/>
        <use xlink:href="#IBMPlexSans-61" x="60.599991"/>
        <use xlink:href="#IBMPlexSans-73" x="113.999985"/>
@@ -3360,7 +3404,7 @@ z
        <use xlink:href="#IBMPlexSans-65" x="285.59996"/>
       </g>
       <!-- (HER) -->
-      <g style="fill: #0f172a" transform="translate(569.636093 206.2768) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(569.636093 206.2768) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-28"/>
        <use xlink:href="#IBMPlexSans-48" x="33.499985"/>
        <use xlink:href="#IBMPlexSans-45" x="104.199966"/>
@@ -3372,12 +3416,12 @@ z
     <g id="xtick_8">
      <g id="line2d_52">
       <g>
-       <use xlink:href="#mc583d9d88b" x="621.491005" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="621.491005" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_47">
       <!-- VDS -->
-      <g style="fill: #0f172a" transform="translate(614.419443 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(614.419443 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-56"/>
        <use xlink:href="#IBMPlexSans-44" x="60.899994"/>
        <use xlink:href="#IBMPlexSans-53" x="127.999985"/>
@@ -3387,12 +3431,12 @@ z
     <g id="xtick_9">
      <g id="line2d_53">
       <g>
-       <use xlink:href="#mc583d9d88b" x="663.465917" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="663.465917" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_48">
       <!-- MEGA -->
-      <g style="fill: #0f172a" transform="translate(653.088355 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(653.088355 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-4d"/>
        <use xlink:href="#IBMPlexSans-45" x="81.199982"/>
        <use xlink:href="#IBMPlexSans-47" x="139.499969"/>
@@ -3403,18 +3447,18 @@ z
     <g id="xtick_10">
      <g id="line2d_54">
       <g>
-       <use xlink:href="#mc583d9d88b" x="705.440829" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mc583d9d88b" x="705.440829" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_49">
       <!-- HSP -->
-      <g style="fill: #0f172a" transform="translate(698.243985 198.008) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(698.243985 198.008) scale(0.076 -0.076)">
        <use xlink:href="#IBMPlexSans-48"/>
        <use xlink:href="#IBMPlexSans-53" x="70.699982"/>
        <use xlink:href="#IBMPlexSans-50" x="128.799973"/>
       </g>
       <!-- (Ours) -->
-      <g style="fill: #0f172a" transform="translate(694.800829 206.2768) scale(0.076 -0.076)">
+      <g style="fill: var(--ink)" transform="translate(694.800829 206.2768) scale(0.076 -0.076)">
        <defs>
         <path id="IBMPlexSans-4f" d="M 2266 -77 
 Q 1830 -77 1481 73 
@@ -3471,16 +3515,16 @@ z
      <g id="line2d_55">
       <path d="M 559.82986 186.084 
 L 725.127063 186.084 
-" clip-path="url(#p927891dd0c)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p927891dd0c)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_56">
       <g>
-       <use xlink:href="#mafb253be83" x="559.82986" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="559.82986" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_50">
       <!-- 0 -->
-      <g style="fill: #0f172a" transform="translate(548.48986 189.192) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(548.48986 189.192) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
       </g>
      </g>
@@ -3489,16 +3533,16 @@ L 725.127063 186.084
      <g id="line2d_57">
       <path d="M 559.82986 152.534 
 L 725.127063 152.534 
-" clip-path="url(#p927891dd0c)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p927891dd0c)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_58">
       <g>
-       <use xlink:href="#mafb253be83" x="559.82986" y="152.534" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="559.82986" y="152.534" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_51">
       <!-- 25 -->
-      <g style="fill: #0f172a" transform="translate(543.44986 155.642) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(543.44986 155.642) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-32"/>
        <use xlink:href="#IBMPlexSans-35" x="59.999985"/>
       </g>
@@ -3508,16 +3552,16 @@ L 725.127063 152.534
      <g id="line2d_59">
       <path d="M 559.82986 118.984 
 L 725.127063 118.984 
-" clip-path="url(#p927891dd0c)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p927891dd0c)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_60">
       <g>
-       <use xlink:href="#mafb253be83" x="559.82986" y="118.984" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="559.82986" y="118.984" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_52">
       <!-- 50 -->
-      <g style="fill: #0f172a" transform="translate(543.44986 122.092) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(543.44986 122.092) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-35"/>
        <use xlink:href="#IBMPlexSans-30" x="59.999985"/>
       </g>
@@ -3527,16 +3571,16 @@ L 725.127063 118.984
      <g id="line2d_61">
       <path d="M 559.82986 85.434 
 L 725.127063 85.434 
-" clip-path="url(#p927891dd0c)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p927891dd0c)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_62">
       <g>
-       <use xlink:href="#mafb253be83" x="559.82986" y="85.434" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="559.82986" y="85.434" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_53">
       <!-- 75 -->
-      <g style="fill: #0f172a" transform="translate(543.44986 88.542) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(543.44986 88.542) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-37"/>
        <use xlink:href="#IBMPlexSans-35" x="59.999985"/>
       </g>
@@ -3546,16 +3590,16 @@ L 725.127063 85.434
      <g id="line2d_63">
       <path d="M 559.82986 51.884 
 L 725.127063 51.884 
-" clip-path="url(#p927891dd0c)" style="fill: none; stroke: #e2e8f0; stroke-width: 0.55; stroke-linecap: square"/>
+" clip-path="url(#p927891dd0c)" style="fill: none; stroke: var(--grid); stroke-width: 0.55; stroke-linecap: square"/>
      </g>
      <g id="line2d_64">
       <g>
-       <use xlink:href="#mafb253be83" x="559.82986" y="51.884" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#mafb253be83" x="559.82986" y="51.884" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_54">
       <!-- 100 -->
-      <g style="fill: #0f172a" transform="translate(538.40986 54.992) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(538.40986 54.992) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-31"/>
        <use xlink:href="#IBMPlexSans-30" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="119.999969"/>
@@ -3564,7 +3608,7 @@ L 725.127063 51.884
     </g>
     <g id="text_55">
      <!-- Proposed Goal Regime (%) -->
-     <g style="fill: #0f172a" transform="translate(532.437969 157.542891) rotate(-90) scale(0.093 -0.093)">
+     <g style="fill: var(--ink)" transform="translate(532.437969 157.542891) rotate(-90) scale(0.093 -0.093)">
       <defs>
        <path id="IBMPlexSans-67" d="M 3328 -365 
 Q 3328 -877 2928 -1117 
@@ -3743,12 +3787,12 @@ z
    <g id="patch_26">
     <path d="M 559.82986 186.084 
 L 559.82986 16.992 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_27">
     <path d="M 559.82986 186.084 
 L 725.127063 186.084 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_28">
     <path d="M 567.343369 186.084 
@@ -3756,7 +3800,7 @@ L 591.688818 186.084
 L 591.688818 185.258002 
 L 567.343369 185.258002 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: #0d9488; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: var(--teal); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_29">
     <path d="M 609.318281 186.084 
@@ -3764,7 +3808,7 @@ L 633.66373 186.084
 L 633.66373 173.678289 
 L 609.318281 173.678289 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: #0d9488; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: var(--teal); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_30">
     <path d="M 651.293193 186.084 
@@ -3772,7 +3816,7 @@ L 675.638641 186.084
 L 675.638641 127.937538 
 L 651.293193 127.937538 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: #0d9488; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: var(--teal); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_31">
     <path d="M 693.268104 186.084 
@@ -3780,7 +3824,7 @@ L 717.613553 186.084
 L 717.613553 161.894834 
 L 693.268104 161.894834 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: #0d9488; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #2dd4bf; stroke: var(--teal); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_32">
     <path d="M 567.343369 185.258002 
@@ -3788,7 +3832,7 @@ L 591.688818 185.258002
 L 591.688818 161.261421 
 L 567.343369 161.261421 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_33">
     <path d="M 609.318281 173.678289 
@@ -3796,7 +3840,7 @@ L 633.66373 173.678289
 L 633.66373 91.959333 
 L 609.318281 91.959333 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_34">
     <path d="M 651.293193 127.937538 
@@ -3804,7 +3848,7 @@ L 675.638641 127.937538
 L 675.638641 51.956151 
 L 651.293193 51.956151 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_35">
     <path d="M 693.268104 161.894834 
@@ -3812,7 +3856,7 @@ L 717.613553 161.894834
 L 717.613553 51.884 
 L 693.268104 51.884 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_36">
     <path d="M 567.343369 161.261421 
@@ -3820,7 +3864,7 @@ L 591.688818 161.261421
 L 591.688818 51.884 
 L 567.343369 51.884 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #fb7185; stroke: #e11d48; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #fb7185; stroke: var(--rose); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="patch_37">
     <path d="M 609.318281 91.959333 
@@ -3828,11 +3872,11 @@ L 633.66373 91.959333
 L 633.66373 51.884 
 L 609.318281 51.884 
 z
-" clip-path="url(#p927891dd0c)" style="fill: #fb7185; stroke: #e11d48; stroke-width: 0.9; stroke-linejoin: miter"/>
+" clip-path="url(#p927891dd0c)" style="fill: #fb7185; stroke: var(--rose); stroke-width: 0.9; stroke-linejoin: miter"/>
    </g>
    <g id="text_56">
     <!-- 18% -->
-    <g style="fill: #0f172a" transform="translate(571.798171 175.176711) scale(0.071 -0.071)">
+    <g style="fill: var(--ink)" transform="translate(571.798171 175.176711) scale(0.071 -0.071)">
      <defs>
       <path id="IBMPlexSans-Bold-38" d="M 1920 -77 
 Q 1523 -77 1212 22 
@@ -3946,7 +3990,7 @@ z
    </g>
    <g id="text_57">
     <!-- 82% -->
-    <g style="fill: #e11d48" transform="translate(572.124281 108.40871) scale(0.068 -0.068)">
+    <g style="fill: var(--rose)" transform="translate(572.124281 108.40871) scale(0.068 -0.068)">
      <use xlink:href="#IBMPlexSans-Bold-38"/>
      <use xlink:href="#IBMPlexSans-Bold-32" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -3954,7 +3998,7 @@ z
    </g>
    <g id="text_58">
     <!-- 61% -->
-    <g style="fill: #0f172a" transform="translate(613.773083 134.735811) scale(0.071 -0.071)">
+    <g style="fill: var(--ink)" transform="translate(613.773083 134.735811) scale(0.071 -0.071)">
      <use xlink:href="#IBMPlexSans-Bold-36"/>
      <use xlink:href="#IBMPlexSans-Bold-31" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -3962,7 +4006,7 @@ z
    </g>
    <g id="text_59">
     <!-- 30% -->
-    <g style="fill: #e11d48" transform="translate(614.099193 73.757666) scale(0.068 -0.068)">
+    <g style="fill: var(--rose)" transform="translate(614.099193 73.757666) scale(0.068 -0.068)">
      <use xlink:href="#IBMPlexSans-Bold-33"/>
      <use xlink:href="#IBMPlexSans-Bold-30" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -3970,7 +4014,7 @@ z
    </g>
    <g id="text_60">
     <!-- 57% -->
-    <g style="fill: #0f172a" transform="translate(655.747995 91.863844) scale(0.071 -0.071)">
+    <g style="fill: var(--ink)" transform="translate(655.747995 91.863844) scale(0.071 -0.071)">
      <use xlink:href="#IBMPlexSans-Bold-35"/>
      <use xlink:href="#IBMPlexSans-Bold-37" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -3978,7 +4022,7 @@ z
    </g>
    <g id="text_61">
     <!-- 43% -->
-    <g style="fill: #0d9488" transform="translate(656.182808 158.819769) scale(0.067 -0.067)">
+    <g style="fill: var(--teal)" transform="translate(656.182808 158.819769) scale(0.067 -0.067)">
      <use xlink:href="#IBMPlexSans-Bold-34"/>
      <use xlink:href="#IBMPlexSans-Bold-33" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -3986,7 +4030,7 @@ z
    </g>
    <g id="text_62">
     <!-- 82% -->
-    <g style="fill: #1d4ed8" transform="translate(697.722907 108.806417) scale(0.071 -0.071)">
+    <g style="fill: var(--hsp)" transform="translate(697.722907 108.806417) scale(0.071 -0.071)">
      <use xlink:href="#IBMPlexSans-Bold-38"/>
      <use xlink:href="#IBMPlexSans-Bold-32" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -3994,7 +4038,7 @@ z
    </g>
    <g id="text_63">
     <!-- 18% -->
-    <g style="fill: #0d9488" transform="translate(698.157719 175.798417) scale(0.067 -0.067)">
+    <g style="fill: var(--teal)" transform="translate(698.157719 175.798417) scale(0.067 -0.067)">
      <use xlink:href="#IBMPlexSans-Bold-31"/>
      <use xlink:href="#IBMPlexSans-Bold-38" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-25" x="119.999969"/>
@@ -4002,7 +4046,7 @@ z
    </g>
    <g id="text_64">
     <!-- (c) Emergent Proposal Data Diet (8D) -->
-    <g style="fill: #0f172a" transform="translate(567.553789 9.492) scale(0.087 -0.087)">
+    <g style="fill: var(--ink)" transform="translate(567.553789 9.492) scale(0.087 -0.087)">
      <defs>
       <path id="IBMPlexSans-Bold-45" d="M 493 0 
 L 493 4467 
@@ -4157,11 +4201,11 @@ L 568.673461 26.62
 L 568.673461 22.56 
 L 562.873461 22.56 
 z
-" style="fill: #2dd4bf; stroke: #0d9488; stroke-width: 0.9; stroke-linejoin: miter"/>
+" style="fill: #2dd4bf; stroke: var(--teal); stroke-width: 0.9; stroke-linejoin: miter"/>
     </g>
     <g id="text_65">
      <!-- Easy ($\bar{\tau}&lt;0.25$) -->
-     <g style="fill: #0f172a" transform="translate(573.313461 26.62) scale(0.058 -0.058)">
+     <g style="fill: var(--ink)" transform="translate(573.313461 26.62) scale(0.058 -0.058)">
       <defs>
        <path id="IBMPlexSans-79" d="M 2579 3302 
 L 3085 3302 
@@ -4333,11 +4377,11 @@ L 617.973461 26.62
 L 617.973461 22.56 
 L 612.173461 22.56 
 z
-" style="fill: #60a5fa; stroke: #1d4ed8; stroke-width: 0.9; stroke-linejoin: miter"/>
+" style="fill: #60a5fa; stroke: var(--hsp); stroke-width: 0.9; stroke-linejoin: miter"/>
     </g>
     <g id="text_66">
      <!-- Frontier ($0.25$–$0.75$) -->
-     <g style="fill: #0f172a" transform="translate(622.613461 26.62) scale(0.058 -0.058)">
+     <g style="fill: var(--ink)" transform="translate(622.613461 26.62) scale(0.058 -0.058)">
       <defs>
        <path id="IBMPlexSans-2013" d="M 230 1702 
 L 230 2189 
@@ -4388,11 +4432,11 @@ L 681.309461 26.62
 L 681.309461 22.56 
 L 675.509461 22.56 
 z
-" style="fill: #fb7185; stroke: #e11d48; stroke-width: 0.9; stroke-linejoin: miter"/>
+" style="fill: #fb7185; stroke: var(--rose); stroke-width: 0.9; stroke-linejoin: miter"/>
     </g>
     <g id="text_67">
      <!-- Hard ($\bar{\tau}&gt;0.75$) -->
-     <g style="fill: #0f172a" transform="translate(685.949461 26.62) scale(0.058 -0.058)">
+     <g style="fill: var(--ink)" transform="translate(685.949461 26.62) scale(0.058 -0.058)">
       <defs>
        <path id="STIXGeneral-Regular-3e" d="M 3974 1594 
 L 358 -154 
@@ -4430,15 +4474,15 @@ z
       <defs>
        <path id="m9692c93f03" d="M 0 0 
 L 2.8 0 
-" style="stroke: #0f172a; stroke-width: 0.65"/>
+" style="stroke: var(--ink); stroke-width: 0.65"/>
       </defs>
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="186.084" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="186.084" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_68">
       <!-- 0.00 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 189.192) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 189.192) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -4449,12 +4493,12 @@ L 2.8 0
     <g id="ytick_25">
      <g id="line2d_66">
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="158.811097" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="158.811097" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_69">
       <!-- 0.05 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 161.919097) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 161.919097) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-30" x="87.199982"/>
@@ -4465,12 +4509,12 @@ L 2.8 0
     <g id="ytick_26">
      <g id="line2d_67">
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="131.538194" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="131.538194" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_70">
       <!-- 0.10 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 134.646194) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 134.646194) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-31" x="87.199982"/>
@@ -4481,12 +4525,12 @@ L 2.8 0
     <g id="ytick_27">
      <g id="line2d_68">
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="104.26529" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="104.26529" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_71">
       <!-- 0.15 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 107.37329) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 107.37329) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-31" x="87.199982"/>
@@ -4497,12 +4541,12 @@ L 2.8 0
     <g id="ytick_28">
      <g id="line2d_69">
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="76.992387" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="76.992387" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_72">
       <!-- 0.20 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 80.100387) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 80.100387) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-32" x="87.199982"/>
@@ -4513,12 +4557,12 @@ L 2.8 0
     <g id="ytick_29">
      <g id="line2d_70">
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="49.719484" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="49.719484" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_73">
       <!-- 0.25 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 52.827484) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 52.827484) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-32" x="87.199982"/>
@@ -4529,12 +4573,12 @@ L 2.8 0
     <g id="ytick_30">
      <g id="line2d_71">
       <g>
-       <use xlink:href="#m9692c93f03" x="477.313496" y="22.446581" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.65"/>
+       <use xlink:href="#m9692c93f03" x="477.313496" y="22.446581" style="fill: var(--ink); stroke: var(--ink); stroke-width: 0.65"/>
       </g>
      </g>
      <g id="text_74">
       <!-- 0.30 -->
-      <g style="fill: #0f172a" transform="translate(483.613496 25.554581) scale(0.084 -0.084)">
+      <g style="fill: var(--ink)" transform="translate(483.613496 25.554581) scale(0.084 -0.084)">
        <use xlink:href="#IBMPlexSans-30"/>
        <use xlink:href="#IBMPlexSans-2e" x="59.999985"/>
        <use xlink:href="#IBMPlexSans-33" x="87.199982"/>
@@ -4544,7 +4588,7 @@ L 2.8 0
     </g>
     <g id="text_75">
      <!-- Hitting-Time MAE ($\downarrow$) -->
-     <g style="fill: #e11d48" transform="translate(512.086559 146.3175) rotate(-90) scale(0.093 -0.093)">
+     <g style="fill: var(--rose)" transform="translate(512.086559 146.3175) rotate(-90) scale(0.093 -0.093)">
       <defs>
        <path id="IBMPlexSans-54" d="M 2099 3994 
 L 2099 0 
@@ -4584,17 +4628,17 @@ z
    <g id="patch_41">
     <path d="M 312.016293 186.084 
 L 312.016293 16.992 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_42">
     <path d="M 477.313496 186.084 
 L 477.313496 16.992 
-" style="fill: none; stroke: #e11d48; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--rose); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_43">
     <path d="M 312.016293 186.084 
 L 477.313496 186.084 
-" style="fill: none; stroke: #475569; stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
+" style="fill: none; stroke: var(--muted); stroke-width: 0.7; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_44">
     <path d="M 338.838896 186.084 
@@ -4602,7 +4646,7 @@ L 356.217081 186.084
 L 356.217081 131.320263 
 L 338.838896 131.320263 
 z
-" clip-path="url(#p7e1c9a9e69)" style="fill: #fb7185; opacity: 0.85; stroke: #e11d48; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: #fb7185; opacity: 0.85; stroke: var(--rose); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_45">
     <path d="M 395.630349 186.084 
@@ -4610,7 +4654,7 @@ L 413.008534 186.084
 L 413.008534 93.093126 
 L 395.630349 93.093126 
 z
-" clip-path="url(#p7e1c9a9e69)" style="fill: #fb7185; opacity: 0.85; stroke: #e11d48; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: #fb7185; opacity: 0.85; stroke: var(--rose); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="patch_46">
     <path d="M 452.421802 186.084 
@@ -4618,11 +4662,11 @@ L 469.799987 186.084
 L 469.799987 127.884626 
 L 452.421802 127.884626 
 z
-" clip-path="url(#p7e1c9a9e69)" style="fill: #fb7185; opacity: 0.85; stroke: #e11d48; stroke-width: 0.95; stroke-linejoin: miter"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: #fb7185; opacity: 0.85; stroke: var(--rose); stroke-width: 0.95; stroke-linejoin: miter"/>
    </g>
    <g id="text_76">
     <!-- 0.100 -->
-    <g style="fill: #e11d48" transform="translate(338.178489 114.382055) scale(0.069 -0.069)">
+    <g style="fill: var(--rose)" transform="translate(338.178489 114.382055) scale(0.069 -0.069)">
      <use xlink:href="#IBMPlexSans-Bold-30"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-31" x="90.999969"/>
@@ -4632,7 +4676,7 @@ z
    </g>
    <g id="text_77">
     <!-- 0.170 -->
-    <g style="fill: #e11d48" transform="translate(394.969942 52.516134) scale(0.069 -0.069)">
+    <g style="fill: var(--rose)" transform="translate(394.969942 52.516134) scale(0.069 -0.069)">
      <use xlink:href="#IBMPlexSans-Bold-30"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-31" x="90.999969"/>
@@ -4642,7 +4686,7 @@ z
    </g>
    <g id="text_78">
     <!-- 0.107 -->
-    <g style="fill: #e11d48" transform="translate(451.761395 114.747884) scale(0.069 -0.069)">
+    <g style="fill: var(--rose)" transform="translate(451.761395 114.747884) scale(0.069 -0.069)">
      <use xlink:href="#IBMPlexSans-Bold-30"/>
      <use xlink:href="#IBMPlexSans-Bold-2e" x="59.999985"/>
      <use xlink:href="#IBMPlexSans-Bold-31" x="90.999969"/>
@@ -4653,26 +4697,26 @@ z
    <g id="LineCollection_5">
     <path d="M 347.527989 142.514807 
 L 347.527989 120.125719 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 404.319442 127.926453 
 L 404.319442 58.259798 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
     <path d="M 461.110895 135.277703 
 L 461.110895 120.491548 
-" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: #0f172a; stroke-width: 0.85"/>
+" clip-path="url(#p7e1c9a9e69)" style="fill: none; stroke: var(--ink); stroke-width: 0.85"/>
    </g>
    <g id="line2d_72">
     <g clip-path="url(#p7e1c9a9e69)">
-     <use xlink:href="#mb18049ea12" x="347.527989" y="142.514807" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="404.319442" y="127.926453" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="461.110895" y="135.277703" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#mb18049ea12" x="347.527989" y="142.514807" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="404.319442" y="127.926453" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="461.110895" y="135.277703" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
    <g id="line2d_73">
     <g clip-path="url(#p7e1c9a9e69)">
-     <use xlink:href="#mb18049ea12" x="347.527989" y="120.125719" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="404.319442" y="58.259798" style="fill: #0f172a; stroke: #0f172a"/>
-     <use xlink:href="#mb18049ea12" x="461.110895" y="120.491548" style="fill: #0f172a; stroke: #0f172a"/>
+     <use xlink:href="#mb18049ea12" x="347.527989" y="120.125719" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="404.319442" y="58.259798" style="fill: var(--ink); stroke: var(--ink)"/>
+     <use xlink:href="#mb18049ea12" x="461.110895" y="120.491548" style="fill: var(--ink); stroke: var(--ink)"/>
     </g>
    </g>
   </g>
