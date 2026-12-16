@@ -153,6 +153,14 @@ bibtex: |
 
   <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 IQM</strong> and <strong>0.814 mean</strong>, leading every baseline family with non-overlapping 95% confidence intervals on both metrics. The margin is widest on 20-DoF HandReach, and HSP still beats or ties VDS and MEGA on every task when both receive HSP&rsquo;s exact unified candidate pool. Against the default baselines, HSP does not win everywhere: on ballistic FetchSlide-v4 it finishes third (0.695), behind SGS+HER and passive HER.</p>
 
+  <h4 class="tiles-head wide">Trained HSP policies <span class="muted">Sparse MuJoCo manipulation, deterministic evaluation</span></h4>
+  <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/hsp_FetchPush.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPush-v4"></video><figcaption>FetchPush</figcaption></figure>
+    <figure><video data-src="vid/hsp_FetchPickAndPlace.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
+    <figure><video data-src="vid/hsp_FetchSlide.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>
+    <figure><video data-src="vid/hsp_HandReach.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF Shadow Hand HandReach-v3"></video><figcaption>HandReach (20-DoF)</figcaption></figure>
+  </div>
+
   <figure class="fig wide">
     <img src="fig_rliable_and_curves.svg" alt="Sparse MuJoCo manipulation learning curves and task-equalized rliable IQM and probability of improvement" loading="lazy">
     <figcaption><strong>Sparse MuJoCo manipulation &amp; rliable summary.</strong> HSP learns faster and more consistently across contact and dexterous tasks, with 77%–91% pairwise probability of improvement over all six baseline families.</figcaption>
