@@ -17,7 +17,7 @@ authors:
   - name: Aishwarya Agrawal
 venue: "Accepted at an RLC 2026 workshop. Full paper under review"
 year: 2026
-last_modified_at: 2026-12-11
+last_modified_at: 2026-12-16
 links:
   - label: Paper
     url: ""
@@ -25,7 +25,8 @@ links:
     url: ""
 og_image: og.jpg
 jump:
-  - {label: Imagination, id: imagination}
+  - {label: Rollouts, id: rollouts}
+  - {label: Idea, id: idea}
   - {label: Method, id: method}
   - {label: Results, id: results}
 bibtex: |
@@ -38,108 +39,77 @@ bibtex: |
   }
 ---
 
-<style>:root { --accent: var(--drift); --accent-2: var(--drift-2); --alt: var(--drift-teal); }</style>
+<style>:root { --accent: var(--drift); --accent-2: var(--drift-2); --alt: var(--drift-teal); }
+main h3 { margin-block: 40px 12px; font-size: var(--text-body); font-weight: 600; }
+main h2 + h3 { margin-top: 0; }
+@media (prefers-color-scheme: dark) { .drift-diagram .hero { fill: #2F5FBE; } }   /* deep enough for the white type */</style>
 
-<section class="drift-page">
-    <figure class="fig">
-        <div class="drift-media wide only-desk"><svg class="drift-svg drift-diagram" viewBox="0 0 837 146" role="img" aria-labelledby="te-t"><title id="te-t">Left, prior diffusion agents: a world model imagines frames over several denoising steps and a separate policy acts on them. Right, DRIFT: one network, world model plus policy, imagines each frame in one step and acts.</title><defs><marker id="d-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd"/></marker><marker id="d-ah-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-amb"/></marker><marker id="d-ah-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-teal"/></marker></defs><text class="ttl2" x="0.0" y="14.4" text-anchor="start">Prior diffusion agents</text>
-<text class="lab" x="396.0" y="14.4" text-anchor="end">two networks</text>
-<image class="tile" href="tile_obs.webp" x="7.2" y="52.8" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="7.2" y="52.8" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="3.6" y="56.4" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="3.6" y="56.4" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="0.0" y="60.0" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="0.0" y="60.0" width="43.2" height="43.2" rx="4.2"/>
-<rect class="mod" x="64.8" y="40.8" width="114.0" height="81.6" rx="6.6"/>
-<text class="lb" x="121.8" y="81.6" text-anchor="middle" dominant-baseline="central"><tspan x="121.8" dy="-0.6em">World</tspan><tspan x="121.8" dy="1.2em">model</tspan></text>
-<image class="tile" href="tile_pix3.webp" x="276.0" y="37.2" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="276.0" y="37.2" width="31.2" height="31.2" rx="4.2"/>
-<image class="tile" href="tile_pix7.webp" x="312.0" y="37.2" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="312.0" y="37.2" width="31.2" height="31.2" rx="4.2"/>
-<rect class="mod-amb" x="276.6" y="97.2" width="66.0" height="26.4" rx="5.4"/>
-<text class="lb-amb" x="309.6" y="110.4" text-anchor="middle" dominant-baseline="central">policy</text>
-<text class="math-amb" x="377.4" y="110.4" text-anchor="start" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
-<path class="ln" d="M45.9 81.6 L62.1 81.6" marker-end="url(#d-ah)"/>
-<path class="ln" d="M181.5 52.8 L273.3 52.8" marker-end="url(#d-ah)"/>
-<text class="lab" x="227.4" y="46.8" text-anchor="middle">imagine</text>
-<text class="lab" x="227.4" y="70.0" text-anchor="middle">several steps</text>
-<path class="ln" d="M309.6 71.1 L309.6 94.5" marker-end="url(#d-ah)"/>
-<path class="ln-amb" d="M345.3 110.4 L374.7 110.4" marker-end="url(#d-ah-amb)"/>
-<text class="lab-amb" x="360.0" y="104.4" text-anchor="middle">act</text>
-<text class="ttl2" x="441.0" y="14.4" text-anchor="start">DRIFT (ours)</text>
-<text class="lab" x="837.0" y="14.4" text-anchor="end">one network</text>
-<image class="tile" href="tile_obs.webp" x="448.2" y="52.8" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="448.2" y="52.8" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="444.6" y="56.4" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="444.6" y="56.4" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="441.0" y="60.0" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="441.0" y="60.0" width="43.2" height="43.2" rx="4.2"/>
-<rect class="hero" x="505.8" y="40.8" width="114.0" height="81.6" rx="6.6"/>
-<text class="hero-s" x="562.8" y="81.6" text-anchor="middle" dominant-baseline="central"><tspan x="562.8" dy="-0.6em">World model</tspan><tspan x="562.8" dy="1.2em">+ policy</tspan></text>
-<image class="tile" href="tile_imag3.webp" x="717.0" y="37.2" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="717.0" y="37.2" width="31.2" height="31.2" rx="4.2"/>
-<image class="tile" href="tile_imag7.webp" x="753.0" y="37.2" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="753.0" y="37.2" width="31.2" height="31.2" rx="4.2"/>
-<text class="math-amb" x="705.0" y="110.4" text-anchor="start" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
-<path class="ln" d="M486.9 81.6 L503.1 81.6" marker-end="url(#d-ah)"/>
-<path class="ln" d="M622.5 52.8 L714.3 52.8" marker-end="url(#d-ah)"/>
-<text class="lab" x="668.4" y="46.8" text-anchor="middle">imagine</text>
-<text class="lab" x="668.4" y="70.0" text-anchor="middle">1 step</text>
-<path class="ln-amb" d="M622.5 110.4 L702.3 110.4" marker-end="url(#d-ah-amb)"/>
-<text class="lab-amb" x="662.4" y="104.4" text-anchor="middle">act</text></svg></div>
-        <div class="drift-media drift-media--stack only-phone"><svg class="drift-svg drift-diagram drift-diagram--stack" viewBox="0 0 396 302" role="img" aria-labelledby="te-t-s"><title id="te-t-s">Left, prior diffusion agents: a world model imagines frames over several denoising steps and a separate policy acts on them. Right, DRIFT: one network, world model plus policy, imagines each frame in one step and acts.</title><defs><marker id="d-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd"/></marker><marker id="d-ah-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-amb"/></marker><marker id="d-ah-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-teal"/></marker></defs><text class="ttl2" x="0.0" y="14.4" text-anchor="start">Prior diffusion agents</text>
-<text class="lab" x="396.0" y="14.4" text-anchor="end">two networks</text>
-<image class="tile" href="tile_obs.webp" x="7.2" y="52.8" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="7.2" y="52.8" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="3.6" y="56.4" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="3.6" y="56.4" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="0.0" y="60.0" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="0.0" y="60.0" width="43.2" height="43.2" rx="4.2"/>
-<rect class="mod" x="64.8" y="40.8" width="114.0" height="81.6" rx="6.6"/>
-<text class="lb" x="121.8" y="81.6" text-anchor="middle" dominant-baseline="central"><tspan x="121.8" dy="-0.6em">World</tspan><tspan x="121.8" dy="1.2em">model</tspan></text>
-<image class="tile" href="tile_pix3.webp" x="276.0" y="37.2" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="276.0" y="37.2" width="31.2" height="31.2" rx="4.2"/>
-<image class="tile" href="tile_pix7.webp" x="312.0" y="37.2" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="312.0" y="37.2" width="31.2" height="31.2" rx="4.2"/>
-<rect class="mod-amb" x="276.6" y="97.2" width="66.0" height="26.4" rx="5.4"/>
-<text class="lb-amb" x="309.6" y="110.4" text-anchor="middle" dominant-baseline="central">policy</text>
-<text class="math-amb" x="377.4" y="110.4" text-anchor="start" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
-<path class="ln" d="M45.9 81.6 L62.1 81.6" marker-end="url(#d-ah)"/>
-<path class="ln" d="M181.5 52.8 L273.3 52.8" marker-end="url(#d-ah)"/>
-<text class="lab" x="227.4" y="46.8" text-anchor="middle">imagine</text>
-<text class="lab" x="227.4" y="70.0" text-anchor="middle">several steps</text>
-<path class="ln" d="M309.6 71.1 L309.6 94.5" marker-end="url(#d-ah)"/>
-<path class="ln-amb" d="M345.3 110.4 L374.7 110.4" marker-end="url(#d-ah-amb)"/>
-<text class="lab-amb" x="360.0" y="104.4" text-anchor="middle">act</text>
-<text class="ttl2" x="0.0" y="169.8" text-anchor="start">DRIFT (ours)</text>
-<text class="lab" x="396.0" y="169.8" text-anchor="end">one network</text>
-<image class="tile" href="tile_obs.webp" x="7.2" y="208.2" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="7.2" y="208.2" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="3.6" y="211.8" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="3.6" y="211.8" width="43.2" height="43.2" rx="4.2"/>
-<image class="tile" href="tile_obs.webp" x="0.0" y="215.4" width="43.2" height="43.2" preserveAspectRatio="none"/><rect class="tile-f" x="0.0" y="215.4" width="43.2" height="43.2" rx="4.2"/>
-<rect class="hero" x="64.8" y="196.2" width="114.0" height="81.6" rx="6.6"/>
-<text class="hero-s" x="121.8" y="237.0" text-anchor="middle" dominant-baseline="central"><tspan x="121.8" dy="-0.6em">World model</tspan><tspan x="121.8" dy="1.2em">+ policy</tspan></text>
-<image class="tile" href="tile_imag3.webp" x="276.0" y="192.6" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="276.0" y="192.6" width="31.2" height="31.2" rx="4.2"/>
-<image class="tile" href="tile_imag7.webp" x="312.0" y="192.6" width="31.2" height="31.2" preserveAspectRatio="none"/><rect class="tile-f" x="312.0" y="192.6" width="31.2" height="31.2" rx="4.2"/>
-<text class="math-amb" x="264.0" y="265.8" text-anchor="start" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
-<path class="ln" d="M45.9 237.0 L62.1 237.0" marker-end="url(#d-ah)"/>
-<path class="ln" d="M181.5 208.2 L273.3 208.2" marker-end="url(#d-ah)"/>
-<text class="lab" x="227.4" y="202.2" text-anchor="middle">imagine</text>
-<text class="lab" x="227.4" y="225.4" text-anchor="middle">1 step</text>
-<path class="ln-amb" d="M181.5 265.8 L261.3 265.8" marker-end="url(#d-ah-amb)"/>
-<text class="lab-amb" x="221.4" y="259.8" text-anchor="middle">act</text></svg></div>
-    </figure>
+<section id="rollouts" aria-label="Imagined rollouts">
+    <div class="tiles tiles--sq wide">
+    <figure><video data-src="vid/imagined_upndown.mp4" poster="vid/imagined_upndown.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the Atari game UpNDown"></video><figcaption>UpNDown</figcaption></figure>
+    <figure><video data-src="vid/imagined_room.mp4" poster="vid/imagined_room.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the 3D Craftium task Room"></video><figcaption>Room (Craftium)</figcaption></figure>
+    <figure><video data-src="vid/imagined_hero.mp4" poster="vid/imagined_hero.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the Atari game Hero"></video><figcaption>Hero</figcaption></figure>
+    <figure><video data-src="vid/imagined_crafter.mp4" poster="vid/imagined_crafter.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining Crafter"></video><figcaption>Crafter</figcaption></figure>
+    <figure><video data-src="vid/imagined_kungfumaster.mp4" poster="vid/imagined_kungfumaster.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the Atari game KungFuMaster"></video><figcaption>KungFuMaster</figcaption></figure>
+    <figure><video data-src="vid/imagined_roadrunner.mp4" poster="vid/imagined_roadrunner.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the Atari game RoadRunner"></video><figcaption>RoadRunner</figcaption></figure>
+    <figure><video data-src="vid/imagined_breakout.mp4" poster="vid/imagined_breakout.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the Atari game Breakout"></video><figcaption>Breakout</figcaption></figure>
+    <figure><video data-src="vid/imagined_boxing.mp4" poster="vid/imagined_boxing.webp" preload="none" width="448" height="448" muted loop playsinline aria-label="DRIFT imagining the Atari game Boxing"></video><figcaption>Boxing</figcaption></figure>
+    </div>
+    <p class="caption">Worlds imagined by DRIFT, with its own policy choosing the actions. Each clip is 120 generated frames, one denoising step each, after 8 real frames (not shown).</p>
 </section>
 
 <section id="tldr">
     <p class="tldr"><strong>TL;DR:</strong> One Flow Transformer is both the world model and the agent. The policy learns in imagination on the backbone's own features, trained online from scratch. Each imagined frame takes one denoising step, using 33&times; fewer FLOPs than prior diffusion agents.</p>
 </section>
 
-<section class="intro">
+<section id="idea">
+    <h2>One network to imagine and act</h2>
     <p>I was excited by <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a>’s use of diffusion for online RL. It left me with a question: could the policy learn from the simulator’s own features? DIAMOND uses a separate policy network that learns from generated rollouts. In <a href="https://arxiv.org/abs/2301.04104">Dreamer</a>, the policy learns on the world model’s latent state. I wanted to try that idea with a diffusion transformer and a continuous latent state.</p>
     <p>In DRIFT, the actor and critic read a control state from the same Flow Transformer that generates imagined frames.</p>
-    <p>Reading the control state directly from the denoising features gave a weak policy. I added a self-supervised objective that trains the control state to predict a future feature given the action. The ablations below show what this changed. The difficulty of learning useful features through denoising also led me to <a href="/dem-denoising-embeddings/">DEM</a>.</p>
-</section>
-
-<section id="imagination">
-    <h2>Imagined Atari games</h2>
-    <p>The real game is on the left, and DRIFT's imagination of the same actions is on the right, 32 frames after 8 real ones. Each clip is the median of 10 rollouts, so misses stay in.</p>
-    <figure class="fig fig--video fig--bleed">
-    <div class="fig-img"><div class="drift-clip drift-clip--wide only-desk" style="max-width:936px;aspect-ratio:1634 / 544"><video src="atari_rollouts.mp4" poster="atari_rollouts.webp" muted loop playsinline preload="none" aria-label="Eight Atari games. In each, real frames play on the left and DRIFT's imagined frames on the right under the same actions."></video><span class="clip-lab" style="left:0.00%;top:5.15%">Real</span><span class="clip-lab" style="left:12.00%;top:5.15%">Imagined</span><span class="clip-name" style="left:0.00%;top:11.95%">Boxing</span><span class="clip-lab" style="left:25.40%;top:5.15%">Real</span><span class="clip-lab" style="left:37.39%;top:5.15%">Imagined</span><span class="clip-name" style="left:25.40%;top:11.95%">Pong</span><span class="clip-lab" style="left:50.80%;top:5.15%">Real</span><span class="clip-lab" style="left:62.79%;top:5.15%">Imagined</span><span class="clip-name" style="left:50.80%;top:11.95%">Breakout</span><span class="clip-lab" style="left:76.19%;top:5.15%">Real</span><span class="clip-lab" style="left:88.19%;top:5.15%">Imagined</span><span class="clip-name" style="left:76.19%;top:11.95%">KungFuMaster</span><span class="clip-name" style="left:0.00%;top:61.21%">Kangaroo</span><span class="clip-name" style="left:25.40%;top:61.21%">Hero</span><span class="clip-name" style="left:50.80%;top:61.21%">BankHeist</span><span class="clip-name" style="left:76.19%;top:61.21%">RoadRunner</span></div><div class="drift-clip drift-clip--phone only-phone" style="max-width:460px;aspect-ratio:804 / 1194"><video src="atari_rollouts_phone.mp4" poster="atari_rollouts_phone.webp" muted loop playsinline preload="none" aria-label="Eight Atari games. In each, real frames play on the left and DRIFT's imagined frames on the right under the same actions."></video><span class="clip-lab" style="left:0.00%;top:3.18%">Real</span><span class="clip-lab" style="left:24.38%;top:3.18%">Imagined</span><span class="clip-name" style="left:0.00%;top:7.45%">Boxing</span><span class="clip-lab" style="left:51.62%;top:3.18%">Real</span><span class="clip-lab" style="left:76.00%;top:3.18%">Imagined</span><span class="clip-name" style="left:51.62%;top:7.45%">Pong</span><span class="clip-name" style="left:0.00%;top:32.24%">Breakout</span><span class="clip-name" style="left:51.62%;top:32.24%">KungFuMaster</span><span class="clip-name" style="left:0.00%;top:57.04%">Kangaroo</span><span class="clip-name" style="left:51.62%;top:57.04%">Hero</span><span class="clip-name" style="left:0.00%;top:81.83%">BankHeist</span><span class="clip-name" style="left:51.62%;top:81.83%">RoadRunner</span></div></div>
-    <script>(function () {
-        var fig = document.currentScript.previousElementSibling, reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        function go() { fig.querySelectorAll("video").forEach(function (v) {
-            if (v.offsetParent === null) { if (!v.paused) v.pause(); return; }
-            if (reduce) { v.controls = true; return; }
-            v.preload = "auto"; v.autoplay = true; v.play().catch(function () { v.controls = true; });
-        }); }
-        go(); window.matchMedia("(max-width: 767px)").addEventListener("change", go);
-    })();</script>
+    <figure class="fig">
+    <div class="panels">
+<div>
+<div class="chart-head"><strong>Prior diffusion agents</strong><span class="chart-sub">two networks</span></div>
+<svg class="drift-svg drift-diagram" viewBox="0 22 301 148" role="img" aria-labelledby="tw-t"><title id="tw-t">A world model denoises each imagined frame over several steps. A separate policy network acts on the frame, and the action goes back to the world model.</title><defs><marker id="tw-ln" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd" d="M0 0L6 3L0 6z"/></marker><marker id="tw-amb" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd-amb" d="M0 0L6 3L0 6z"/></marker></defs>
+<image class="tile" href="tile_obs.webp" x="8" y="38" width="36" height="36"/><rect class="tile-f" x="8" y="38" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="4" y="42" width="36" height="36"/><rect class="tile-f" x="4" y="42" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="0" y="46" width="36" height="36"/><rect class="tile-f" x="0" y="46" width="36" height="36" rx="4"/>
+<path class="ln" d="M46 64H58" marker-end="url(#tw-ln)"/>
+<rect class="mod" x="60" y="34" width="72" height="60" rx="6"/>
+<text class="lb" x="96" y="56" text-anchor="middle" dominant-baseline="central">World</text>
+<text class="lb" x="96" y="73" text-anchor="middle" dominant-baseline="central">model</text>
+<path class="ln" d="M133 64H145" marker-end="url(#tw-ln)"/>
+<image class="tile" href="tile_noise1.webp" x="148" y="44" width="40" height="40"/><rect class="tile-f" x="148" y="44" width="40" height="40" rx="4"/>
+<path class="ln" d="M190 64H201" marker-end="url(#tw-ln)"/>
+<image class="tile" href="tile_noise2.webp" x="204" y="44" width="40" height="40"/><rect class="tile-f" x="204" y="44" width="40" height="40" rx="4"/>
+<path class="ln" d="M246 64H257" marker-end="url(#tw-ln)"/>
+<image class="tile" href="tile_pix7.webp" x="260" y="44" width="40" height="40"/><rect class="tile-f" x="260" y="44" width="40" height="40" rx="4"/>
+<text class="lab" x="224" y="30" text-anchor="middle" dominant-baseline="central">several denoising steps</text>
+<path class="ln" d="M280 86V117" marker-end="url(#tw-ln)"/>
+<rect class="mod-amb" x="244" y="120" width="56" height="30" rx="6"/>
+<text class="lb-amb" x="272" y="135" text-anchor="middle" dominant-baseline="central">Policy</text>
+<text class="math-amb" x="190" y="133" text-anchor="middle" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
+<path class="ln-amb" d="M242 135H204" marker-end="url(#tw-amb)"/>
+<path class="ln-amb" d="M180 135H96V97" marker-end="url(#tw-amb)"/></svg>
+</div>
+<div>
+<div class="chart-head"><strong>DRIFT</strong><span class="chart-sub">one network</span></div>
+<svg class="drift-svg drift-diagram" viewBox="0 22 301 148" role="img" aria-labelledby="on-t"><title id="on-t">One Flow Transformer, world model plus policy, imagines each frame in one denoising step and also gives the action, which goes back into it.</title><defs><marker id="on-ln" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd" d="M0 0L6 3L0 6z"/></marker><marker id="on-amb" viewBox="0 0 6 6" refX="5.2" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ahd-amb" d="M0 0L6 3L0 6z"/></marker></defs>
+<image class="tile" href="tile_obs.webp" x="8" y="38" width="36" height="36"/><rect class="tile-f" x="8" y="38" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="4" y="42" width="36" height="36"/><rect class="tile-f" x="4" y="42" width="36" height="36" rx="4"/><image class="tile" href="tile_obs.webp" x="0" y="46" width="36" height="36"/><rect class="tile-f" x="0" y="46" width="36" height="36" rx="4"/>
+<path class="ln" d="M46 64H58" marker-end="url(#on-ln)"/>
+<rect class="hero" x="60" y="34" width="112" height="116" rx="6"/>
+<text class="hero-s" x="116" y="56" text-anchor="middle" dominant-baseline="central">Flow</text>
+<text class="hero-s" x="116" y="75" text-anchor="middle" dominant-baseline="central">Transformer</text>
+<text class="hero-l" x="116" y="108" text-anchor="middle" dominant-baseline="central">world model</text>
+<text class="hero-l" x="116" y="126" text-anchor="middle" dominant-baseline="central">+ policy</text>
+<path class="ln" d="M173 64H257" marker-end="url(#on-ln)"/>
+<text class="lab" x="232" y="30" text-anchor="middle" dominant-baseline="central">1 denoising step</text>
+<image class="tile" href="tile_imag7.webp" x="260" y="44" width="40" height="40"/><rect class="tile-f" x="260" y="44" width="40" height="40" rx="4"/>
+<path class="ln-amb" d="M173 135H264" marker-end="url(#on-amb)"/>
+<text class="math-amb" x="274" y="133" text-anchor="middle" dominant-baseline="central">a<tspan class="sub" dy="4">t</tspan></text>
+<path class="ln-amb" d="M274 147V168H116V153" marker-end="url(#on-amb)"/></svg>
+</div>
+    </div>
     </figure>
+    <p>Reading the control state directly from the denoising features gave a weak policy. I added a self-supervised objective that trains the control state to predict a future feature given the action. The ablations below show what this changed. The difficulty of learning useful features through denoising also led me to <a href="/dem-denoising-embeddings/">DEM</a>.</p>
 </section>
 
 <section id="method">
@@ -340,9 +310,9 @@ bibtex: |
 </div>
         </div>
     </figure>
-    <div class="split">
-<div>
     <h3>Tackling exposure bias in generation</h3>
+    <div class="split" style="align-items: start">
+<div>
     <p>In imagination, the model builds on its own generations, and errors compound. Following <a href="https://arxiv.org/abs/2506.08009">Self Forcing</a>, DRIFT also trains on its own short rollouts. The reward and continuation heads learn to score them, and the backbone learns to continue from them. This lifts IQM on all 26 games from 0.45 to 0.67.</p>
 </div>
     <figure class="fig">
@@ -361,6 +331,18 @@ bibtex: |
 
 <section id="results">
     <h2>Results</h2>
+    <h3 id="imagination">Imagined Atari games</h3>
+    <p>The real game is on the left, and DRIFT's imagination of the same actions is on the right, 32 frames after 8 real ones. Each clip is the median of 10 rollouts, so misses stay in.</p>
+    <div class="tiles tiles--pair wide">
+    <figure><video data-src="vid/pair_boxing.mp4" poster="vid/pair_boxing.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Boxing, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Boxing</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_pong.mp4" poster="vid/pair_pong.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Pong, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Pong</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_breakout.mp4" poster="vid/pair_breakout.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Breakout, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Breakout</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_kungfumaster.mp4" poster="vid/pair_kungfumaster.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="KungFuMaster, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>KungFuMaster</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_kangaroo.mp4" poster="vid/pair_kangaroo.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Kangaroo, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Kangaroo</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_hero.mp4" poster="vid/pair_hero.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Hero, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Hero</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_bankheist.mp4" poster="vid/pair_bankheist.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="BankHeist, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>BankHeist</strong><span>Imagined</span></figcaption></figure>
+    <figure><video data-src="vid/pair_roadrunner.mp4" poster="vid/pair_roadrunner.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="RoadRunner, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>RoadRunner</strong><span>Imagined</span></figcaption></figure>
+    </div>
     <h3>One step is enough</h3>
     <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as DreamerV3 still train faster.</p>
     <figure class="fig">
@@ -418,3 +400,17 @@ bibtex: |
         <figcaption>Baselines are published results, except DIAMOND, which we trained with the authors' code.</figcaption>
     </figure>
 </section>
+
+<script>
+// Clips load and play near the viewport and pause away from it; with reduced motion they wait for the viewer.
+(function () {
+    var clips = document.querySelectorAll("video[data-src]"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(v) { if (!v.src) v.src = v.dataset.src; if (!still) v.play().catch(function (e) { if (e.name === "NotAllowedError") v.controls = true; }); }
+    if (still) clips.forEach(function (v) { v.controls = true; });
+    if (!("IntersectionObserver" in window)) { clips.forEach(show); return; }
+    var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) show(e.target); else if (e.target.src) e.target.pause(); });
+    }, { rootMargin: "200px" });
+    clips.forEach(function (v) { io.observe(v); });
+})();
+</script>
