@@ -89,7 +89,7 @@ bibtex: |
 </section>
 
 <section id="method">
-  <h2>How HSP works</h2>
+  <h2>How Hindsight Self-Play works</h2>
   <p>An off-policy agent already learns the signals it needs to locate its own frontier. HSP asks for only two lightweight properties: an ensemble of \(M=5\) critics trained toward normalized negative hitting times in \([-1, 0]\), and independent per-head targets paired with frozen <em>action-free</em> <a href="https://arxiv.org/abs/1806.03335">randomized priors</a> \(p_m(s,g)\).</p>
   <p>Because \(p_m\) does not depend on the action \(a\), within-head policy gradients \(\nabla_a Q_m = \nabla_a f_m\) stay exact while epistemic spread survives across backup horizons.</p>
   <p>At each reset \(s_0\), HSP scores \(K\) candidate goals drawn from past experience and desired targets in one batched forward pass, then samples proportionally to a single parameter-free weight:</p>
