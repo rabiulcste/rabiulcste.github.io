@@ -406,6 +406,7 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
 .drift-steps p:first-child { padding-right: 40px; }
 .drift-steps p { margin: 0; }
 .drift-steps strong { color: var(--text); }
+.drift-svg .drift-part { font-size: 17px; font-weight: 600; fill: var(--text); }
 /* DRIFT frame grid (one step is enough): real row, then 1, 2 and 4 denoising steps; pixel frames kept sharp. Phones show every other column. */
 .drift-frames { max-width: 760px; margin: 0 auto; display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
 .drift-frames-row { display: grid; grid-template-columns: 64px repeat(8, minmax(0, 1fr)); gap: 6px; align-items: center; }
