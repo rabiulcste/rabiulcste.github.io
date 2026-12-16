@@ -242,7 +242,7 @@ main h2 + h3 { margin-top: 0; }
         <figcaption class="drift-steps wide"><p><strong>World-model training</strong></p><p><strong>Actor&ndash;critic learning in imagination</strong></p></figcaption>
     </figure>
     <h3>Self-supervised features shaped for control</h3>
-    <p>Denoising features alone make a weak policy state. Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, DRIFT trains the control state to predict the next frame's latent, given the action. This lifts IQM from 0.24 to 0.82 (left), and the state explains more of the player's motion beyond the actions (right).</p>
+    <p>Denoising features alone make a weak policy state. Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, DRIFT trains the control state to predict the next frame's latent, given the action. This lifts IQM<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> from 0.24 to 0.82 (left), and the state explains more of the player's motion beyond the actions (right).</p>
     <figure class="fig">
         <div class="legend" aria-hidden="true"><span class="c-alt">w/ next-latent</span><span class="c-base">w/o next-latent</span></div>
 <div class="panels">
@@ -304,7 +304,7 @@ main h2 + h3 { margin-top: 0; }
     <figure><video data-src="vid/pair_roadrunner.mp4" poster="vid/pair_roadrunner.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="RoadRunner, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>RoadRunner</strong><span>Imagined</span></figcaption></figure>
     </div>
     <h3>One step is enough</h3>
-    <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as DreamerV3 still train faster.</p>
+    <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as <a href="https://arxiv.org/abs/2301.04104">DreamerV3</a> still train faster.</p>
     <figure class="fig">
         <div class="panels panels--steps">
 <div>
@@ -335,7 +335,7 @@ main h2 + h3 { margin-top: 0; }
         </div>
     </figure>
     <h3>Atari 100k</h3>
-    <p>DRIFT is competitive with DIAMOND, the closest prior diffusion world model, with a higher IQM and median and a lower mean, and their intervals overlap. TWISTER, a latent world model without per-seed scores, reports a higher mean and median. Full results are in the paper.</p>
+    <p>DRIFT is competitive with DIAMOND, the closest prior diffusion world model, with a higher IQM and median and a lower mean, and their intervals overlap. <a href="https://arxiv.org/abs/2503.04416">TWISTER</a>, a latent world model without per-seed scores, reports a higher mean and median. Full results are in the paper.</p>
     <figure class="fig">
         <div class="chart chart--cols" role="img" aria-label="Atari 100k human-normalized score over 26 games. IQM: DreamerV3 0.47, DIAMOND 0.64, DRIFT 0.67. Median: DreamerV3 0.44, DIAMOND 0.37, DRIFT 0.52. Mean: DreamerV3 1.18, DIAMOND 1.46, DRIFT 1.35.">
 <div class="chart-row chart-colhead"><span></span><span>IQM</span><span>Median</span><span>Mean</span></div>
@@ -346,7 +346,7 @@ main h2 + h3 { margin-top: 0; }
         <figcaption>Human-normalized score over 26 games and 5 seeds. DreamerV3 is computed from its released per-seed learning curves.</figcaption>
     </figure>
     <h3>Crafter</h3>
-    <p>On Crafter, DRIFT scores above DreamerV2 by 1M steps and more than three times higher than DIAMOND, the diffusion world model baseline.</p>
+    <p>On <a href="https://arxiv.org/abs/2109.06780">Crafter</a>, DRIFT scores above <a href="https://arxiv.org/abs/2010.02193">DreamerV2</a> by 1M steps and more than three times higher than DIAMOND, the diffusion world model baseline.</p>
     <figure class="fig">
         <div class="chart chart--bars" role="img" aria-label="Crafter score at 1M environment steps: DreamerV3 14.5, DRIFT 14.0, DreamerV2 13.1, Rainbow 5.3, PPO 5.0, DIAMOND 3.8.">
 <div class="chart-head"><strong>Crafter score at 1M steps</strong><span class="chart-sub">%, higher is better</span></div>
@@ -359,6 +359,12 @@ main h2 + h3 { margin-top: 0; }
 </div>
         <figcaption>Baselines are published results, except DIAMOND, which we trained with the authors' code.</figcaption>
     </figure>
+</section>
+
+<section id="notes" aria-label="Notes">
+  <ol class="footnotes">
+    <li id="fn1">The <a href="https://arxiv.org/abs/2108.13264">interquartile mean</a> of human-normalized scores: 0 is random play, 1 is a human player, and the best and worst quarter of the runs are dropped before averaging. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+  </ol>
 </section>
 
 <script>

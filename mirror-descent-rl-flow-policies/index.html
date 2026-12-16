@@ -57,9 +57,9 @@ bibtex: |
 
 <section id="overview">
   <h2>Log-Ratio Regression for flow policies</h2>
-  <p>Diffusion and flow-matching policies capture multimodal behaviors, correlated joints, and action chunks that diagonal Gaussians miss. Most are still trained by imitation learning, which caps performance at the demonstrations. Going further, or learning flow policies from scratch, needs on-policy RL as simple and reliable as PPO is for Gaussians, without computing intractable ODE likelihoods.</p>
-  <p>Two main approaches bypass exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) inject Gaussian noise at every sampling step, which alters the deterministic ODE sampler, adds noise schedules or networks, and requires backpropagating through sampling. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the ODE sampler by placing flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio, where raw differences drift with action spread and positive noise on negative advantages escapes clipping and blows up gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties and per-domain tuning but keep the exponentiated ratio. We instead drop likelihood ratios and fit the mirror-descent update directly.</p>
-  <p>On a napkin, one update looks like this. The policy turns noise into actions, and here it has two habits, a good one and a bad one. After one update, more of the noise flows to the good action and less to the bad one. The second plot shows how far each action moves, which is fitted directly to how good it was.</p>
+  <p><a href="https://arxiv.org/abs/2303.04137">Diffusion</a> and <a href="https://arxiv.org/abs/2210.02747">flow-matching</a> policies capture multimodal behaviors, correlated joints, and action chunks that diagonal Gaussians miss. Most are still trained by imitation learning, which caps performance at the demonstrations. Going further, or learning flow policies from scratch, needs on-policy RL as simple and reliable as <a href="https://arxiv.org/abs/1707.06347">PPO</a> is for Gaussians, without computing intractable ODE likelihoods.</p>
+  <p>Two main approaches bypass exact likelihoods. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) inject Gaussian noise at every sampling step, which alters the deterministic ODE sampler, adds noise schedules or networks, and requires backpropagating through sampling. Surrogate-ratio methods (<a href="https://arxiv.org/abs/2507.21053">FPO</a>) keep the ODE sampler by placing flow-matching loss differences inside <a href="https://arxiv.org/abs/1707.06347">PPO</a>&rsquo;s exponentiated ratio, where raw differences drift with action spread and positive noise on negative advantages escapes clipping and blows up gradients. Follow-ups such as <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> add asymmetric <a href="https://arxiv.org/abs/2401.16025">SPO</a> penalties and per-domain tuning but keep the exponentiated ratio. We instead drop likelihood ratios and fit the <a href="https://arxiv.org/abs/2005.09814">mirror-descent update</a> directly.</p>
+  <p>Here's a little sketch of one update. The policy turns noise into actions, and here it has two habits, a good one and a bad one. After one update, more of the noise flows to the good action and less to the bad one. The second plot shows how far each action moves, which is fitted directly to how good it was.</p>
   <figure class="fig"><picture><source media="(max-width: 767px)" srcset="update-phone.svg" width="380" height="596"><img src="update.svg" alt="Hand-drawn sketch titled more of the good, less of the bad. On the left, flow paths carry noise to two groups of actions, before and after one LRR update: after it, the good group is larger and the bad group smaller. On the right, how much each action moves is plotted against how good it was, and the points follow the target line. No clipping, just a fit." width="720" height="322" loading="lazy"></picture></figure>
   <p>In symbols, one mirror-descent step tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
   <div class="scroll">\[\pi^*(a\mid s)\;\propto\;\class{mc-ref}{\pi_{\mathrm{ref}}(a\mid s)}\,e^{\class{mc-adv}{\kappa\tilde A(s,a)}},\]</div>
@@ -115,7 +115,7 @@ bibtex: |
   <p>LRR leads the ratio-based flow baselines on most suites, especially where clipping turns unstable. FPO++ leaves the action box in every ManiSkill run, diverges on <a href="https://arxiv.org/abs/2505.18763">GenPO</a>&rsquo;s lifting and dexterous-hand tasks, and frequently collapses on DM Control. When only the policy loss is swapped in DPPO&rsquo;s setup, LRR stays close to DPPO on Gym, Lift, and Can, but trails it on state-based Square and Transport (mean success 0.46 and 0.27 against 0.99 and 0.92).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> FPO++ still leads on the four robots and the manipulation suite from its own paper, and ReinFlow still leads in its own fine-tuning setup.<sup class="fn" id="fnref4"><a href="#fn4" aria-label="Note 4">4</a></sup></p>
 
   <div id="rollouts-more">
-    <h4 class="tiles-head wide">Picking, stacking and pushing <span class="muted">ManiSkill3, trained from scratch</span></h4>
+    <h4 class="tiles-head wide">Picking, stacking and pushing <span class="muted"><a href="https://arxiv.org/abs/2410.00425">ManiSkill3</a>, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_PickCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
     <figure><video data-src="vid/lrr_PickSingleYCB.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
@@ -126,7 +126,7 @@ bibtex: |
     <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
     <figure><video data-src="vid/lrr_PushT.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PushT"></video><figcaption>PushT</figcaption></figure>
   </div>
-    <h4 class="tiles-head wide">Assembly, lifting and fine-tuning <span class="muted">Isaac Lab Factory and Franka lift from scratch; Robomimic, DexMimicGen and Franka Kitchen fine-tuned</span></h4>
+    <h4 class="tiles-head wide">Assembly, lifting and fine-tuning <span class="muted">Isaac Lab <a href="https://arxiv.org/abs/2205.03532">Factory</a> and Franka lift from scratch; <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>, <a href="https://arxiv.org/abs/2410.24185">DexMimicGen</a> and <a href="https://arxiv.org/abs/1910.11956">Franka Kitchen</a> fine-tuned</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_PegInsert.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory peg insertion into an 8 mm hole"></video><figcaption>Peg insertion</figcaption></figure>
     <figure><video data-src="vid/lrr_GearMesh.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory gear meshing onto a shaft"></video><figcaption>Gear meshing</figcaption></figure>
@@ -144,7 +144,7 @@ bibtex: |
     <figure><video data-src="vid/lrr_Humanoid.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Humanoid running"></video><figcaption>Humanoid</figcaption></figure>
     <figure><video data-src="vid/lrr_Ant.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Ant running"></video><figcaption>Ant</figcaption></figure>
   </div>
-    <h4 class="tiles-head wide">Control from proprioception <span class="muted">DM Control, trained from scratch</span></h4>
+    <h4 class="tiles-head wide">Control from proprioception <span class="muted"><a href="https://arxiv.org/abs/1801.00690">DM Control</a>, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
     <figure><video data-src="vid/lrr_WalkerRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerRun"></video><figcaption>WalkerRun</figcaption></figure>
     <figure><video data-src="vid/lrr_WalkerWalk.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerWalk"></video><figcaption>WalkerWalk</figcaption></figure>
@@ -160,7 +160,7 @@ bibtex: |
 
   <div id="stability">
     <h3>Stability</h3>
-    <p>With one setting per suite, none of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol. A run counts as diverged when its loss or weights become non-finite, or its mean |action| exceeds 10 on a [&minus;1, 1] suite. Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
+    <p>With one setting per suite, none of LRR&rsquo;s checked from-scratch runs on ManiSkill, Isaac Lab, or DM Control diverged, whereas ratio-based baselines diverged frequently under the same protocol.<sup class="fn" id="fnref5"><a href="#fn5" aria-label="Note 5">5</a></sup> Long-horizon G1 motion tracking (10,000 iterations) remains LRR&rsquo;s open exception.</p>
     <p>Part of the reason is the loss. On a bad action, with \(\tilde A = -1\), the FPO and FPO++ losses blow up exponentially, while LRR&rsquo;s is a simple bowl (left). You can see the effect during training on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a>: every LRR run stays near the action box, while FPO++&rsquo;s actions grow without bound (right).</p>
     <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy"></figure>
   </div>
@@ -203,6 +203,7 @@ bibtex: |
     <li id="fn2">\(N=8\) on DM Control and the CPU suites. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
     <li id="fn3">Walker2d scores above DPPO, while Hopper and HalfCheetah remain within about 11% below. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
     <li id="fn4">Mean success 0.84 against LRR&rsquo;s 0.72. <a href="#fnref4" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn5">A run counts as diverged when its loss or weights become non-finite, or its mean |action| exceeds 10 on a [&minus;1, 1] suite. <a href="#fnref5" aria-label="Back to text">&#8617;</a></li>
   </ol>
 </section>
 

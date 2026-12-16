@@ -252,8 +252,8 @@ bibtex: |
 <section class="intro">
     <p>Generative models learn representations that still trail those of self-supervised methods. The reason lies in what they have to encode. A model that has to redraw an image must keep its low-level details, down to the exact shade of the grass and where the frame cuts off, while a recognizer needs only the high-level semantics. So most methods learn a representation first and build <a href="https://arxiv.org/abs/2312.03701">a generator on top of it</a>, or train <a href="https://arxiv.org/abs/2211.09117">one model on a separately learned tokenizer</a>.</p>
     <p>A denoising embedding model (DEM) gives these two jobs to different levels of the same network. At the first level, it denoises an image embedding conditioned on another view of the image. At the second, it generates pixels conditioned on that embedding. The embedding can capture what the views share while the pixel denoiser models details that vary across views.</p>
-    <p>We train one Transformer on ImageNet-100, in pixel space, with no <a href="https://arxiv.org/abs/2112.10752">latent tokenizer</a> and no pretrained encoder. Its linear probe matches <a href="https://arxiv.org/abs/2304.07193">DINOv2</a> (77.2% against 76.2%), and the same network performs unconditional image generation. Generation also helps the representation. At 100k iterations, removing the pixel loss drops the probe from 76.1% to 72.5%.</p>
-    <p>On a napkin, the idea looks like this. The network takes a view and finds an embedding, which says what is in the image. Given that embedding, the same network draws the image from noise.</p>
+    <p>We train one Transformer on ImageNet-100, in pixel space, with no <a href="https://arxiv.org/abs/2112.10752">latent tokenizer</a> and no pretrained encoder. Its linear probe<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> matches <a href="https://arxiv.org/abs/2304.07193">DINOv2</a> (77.2% against 76.2%), and the same network performs unconditional image generation. Generation also helps the representation. At 100k iterations, removing the pixel loss drops the probe from 76.1% to 72.5%.</p>
+    <p>Here's a little sketch of the high-level idea. The network takes a view and finds an embedding, which says what is in the image. Given that embedding, the same network draws the image from noise.</p>
     <figure class="fig dem-fig"><picture><source media="(max-width: 767px)" srcset="idea-phone.svg" width="380" height="520"><img src="idea.svg" alt="Hand-drawn sketch titled one network, two jobs. A view of a bird goes into one Vision Transformer, which outputs an embedding z: what is in it, the representation. The embedding goes back into the same network together with noise, and it draws the bird: what does it look like, the generation. Both jobs are just denoising." width="720" height="322" loading="lazy"></picture></figure>
 </section>
 
@@ -1107,6 +1107,12 @@ bibtex: |
     <p><strong>Representation and generation improve together.</strong> Across the 253 runs with the earlier sampler, runs with a higher probe have a lower FID (Spearman −0.69). Across the 171 runs with the adopted sampler, the correlation is −0.51. Single changes are harder to predict. Among the 231 runs that modify a base configuration under the earlier sampler, the changes in the two metrics correlate at only −0.22.</p>
     <p><strong>Some 20k records fail at 100k.</strong> Adding eight local crops set a 20k record three times. On snapshot v2, the crops raised the two-seed probe from 70.53 to 72.08 at level FID. At 100k iterations, though, the run became unstable after 44k and finished at a probe of 75.54, below the 76.06 of v2. Since then, a 20k record enters the model only after it passes a 100k check.</p>
     <p><strong>By 100k iterations, generation helps the representation.</strong> At 20k iterations, removing the pixel loss raises the probe, from 70.53 to 72.93 (two seeds). At 100k the effect reverses, and removing the pixel loss lowers the probe from 76.1% to 72.5%.</p>
+</section>
+
+<section id="notes" aria-label="Notes">
+  <ol class="footnotes">
+    <li id="fn1">A linear classifier trained on the frozen embedding. If it can name the class, the embedding already had that information laid out simply. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+  </ol>
 </section>
 
 <script>
