@@ -194,7 +194,7 @@ def cells(s, x, y, n=5, c=17):
 def idea(s, wide):
     """One network read two ways: a view in, an embedding out; noise in with that embedding, an image out."""
     if wide:
-        s.write(6, 26, "one network, two jobs", 1.1)
+        s.write(6, 26, "see it, then draw it", 1.1)
         bird(s, 14, 58); s.write(26, 141, "a view", .86, "soft", 1.7)
         static(s, 14, 186, 70, 62); s.write(26, 269, "noise", .86, "soft", 1.7)
         box(s, 190, 54, 130, 198, "net", 2.5); e = s.write(222, 148, "one", 1.15, "net", 2.3); s.write(224, 178, "ViT", 1.25, "net", 2.5)
@@ -205,9 +205,9 @@ def idea(s, wide):
         s.write(462, 160, "now draw that", .86, "soft", 1.7)
         s.arrow([(328, 217), (422, 217)], "pix", 2.3); bird(s, 436, 186, 1, "pix")
         s.write(548, 213, "what does it", .95); s.write(548, 232, "look like?", .95); s.write(548, 256, "generation", .95, "pix", 2)
-        s.write(6, 306, "both jobs are just denoising :)", .95, "soft", 1.8)
+        s.write(6, 306, "it's all just denoising :)", .95, "soft", 1.8)
     else:
-        s.write(8, 26, "one network, two jobs", 1.1)
+        s.write(8, 26, "see it, then draw it", 1.1)
         bird(s, 48, 52); s.write(60, 135, "a view", .86, "soft", 1.7)
         static(s, 262, 52, 70, 62); s.write(274, 135, "noise", .86, "soft", 1.7)
         box(s, 40, 190, 300, 74, "net", 2.5); s.write(150, 234, "one ViT", 1.25, "net", 2.5)
@@ -218,7 +218,7 @@ def idea(s, wide):
         s.arrow([(297, 272), (297, 318)], "pix", 2.3); bird(s, 262, 330, 1, "pix")
         s.write(24, 382, "what is in it?", .92); s.write(24, 406, "representation", .92, "emb", 2)
         s.write(212, 420, "what does it", .92); s.write(212, 440, "look like?", .92); s.write(212, 464, "generation", .92, "pix", 2)
-        s.write(8, 506, "both jobs are just denoising :)", .95, "soft", 1.8)
+        s.write(8, 506, "it's all just denoising :)", .95, "soft", 1.8)
 
 def robot(s, x, y):
     """The homepage robot, about 62 by 84; (x, y) is the top left."""
@@ -379,7 +379,7 @@ ALT = "Napkin math for one bad action, A = -1 with a noisy estimate of +6. FPO p
 s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr.svg", ALT)
 s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr-phone.svg", ALT)
 
-ALT = "Sketch of one network doing two jobs. Given a view, it finds the embedding, which says what is in the image. Given noise and that embedding, it draws the image."
+ALT = "Sketch of the DEM network. Given a view, it finds the embedding, which says what is in the image. Given noise and that embedding, it draws the image."
 s = Sheet(720, 322, 7); idea(s, True); s.save("dem-denoising-embeddings/idea.svg", ALT)
 s = Sheet(380, 520, 7); idea(s, False); s.save("dem-denoising-embeddings/idea-phone.svg", ALT)
 
