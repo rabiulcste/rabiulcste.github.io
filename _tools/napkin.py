@@ -1,5 +1,5 @@
-"""Draws the site's napkin sketches as pen strokes: the FPO vs LRR sums (mirror descent RL) the one-network idea (DEM),
-and the practice loop with its measured frontier (HSP; the numbers are in hsp-frontier.json).
+"""Draws the site's napkin sketches as pen strokes: the FPO vs LRR sums (mirror descent RL), the one-network idea (DEM),
+the practice loop with its measured frontier (HSP; the numbers are in hsp-frontier.json), and learning in a dream (DRIFT).
 
 Run from the repo root:  python3 _tools/napkin.py
 Each sketch has a wide version and a stacked -phone version. No fonts: every letter is a few strokes, jittered a
@@ -33,6 +33,7 @@ G = {
  "w": (12, ".8,10 3,0! 5.5,7.5! 8,0! 10.6,10.3"),
  "y": (10, ".9,10 1.4,5 4,3.3 7.3,6|7.7,10 7.5,0 6,-5.2 2,-5"),
  "A": (12.5, ".5,0 6,16.5! 11.2,0|2.8,5.6 9,5.8"),
+ "D": (12.5, "1.2,16.3 1,0|1.1,16 6,15.9 10.3,12 10.2,4.5 6,.5 1,.2"), "I": (4.5, "1.7,16.4 1.4,0"),
  "F": (10.5, "1.2,16.3 1,0|1.2,16 9,16.6|1.1,8.5 7.5,8.8"),
  "L": (10, "1.2,16.5 1,.4! 9,.2"),
  "M": (14.5, "1,0 1.8,16.5! 7,5! 12,16.5! 13,0"),
@@ -286,6 +287,62 @@ def key(s, x, y):
     for q in (16, 27): s.curve([(e + q - 3, y - 8), (e + q + 3, y - 2)], "fpo", 1.5); s.curve([(e + q + 3, y - 8), (e + q - 3, y - 2)], "fpo", 1.5)
     s.write(e + 38, y, "off-manifold goals", .8, "fpo", 1.7)
 
+def screen(s, x, y, ball, paddle, gone=(), w=72, h=62, color="ink"):
+    """A small game screen: two rows of bricks, a ball and a paddle (fractions of the width and height)."""
+    box(s, x, y, w, h, color, 1.9); c = (w - 12) / 5
+    for r, pen in enumerate(("fpo", "pix")):
+        for i in range(5):
+            if (r, i) not in gone: s.line([(x + 8 + i * c, y + 12 + r * 8), (x + 4 + (i + 1) * c, y + 12 + r * 8)], pen, 3.4, .4)
+    s.blob(x + ball[0] * w, y + ball[1] * h, color, 1.7)
+    s.line([(x + (paddle - .12) * w, y + h - 8), (x + (paddle + .12) * w, y + h - 8)], color, 3.2, .3)
+
+def cloud(s, x0, y0, x1, y1, n=13, color="net"):
+    """A dream bubble: bumps around an ellipse."""
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2; pts = []
+    for i in range(n):
+        for t, k in ((0, .93), (.28, 1.05), (.5, 1.08), (.72, 1.05)):
+            a = -2.4 + (i + t) * 2 * math.pi / n; pts.append((cx + rx * k * math.cos(a) + s.j(.6), cy + ry * k * math.sin(a) + s.j(.6)))
+    s.curve(pts + [pts[0]], color, 2.1, tuple(range(0, 4 * n + 1, 4)))
+
+def puff(s, x, y, r):
+    s.curve([(x + r * math.cos(a), y + r * math.sin(a)) for a in [-1 + i * .9 for i in range(8)]], "net", 1.9)
+
+DREAM = (((.40, .66), .42, ()), ((.62, .42), .56, ()), ((.50, .52), .50, ((1, 3),)))      # ball, paddle and missing bricks
+
+def dream(s, wide):
+    """Play a little, dream a lot with the same network, learn from the dream, play again."""
+    if wide:
+        s.write(6, 26, "learn to play in a dream", 1.1)
+        screen(s, 22, 66, (.34, .5), .38, (), 84, 72); s.write(8, 164, "1. play a little", .95)
+        s.arrow([(114, 102), (190, 102)]); s.write(117, 91, "real frames", .76, "soft", 1.6)
+        box(s, 198, 54, 124, 104, "net", 2.5); s.write(228, 103, "DRIFT", 1.2, "net", 2.5); s.write(217, 132, "one network", .86, "net", 1.8)
+        for x, y, r in ((335, 101, 3.5), (350, 99, 5.5), (369, 100, 7.5)): puff(s, x, y, r)
+        cloud(s, 398, 34, 702, 190)
+        for i, (b, q, g) in enumerate(DREAM):
+            x = 437 + i * 80; screen(s, x, 78, b, q, g, 66, 56)
+            if i < 2: s.arrow([(x + 54, 142), (x + 64, 151), (x + 80, 151), (x + 91, 141)], "pix", 2, 7); s.write(x + 58, 168, "move", .76, "pix", 1.6)
+        s.write(498, 222, "2. dream a lot", .95); s.write(478, 244, "one denoising step each", .8, "soft", 1.6)
+        s.curve([(462, 198), (430, 226), (376, 236), (320, 216), (284, 170)], "pix", 2.2); s.curve([(284, 183), (283, 168), (296, 176)], "pix", 2.2, (1,))
+        s.write(290, 264, "3. learn what scores", .95, "pix", 2)
+        s.curve([(230, 168), (212, 200), (168, 214), (112, 204), (76, 176)], "ink", 1.9); s.curve([(77, 189), (75, 175), (88, 179)], "ink", 1.9, (1,))
+        s.write(78, 240, "play again, better", .86, "soft", 1.7)
+        s.write(6, 306, "the dreamer and the player are one network :)", .95, "soft", 1.8)
+    else:
+        s.write(8, 26, "learn to play in a dream", 1.1)
+        screen(s, 26, 64, (.34, .5), .38, (), 84, 72); s.write(10, 162, "1. play a little", .95)
+        s.arrow([(120, 100), (220, 100)]); s.write(128, 89, "real frames", .8, "soft", 1.6)
+        box(s, 230, 54, 128, 104, "net", 2.5); s.write(262, 103, "DRIFT", 1.2, "net", 2.5); s.write(251, 132, "one network", .86, "net", 1.8)
+        for x, y, r in ((318, 176, 4), (312, 195, 6), (300, 218, 8.5)): puff(s, x, y, r)
+        cloud(s, 25, 240, 355, 398, 14)
+        for i, (b, q, g) in enumerate(DREAM):
+            x = 73 + i * 84; screen(s, x, 284, b, q, g, 66, 56)
+            if i < 2: s.arrow([(x + 54, 348), (x + 65, 357), (x + 82, 357), (x + 94, 347)], "pix", 2, 7); s.write(x + 58, 374, "move", .78, "pix", 1.6)
+        s.write(128, 434, "2. dream a lot", .95); s.write(102, 456, "one denoising step each", .82, "soft", 1.6)
+        s.curve([(182, 236), (200, 208), (232, 190), (256, 166)], "pix", 2.2); s.curve([(246, 170), (257, 165), (256, 178)], "pix", 2.2, (1,))
+        s.write(20, 214, "3. learn what", .92, "pix", 2); s.write(44, 234, "scores", .92, "pix", 2)
+        s.write(8, 494, "then play again, better", .9, "soft", 1.7)
+        s.write(8, 520, "dreamer and player are one network :)", .9, "soft", 1.7)
+
 ALT = "Napkin math for one bad action, A = -1 with a noisy estimate of +6. FPO pushes 403 times, LRR pushes 7 times."
 s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr.svg", ALT)
 s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr-phone.svg", ALT)
@@ -300,3 +357,7 @@ CSS = """
 ALT = "Sketch of the practice loop. The robot's critics sort goals into too easy, just right and too hard. It tries a just-right one and keeps the attempt, even a failed one. Next to it, the measured score over 400 candidate goals peaks in the middle."
 s = Sheet(720, 346, 11); s.write(6, 26, "practice at the edge", 1.1); loop(s, 2, 62); frontier(s, 396, 270, 292, 178); key(s, 440, 316); s.save("hindsight-selfplay/loop.svg", ALT, CSS)
 s = Sheet(380, 668, 11); s.write(8, 26, "practice at the edge", 1.1); loop(s, 4, 62); frontier(s, 28, 586, 310, 186); key(s, 70, 634); s.save("hindsight-selfplay/loop-phone.svg", ALT, CSS)
+
+ALT = "Sketch of DRIFT learning in a dream. It plays the real game a little, and those frames train one network. The network dreams new frames, one denoising step each, picking a move after every frame. It learns from the dream what scores, then plays again, better."
+s = Sheet(720, 322, 5); dream(s, True); s.save("drift-world-model/dream.svg", ALT)
+s = Sheet(380, 534, 5); dream(s, False); s.save("drift-world-model/dream-phone.svg", ALT)
