@@ -250,8 +250,8 @@ bibtex: |
 </section>
 
 <section class="intro">
-    <p>Generative models learn representations that still trail those of self-supervised methods. The reason lies in what they have to encode. A model that has to redraw an image must keep its low-level details, down to the exact shade of the grass and where the frame cuts off, while a recognizer needs only the high-level semantics. So most methods learn a representation first and build <a href="https://arxiv.org/abs/2312.03701">a generator on top of it</a>, or train <a href="https://arxiv.org/abs/2211.09117">one model on a separately learned tokenizer</a>.</p>
-    <p>A denoising embedding model (DEM) gives these two jobs to different levels of the same network. At the first level, it denoises an image embedding conditioned on another view of the image. At the second, it generates pixels conditioned on that embedding. The embedding can capture what the views share while the pixel denoiser models details that vary across views.</p>
+    <p>The representations of generative models still trail those of self-supervised methods, because of what they have to encode. A model that has to redraw an image must keep its low-level details, down to the exact shade of the grass and where the frame cuts off, while a recognizer needs only the high-level semantics. So most methods learn a representation first and build <a href="https://arxiv.org/abs/2312.03701">a generator on top of it</a>, or train <a href="https://arxiv.org/abs/2211.09117">one model on a separately learned tokenizer</a>.</p>
+    <p>A denoising embedding model (DEM) handles the two at different levels of the same network. At the first level, it denoises an image embedding conditioned on another view of the image. At the second, it generates pixels conditioned on that embedding. The embedding can capture what the views share while the pixel denoiser models details that vary across views.</p>
     <p>We train one Transformer on ImageNet-100, in pixel space, with no <a href="https://arxiv.org/abs/2112.10752">latent tokenizer</a> and no pretrained encoder. Its linear probe<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> matches <a href="https://arxiv.org/abs/2304.07193">DINOv2</a> (77.2% against 76.2%), and the same network performs unconditional image generation. Generation also helps the representation. At 100k iterations, removing the pixel loss drops the probe from 76.1% to 72.5%.</p>
     <p>Here's a little sketch of the high-level idea. The network takes a view and finds an embedding, which says what is in the image. Given that embedding, the same network draws the image from noise.</p>
     <figure class="fig dem-fig"><picture><source media="(max-width: 767px)" srcset="idea-phone.svg" width="380" height="520"><img src="idea.svg" alt="Hand-drawn sketch titled high-level semantics, low-level details. A view of a bird goes into one Vision Transformer, which outputs an embedding z: what is in it, the representation. The embedding goes back into the same network together with noise, and it draws the bird: what does it look like, the generation. It's all just denoising." width="720" height="322" loading="lazy"></picture></figure>
@@ -473,7 +473,7 @@ bibtex: |
     <div class="split split--sm">
 <div>
     <h3 id="special-case">SSL is the full-noise case</h3>
-    <p><a href="https://arxiv.org/abs/2006.07733">Joint-embedding SSL methods</a> turn out to be a special case of DEM. Imagine handing such a predictor a noisy copy of its own target. If the copy is pure noise, it tells the predictor nothing, and we are back to the standard SSL prediction task. Prediction is DEM at full noise. Below full noise, DEM learns the whole range of embeddings that fit the view, where a predictor can only give their average.</p>
+    <p><a href="https://arxiv.org/abs/2006.07733">Joint-embedding SSL methods</a> are a special case of DEM. Suppose we hand such a predictor a noisy copy of its own target. If the copy is pure noise, it tells the predictor nothing, and we are back to the standard SSL prediction task, which is DEM at full noise. Below full noise, DEM learns the whole range of embeddings that fit the view, where a predictor can only give their average.</p>
 </div>
     <figure class="dem-fig" id="dem-tau">
         <div class="dem-tau-wrap"><svg class="dem-svg dem-svg--phone dem-flow dem-copy" viewBox="0 0 360 176" role="img" aria-labelledby="cp-t">
@@ -499,8 +499,8 @@ bibtex: |
     </figure>
     </div>
 
-    <h3 id="autoencoder">An autoencoding interpretation</h3>
-    <p>DEM admits an autoencoding interpretation, as a <a href="https://arxiv.org/abs/2111.15640">diffusion autoencoder</a>. An image is encoded into two latents, its embedding z, which holds the high-level semantics, and a pixel noise η, which holds the low-level details. The teacher gives z, and running the pixel denoiser's ODE from the image back to noise gives η. Decoding both reconstructs the image almost exactly (55 dB PSNR with ViT-S at 100k iterations), and a fresh η changes only the low-level details.</p>
+    <h3 id="autoencoder">DEM as an autoencoder</h3>
+    <p>DEM can also be read as a <a href="https://arxiv.org/abs/2111.15640">diffusion autoencoder</a>. An image is encoded into two latents, its embedding z, which holds the high-level semantics, and a pixel noise η, which holds the low-level details. The teacher gives z, and running the pixel denoiser's ODE from the image back to noise gives η. Decoding both reconstructs the image almost exactly (55 dB PSNR with ViT-S at 100k iterations), and a fresh η changes only the low-level details.</p>
     <figure class="dem-fig"><svg class="dem-svg dem-flow dem-sketch" viewBox="0 0 400 112" role="img" aria-labelledby="ae-t">
 <title id="ae-t">An autoencoder. The image x is encoded into its embedding z from the teacher and a pixel noise eta from ODE inversion. Together they form the bottleneck, and the pixel denoiser decodes them into the reconstruction x-hat.</title>
 <defs><marker id="ah-ae-sl" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-sl"/></marker></defs>
@@ -527,8 +527,8 @@ bibtex: |
     </figure>
     <div class="split">
 <div>
-    <h3 id="repa">Native representation alignment</h3>
-    <p><a href="https://arxiv.org/abs/2410.06940">REPA</a> (representation alignment) speeds up diffusion training by aligning the generator's features with a frozen, pretrained encoder such as <a href="https://arxiv.org/abs/2304.07193">DINOv2</a>. DEM has this alignment natively, by design. The network that generates pixels is the same network that learns the embedding, and its target comes from its own EMA teacher, a representation whose linear probe matches DINOv2 (77.2% against 76.2%). No outside encoder is needed.</p>
+    <h3 id="repa">Representation alignment</h3>
+    <p><a href="https://arxiv.org/abs/2410.06940">REPA</a> (representation alignment) speeds up diffusion training by aligning the generator's features with a frozen, pretrained encoder such as <a href="https://arxiv.org/abs/2304.07193">DINOv2</a>. In DEM the network that generates pixels is also the one that learns the embedding, so the alignment is built in. Its target comes from its own EMA teacher, a representation whose linear probe matches DINOv2 (77.2% against 76.2%). No outside encoder is needed.</p>
 </div>
     <figure class="dem-fig"><svg class="dem-svg dem-flow dem-sketch" viewBox="0 0 400 176" role="img" aria-labelledby="repa-t">
 <title id="repa-t">Left, REPA: a frozen DINOv2 encoder aligns the features of a diffusion transformer. Right, DEM: the network's own EMA teacher gives the target to a diffusion transformer that outputs both embeddings and pixels.</title>
@@ -552,7 +552,7 @@ bibtex: |
 
 
 <section id="results">
-    <h2>Results</h2>
+    <h2>Linear probing and image generation</h2>
     <p>DEM's linear probe matches DINOv2's, while its k-NN accuracy is lower. The same model generates images without labels, where <a href="https://arxiv.org/abs/2312.03701">RCG</a> trains three separate models. For class-conditional generation, DEM uses a linear probe fit on 1% of the labels, and we compare it with class-conditional <a href="https://arxiv.org/abs/2511.13720">JiT</a> trained on all labels.</p>
     <figure class="dem-fig">
         <div class="dem-media scroll"><svg class="dem-svg dem-plane" viewBox="0 0 640 352" role="img" aria-labelledby="sc-t">

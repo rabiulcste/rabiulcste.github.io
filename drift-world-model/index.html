@@ -74,7 +74,7 @@ main h2 + h3 { margin-top: 0; }
 
 <section id="method">
     <h2>DRIFT world model agent</h2>
-    <p>The actor and critic read the control state of the world model, so one network both imagines and acts.</p>
+    <p>The actor and critic read the world model's control state, so the same network imagines and acts.</p>
     <p>To train the world model, DRIFT denoises the latent of each time step and outputs the control state, from which small heads predict the reward (trophy) and the continuation (flag). A next-latent head also uses the control state and the action to predict the encoder's latent of the next observation. In imagination, DRIFT generates each next latent in one denoising step, and the actor and critic take the resulting control state as input.</p>
     <figure class="fig">
         <div class="drift-media wide only-desk"><svg class="drift-svg drift-diagram" viewBox="0 22 901 240" role="img" aria-labelledby="ov-t"><title id="ov-t">Left, world-model training: an observation is encoded, noised and passed with its tokens through DRIFT, which outputs a control state feeding predictor heads, including a next-latent head aligned with the encoder latent of the next observation. Right, actor-critic learning in imagination: DRIFT generates each next latent in one step, and the actor and critic take the resulting control state.</title><defs><marker id="d-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd"/></marker><marker id="d-ah-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-amb"/></marker><marker id="d-ah-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-teal"/></marker></defs>
@@ -241,7 +241,7 @@ main h2 + h3 { margin-top: 0; }
 </svg></div>
         <figcaption class="drift-steps wide"><p><strong>World-model training</strong></p><p><strong>Actor&ndash;critic learning in imagination</strong></p></figcaption>
     </figure>
-    <h3>Self-supervised features shaped for control</h3>
+    <h3>Self-supervised features for control</h3>
     <p>Denoising features alone make a weak policy state. Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, DRIFT trains the control state to predict the next frame's latent, given the action. This lifts IQM<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> from 0.24 to 0.82 (left), and the state explains more of the player's motion beyond the actions (right).</p>
     <figure class="fig">
         <div class="legend" aria-hidden="true"><span class="c-alt">w/ next-latent</span><span class="c-base">w/o next-latent</span></div>
@@ -270,7 +270,7 @@ main h2 + h3 { margin-top: 0; }
 </div>
         </div>
     </figure>
-    <h3>Tackling exposure bias in generation</h3>
+    <h3>Training on generated rollouts</h3>
     <div class="split" style="align-items: start">
 <div>
     <p>In imagination, the model builds on its own generations, and errors compound. Following <a href="https://arxiv.org/abs/2506.08009">Self Forcing</a>, DRIFT also trains on its own short rollouts. The reward and continuation heads learn to score them, and the backbone learns to continue from them. This lifts IQM on all 26 games from 0.45 to 0.67.</p>
@@ -290,8 +290,7 @@ main h2 + h3 { margin-top: 0; }
 </section>
 
 <section id="results">
-    <h2>Results</h2>
-    <h3 id="imagination">Imagined Atari games</h3>
+    <h2 id="imagination">Imagined Atari games</h2>
     <p>The real game is on the left, and DRIFT's imagination of the same actions is on the right, 32 frames after 8 real ones. Each clip is the median of 10 rollouts, so misses stay in.</p>
     <div class="tiles tiles--pair wide">
     <figure><video data-src="vid/pair_boxing.mp4" poster="vid/pair_boxing.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="Boxing, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>Boxing</strong><span>Imagined</span></figcaption></figure>
@@ -303,7 +302,10 @@ main h2 + h3 { margin-top: 0; }
     <figure><video data-src="vid/pair_bankheist.mp4" poster="vid/pair_bankheist.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="BankHeist, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>BankHeist</strong><span>Imagined</span></figcaption></figure>
     <figure><video data-src="vid/pair_roadrunner.mp4" poster="vid/pair_roadrunner.webp" preload="none" width="512" height="256" muted loop playsinline aria-label="RoadRunner, real game on the left and DRIFT imagining the same actions on the right"></video><figcaption><span>Real</span><strong>RoadRunner</strong><span>Imagined</span></figcaption></figure>
     </div>
-    <h3>One step is enough</h3>
+</section>
+
+<section id="one-step">
+    <h2>Number of denoising steps</h2>
     <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as <a href="https://arxiv.org/abs/2301.04104">DreamerV3</a> still train faster.</p>
     <figure class="fig">
         <div class="panels panels--steps">
@@ -334,7 +336,10 @@ main h2 + h3 { margin-top: 0; }
 </div>
         </div>
     </figure>
-    <h3>Atari 100k</h3>
+</section>
+
+<section id="atari">
+    <h2>Atari 100k</h2>
     <p>DRIFT is competitive with DIAMOND, the closest prior diffusion world model, with a higher IQM and median and a lower mean, and their intervals overlap. <a href="https://arxiv.org/abs/2503.04416">TWISTER</a>, a latent world model without per-seed scores, reports a higher mean and median. Full results are in the paper.</p>
     <figure class="fig">
         <div class="chart chart--cols" role="img" aria-label="Atari 100k human-normalized score over 26 games. IQM: DreamerV3 0.47, DIAMOND 0.64, DRIFT 0.67. Median: DreamerV3 0.44, DIAMOND 0.37, DRIFT 0.52. Mean: DreamerV3 1.18, DIAMOND 1.46, DRIFT 1.35.">
@@ -345,7 +350,10 @@ main h2 + h3 { margin-top: 0; }
 </div>
         <figcaption>Human-normalized score over 26 games and 5 seeds. DreamerV3 is computed from its released per-seed learning curves.</figcaption>
     </figure>
-    <h3>Crafter</h3>
+</section>
+
+<section id="crafter">
+    <h2>Crafter</h2>
     <p>On <a href="https://arxiv.org/abs/2109.06780">Crafter</a>, DRIFT scores above <a href="https://arxiv.org/abs/2010.02193">DreamerV2</a> by 1M steps and more than three times higher than DIAMOND, the diffusion world model baseline.</p>
     <figure class="fig">
         <div class="chart chart--bars" role="img" aria-label="Crafter score at 1M environment steps: DreamerV3 14.5, DRIFT 14.0, DreamerV2 13.1, Rainbow 5.3, PPO 5.0, DIAMOND 3.8.">

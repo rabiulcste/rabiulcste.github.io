@@ -265,7 +265,7 @@ bibtex: |
 </section>
 
 <section class="intro">
-    <p>A useful world model renders plausible future observations and represents how the state changes under an action. Diffusion world models such as <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a> and <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a> are trained by reconstruction alone. Each future frame is denoised from a corrupted copy, given the past frames and actions under causal attention. The frame holds the consequence of the action together with texture, lighting and background unrelated to it, and the loss weighs both alike. Nothing in training asks the model's state to encode where the actions lead.</p>
+    <p>A useful world model should generate plausible future frames and also represent how an action changes the state. Diffusion world models such as <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a> and <a href="https://danijar.com/project/dreamer4/">Dreamer 4</a> are trained by reconstruction alone. Each future frame is denoised from a corrupted copy, given the past frames and actions under causal attention. A frame shows what the action did, but also texture, lighting and background that have nothing to do with it, and the loss weighs both the same. Nothing in training asks the model's state to encode where the actions lead.</p>
     <p>Dynamics Forcing adds a second target. Given the current features and the intervening actions, the model predicts the features of a later frame. The denoising objective still trains the model to generate each frame.</p>
 </section>
 
@@ -428,7 +428,7 @@ bibtex: |
 </section>
 
 <section id="results">
-    <h2>Results</h2>
+    <h2>Video quality</h2>
     <p>Both variants are trained and scored the same way. On BridgeData V2, Dynamics Forcing has lower FVD early in training, from 50k through 125k steps (72.1 against 97.2 at 100k). From 150k steps the two are on par in FVD and LPIPS (12.4 FVD and 0.046 LPIPS for both at 250k). Its LPIPS is lower at 50k and 75k and slightly higher at 100k and 125k. On RT-1 it is behind at first and ahead at 100k. At 125k the two are equal in FVD, and Dynamics Forcing has slightly lower LPIPS. RT-1 training continues to 250k steps, so its curves are early observations. <a href="https://arxiv.org/abs/2210.06407">Language Table</a> and DMLab results will be added.</p>
     <figure class="fig">
 <!-- curves:begin (written by build_svgs.py) -->
@@ -587,7 +587,10 @@ bibtex: |
         <figcaption>FVD (log scale, top) and LPIPS (bottom) on held-out episodes, lower is better. Hover a point for its value.</figcaption>
     </figure>
 
-    <h3>Action control</h3>
+</section>
+
+<section id="actions">
+    <h2>Action control</h2>
     <p>The PSNR drop is the loss in PSNR against the real video when the true actions are replaced; a larger drop means the rollout depends more on the actions. On RT-1, Dynamics Forcing's rollouts depend more on the actions under all four changes. On BridgeData V2, they depend more under negated and other-episode actions. Both are mid-training checkpoints: BridgeData V2 has since finished training, and RT-1 training continues.</p>
     <figure class="fig">
 <div class="panels">
