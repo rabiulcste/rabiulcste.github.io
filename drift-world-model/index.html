@@ -112,15 +112,12 @@ bibtex: |
 <text class="lab" x="227.4" y="225.4" text-anchor="middle">1 step</text>
 <path class="ln-amb" d="M181.5 265.8 L261.3 265.8" marker-end="url(#d-ah-amb)"/>
 <text class="lab-amb" x="221.4" y="259.8" text-anchor="middle">act</text></svg></div>
-        <figcaption>Prior diffusion agents imagine frames with a world model over several denoising steps and train a separate policy on these frames. DRIFT uses one Flow Transformer for both, imagining each frame in one denoising step and acting from the same backbone.</figcaption>
     </figure>
 </section>
 
 <section id="tldr">
     <p class="tldr"><strong>TL;DR:</strong> One Flow Transformer is both the world model and the agent. The policy learns in imagination on the backbone's own features, trained online from scratch. Each imagined frame takes one denoising step, using 33&times; fewer FLOPs than prior diffusion agents.</p>
 </section>
-
-{% include project/abstract.html %}
 
 <section class="intro">
     <p>I was excited by <a href="https://arxiv.org/abs/2405.12399">DIAMOND</a>’s use of diffusion for online RL. It left me with a question: could the policy learn from the simulator’s own features? DIAMOND uses a separate policy network that learns from generated rollouts. In <a href="https://arxiv.org/abs/2301.04104">Dreamer</a>, the policy learns on the world model’s latent state. I wanted to try that idea with a diffusion transformer and a continuous latent state.</p>
@@ -130,6 +127,7 @@ bibtex: |
 
 <section id="imagination">
     <h2>Imagined Atari games</h2>
+    <p>The real game is on the left, and DRIFT's imagination of the same actions is on the right, 32 frames after 8 real ones. Each clip is the median of 10 rollouts, so misses stay in.</p>
     <figure class="fig fig--video fig--bleed">
     <div class="fig-img"><div class="drift-clip drift-clip--wide only-desk" style="max-width:936px;aspect-ratio:1634 / 544"><video src="atari_rollouts.mp4" poster="atari_rollouts.webp" muted loop playsinline preload="none" aria-label="Eight Atari games. In each, real frames play on the left and DRIFT's imagined frames on the right under the same actions."></video><span class="clip-lab" style="left:0.00%;top:5.15%">Real</span><span class="clip-lab" style="left:12.00%;top:5.15%">Imagined</span><span class="clip-name" style="left:0.00%;top:11.95%">Boxing</span><span class="clip-lab" style="left:25.40%;top:5.15%">Real</span><span class="clip-lab" style="left:37.39%;top:5.15%">Imagined</span><span class="clip-name" style="left:25.40%;top:11.95%">Pong</span><span class="clip-lab" style="left:50.80%;top:5.15%">Real</span><span class="clip-lab" style="left:62.79%;top:5.15%">Imagined</span><span class="clip-name" style="left:50.80%;top:11.95%">Breakout</span><span class="clip-lab" style="left:76.19%;top:5.15%">Real</span><span class="clip-lab" style="left:88.19%;top:5.15%">Imagined</span><span class="clip-name" style="left:76.19%;top:11.95%">KungFuMaster</span><span class="clip-name" style="left:0.00%;top:61.21%">Kangaroo</span><span class="clip-name" style="left:25.40%;top:61.21%">Hero</span><span class="clip-name" style="left:50.80%;top:61.21%">BankHeist</span><span class="clip-name" style="left:76.19%;top:61.21%">RoadRunner</span></div><div class="drift-clip drift-clip--phone only-phone" style="max-width:460px;aspect-ratio:804 / 1194"><video src="atari_rollouts_phone.mp4" poster="atari_rollouts_phone.webp" muted loop playsinline preload="none" aria-label="Eight Atari games. In each, real frames play on the left and DRIFT's imagined frames on the right under the same actions."></video><span class="clip-lab" style="left:0.00%;top:3.18%">Real</span><span class="clip-lab" style="left:24.38%;top:3.18%">Imagined</span><span class="clip-name" style="left:0.00%;top:7.45%">Boxing</span><span class="clip-lab" style="left:51.62%;top:3.18%">Real</span><span class="clip-lab" style="left:76.00%;top:3.18%">Imagined</span><span class="clip-name" style="left:51.62%;top:7.45%">Pong</span><span class="clip-name" style="left:0.00%;top:32.24%">Breakout</span><span class="clip-name" style="left:51.62%;top:32.24%">KungFuMaster</span><span class="clip-name" style="left:0.00%;top:57.04%">Kangaroo</span><span class="clip-name" style="left:51.62%;top:57.04%">Hero</span><span class="clip-name" style="left:0.00%;top:81.83%">BankHeist</span><span class="clip-name" style="left:51.62%;top:81.83%">RoadRunner</span></div></div>
     <script>(function () {
@@ -141,13 +139,13 @@ bibtex: |
         }); }
         go(); window.matchMedia("(max-width: 767px)").addEventListener("change", go);
     })();</script>
-    <figcaption>The real game is on the left and DRIFT's imagination of the same actions is on the right, 32 frames after 8 real ones. Each clip is the median of 10 rollouts, so misses stay in.</figcaption>
     </figure>
 </section>
 
 <section id="method">
     <h2>DRIFT world model agent</h2>
     <p>The actor and critic read the control state of the world model, so one network both imagines and acts.</p>
+    <p>To train the world model, DRIFT denoises the latent of each time step and outputs the control state, from which small heads predict the reward (trophy) and the continuation (flag). A next-latent head also uses the control state and the action to predict the encoder's latent of the next observation. In imagination, DRIFT generates each next latent in one denoising step, and the actor and critic take the resulting control state as input.</p>
     <figure class="fig">
         <div class="drift-media wide only-desk"><svg class="drift-svg drift-diagram" viewBox="0 22 901 240" role="img" aria-labelledby="ov-t"><title id="ov-t">Left, world-model training: an observation is encoded, noised and passed with its tokens through DRIFT, which outputs a control state feeding predictor heads, including a next-latent head aligned with the encoder latent of the next observation. Right, actor-critic learning in imagination: DRIFT generates each next latent in one step, and the actor and critic take the resulting control state.</title><defs><marker id="d-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd"/></marker><marker id="d-ah-amb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-amb"/></marker><marker id="d-ah-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10L2.5 5z" class="ahd-teal"/></marker></defs>
 <path class="ln-faint" d="M3.6 84.0 L3.6 259.8" marker-end="url(#d-ah)"/>
@@ -311,7 +309,7 @@ bibtex: |
 <path class="ln" d="M137.7 559.8 L33.6 559.8 L33.6 548.1" marker-end="url(#d-ah)"/>
 <path class="ln-amb" d="M33.6 475.5 L33.6 450.6 L88.6 450.6 L88.6 425.1" marker-end="url(#d-ah-amb)"/></g></g>
 </svg></div>
-        <figcaption class="drift-steps wide"><p><strong>World-model training.</strong> DRIFT denoises the latent of each time step and outputs the control state, from which small heads predict the reward (trophy) and the continuation (flag). A next-latent head also uses the control state and the action to predict the encoder's latent of the next observation.</p><p><strong>Actor&ndash;critic learning in imagination.</strong> DRIFT generates each next latent in one denoising step, and the actor and critic take the resulting control state as input.</p></figcaption>
+        <figcaption class="drift-steps wide"><p><strong>World-model training</strong></p><p><strong>Actor&ndash;critic learning in imagination</strong></p></figcaption>
     </figure>
     <h3>Self-supervised features shaped for control</h3>
     <p>Denoising features alone make a weak policy state. Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, DRIFT trains the control state to predict the next frame's latent, given the action. This lifts IQM from 0.24 to 0.82 (left), and the state explains more of the player's motion beyond the actions (right).</p>
@@ -364,7 +362,7 @@ bibtex: |
 <section id="results">
     <h2>Results</h2>
     <h3>One step is enough</h3>
-    <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more.</p>
+    <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as DreamerV3 still train faster.</p>
     <figure class="fig">
         <div class="panels panels--steps">
 <div>
@@ -389,13 +387,13 @@ bibtex: |
 <div class="chart-row"><span class="chart-lab">DIAMOND</span><span class="chart-trk"><b class="bar" style="width:98.8%"></b></span><span class="chart-val">79</span></div>
 <div class="chart-row is-ours c-ours"><span class="chart-lab">DRIFT</span><span class="chart-trk"><b class="bar" style="width:31.2%"></b></span><span class="chart-val">~25</span></div>
 </div>
-<p class="panel-cap">Measured on one L40S. Latent world models such as DreamerV3 train faster.</p>
+<p class="panel-cap">Measured on one L40S.</p>
 </div>
 </div>
         </div>
     </figure>
     <h3>Atari 100k</h3>
-    <p>DRIFT is competitive with DIAMOND, the closest prior diffusion world model, with a higher IQM and median and a lower mean. Full results are in the paper.</p>
+    <p>DRIFT is competitive with DIAMOND, the closest prior diffusion world model, with a higher IQM and median and a lower mean, and their intervals overlap. TWISTER, a latent world model without per-seed scores, reports a higher mean and median. Full results are in the paper.</p>
     <figure class="fig">
         <div class="chart chart--cols" role="img" aria-label="Atari 100k human-normalized score over 26 games. IQM: DreamerV3 0.47, DIAMOND 0.64, DRIFT 0.67. Median: DreamerV3 0.44, DIAMOND 0.37, DRIFT 0.52. Mean: DreamerV3 1.18, DIAMOND 1.46, DRIFT 1.35.">
 <div class="chart-row chart-colhead"><span></span><span>IQM</span><span>Median</span><span>Mean</span></div>
@@ -403,7 +401,7 @@ bibtex: |
 <div class="chart-row"><span class="chart-lab">DIAMOND</span><span class="chart-cell"><span class="chart-trk"><b class="bar" style="width:80.0%"></b></span><span class="chart-val">0.64</span></span><span class="chart-cell"><span class="chart-trk"><b class="bar" style="width:46.2%"></b></span><span class="chart-val">0.37</span></span><span class="chart-cell"><span class="chart-trk"><b class="bar" style="width:91.2%"></b></span><span class="chart-val">1.46</span></span></div>
 <div class="chart-row is-ours c-ours"><span class="chart-lab">DRIFT</span><span class="chart-cell"><span class="chart-trk"><b class="bar" style="width:83.8%"></b></span><span class="chart-val">0.67</span></span><span class="chart-cell"><span class="chart-trk"><b class="bar" style="width:65.0%"></b></span><span class="chart-val">0.52</span></span><span class="chart-cell"><span class="chart-trk"><b class="bar" style="width:84.4%"></b></span><span class="chart-val">1.35</span></span></div>
 </div>
-        <figcaption>Atari 100k, human-normalized score over 26 games and 5 seeds. DreamerV3 is computed from its released per-seed learning curves. The intervals of DRIFT and DIAMOND overlap. TWISTER, a latent world model without per-seed scores, reports a higher mean and median.</figcaption>
+        <figcaption>Human-normalized score over 26 games and 5 seeds. DreamerV3 is computed from its released per-seed learning curves.</figcaption>
     </figure>
     <h3>Crafter</h3>
     <p>On Crafter, DRIFT scores above DreamerV2 by 1M steps and more than three times higher than DIAMOND, the diffusion world model baseline.</p>
@@ -417,6 +415,6 @@ bibtex: |
 <div class="chart-row "><span class="chart-lab">PPO</span><span class="chart-trk"><b class="bar" style="width:31.4%"></b></span><span class="chart-val">5.0</span></div>
 <div class="chart-row "><span class="chart-lab">DIAMOND</span><span class="chart-trk"><b class="bar" style="width:23.7%"></b></span><span class="chart-val">3.8</span></div>
 </div>
-        <figcaption>Crafter score after 1M environment steps. Baselines are published results, except DIAMOND, which we trained with the authors' code.</figcaption>
+        <figcaption>Baselines are published results, except DIAMOND, which we trained with the authors' code.</figcaption>
     </figure>
 </section>
