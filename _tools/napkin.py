@@ -194,7 +194,7 @@ def cells(s, x, y, n=5, c=17):
 def idea(s, wide):
     """One network read two ways: a view in, an embedding out; noise in with that embedding, an image out."""
     if wide:
-        s.write(6, 26, "see it, then draw it", 1.1)
+        s.write(6, 26, "high-level semantics, low-level details", 1.1)
         bird(s, 14, 58); s.write(26, 141, "a view", .86, "soft", 1.7)
         static(s, 14, 186, 70, 62); s.write(26, 269, "noise", .86, "soft", 1.7)
         box(s, 190, 54, 130, 198, "net", 2.5); e = s.write(222, 148, "one", 1.15, "net", 2.3); s.write(224, 178, "ViT", 1.25, "net", 2.5)
@@ -207,7 +207,7 @@ def idea(s, wide):
         s.write(548, 213, "what does it", .95); s.write(548, 232, "look like?", .95); s.write(548, 256, "generation", .95, "pix", 2)
         s.write(6, 306, "it's all just denoising :)", .95, "soft", 1.8)
     else:
-        s.write(8, 26, "see it, then draw it", 1.1)
+        s.write(8, 26, "high-level semantics, low-level details", .96)
         bird(s, 48, 52); s.write(60, 135, "a view", .86, "soft", 1.7)
         static(s, 262, 52, 70, 62); s.write(274, 135, "noise", .86, "soft", 1.7)
         box(s, 40, 190, 300, 74, "net", 2.5); s.write(150, 234, "one ViT", 1.25, "net", 2.5)
