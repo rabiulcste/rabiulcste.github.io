@@ -778,12 +778,13 @@ tag: [flow-matching, one-step-generation, representation-learning]
                 <tr><td>B/2 <span class="st">400k</span></td><td>9.79</td><td><strong>7.36</strong></td><td>8.13</td><td class="oc">8.03</td><td class="oc">7.80</td></tr>
                 <tr><td>B/2 <span class="st">800k</span></td><td>6.63</td><td><strong>5.36</strong></td><td>6.06</td><td class="oc"><span class="na">&middot;</span></td><td class="oc">5.90</td></tr>
                 <tr><td>B/2 <span class="st">1.2M</span></td><td>6.12</td><td><strong>4.86</strong></td><td>5.38</td><td class="oc"><span class="na">&middot;</span></td><td class="oc">5.37</td></tr>
-                <tr><td>XL/2 <span class="st">1.1M</span></td><td>3.47</td><td><span class="na">&middot;</span></td><td><span class="na">&middot;</span></td><td class="oc"><strong>3.15</strong></td><td class="oc"><span class="na">&middot;</span></td></tr>
+                <tr><td>XL/2 <span class="st">1.1M</span></td><td>3.47</td><td><span class="na">&middot;</span></td><td><strong>3.01</strong></td><td class="oc">3.15</td><td class="oc"><span class="na">&middot;</span></td></tr>
             </tbody>
         </table>
     </div>
-    <p class="caption">One-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest training step of each model; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump.</p>
-    <p>MeanFlow XL/2 is still training. There, iFeCo was behind the vanilla model at 500k, 600k and 900k steps and is ahead at 1.0M and 1.1M. The two curves have crossed before, so I will wait for 1.2M before calling it a gain. LayerSync has reached 600k steps so far, where it scores 3.53, against 3.79 for vanilla and 4.88 for iFeCo.</p>
+    <p class="caption">One-step FID-50k on ImageNet 256&times;256 (lower is better), at the latest step where iFeCo has a score; bold is the best in each row. All rows: iFeCo with the loss also on the rows without a jump.</p>
+    <p>On MeanFlow XL/2, training with iFeCo became unstable and failed at about 1.13M steps, so its last score is at 1.1M. There it is ahead of the vanilla model, but it was behind at 500k, 600k and 900k, so I would not call it a settled gain. LayerSync does better than both, at 3.01.</p>
+    <p>Three of my iFeCo runs, on LSD and MeanFlow, became unstable late in training; the vanilla and LayerSync runs did not. I haven't looked into why.</p>
     <h2 id="representation-quality">Representation quality</h2>
     <p>FID measures the quality of the generated images. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block. With iFeCo, the class is easier to predict from early blocks. On Shortcut, REPA scores higher at block 2, but iFeCo gives better one-step FID (28.03 versus 36.11).</p>
     <figure class="fe-fig" id="fe-probe">
@@ -917,11 +918,12 @@ tag: [flow-matching, one-step-generation, representation-learning]
                 <tr><td>LSD B/2 <span class="st">1.2M</span></td><td>12.42</td><td><strong>9.92</strong></td><td class="oc">10.56</td></tr>
                 <tr><td>LSD XL/2 <span class="st">600k</span></td><td>8.45</td><td><strong>6.92</strong></td><td class="oc">7.56</td></tr>
                 <tr><td>MeanFlow B/2 <span class="st">1.2M</span></td><td>6.12</td><td>5.38</td><td class="oc"><strong>5.37</strong> <span class="st">all rows</span></td></tr>
+                <tr><td>MeanFlow XL/2 <span class="st">1.1M</span></td><td>3.47</td><td><strong>3.01</strong></td><td class="oc">3.15</td></tr>
             </tbody>
         </table>
     </div>
-    <p class="caption">One-step FID-50k on ImageNet 256&times;256, latest step both models share; bold is the best in each row.</p>
-    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2, and at four sampling steps on LSD and MeanFlow. On MeanFlow B/2 it leads by a small margin from 300k to 1.0M steps, but LayerSync catches up, and at 1.2M the two are level (5.37 against 5.38). On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view.<sup id="fnref:seed" role="doc-noteref"><a href="#fn:seed" class="footnote" rel="footnote">6</a></sup></p>
+    <p class="caption">One-step FID-50k on ImageNet 256&times;256, latest step where all three have a score; bold is the best in each row.</p>
+    <p>LayerSync improves one-step FID over vanilla in every row above. iFeCo does better on Shortcut B/2, and at four sampling steps on LSD and on MeanFlow B/2. On MeanFlow B/2 it leads by a small margin from 300k to 1.0M steps, but LayerSync catches up, and at 1.2M the two are level (5.37 against 5.38). On MeanFlow, I also tried giving the teacher the student's input. It worked just as well as the cleaner view.<sup id="fnref:seed" role="doc-noteref"><a href="#fn:seed" class="footnote" rel="footnote">6</a></sup></p>
     <p>I started this project to see whether a flow map could learn useful features from its own training signal. That worked. What I hadn't expected was how well LayerSync would do with both layers seeing the same image. I don't have the compute to run the comparisons I'd want to do next, so I'm sharing what I have here.</p>
 
     <div class="footnotes" role="doc-endnotes">
