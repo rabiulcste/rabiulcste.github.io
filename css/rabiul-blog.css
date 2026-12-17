@@ -603,13 +603,6 @@ main {
     letter-spacing: inherit;
 }
 .profile-bio > p:first-child { margin-top: 0; }
-.about-content .research-note {
-    font-size: var(--text-secondary);
-    color: var(--text-muted);
-    margin-top: var(--space-2);
-    margin-bottom: var(--space-3);
-    line-height: var(--leading-prose);
-}
 /* ======================================
    ARCHIVE
    ====================================== */
