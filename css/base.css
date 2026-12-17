@@ -45,6 +45,7 @@
     --selection-text: #fff;
     color-scheme: light dark;
     --font-sans: "Inter", "SolaimanLipi", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "JetBrains Mono", "SolaimanLipi", ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* site name, page titles, section headings; Bangla falls through to SolaimanLipi */
     --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* web font, so code looks the same on every platform */
     /* Type scale, tuned for Inter. Inter's lowercase is about 5% taller than Helvetica's, so sizes of 19px and up
        sit about 5% below their Helvetica values; 15px and below are unchanged, where the taller lowercase helps. */
@@ -209,6 +210,13 @@
     align-items: flex-start;
     gap: var(--space-2);
     width: 100%;
+}
+
+/* Headings are set in the code font. Its letters are wide, so they are drawn at 88% of the type scale
+   (0.55 x-height * 0.88) instead of changing every size. */
+h1, h2, h3, .navbar-brand {
+    font-family: var(--font-heading);
+    font-size-adjust: 0.484;
 }
 
 /* Site name: an h1 on the homepage, a div elsewhere, styled the same */
