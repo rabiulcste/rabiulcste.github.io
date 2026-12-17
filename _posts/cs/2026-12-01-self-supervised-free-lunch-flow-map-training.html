@@ -107,6 +107,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
     .fe-curves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
     /* Why it is free: three families side by side, one at a time on phones. */
     .fe-panels { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .fd { display: block; width: 100%; height: auto; }   /* Safari needs the width spelled out in a grid */
     .fd text { font-family: var(--font); font-size: 15px; fill: var(--text); }
     .fd .mut { fill: var(--muted); } .fd .small { font-size: 13px; } .fd .b { font-weight: 600; } .fd .acc { fill: var(--acc); }
     .fd .arc { fill: none; stroke: var(--text); stroke-width: 2.5; }
@@ -210,7 +211,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <button type="button" class="btn" data-on="1" aria-pressed="false">MeanFlow</button>
             <button type="button" class="btn" data-on="2" aria-pressed="false">LSD</button>
         </div>
-        <div class="fe-media fe-panels">
+        <div class="fe-media fe-panels wide">
 <svg class="fd" viewBox="0.0 0 346.7 330" role="img" aria-label="Shortcut. Target: two EMA half steps. Teacher: EMA at the start of the second half step.">
             <defs>
                 <marker id="tm-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-text" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -242,6 +243,11 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <text class="acc small" x="173" y="318" text-anchor="middle">of the second half step</text>
         </svg>
         <svg class="fd" viewBox="346.7 0 346.7 330" role="img" aria-label="MeanFlow. Target: a JVP along the path. Teacher: model features moved along the path by the JVP.">
+            <defs>
+                <marker id="tm2-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-text" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="tm2-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="tm2-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
             <text class="b" x="520" y="26" text-anchor="middle">MeanFlow</text>
             <text class="mut small" x="520" y="46" text-anchor="middle">target: a JVP along the path</text>
             <polyline class="dens" points="394.6,75.0 394.6,76.5 394.6,78.0 394.5,79.5 394.5,81.0 394.5,82.5 394.4,84.0 394.3,85.5 394.3,87.0 394.2,88.5 394.0,90.0 393.9,91.5 393.7,93.0 393.6,94.5 393.3,96.0 393.1,97.5 392.8,99.0 392.4,100.5 392.0,102.0 391.6,103.5 391.1,105.0 390.5,106.5 389.9,108.0 389.2,109.5 388.4,111.0 387.5,112.5 386.6,114.0 385.6,115.5 384.5,117.0 383.4,118.5 382.2,120.0 380.9,121.5 379.5,123.0 378.2,124.5 376.7,126.0 375.3,127.5 373.8,129.0 372.4,130.5 370.9,132.0 369.5,133.5 368.2,135.0 366.9,136.5 365.7,138.0 364.6,139.5 363.6,141.0 362.7,142.5 362.0,144.0 361.4,145.5 361.0,147.0 360.8,148.5 360.7,150.0 360.8,151.5 361.0,153.0 361.4,154.5 362.0,156.0 362.7,157.5 363.6,159.0 364.6,160.5 365.7,162.0 366.9,163.5 368.2,165.0 369.5,166.5 370.9,168.0 372.4,169.5 373.8,171.0 375.3,172.5 376.7,174.0 378.2,175.5 379.5,177.0 380.9,178.5 382.2,180.0 383.4,181.5 384.5,183.0 385.6,184.5 386.6,186.0 387.5,187.5 388.4,189.0 389.2,190.5 389.9,192.0 390.5,193.5 391.1,195.0 391.6,196.5 392.0,198.0 392.4,199.5 392.8,201.0 393.1,202.5 393.3,204.0 393.6,205.5 393.7,207.0 393.9,208.5 394.0,210.0 394.2,211.5 394.3,213.0 394.3,214.5 394.4,216.0 394.5,217.5 394.5,219.0 394.5,220.5 394.6,222.0 394.6,223.5 394.6,225.0"/>
@@ -253,9 +259,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <path class="traj" d="M398.7,180 C474.7,180 565.3,186 641.3,186"/>
             <path class="traj" d="M398.7,198 C474.7,198 565.3,194 641.3,194"/>
             <path class="main" d="M398.7,212 C474.7,212 565.3,194 641.3,194"/>
-            <path class="arc" d="M440.2,216.8 Q507.9,272.8 574.6,205.0" marker-end="url(#tm-txt)"/>
+            <path class="arc" d="M440.2,216.8 Q507.9,272.8 574.6,205.0" marker-end="url(#tm2-txt)"/>
             <text class="small" x="507.9" y="266.8" text-anchor="middle">student jump</text>
-            <path class="ar-acc-d" d="M442.2,203.8 Q471.8,180.8 497.5,196.3" marker-end="url(#tm-acc)"/>
+            <path class="ar-acc-d" d="M442.2,203.8 Q471.8,180.8 497.5,196.3" marker-end="url(#tm2-acc)"/>
             <text class="acc small" x="471.8" y="180.8" text-anchor="middle">first-order step</text>
             <circle class="pt" cx="579.6" cy="197.0" r="4"/>
             <circle class="cv" cx="507.5" cy="204.3" r="8"/>
@@ -266,6 +272,11 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <text class="acc small" x="520" y="318" text-anchor="middle">along the path by the JVP</text>
         </svg>
         <svg class="fd" viewBox="693.3 0 346.7 330" role="img" aria-label="LSD. Target: EMA velocity at landing. Teacher: EMA at the landing point.">
+            <defs>
+                <marker id="tm3-txt" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-text" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="tm3-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker>
+                <marker id="tm3-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker>
+            </defs>
             <text class="b" x="867" y="26" text-anchor="middle">LSD</text>
             <text class="mut small" x="867" y="46" text-anchor="middle">target: EMA velocity at landing</text>
             <polyline class="dens" points="741.3,75.0 741.2,76.5 741.2,78.0 741.2,79.5 741.2,81.0 741.1,82.5 741.1,84.0 741.0,85.5 740.9,87.0 740.8,88.5 740.7,90.0 740.6,91.5 740.4,93.0 740.2,94.5 740.0,96.0 739.7,97.5 739.4,99.0 739.1,100.5 738.7,102.0 738.3,103.5 737.7,105.0 737.2,106.5 736.5,108.0 735.8,109.5 735.1,111.0 734.2,112.5 733.3,114.0 732.3,115.5 731.2,117.0 730.0,118.5 728.8,120.0 727.5,121.5 726.2,123.0 724.8,124.5 723.4,126.0 722.0,127.5 720.5,129.0 719.0,130.5 717.6,132.0 716.2,133.5 714.9,135.0 713.6,136.5 712.4,138.0 711.3,139.5 710.3,141.0 709.4,142.5 708.7,144.0 708.1,145.5 707.7,147.0 707.4,148.5 707.3,150.0 707.4,151.5 707.7,153.0 708.1,154.5 708.7,156.0 709.4,157.5 710.3,159.0 711.3,160.5 712.4,162.0 713.6,163.5 714.9,165.0 716.2,166.5 717.6,168.0 719.0,169.5 720.5,171.0 722.0,172.5 723.4,174.0 724.8,175.5 726.2,177.0 727.5,178.5 728.8,180.0 730.0,181.5 731.2,183.0 732.3,184.5 733.3,186.0 734.2,187.5 735.1,189.0 735.8,190.5 736.5,192.0 737.2,193.5 737.7,195.0 738.3,196.5 738.7,198.0 739.1,199.5 739.4,201.0 739.7,202.5 740.0,204.0 740.2,205.5 740.4,207.0 740.6,208.5 740.7,210.0 740.8,211.5 740.9,213.0 741.0,214.5 741.1,216.0 741.1,217.5 741.2,219.0 741.2,220.5 741.2,222.0 741.2,223.5 741.3,225.0"/>
@@ -277,9 +288,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
             <path class="traj" d="M745.3,180 C821.3,180 912.0,186 988.0,186"/>
             <path class="traj" d="M745.3,198 C821.3,198 912.0,194 988.0,194"/>
             <path class="main" d="M745.3,212 C821.3,212 912.0,194 988.0,194"/>
-            <path class="arc" d="M786.8,216.8 Q854.5,272.8 921.3,205.0" marker-end="url(#tm-txt)"/>
+            <path class="arc" d="M786.8,216.8 Q854.5,272.8 921.3,205.0" marker-end="url(#tm3-txt)"/>
             <text class="small" x="854.5" y="266.8" text-anchor="middle">student jump</text>
-            <line class="arc-d" x1="934.3" y1="190.0" x2="948.3" y2="159.0" marker-end="url(#tm-mut)"/>
+            <line class="arc-d" x1="934.3" y1="190.0" x2="948.3" y2="159.0" marker-end="url(#tm3-mut)"/>
             <text class="mut small" x="940.3" y="151.0" text-anchor="middle">EMA velocity</text>
             <circle class="cv" cx="926.3" cy="197.0" r="8"/>
             <circle class="dot" cx="782.8" cy="210.8" r="5.5"/>
@@ -304,13 +315,14 @@ tag: [flow-matching, one-step-generation, representation-learning]
         </div>
         <div class="fe-media only-desk"><svg class="fs method" viewBox="0 0 700 330" role="img" aria-labelledby="md-t">
 <title id="md-t">One training step. The student reads the noisier view and the EMA teacher reads the cleaner view. The flow-map loss uses the teacher's output as its target. The consistency loss maps the student's block-2 features through a predictor to the teacher's block-7 features, with no gradient into the teacher.</title>
+<defs><marker id="md-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="md-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <line class="traj" x1="36" y1="40" x2="36" y2="300"/>
 <text class="lb" x="36" y="30" text-anchor="middle">noise</text><text class="lb" x="36" y="318" text-anchor="middle">data</text>
 <circle class="dot" cx="36" cy="92" r="6"/><circle class="ring" cx="36" cy="258" r="8"/>
 <text class="lb it" x="22" y="97" text-anchor="end">t<tspan class="sub">2</tspan></text><text class="lb it" x="22" y="263" text-anchor="end">t<tspan class="sub">1</tspan></text>
 <image href="/img/ifeco/view_noisier.webp" x="60" y="68.0" width="48" height="48"/>
 <text class="lb" x="84.0" y="131.0" text-anchor="middle">noisier view</text>
-<line class="ln mut" x1="112" y1="92" x2="126" y2="92" marker-end="url(#ah-mut)"/>
+<line class="ln mut" x1="112" y1="92" x2="126" y2="92" marker-end="url(#md-mut)"/>
 <text class="strong" x="271.0" y="58.0" text-anchor="middle">student</text>
 <rect class="blk" x="130" y="70.0" width="18" height="44" rx="3"/>
 <rect class="blk" x="154" y="70.0" width="18" height="44" rx="3"/>
@@ -326,7 +338,7 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <rect class="blk" x="394" y="70.0" width="18" height="44" rx="3"/>
 <image href="/img/ifeco/view_cleaner.webp" x="60" y="234.0" width="48" height="48"/>
 <text class="lb" x="84.0" y="297.0" text-anchor="middle">cleaner view</text>
-<line class="ln mut" x1="112" y1="258" x2="126" y2="258" marker-end="url(#ah-mut)"/>
+<line class="ln mut" x1="112" y1="258" x2="126" y2="258" marker-end="url(#md-mut)"/>
 <text class="strong" x="271.0" y="299.0" text-anchor="middle">teacher</text>
 <rect class="blk" x="130" y="236.0" width="18" height="44" rx="3"/>
 <rect class="blk" x="154" y="236.0" width="18" height="44" rx="3"/>
@@ -340,23 +352,24 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <rect class="blk" x="346" y="236.0" width="18" height="44" rx="3"/>
 <rect class="blk" x="370" y="236.0" width="18" height="44" rx="3"/>
 <rect class="blk" x="394" y="236.0" width="18" height="44" rx="3"/>
-<g class="u on-flow"><line class="ln mut" x1="416" y1="92" x2="428" y2="92" marker-end="url(#ah-mut)"/>
-<path class="ln mut dash" d="M416,258 H500 V116" marker-end="url(#ah-mut)"/>
+<g class="u on-flow"><line class="ln mut" x1="416" y1="92" x2="428" y2="92" marker-end="url(#md-mut)"/>
+<path class="ln mut dash" d="M416,258 H500 V116" marker-end="url(#md-mut)"/>
 <text class="lb" x="508" y="189.0">target</text>
 <rect class="bx sl" x="432" y="72" width="140" height="40" rx="4"/>
 <text class="bt" x="502.0" y="97.0" text-anchor="middle">flow-map loss</text></g>
 <g class="u on-cons"><rect class="blk acc" x="154" y="70.0" width="18" height="44" rx="3"/>
 <rect class="blk acc-o" x="274" y="236.0" width="18" height="44" rx="3"/>
-<line class="ln acc" x1="163.0" y1="116.0" x2="163.0" y2="146" marker-end="url(#ah-acc)"/>
+<line class="ln acc" x1="163.0" y1="116.0" x2="163.0" y2="146" marker-end="url(#md-acc)"/>
 <text class="lb acc" x="171.0" y="136.0">block 2</text>
 <rect class="bx acc-f" x="123" y="150" width="80" height="28" rx="4"/><text class="bt" x="163.0" y="169.0" text-anchor="middle">predictor</text>
-<line class="ln acc" x1="207" y1="164.0" x2="236" y2="164.0" marker-end="url(#ah-acc)"/>
+<line class="ln acc" x1="207" y1="164.0" x2="236" y2="164.0" marker-end="url(#md-acc)"/>
 <rect class="bx acc-f" x="240" y="146" width="156" height="36" rx="4"/><text class="bt" x="318.0" y="169.0" text-anchor="middle">consistency loss</text>
-<line class="ln acc dash" x1="283.0" y1="234.0" x2="283.0" y2="186" marker-end="url(#ah-acc)"/>
+<line class="ln acc dash" x1="283.0" y1="234.0" x2="283.0" y2="186" marker-end="url(#md-acc)"/>
 <text class="lb acc" x="291.0" y="213.0">block 7, no gradient</text></g>
 </svg></div>
         <div class="fe-media only-phone"><svg class="fs method method--phone" viewBox="0 0 400 356" role="img" aria-labelledby="mp-t">
 <title id="mp-t">One training step. The student reads the noisier view and the EMA teacher reads the cleaner view. The flow-map loss uses the teacher's output as its target. The consistency loss maps the student's block-2 features through a predictor to the teacher's block-7 features, with no gradient into the teacher.</title>
+<defs><marker id="mp-mut" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="hd-mut" d="M0,0 L10,5 L0,10 z"/></marker><marker id="mp-acc" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path class="hd-acc" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <image href="/img/ifeco/view_noisier.webp" x="26" y="39.0" width="42" height="42"/>
 <text class="lb" x="47.0" y="96.0" text-anchor="middle">noisier view</text>
 <text class="strong" x="193.5" y="28.0" text-anchor="middle">student</text>
@@ -388,18 +401,18 @@ tag: [flow-matching, one-step-generation, representation-learning]
 <rect class="blk" x="268" y="280.0" width="13" height="40" rx="3"/>
 <rect class="blk" x="286" y="280.0" width="13" height="40" rx="3"/>
 <g class="u on-flow">
-<path class="ln mut dash" d="M303,300 H350 V84" marker-end="url(#ah-mut)"/>
+<path class="ln mut dash" d="M303,300 H350 V84" marker-end="url(#mp-mut)"/>
 <text class="lb" x="358" y="194.0">target</text>
 <rect class="bx sl" x="310" y="40" width="84" height="40" rx="4"/>
 <text class="bt" x="352.0" y="58.0" text-anchor="middle">flow-map</text><text class="bt" x="352.0" y="74.0" text-anchor="middle">loss</text></g>
 <g class="u on-cons"><rect class="blk acc" x="106" y="40.0" width="13" height="40" rx="3"/>
 <rect class="blk acc-o" x="196" y="280.0" width="13" height="40" rx="3"/>
-<line class="ln acc" x1="112.5" y1="82.0" x2="112.5" y2="146" marker-end="url(#ah-acc)"/>
+<line class="ln acc" x1="112.5" y1="82.0" x2="112.5" y2="146" marker-end="url(#mp-acc)"/>
 <text class="lb acc" x="120.5" y="119.0">block 2</text>
 <rect class="bx acc-f" x="66" y="150" width="78" height="28" rx="4"/><text class="bt" x="105.0" y="169.0" text-anchor="middle">predictor</text>
-<line class="ln acc" x1="148" y1="164.0" x2="168" y2="164.0" marker-end="url(#ah-acc)"/>
+<line class="ln acc" x1="148" y1="164.0" x2="168" y2="164.0" marker-end="url(#mp-acc)"/>
 <rect class="bx acc-f" x="172" y="146" width="146" height="36" rx="4"/><text class="bt" x="245.0" y="169.0" text-anchor="middle">consistency loss</text>
-<line class="ln acc dash" x1="202.5" y1="278.0" x2="202.5" y2="186" marker-end="url(#ah-acc)"/>
+<line class="ln acc dash" x1="202.5" y1="278.0" x2="202.5" y2="186" marker-end="url(#mp-acc)"/>
 <text class="lb acc" x="210.5" y="235.0">block 7, no gradient</text></g>
 </svg></div>
         <p class="caption fe-task-text" aria-live="polite">One training step. The teacher's forward pass builds the flow-map target and, in the same pass, supplies the deep features that the student's early features learn to predict.</p>
