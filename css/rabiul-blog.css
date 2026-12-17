@@ -225,7 +225,6 @@ main {
     font-size: var(--text-title-lg);
     margin: 0 0 var(--space-2);
     line-height: var(--leading-tight);
-    letter-spacing: var(--track-headline);
     text-wrap: balance;
 }
 .intro-header .post-heading .subheading {
@@ -777,7 +776,6 @@ footer .copyright {
     .intro-header .post-heading h1 {
         font-size: var(--text-headline);
         line-height: var(--leading-display);
-        letter-spacing: var(--track-display);
     }
     .intro-header .post-heading .subheading {
         font-size: var(--text-title-sm);
