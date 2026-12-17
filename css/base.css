@@ -307,3 +307,11 @@
 .fig { margin: 0 0 32px; }
 .fig img { display: block; width: 100%; height: auto; }
 p + .fig { margin-top: 24px; }
+
+/* Footnotes, on project pages and the homepage */
+sup.fn { font-size: 0.7em; line-height: 0; }
+sup.fn a { padding-inline: 1px; text-decoration: none; color: var(--muted); }
+sup.fn a:hover { color: var(--text); }
+ol.footnotes { margin: 0; padding: 16px 0 0 1.4em; border-top: 1px solid var(--border); color: var(--muted); font-size: var(--text-secondary); line-height: 1.5; }
+ol.footnotes li + li { margin-top: 4px; }
+ol.footnotes a[href^="#fnref"] { text-decoration: none; }
