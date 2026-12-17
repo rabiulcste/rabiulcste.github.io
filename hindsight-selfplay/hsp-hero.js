@@ -287,11 +287,13 @@
 
   // Lazy-load and auto-play trained policy rollout tiles as they scroll into view.
   const vids = document.querySelectorAll("video[data-src]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (vids.length) {
     const startVid = (v) => {
       if (!v.src) {
         v.src = v.dataset.src;
-        if (!reducedMotion) v.play().catch(() => {});
+        if (still) v.preload = "auto";   // show the first frame, without motion
+        else v.play().catch(() => {});
       }
     };
     if ("IntersectionObserver" in window) {
