@@ -91,6 +91,10 @@
     "FPO loss in ReinFlow's fine-tuning setup": { c: 'var(--fpo)', label: 'FPO loss' },
     'FPO++ (official code)': { c: 'var(--fpopp)', label: 'FPO++' },
     'DPPO': { c: 'var(--dppo)' },
+    "ReinFlow in FPO++'s trainer": { c: 'var(--reinflow)', label: 'ReinFlow' },
+    "ReinFlow in DPPO's trainer": { c: 'var(--reinflow)', label: 'ReinFlow' },
+    "DPPO in FPO++'s trainer": { c: 'var(--dppo)', label: 'DPPO' },
+    "DPPO in ReinFlow's trainer": { c: 'var(--dppo)', label: 'DPPO' },
     'GMM PPO': { c: 'var(--gauss)', dash: DASH },
     'FPO, running normalizer': { c: 'var(--fpo)', label: 'FPO (running norm)' },
     'FPO++, running normalizer': { c: 'var(--fpopp)', label: 'FPO++ (running norm)' }
