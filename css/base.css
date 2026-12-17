@@ -45,6 +45,7 @@
     --selection-text: #fff;
     color-scheme: light dark;
     --font-sans: "Inter", "SolaimanLipi", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "JetBrains Mono", "SolaimanLipi", ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* site name, page titles, section headings */
     --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;   /* web font, so code looks the same on every platform */
     /* Type scale, tuned for Inter. Inter's lowercase is about 5% taller than Helvetica's, so sizes of 19px and up
        sit about 5% below their Helvetica values; 15px and below are unchanged, where the taller lowercase helps. */
@@ -211,13 +212,32 @@
     width: 100%;
 }
 
+/* Headings are set in the code font. Its letters are wide, so they are drawn at 88% of the type scale
+   (0.55 x-height * 0.88) instead of changing every size. */
+h1, h2, h3, .navbar-brand {
+    font-family: var(--font-heading);
+    font-size-adjust: 0.484;
+}
+/* Titles stand taller: 96% of the scale, with the letters set closer so the lines stay about as wide. */
+h1, .navbar-brand, .hero h1, .intro-header .post-heading h1 {
+    font-size-adjust: 0.528;
+    letter-spacing: -0.05em;
+}
+/* Bangla pages keep their own heading font, at full size and natural spacing: tight tracking makes Bangla letters collide. */
+:lang(bn) :is(h1, h2, h3):not(.navbar-brand),
+:lang(bn) .intro-header .post-heading h1 {
+    font-family: var(--font-sans);
+    font-size-adjust: none;
+    letter-spacing: 0;
+    line-height: var(--leading-snug);
+}
+
 /* Site name: an h1 on the homepage, a div elsewhere, styled the same */
 .navbar-brand {
     margin: 0;
     font-size: var(--text-display);
     font-weight: 600;
     line-height: var(--leading-display);
-    letter-spacing: var(--track-display);
 }
 .navbar-brand a {
     color: var(--text);
@@ -289,7 +309,6 @@
 @media (max-width: 767px) {
     .navbar-brand {
         font-size: var(--text-title-md);
-        letter-spacing: var(--track-headline);
     }
     .nav-link { padding: 0.25rem 0; display: inline-block; }
 }
