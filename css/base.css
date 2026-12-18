@@ -324,8 +324,25 @@ h1, .navbar-brand, .hero h1, .intro-header .post-heading h1 {
 
 /* A figure or sketch at column width, on project pages and in posts */
 .fig { margin: 0 0 32px; }
-.fig img { display: block; width: 100%; height: auto; }
+.fig img, .fig-svg { display: block; width: 100%; height: auto; }
 p + .fig { margin-top: 24px; }
+/* One figure for large screens, another drawn for phones; the break is 768 px on every page. */
+@media (min-width: 768px) { .only-phone { display: none !important; } }
+@media (max-width: 767px) { .only-desk { display: none !important; } }
+
+/* Napkin sketches (_includes/napkin/, drawn by _tools/napkin.py) sit in the page as SVG, so these rules
+   colour their pen strokes in light and dark mode the same way in every browser. */
+.napkin path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.napkin .ink { stroke: #141413; } .napkin .soft { stroke: #5e5d5a; } .napkin .fpo { stroke: #b83a3a; } .napkin .lrr { stroke: #007759; }
+.napkin .net { stroke: #1e5eea; } .napkin .emb { stroke: #7c3aed; } .napkin .pix { stroke: #aa4f09; }
+.napkin .hatch { stroke: #007759; opacity: .38; } .napkin .dots { stroke: #c3c8d2; }
+.napkin .wash { stroke: #1e5eea; opacity: .28; } .napkin .miss { stroke: #b83a3a; opacity: .5; } .napkin .pts { stroke: #007759; opacity: .6; }
+@media (prefers-color-scheme: dark) {
+    .napkin .ink { stroke: #ececec; } .napkin .soft { stroke: #a3a3a9; } .napkin .fpo { stroke: #f97066; } .napkin .lrr { stroke: #3fbf94; }
+    .napkin .net { stroke: #60a5fa; } .napkin .emb { stroke: #a78bfa; } .napkin .pix { stroke: #fbbf24; }
+    .napkin .hatch { stroke: #3fbf94; } .napkin .dots { stroke: #34343b; }
+    .napkin .wash { stroke: #60a5fa; } .napkin .miss { stroke: #f97066; } .napkin .pts { stroke: #3fbf94; }
+}
 
 /* Footnotes, on project pages and the homepage */
 sup.fn { font-size: 0.7em; line-height: 0; }

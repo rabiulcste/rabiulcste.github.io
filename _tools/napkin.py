@@ -2,6 +2,8 @@
 the practice loop with its measured frontier (HSP; the numbers are in hsp-frontier.json), and learning in a dream (DRIFT).
 
 Run from the repo root:  python3 _tools/napkin.py
+It writes _includes/napkin/*.svg; pages inline them with {% include napkin/NAME.svg alt="..." class="..." %}, and
+the .napkin rules in css/base.css colour the strokes for light and dark mode.
 Each sketch has a wide version and a stacked -phone version. No fonts: every letter is a few strokes, jittered a
 little each time it is written, so repeated letters differ the way handwriting does.
 """
@@ -114,17 +116,14 @@ class Sheet:
         s.curve(pts, color, width)
     def blob(s, x, y, color, r=2.6):
         s.curve([(x - .6, y), (x + .7, y + .4), (x - .2, y - .5)], color, r * 2.6)
-    def save(s, name, label, css=""):
+    def save(s, name, label):
+        """Writes _includes/napkin/NAME.svg for a page to inline; css/base.css colours it (.napkin) in light and dark."""
         g, grid = {}, "".join("M%d %dh.01" % (x, y) for x in range(20, s.w, 40) for y in range(16, s.h, 40))
         for c, w, d in s.p: g.setdefault((c, round(w, 2)), []).append(d)
         body = "\n".join('<path class="%s" stroke-width="%s" d="%s"/>' % (c, w, "".join(d)) for (c, w), d in g.items())
-        open(name, "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" aria-label="{label}">
+        label = '{{ include.alt | default: "%s" }}' % label.replace('"', "&quot;")
+        open(f"_includes/napkin/{name}.svg", "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" class="napkin fig-svg {{{{ include.class }}}}" role="img" aria-label="{label}">
 <!-- drawn by _tools/napkin.py -->
-<style>
-path {{ fill: none; stroke-linecap: round; stroke-linejoin: round; }}
-.ink {{ stroke: #141413; }} .soft {{ stroke: #5e5d5a; }} .fpo {{ stroke: #b83a3a; }} .lrr {{ stroke: #007759; }} .net {{ stroke: #1e5eea; }} .emb {{ stroke: #7c3aed; }} .pix {{ stroke: #aa4f09; }} .hatch {{ stroke: #007759; opacity: .38; }} .dots {{ stroke: #c3c8d2; }}
-@media (prefers-color-scheme: dark) {{ .ink {{ stroke: #ececec; }} .soft {{ stroke: #a3a3a9; }} .fpo {{ stroke: #f97066; }} .lrr {{ stroke: #3fbf94; }} .net {{ stroke: #60a5fa; }} .emb {{ stroke: #a78bfa; }} .pix {{ stroke: #fbbf24; }} .hatch {{ stroke: #3fbf94; }} .dots {{ stroke: #34343b; }} }}{css}
-</style>
 <path class="dots" stroke-width="2" d="{grid}"/>
 {body}
 </svg>
@@ -376,30 +375,24 @@ def nudge(s, wide):
         flow(12, 62, .77, 1.15); legend(12, 294); fit(62, 360, 1.3, 1.1); s.write(84, 582, "no clipping, just a fit :)", .9, "soft", 1.7)
 
 ALT = "Napkin math for one bad action, A = -1 with a noisy estimate of +6. FPO pushes 403 times, LRR pushes 7 times."
-s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr.svg", ALT)
-s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("mirror-descent-rl-flow-policies/fpo-vs-lrr-phone.svg", ALT)
+s = Sheet(720, 350, 4); maths(s, 6, 26); plot(s, 420, 302, 272, 262); s.save("fpo-vs-lrr", ALT)
+s = Sheet(400, 660, 4); maths(s, 8, 26); plot(s, 36, 622, 320, 240); s.save("fpo-vs-lrr-phone", ALT)
 
 ALT = "Sketch of the DEM network. Given a view, it finds the embedding, which says what is in the image. Given noise and that embedding, it draws the image."
-s = Sheet(720, 322, 7); idea(s, True); s.save("dem-denoising-embeddings/idea.svg", ALT)
-s = Sheet(380, 520, 7); idea(s, False); s.save("dem-denoising-embeddings/idea-phone.svg", ALT)
+s = Sheet(720, 322, 7); idea(s, True); s.save("idea", ALT)
+s = Sheet(380, 520, 7); idea(s, False); s.save("idea-phone", ALT)
 
-CSS = """
-.wash { stroke: #1e5eea; opacity: .28; } .miss { stroke: #b83a3a; opacity: .5; }
-@media (prefers-color-scheme: dark) { .wash { stroke: #60a5fa; } .miss { stroke: #f97066; } }"""
 ALT = "Sketch of the practice loop. The robot's critics sort goals into too easy, just right and too hard. It tries a just-right one and keeps the attempt, even a failed one. Next to it, the measured score over 400 candidate goals peaks in the middle."
-s = Sheet(720, 346, 11); s.write(6, 26, "practice at the edge", 1.1); loop(s, 2, 62); frontier(s, 396, 270, 292, 178); key(s, 440, 316); s.save("hindsight-selfplay/loop.svg", ALT, CSS)
-s = Sheet(380, 668, 11); s.write(8, 26, "practice at the edge", 1.1); loop(s, 4, 62); frontier(s, 28, 586, 310, 186); key(s, 70, 634); s.save("hindsight-selfplay/loop-phone.svg", ALT, CSS)
+s = Sheet(720, 346, 11); s.write(6, 26, "practice at the edge", 1.1); loop(s, 2, 62); frontier(s, 396, 270, 292, 178); key(s, 440, 316); s.save("loop", ALT)
+s = Sheet(380, 668, 11); s.write(8, 26, "practice at the edge", 1.1); loop(s, 4, 62); frontier(s, 28, 586, 310, 186); key(s, 70, 634); s.save("loop-phone", ALT)
 
 ALT = "Sketch of DRIFT learning in a dream. It plays the real game a little, and those frames train one network. The network dreams new frames, one denoising step each, picking a move after every frame. It learns from the dream what scores, then plays again, better."
-s = Sheet(720, 322, 5); dream(s, True); s.save("drift-world-model/dream.svg", ALT)
-s = Sheet(380, 534, 5); dream(s, False); s.save("drift-world-model/dream-phone.svg", ALT)
+s = Sheet(720, 322, 5); dream(s, True); s.save("dream", ALT)
+s = Sheet(380, 534, 5); dream(s, False); s.save("dream-phone", ALT)
 
-CSS = """
-.pts { stroke: #007759; opacity: .6; }
-@media (prefers-color-scheme: dark) { .pts { stroke: #3fbf94; } }"""
 ALT = "Sketch of one LRR update. Noise flows to a good action and a bad one. After the update more of it flows to the good action and less to the bad one. How much each action moves is fitted to how good it was, with no clipping."
-s = Sheet(720, 322, 9); nudge(s, True); s.save("mirror-descent-rl-flow-policies/update.svg", ALT, CSS)
-s = Sheet(380, 596, 9); nudge(s, False); s.save("mirror-descent-rl-flow-policies/update-phone.svg", ALT, CSS)
+s = Sheet(720, 322, 9); nudge(s, True); s.save("update", ALT)
+s = Sheet(380, 596, 9); nudge(s, False); s.save("update-phone", ALT)
 
 # ---- blog posts ----
 
@@ -501,11 +494,11 @@ def flow(s, wide):
     else: s.write(54, y + 164, "can we jump there in one step?", .86)
 
 ALT = "Sketch of iFeCo. One long jump from a noisier view lands where two short jumps do. The teacher's pass at the cleaner halfway view is already computed, so an early student layer learns to predict a deep teacher layer there."
-s = Sheet(720, 350, 13); lunch(s, True); s.save("img/ifeco/lunch.svg", ALT)
-s = Sheet(380, 470, 13); lunch(s, False); s.save("img/ifeco/lunch-phone.svg", ALT)
+s = Sheet(720, 350, 13); lunch(s, True); s.save("lunch", ALT)
+s = Sheet(380, 470, 13); lunch(s, False); s.save("lunch-phone", ALT)
 ALT = "Sketch of shortcut training. From the start, a slow copy of the network takes two half steps of size d/2. The student learns to land in the same place with one step of size d."
-s = Sheet(720, 300, 15); shortcut(s, True); s.save("img/one-step/shortcut.svg", ALT)
-s = Sheet(380, 350, 15); shortcut(s, False); s.save("img/one-step/shortcut-phone.svg", ALT)
+s = Sheet(720, 300, 15); shortcut(s, True); s.save("shortcut", ALT)
+s = Sheet(380, 350, 15); shortcut(s, False); s.save("shortcut-phone", ALT)
 ALT = "Sketch of a noise cloud at t = 1 splitting into three clusters, dogs, cats and cars, by t = 0. One long arrow asks whether a single step could jump the whole way."
-s = Sheet(720, 320, 17); flow(s, True); s.save("img/one-step/flow.svg", ALT)
-s = Sheet(380, 318, 17); flow(s, False); s.save("img/one-step/flow-phone.svg", ALT)
+s = Sheet(720, 320, 17); flow(s, True); s.save("flow", ALT)
+s = Sheet(380, 318, 17); flow(s, False); s.save("flow-phone", ALT)

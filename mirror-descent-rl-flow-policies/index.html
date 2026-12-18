@@ -36,6 +36,28 @@ bibtex: |
   #scratch-mult .curve-panel, #finetune-mult .curve-panel { height: 210px; }
   #stabchart .curve-panel { height: 200px; }
   .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
+  /* The stability figure (_includes/lrr/stability.svg) sits in the page, so its colours follow the page's dark mode. */
+  .lrr-stab { --ink: #141413; --muted: #5e5d5a; --axis: #b8b7b2; --grid: #eae9e4; --box: #f2f2ee; --box-line: #9a9994; --fpopp: #8e6cc8; --lrr: #007759; }
+  @media (prefers-color-scheme: dark) { .lrr-stab { --ink: #ececec; --muted: #9a9aa0; --axis: #4a4a52; --grid: #25252a; --box: #1e1e23; --box-line: #6b6b75; --fpopp: #b197f2; --lrr: #3fbf94; } }
+  .lrr-stab .st-sans { font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  .lrr-stab .st-math { font-family: "STIX Two Math", "STIXGeneral", "Cambria Math", Georgia, serif; }
+  .lrr-stab .st-it { font-style: italic; }
+  .lrr-stab .st-title { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+  .lrr-stab .st-ax { font-size: 11.5px; fill: var(--muted); }
+  .lrr-stab .st-tick { font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .lrr-stab .st-axis { stroke: var(--axis); stroke-width: 1; fill: none; }
+  .lrr-stab .st-grid { stroke: var(--grid); stroke-width: 0.85; fill: none; }
+  .lrr-stab .st-box-fill { fill: var(--box); }
+  .lrr-stab .st-box-line { stroke: var(--box-line); stroke-width: 1; stroke-dasharray: 4 3; fill: none; }
+  .lrr-stab .st-fpopp-line { fill: none; stroke: var(--fpopp); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lrr-stab .st-fpopp-run { fill: none; stroke: var(--fpopp); stroke-width: 1.05; opacity: 0.56; stroke-linecap: round; stroke-linejoin: round; }
+  .lrr-stab .st-fpopp-fill { fill: var(--fpopp); opacity: 0.9; }
+  .lrr-stab .st-lrr-line { fill: none; stroke: var(--lrr); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .lrr-stab .st-lrr-run { fill: none; stroke: var(--lrr); stroke-width: 1.45; opacity: 0.92; stroke-linecap: round; stroke-linejoin: round; }
+  .lrr-stab .st-lrr-dash { fill: none; stroke: var(--lrr); stroke-width: 1; stroke-dasharray: 2.5 2.5; opacity: 0.8; }
+  .lrr-stab .st-lrr-txt { fill: var(--lrr); }
+  .lrr-stab .st-fpopp-txt { fill: var(--fpopp); }
+  .lrr-stab .st-muted { fill: var(--muted); }
 </style>
 
 <p class="notice">Early implementation; we are still improving the method and will update the results. Last updated December 17, 2026.</p>
@@ -63,16 +85,16 @@ bibtex: |
   <p><a href="https://arxiv.org/abs/2303.04137">Diffusion</a> and <a href="https://arxiv.org/abs/2210.02747">flow-matching</a> policies capture multimodal behaviors, correlated joints and action chunks that diagonal Gaussians miss. Most are trained by imitation, which caps them at the demonstrations, and going further needs on-policy RL as simple and reliable as <a href="https://arxiv.org/abs/1707.06347">PPO</a>. PPO improves the policy with actions drawn from an older one, so it reweights each advantage by the likelihood ratio \(\pi_\theta/\pi_{\mathrm{old}} = \exp(\log\pi_\theta-\log\pi_{\mathrm{old}})\). For a Gaussian policy both log-densities are exact, and so is the ratio.</p>
   <p>A flow policy is cheap to sample from, but its likelihood requires integrating the velocity divergence along the ODE. Stochastic-chain methods (<a href="https://arxiv.org/abs/2409.00588">DPPO</a>, <a href="https://arxiv.org/abs/2505.22094">ReinFlow</a>) sidestep it by adding noise at every sampling step, which changes the sampler. <a href="https://arxiv.org/abs/2507.21053">FPO</a> keeps the sampler and estimates the log-ratio from flow-matching losses, comparing how well the new and old networks denoise each action, then puts the exponential of that estimate into PPO&rsquo;s ratio. The estimate is noisy, and on a bad action PPO&rsquo;s clip leaves a large ratio untouched, so positive noise grows exponentially into the gradient. <a href="https://hongsukchoi.github.io/fpo-control/">FPO++</a> adds <a href="https://arxiv.org/abs/2401.16025">SPO</a>&rsquo;s penalty on negative advantages but keeps the exponential.</p>
   <p>Some napkin math shows the size of the problem. Take one bad action with advantage \(A = -1\) and a noisy flow-matching estimate \(\hat\ell = +6\). FPO exponentiates it to \(\hat r \approx 403\), and because \(A &lt; 0\), PPO clipping never fires. LRR fits \(\hat\ell\) directly to \(\kappa A = -1\), so the gradient stays linear (\(7\times\)) and vanishes at \(\hat\ell = -1\).</p>
-  <figure class="fig"><picture><source media="(max-width: 767px)" srcset="fpo-vs-lrr-phone.svg" width="400" height="660"><img src="fpo-vs-lrr.svg" alt="Hand-drawn napkin math for one bad action, A = -1 with a noisy flow-matching estimate of +6. FPO gives e to the 6, about 403, and min(-403, -1.2) = -403, so clipping never fires and the gradient is 403x. LRR gives 6 - (-1) = 7, so the gradient is 7x and stops at -1. At an estimate of 15 the gradients are 3.3 million x and 16x." width="720" height="350" loading="lazy"></picture></figure>
+  <figure class="fig">{% assign sketch_alt = "Hand-drawn napkin math for one bad action, A = -1 with a noisy flow-matching estimate of +6. FPO gives e to the 6, about 403, and min(-403, -1.2) = -403, so clipping never fires and the gradient is 403x. LRR gives 6 - (-1) = 7, so the gradient is 7x and stops at -1. At an estimate of 15 the gradients are 3.3 million x and 16x." %}{% include napkin/fpo-vs-lrr.svg class="only-desk" alt=sketch_alt %}{% include napkin/fpo-vs-lrr-phone.svg class="only-phone" alt=sketch_alt %}</figure>
   <p>The same blow-up appears in training. On a bad action the FPO and FPO++ losses grow exponentially while LRR&rsquo;s is a bowl (left), and on <a href="https://arxiv.org/abs/2410.00425">ManiSkill</a> FPO++&rsquo;s actions grow without bound while every LRR run stays near the action box (right).</p>
-    <figure class="fig"><img src="stability.svg" alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." width="760" height="242" loading="lazy"></figure>
+    <figure class="fig">{% include lrr/stability.svg alt="Left, the loss on one negative-advantage action against the log-ratio estimate, exponential for FPO and FPO++ and a quadratic bowl for LRR. Right, mean action size over training on ManiSkill, where every LRR run stays near the action box and FPO++ runs grow without bound." %}</figure>
 </section>
 
 <section id="lrr">
   <h2>Log-Ratio Regression</h2>
   <p>We drop the ratio and fit the <a href="https://arxiv.org/abs/2005.09814">mirror-descent update</a> directly.</p>
   <p>The sketch shows one update. A flow policy maps noise to actions, here with two modes, one with positive advantage and one with negative. The update moves probability toward the first and away from the second, and the right plot shows the log-ratio of each action, which LRR fits to its advantage.</p>
-  <figure class="fig"><picture><source media="(max-width: 767px)" srcset="update-phone.svg" width="380" height="596"><img src="update.svg" alt="Hand-drawn sketch titled more of the good, less of the bad. On the left, flow paths carry noise to two groups of actions, before and after one LRR update: after it, the good group is larger and the bad group smaller. On the right, how much each action moves is plotted against how good it was, and the points follow the target line. No clipping, just a fit." width="720" height="322" loading="lazy"></picture></figure>
+  <figure class="fig">{% assign sketch_alt = "Hand-drawn sketch titled more of the good, less of the bad. On the left, flow paths carry noise to two groups of actions, before and after one LRR update: after it, the good group is larger and the bad group smaller. On the right, how much each action moves is plotted against how good it was, and the points follow the target line. No clipping, just a fit." %}{% include napkin/update.svg class="only-desk" alt=sketch_alt %}{% include napkin/update-phone.svg class="only-phone" alt=sketch_alt %}</figure>
   <p>This update is one step of mirror descent, which tilts <span class="mc-ref">the reference policy</span> by the exponentiated <span class="mc-adv">advantage</span>,</p>
   <div class="scroll">\[\pi^*(a\mid s)\;\propto\;\class{mc-ref}{\pi_{\mathrm{ref}}(a\mid s)}\,e^{\class{mc-adv}{\kappa\tilde A(s,a)}},\]</div>
   <p>so its log-ratio equals \(\class{mc-adv}{\kappa\tilde A}\) up to a per-state normalizer. Here \(\kappa&gt;0\) is the step size, and \(\class{mc-adv}{\tilde A}\) passes minibatch-standardized advantages through \(\operatorname{arsinh}\) and re-centering, which bounds outliers but keeps their ordering under sparse rewards. LRR fits a flow-based log-ratio estimate \(\class{mc-new}{\hat\ell_\theta}\) to \(\class{mc-adv}{\kappa\tilde A}\) by least squares,</p>
