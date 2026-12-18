@@ -181,8 +181,8 @@ bibtex: |
 
 <section id="scaling">
   <h2>Scaling network width and depth</h2>
-  <p>As SAC width grows from 64 to 1024, HSP keeps improving while passive HER peaks early and drops at the widest size, leaving nearly a <strong>30-point gap</strong> (left). On FetchSlide, passive stays flat while wider HSP climbs past it.</p>
-  <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> behave similarly. On <code>ant_push</code>, a small network favors passive learning, but at 32 layers HSP passes <strong>80%</strong> (middle). On <code>arm_grasp</code>, HSP stays roughly <strong>3&times;</strong> ahead at every depth (right). On pure locomotion mazes with no object contact, passive exploration still scales better.</p>
+  <p>As SAC width grows from 64 to 1024, HSP keeps improving while passive HER peaks early and drops at the widest size, leaving a <strong>24-point gap</strong> (left). On FetchSlide, passive stays flat while wider HSP climbs past it.</p>
+  <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> behave similarly. On <code>ant_push</code>, a small network favors passive learning, but scaling depth climbs monotonically past <strong>70%</strong> at 32 layers (middle). On <code>arm_grasp</code>, HSP stays over <strong>2.2&times;</strong> ahead at every depth (right). On pure locomotion mazes with no object contact, passive exploration still scales better.</p>
 
   <figure class="fig wide">
     {% include svg.html src="fig_capacity_scaling.svg" alt="Model capacity scaling: SAC width scaling across 4 tasks and JaxGCRL residual depth scaling up to 32 layers on AntPush, ArmGrasp, and ArmPushHard" %}
