@@ -3,7 +3,7 @@ layout: project
 title: "Hindsight Self-Play: Scaling RL from Failed Experience"
 seo_title: "HSP: Hindsight Self-Play — Scaling RL from Failed Experience"
 description: "Hindsight Self-Play (HSP) scales off-policy RL from failed experience. The agent picks its own practice goals at the edge of its ability and learns from every trajectory, failures included."
-abstract: "Off-policy reinforcement learning trades environment interaction for computation by taking more gradient updates per collected step. Even when periodic parameter resets preserve network plasticity, extra gradient updates hit an experience barrier under passive exploration: without new experience, the agent keeps replaying transitions near the start. We present Hindsight Self-Play (HSP), an off-policy self-play loop that grows the replay buffer using only the critic ensemble the agent already trains—with no separate goal proposer, density model, discriminator, or threshold hyperparameters. At each reset, HSP scores candidate goals with its critic ensemble to target the edge of competence and retains every trajectory in replay. Failed episodes serve two roles simultaneously: hindsight or contrastive replay extracts subgoal supervision from every intermediate state visited, while repeated failures pull all critic heads to the failure floor so impossible goals self-suppress. Across 26 online continuous-control tasks and four off-policy backbones, HSP removes the high-UTD plateau on 5-seed FetchPush-v4 (2.7x mean, 6.7x median over SAC+HER with resets), verified by a frozen-buffer causal intervention (0.79 vs. 0.26 offline mean; 0.83 vs. 0.02 median). It reaches 0.805 rliable IQM and 0.814 mean across 5-seed sparse MuJoCo manipulation, transfers cleanly to GoalTD3 (0.84) and 51-bin HL-Gauss (0.86 on FetchPush, 0.74 on HandReach), and scales to GPU-vectorized JaxGCRL with ensemble-matched M=5 controls (2.5x M=5 passive on arm_grasp, leading arm_push_hard at 0.35, while separating ensemble size from curriculum gains on ant_push)."
+abstract: "Off-policy reinforcement learning trades environment interaction for computation by raising the update-to-data (UTD) ratio or scaling network capacity. Even when periodic parameter resets preserve network plasticity, extra updates and parameters hit an experience barrier under passive exploration: without new experience, the agent keeps replaying transitions near the start. We present Hindsight Self-Play (HSP), a minimal off-policy self-play loop that grows the replay buffer using only the agent's standard critic ensemble—with no separate goal proposer, density model, discriminator, world model, or critic-target rewrite. At each reset, HSP scores candidate goals from a unified achieved-and-desired pool by distance, feasibility, and cross-head disagreement, samples proportionally, and retains every trajectory in replay. Across 25 online continuous-control tasks and four off-policy backbones, HSP removes the high-UTD plateau on 5-seed FetchPush-v4 (0.930 vs. 0.250 passive with resets, 3.7x mean), verified by a 5-seed frozen-buffer causal intervention (0.907 vs. 0.203 offline mean; 0.933 vs. 0.017 median). It reaches 0.880 rliable IQM across 5-seed sparse MuJoCo manipulation, scales monotonically with MLP width (0.544 to 0.877, +28.3 points over passive at width 1024), and climbs to 0.818 (vs. 0.599 M=5 passive) on 32-layer JaxGCRL ant_push."
 keywords: ["Hindsight Self-Play", "HSP", "off-policy reinforcement learning", "goal-conditioned RL", "hindsight experience replay", "HER", "self-play", "UTD scaling", "replay ratio", "randomized prior functions", "epistemic uncertainty", "Contrastive RL", "JaxGCRL", "HL-Gauss", "FetchPush", "HandReach", "Shadow Hand", "robot learning"]
 authors:
   - name: Rabiul Awal
@@ -11,7 +11,7 @@ authors:
 affiliations: "Mila"
 venue: "Work in progress"
 year: 2026
-last_modified_at: 2026-12-17
+last_modified_at: 2026-12-18
 og_image: og.jpg
 og_alt: "Two mazes after 50k training steps. Passive SAC+HER solves 47% of goals and never reaches the top corridor. Hindsight Self-Play solves 85% and has explored all three corridors."
 mathjax: true
@@ -20,6 +20,7 @@ jump:
   - {label: How it works, id: method}
   - {label: Mechanism, id: mechanism}
   - {label: Results, id: results}
+  - {label: Scaling, id: scaling}
 bibtex: |
   @misc{awal2026hsp,
     title  = {Hindsight Self-Play: Scaling RL from Failed Experience},
@@ -58,7 +59,7 @@ bibtex: |
   .hsp-ln { width: 14px; height: 2px; background: var(--accent); }
 </style>
 
-<p class="notice">Work in progress. Last updated December 17, 2026.</p>
+<p class="notice">Work in progress. Last updated December 18, 2026.</p>
 
 <section id="overview" aria-label="Overview">
   <figure class="fig wide" id="hsp-hero">
@@ -88,7 +89,7 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> Hindsight Self-Play (HSP) lets an off-policy agent choose its own practice goals using the critic ensemble it already trains. It picks goals that are neither mastered nor out of reach, and it learns from every trajectory, failures included. There is no separate goal proposer, density model, discriminator, or world model. With the same amount of experience on FetchPush, HSP solves all five seeds and reaches 2.7&times; the average success of <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a> with <a href="https://arxiv.org/abs/2205.07802">resets</a>.</p>
+  <p class="tldr"><strong>TL;DR:</strong> Hindsight Self-Play (HSP) lets an off-policy agent choose its own practice goals using the critic ensemble it already trains—a five-line drop-in with no separate goal proposer, density model, discriminator, world model, or critic-target rewrite. It picks goals that are neither mastered nor out of reach, and learns from every trajectory, failures included. With the same amount of experience on FetchPush, HSP reaches <strong>3.7&times;</strong> the average success (0.930 vs. 0.250) of <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a> with <a href="https://arxiv.org/abs/2205.07802">resets</a>, lifts 5-seed MuJoCo manipulation to <strong>0.880 IQM</strong>, and unlocks monotonic scaling across width and 32-layer depth.</p>
 </section>
 
 <section id="method">
@@ -118,9 +119,8 @@ bibtex: |
 <span class="cl step"><span class="cc"># act, and keep the episode even if it fails</span></span>
 <span class="cl">traj = rollout(policy, s0, g)</span>
 <span class="cl">D.add(traj)</span>
-<span class="cl step"><span class="cc"># critic target: shared minimum vs separate heads</span></span>
-<span class="cl is-del">q_next = min_pair(Q_targ(s', a', g))</span>
-<span class="cl is-add">q_next = Q_targ(s', a', g)</span>
+<span class="cl step"><span class="cc"># standard shared REDQ critic target (unchanged)</span></span>
+<span class="cl">q_next = min_pair(Q_targ(s', a', g))</span>
 <span class="cl">y = clip(r + gamma * q_next, -H_eff, 0)</span>
 <span class="cl">update_critics_and_actor(y)</span>
 <span class="end" aria-hidden="true"><span class="ps">$</span> </span></code></pre>
@@ -132,9 +132,9 @@ bibtex: |
 <section id="mechanism">
   <h2>Using critic disagreement to find what to practice next</h2>
   <p>When the critics disagree about a goal, the agent is usually still learning it, which makes it a good goal to practice. HSP uses this to pick its next goal, so there is no extra model to train.</p>
-  <p>It only works if the critics disagree for the right reason. If they all learn from the same target, they copy each other and agree even about goals the agent has never reached. So each critic learns from its own target. Each one also gets <a href="https://arxiv.org/abs/1806.03335">a prior</a> \(p_m(s,g)\), a small random network that is never trained, so they start from different guesses and come to agree as they see more data. The prior does not look at the action, so the policy gradient stays the same.</p>
-  <p>Standard critic ensembles like <a href="https://arxiv.org/abs/2101.05982">REDQ</a> do share one target, the minimum over the critics. You can see what that does on the left below. Across three MuJoCo tasks, critics with a shared target barely disagree about goals the agent fails, while independent critics still do.</p>
-  <p>In the middle, every method gets the same goals on 20-DoF HandReach. Without priors, independent critics still disagree, but their hitting-time estimates drift out of calibration. Adding the priors keeps the values well calibrated and gives the sharpest contrast between failed and solved goals (<strong>2.92&times;</strong>, while with shared REDQ the spread is 34&times; smaller). On the right is what the agent ends up practicing on ManifoldMaze-8D: <strong>82%</strong> of HSP&rsquo;s goals land in the frontier band.</p>
+  <p>Each critic also gets <a href="https://arxiv.org/abs/1806.03335">a prior</a> \(p_m(s,g)\), a small random network that is never trained, so the heads start from different guesses and come to agree as they see more data. The prior does not look at the action, so the within-head policy gradient stays exact.</p>
+  <p>Standard critic ensembles like <a href="https://arxiv.org/abs/2101.05982">REDQ</a> share one target—the minimum over a random pair of critics. Sharing a target shrinks the <em>absolute</em> spread between critics (left below), yet it cuts value error in half compared to training each critic on its own target (MAE drops from 0.176 to 0.071 on FetchPush and 0.235 to 0.125 on FetchSlide). Because proportional sampling \(P(g_k) = w_k / \sum_j w_j\) is invariant to scaling all weights by a constant, the frozen priors still keep the <em>relative</em> contrast sharp whenever candidates differ in visitation or task goals lie outside the buffer—so HSP works out of the box with standard shared targets and zero extra post-reach exploration (\(K_{\mathrm{ext}}=0\)).</p>
+  <p>Only on purely unsupervised corridors where no desired-goal pool exists do independent per-head targets remain essential to carry uncertainty back across multiple steps. On ManifoldMaze-8D (right), <strong>82%</strong> of HSP&rsquo;s goals land in the frontier band, and on 20-DoF HandReach (middle), priors pair tight calibration with the sharpest failed-versus-solved contrast (<strong>2.92&times;</strong>).</p>
 
   <figure class="fig">
     <img src="fig_prop1_collapse.svg" alt="Epistemic mechanism: shared-target collapse across MuJoCo tasks, same-proposer HandReach control, and emergent 82% frontier data diet" loading="lazy">
@@ -143,29 +143,36 @@ bibtex: |
 
 <section id="results">
   <h2>Making use of failed episodes</h2>
-  <p>An off-policy agent can take more gradient updates without collecting anything new, but these updates stop helping after a while. If we keep the amount of experience fixed on FetchPush-v4 and only add more gradient updates, the passive agent stalls, even with parameter resets. HSP gives those updates something new to learn from. Over five seeds, it solves every one, while four of the five passive runs stall. On average its success is <strong>2.7&times;</strong> that of the passive agent, and 6.7&times; for the median seed (left).</p>
-  <p>To check that the difference really comes from the experience, we trained fresh agents offline on 60k transitions from each buffer. With HSP&rsquo;s experience they reach 0.79 on average. With the passive agent&rsquo;s, they reach 0.26.</p>
-  <p>Many of the new episodes are failures, and HSP learns from those too. When we throw away all the failed episodes, success drops to 0.10 on both FetchPush-v4 and ManifoldMaze-8D. Keeping them improves it by up to <strong>8.4&times;</strong> (right). Failed episodes do two jobs. Relabeled with the goals they did reach, they teach the agent about the states it visited. Kept with their original goals, they teach the critics which goals are still out of reach. Remove either one and FetchPush drops from 0.84 to 0.09.</p>
+  <p>An off-policy agent can take more gradient updates without collecting anything new, but these updates stop helping after a while. If we keep the amount of experience fixed on FetchPush-v4 (60k steps) and only add more gradient updates, the passive agent stalls, even with parameter resets (0.250 average). HSP gives those updates something new to learn from. Over five seeds at UTD 4, it climbs to <strong>0.930</strong>—<strong>3.7&times;</strong> the passive agent, solving every seed (left).</p>
+  <p>To check that the difference really comes from the experience, we trained fresh agents offline on 60k transitions from each buffer (five seeds). With HSP&rsquo;s experience (54% block contact) they reach <strong>0.907</strong> on average (0.933 median). With the passive agent&rsquo;s (24% contact), they reach 0.203 (0.017 median)—<strong>4.5&times;</strong> higher mean and <strong>55&times;</strong> higher median.</p>
+  <p>Many of the new episodes are failures, and HSP learns from those too. When we throw away all the failed episodes, FetchPush drops to 0.083 (and ManifoldMaze-8D to 0.100). Keeping them lifts FetchPush to 0.985—an <strong>11.8&times;</strong> gain (right). Failed episodes do two jobs: relabeled with the goals they did reach, they teach the agent about states it visited; kept with their original goals, they teach the critics which goals are still out of reach. Remove either one and FetchPush drops from 0.985 to <strong>0.095–0.100</strong>.</p>
 
   <figure class="fig">
-    <img src="fig_web_scaling.svg" alt="Left: high-UTD compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs to 2.7x the average success over 5 seeds (6.7x the median). Right: keeping failed episodes lifts FetchPush 8.4x and ManifoldMaze-8D 7.6x compared to discarding failures." loading="lazy">
+    <img src="fig_web_scaling.svg" alt="Left: high-UTD compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs to 0.930 (3.7x). Right: keeping failed episodes lifts FetchPush 11.8x (0.083 to 0.985) and ManifoldMaze-8D 7.6x compared to discarding failures." loading="lazy">
   </figure>
+
+  <h4 class="tiles-head wide">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, 100k steps (512&times;512)</span></h4>
+  <div class="tiles tiles--sq wide" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;">
+    <figure><video data-src="vid/v2_FetchPush_passive_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Passive SAC+HER policy stalled on FetchPush-v4"></video><figcaption>Passive SAC+HER (stalls on narrow replay)</figcaption></figure>
+    <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption><strong>HSP (Ours)</strong> — 0.985 &plusmn; 0.020 (5 seeds)</figcaption></figure>
+  </div>
 
 </section>
 
 <section id="manipulation">
   <h2>Learning to push, pick, slide and reach</h2>
-  <h4 class="tiles-head wide">Trained HSP policies <span class="muted">MuJoCo tasks with sparse rewards</span></h4>
-  <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/hsp_FetchPush.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPush-v4"></video><figcaption>FetchPush</figcaption></figure>
-    <figure><video data-src="vid/hsp_FetchPickAndPlace.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
-    <figure><video data-src="vid/hsp_FetchSlide.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>
-    <figure><video data-src="vid/hsp_HandReach.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF Shadow Hand HandReach-v3"></video><figcaption>HandReach (20-DoF)</figcaption></figure>
+  <h4 class="tiles-head wide">Trained HSP policies across diverse morphologies <span class="muted">512&times;512 deterministic evaluation, sparse rewards</span></h4>
+  <div class="tiles tiles--sq wide" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+    <figure><video data-src="vid/v2_FetchPickAndPlace_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace (1.00)</figcaption></figure>
+    <figure><video data-src="vid/v2_FetchSlide_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide (ballistic)</figcaption></figure>
+    <figure><video data-src="vid/v2_HandReach_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF Shadow Hand HandReach-v3"></video><figcaption>HandReach (20-DoF)</figcaption></figure>
+    <figure><video data-src="vid/v2_BlockRotateZ_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF HandManipulateBlockRotateZ-v1"></video><figcaption>BlockRotateZ (in-hand 20-DoF)</figcaption></figure>
+    <figure><video data-src="vid/v2_PointMazeLarge_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large (H=800)</figcaption></figure>
+    <figure><img src="fig_task_suite.png" alt="Full 25-task benchmark suite spanning Fetch arms, 20-DoF Shadow Hand, mazes, Ant, and Humanoid" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:var(--well-radius);"><figcaption>Full 25-task suite overview</figcaption></figure>
   </div>
 
-  <p>We evaluate HSP across <strong>26 continuous control tasks</strong> and <strong>four off-policy backbones</strong> against six families of curricula: passive <a href="https://arxiv.org/abs/1707.01495">HER</a>, value disagreement (<a href="https://arxiv.org/abs/2006.09641">VDS</a>), density maximization (<a href="https://arxiv.org/abs/2007.02832">MEGA</a>), regret (<a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>), adversarial distance (<a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>), and discrete frontier filtering (SGS+HER).</p>
-  <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.805 IQM</strong><sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and <strong>0.814 mean</strong>, ahead of every baseline family, with 95% confidence intervals that do not overlap on either metric. The margin is widest on 20-DoF HandReach, and HSP still beats or ties VDS and MEGA on every task when both get the same pool of candidate goals as HSP.</p>
-  <p>It does not win everywhere against the default baselines. On FetchSlide-v4, where the puck has to be hit and left to slide, it finishes third (0.695), behind SGS+HER and passive HER. Comparing methods pair by pair, HSP has a 77% to 90% chance of doing better than each of the six baselines.</p>
+  <p>We evaluate HSP across <strong>25 online continuous-control tasks</strong> (plus six offline-calibrated negative controls) and <strong>four off-policy backbones</strong> against six families of curricula: passive <a href="https://arxiv.org/abs/1707.01495">HER</a>, value disagreement (<a href="https://arxiv.org/abs/2006.09641">VDS</a>), density maximization (<a href="https://arxiv.org/abs/2007.02832">MEGA</a>), regret (<a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>), adversarial distance (<a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>), and discrete frontier filtering (SGS+HER).</p>
+  <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.880 IQM</strong><sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and <strong>0.864 mean</strong>, with 95% confidence intervals that do not overlap any baseline family, unified-pool control, or our independent-target ablation (0.805). It hits <strong>0.985</strong> on FetchPush, solves all five seeds on PickAndPlace (<strong>1.000</strong>), climbs to <strong>0.775</strong> on ballistic FetchSlide (matching SGS+HER at 0.780), and reaches <strong>0.695</strong> on 20-DoF HandReach (against 0.380 passive). On NoisyCorridor, it also jumps to <strong>0.979</strong>, finishing first overall. Pair by pair, HSP has an <strong>85% to 100%</strong> chance of doing better than each of the six baselines.</p>
 
   <figure class="fig wide">
     <img src="fig_rliable_and_curves.svg" alt="Sparse MuJoCo manipulation learning curves over 5 seeds and task-equalized rliable IQM and probability of improvement" loading="lazy">
@@ -173,11 +180,20 @@ bibtex: |
 
 </section>
 
+<section id="scaling">
+  <h2>Scaling network width and depth</h2>
+  <p>Expanding replay also lets bigger networks pay off. Across the four SAC manipulation tasks (widths 64 to 1024, roughly a 256&times; span in parameters), HSP&rsquo;s average rises strictly monotonically: <strong>0.544 &rarr; 0.790 &rarr; 0.864 &rarr; 0.867 &rarr; 0.877</strong>. Passive HER peaks at width 512 (0.669) and drops to <strong>0.594</strong> at width 1024, opening a <strong>+28.3-point gap</strong>—most sharply on FetchPush (0.958 against 0.108, 8.9&times;) and on FetchSlide, where HSP climbs from 0.333 to 0.833 and crosses above flat passive HER.</p>
+  <p>In <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> with canonical skip-every-4 residual encoders (width 512, depth 4 to 32), HSP wins <strong>11 of 12</strong> scaled object-manipulation settings. On <code>ant_push</code>, scaling completely flips the small-network deficit: HSP rises from 0.258 at width 256 / depth 4 to <strong>0.818 &plusmn; 0.029</strong> at width 512 / depth 32 (400 hold steps against 214 for the five-critic passive agent at 0.599). On <code>arm_grasp</code> it stays <strong>2.3&times; to 3.1&times;</strong> ahead at every depth (peaking at 0.669), and on <code>arm_push_hard</code> it hits <strong>0.500</strong> at depth 8. Pure locomotion mazes still favor passive CRL at larger scale, matching the absence of an object-contact barrier (<code>ant_big_maze</code> 0.552 vs. 0.383; <code>ant_hardest_maze</code> 0.255 vs. 0.154; <code>humanoid_u_maze</code> 0.068 vs. 0.000).</p>
+
+  <figure class="fig wide">
+    <img src="fig_capacity_scaling.svg" alt="Model capacity scaling: SAC width scaling across 4 tasks (64 to 1024) and JaxGCRL residual depth scaling (depth 4 to 32) on AntPush, ArmGrasp, and ArmPushHard" loading="lazy">
+  </figure>
+</section>
+
 <section id="jaxgcrl">
   <h2>Scaling to millions of simulation steps in JaxGCRL</h2>
-  <p>We also added HSP to <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a>, where it trains reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a> in 256 parallel environments for 12M to 30M steps. HSP uses five critics, so we compare it with JaxGCRL&rsquo;s own agent, which has one critic and no curriculum, and with the same agent given five critics. VDS chooses from the same candidate goals as HSP.</p>
-  <p>The five extra critics explain part of the gain. On <code>ant_push</code>, the agent with five critics and no curriculum reaches 0.50, ahead of HSP at 0.41, though HSP learns on all five seeds and nearly doubles VDS (0.21). On <code>arm_grasp</code>, HSP reaches <strong>2.5&times;</strong> the success of the five-critic agent (0.57 against 0.23) and matches VDS. On <code>arm_push_hard</code> it comes first by a small margin: 0.35, against 0.34 for the five-critic agent and 0.32 for VDS.</p>
-  <p>The mazes are harder to improve. VDS is slightly ahead on <code>ant_big_maze</code> (0.31 against 0.29), and the single-critic agent stays ahead on AntHard (0.177 against 0.128) and the humanoid maze (0.117 against 0.094). On bin picking, every method is still below 0.06. Access to the desired goals matters too: when VDS only picks from goals it has already achieved, it never does better than having no curriculum.</p>
+  <p>At JaxGCRL&rsquo;s default 4-layer network (width 256, 256 parallel environments, 12M to 30M steps), we compare HSP (\(K_{\mathrm{ext}}=0\)) against both the single-critic agent and a five-critic agent without a curriculum, plus unified VDS on the exact same candidate goals.</p>
+  <p>HSP beats <em>both</em> the five-critic passive agent and unified VDS on <code>arm_grasp</code> (<strong>0.598</strong> against 0.229 passive, 2.6&times;, and 0.572 VDS), <code>arm_push_hard</code> (<strong>0.406</strong> against 0.339 passive and 0.319 VDS), and <code>humanoid_u_maze</code> (<strong>0.159</strong> against 0.107 passive). At this small network size, <code>ant_push</code> still favors five-critic passive (0.503 against 0.258)—before flipping to <strong>0.818</strong> when scaled up above—and the ant mazes stay slightly ahead for passive. Access to desired goals matters too: picking only from already-achieved goals stalls whenever targets lie outside early rollouts.</p>
 
   <figure class="fig wide">
     <img src="fig_jaxgcrl_scaling.svg" alt="GPU-vectorized JaxGCRL learning curves on AntPush, ArmGrasp and ArmPushHard, and final success on all 7 tasks, with single-critic and five-critic agents without a curriculum" loading="lazy">
@@ -187,8 +203,8 @@ bibtex: |
 
 <section id="ablations">
   <h2>What makes HSP work</h2>
-  <p>Are these gains really from the frontier score? With the critics, priors and candidate goals held fixed on FetchPush-v4 over five seeds, the full score reaches <strong>0.84</strong>. Picking goals at random reaches 0.47, using disagreement alone 0.55, and difficulty alone 0.69. We also checked two other explanations. One is the extra exploration after reaching a goal. Without it, HSP is still more than 2&times; ahead of passive HER on FetchPush-v4, and 4&times; ahead of VDS that does have it (left). The other is the pool of candidate goals. Both halves of the pool matter on 20-DoF HandReach, but HSP still leads when VDS and MEGA get the same pool (middle).</p>
-  <p>HSP also works with SAC, TD3, reward-free Contrastive RL, and 51-bin <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> distributional critics (right). With TD3, FetchPush goes from 0.48 to <strong>0.84</strong>, against 0.47 for VDS with the same goals. With HL-Gauss, HSP reaches 0.86 on FetchPush-v4, 0.74 on 20-DoF HandReach and <strong>0.96</strong> on ManifoldMaze-8D.</p>
+  <p>Are these gains really from the frontier score? With shared targets, priors and candidate goals held fixed on FetchPush-v4 (\(K_{\mathrm{ext}}=0\)), picking goals at random reaches only <strong>0.375</strong>, difficulty \(\bar{\tau}(1-\bar{\tau})\) alone jumps to <strong>0.950</strong>, and adding uncertainty \(\hat{\sigma}_V\) reaches <strong>0.985</strong>. (The left and middle panels below also show the independent-target controls: 0.84 vs. 0.47 uniform on FetchPush, and 0.72 vs. 0.69 unified VDS and 0.37 unified MEGA on HandReach.)</p>
+  <p>HSP also works with SAC, TD3, reward-free Contrastive RL, and 51-bin <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> distributional critics (right). With TD3, five-seed FetchPush goes from 0.475 to <strong>0.965</strong> (against 0.470 for unified VDS). With HL-Gauss, HSP reaches <strong>0.860</strong> on FetchPush-v4, <strong>0.742</strong> on 20-DoF HandReach and <strong>0.964</strong> on ManifoldMaze-8D. Where it does <em>not</em> help: on in-hand Shadow Hand rotations (<code>BlockRotateZ</code>), a six-way diagnostic showed quaternion aliasing is not the cause (symmetric priors scored 0.450 vs. 0.558 shared); random motion already covers orientations, so shifting the goal distribution just adds critic error compared to passive HER (0.883).</p>
 
   <figure class="fig">
     <img src="fig_multitask_ablations.svg" alt="FetchPush Go-Explore control, 20-DoF HandReach unified-pool control, and four-backbone generality including HL-Gauss distributional critics" loading="lazy">
