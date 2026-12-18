@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 242" width="760" height="242" role="img" aria-label="Surrogate loss bowl for LRR versus exponential blow-up for FPO and ManiSkill action norms">
+<svg id="dark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 242" width="760" height="242" role="img" aria-label="Surrogate loss bowl for LRR versus exponential blow-up for FPO and ManiSkill action norms">
   <defs>
     <style>
       :root {
@@ -23,6 +23,7 @@
           --lrr: #3fbf94;
         }
       }
+:root:target { --ink: #ececec; --muted: #9a9aa0; --axis: #4a4a52; --grid: #25252a; --box: #1e1e23; --box-line: #6b6b75; --fpopp: #b197f2; --lrr: #3fbf94; }
       .sans { font-family: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
       .math { font-family: "STIX Two Math", "STIXGeneral", "Cambria Math", Georgia, serif; }
       .it { font-style: italic; }

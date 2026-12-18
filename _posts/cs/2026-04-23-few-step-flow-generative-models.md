@@ -277,7 +277,7 @@ Standard diffusion and flow models learn to estimate the PF-ODE velocity locally
 
 Here are a few snapshots of one such flow. Every one-step method in this post tries to skip straight from one of them to another.
 
-<figure class="fig"><picture><source media="(max-width: 767px)" srcset="/img/one-step/flow-phone.svg" width="380" height="318"><img src="/img/one-step/flow.svg" alt="Hand-drawn sketch titled &quot;from noise to data&quot;: a noise cloud at t = 1 splits into clusters of dogs, cats and cars by t = 0, and a long arrow asks whether one step could jump the whole way." width="720" height="320" loading="lazy"></picture></figure>
+<figure class="fig">{% include svg.html src="/img/one-step/flow.svg" phone="/img/one-step/flow-phone.svg" phone_width="380" phone_height="318" alt="Hand-drawn sketch titled &quot;from noise to data&quot;: a noise cloud at t = 1 splits into clusters of dogs, cats and cars by t = 0, and a long arrow asks whether one step could jump the whole way." width="720" height="320" %}</figure>
 
 The core problem with step-by-step integration is that the local velocity at $z_t$ says nothing about where the trajectory ends up globally. The flow has to be followed closely, one small step at a time, or it drifts off course and ends up somewhere wrong. Following it that closely is what makes it expensive.
 
@@ -1134,7 +1134,7 @@ A plain flow matching network only knows "I am at noise level $t$." A shortcut m
 
 The training procedure has to work around one problem: the ground-truth $z_{t-d}$ cannot be computed directly without running the full ODE. So the target is built from *smaller* steps the network can already make: two half-steps from the (stop-gradient) EMA copy are composed into a single full-step target the student matches. The picture first, then the equations.
 
-<figure class="fig"><picture><source media="(max-width: 767px)" srcset="/img/one-step/shortcut-phone.svg" width="380" height="350"><img src="/img/one-step/shortcut.svg" alt="Hand-drawn sketch titled &quot;two small steps teach one big one&quot;: a slow copy of the network takes two half steps from z_t through z_{t-d/2} to z_{t-d}, and the student learns to land there in one step of size d." width="720" height="300" loading="lazy"></picture></figure>
+<figure class="fig">{% include svg.html src="/img/one-step/shortcut.svg" phone="/img/one-step/shortcut-phone.svg" phone_width="380" phone_height="350" alt="Hand-drawn sketch titled &quot;two small steps teach one big one&quot;: a slow copy of the network takes two half steps from z_t through z_{t-d/2} to z_{t-d}, and the student learns to land there in one step of size d." width="720" height="300" %}</figure>
 
 In equations, this is the semigroup property enforced discretely:
 

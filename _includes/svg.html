@@ -1,0 +1,14 @@
+{%- comment -%}
+A themed SVG figure that follows dark mode in every browser. Safari ignores prefers-color-scheme inside an SVG shown
+as an image, so in dark mode this asks for NAME.svg#dark, whose :root:target rules (added by _tools/svg_dark.py)
+switch on the same dark colours. Params: src, alt, and optionally width and height, and a phone version as phone,
+phone_width and phone_height.
+{%- endcomment -%}
+<picture>
+{%- if include.phone -%}
+<source media="(max-width: 767px) and (prefers-color-scheme: dark)" srcset="{{ include.phone }}#dark"{% if include.phone_width %} width="{{ include.phone_width }}" height="{{ include.phone_height }}"{% endif %}>
+<source media="(max-width: 767px)" srcset="{{ include.phone }}"{% if include.phone_width %} width="{{ include.phone_width }}" height="{{ include.phone_height }}"{% endif %}>
+{%- endif -%}
+<source media="(prefers-color-scheme: dark)" srcset="{{ include.src }}#dark">
+<img src="{{ include.src }}" alt="{{ include.alt }}"{% if include.width %} width="{{ include.width }}" height="{{ include.height }}"{% endif %} loading="lazy">
+</picture>

@@ -6,6 +6,7 @@ Each sketch has a wide version and a stacked -phone version. No fonts: every let
 little each time it is written, so repeated letters differ the way handwriting does.
 """
 import json, math, random
+from svg_dark import add_dark_target   # lets pages ask for NAME.svg#dark (Safari ignores dark mode in SVG images)
 
 # glyph: (advance, strokes). Baseline 0, x-height 10, capitals 16, y up. "|" lifts the pen, "!" marks a sharp corner.
 G = {
@@ -118,7 +119,7 @@ class Sheet:
         g, grid = {}, "".join("M%d %dh.01" % (x, y) for x in range(20, s.w, 40) for y in range(16, s.h, 40))
         for c, w, d in s.p: g.setdefault((c, round(w, 2)), []).append(d)
         body = "\n".join('<path class="%s" stroke-width="%s" d="%s"/>' % (c, w, "".join(d)) for (c, w), d in g.items())
-        open(name, "w").write(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" aria-label="{label}">
+        open(name, "w").write(add_dark_target(f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" aria-label="{label}">
 <!-- drawn by _tools/napkin.py -->
 <style>
 path {{ fill: none; stroke-linecap: round; stroke-linejoin: round; }}
@@ -128,7 +129,7 @@ path {{ fill: none; stroke-linecap: round; stroke-linejoin: round; }}
 <path class="dots" stroke-width="2" d="{grid}"/>
 {body}
 </svg>
-''')
+'''))
 
 def maths(s, x, y):
     """The sums. About 350 wide and 350 tall."""
