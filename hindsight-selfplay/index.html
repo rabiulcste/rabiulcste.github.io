@@ -140,7 +140,7 @@ bibtex: |
 </section>
 
 <section id="results">
-  <h2>Why failed episodes matter</h2>
+  <h2>Learning from failed episodes</h2>
   <p>Taking extra gradient updates without new data quickly stalls passive exploration—even with parameter resets. Expanding replay with HSP breaks that plateau, climbing nearly <strong>4&times;</strong> higher on FetchPush (left). Training fresh agents strictly offline on frozen buffers confirms why: HSP&rsquo;s data alone crosses <strong>90%</strong> success, versus roughly <strong>20%</strong> for passive data.</p>
   <p>The secret is keeping every failure. Discarding failed episodes collapses learning below 10% (right). Relabeled with the states it actually reached, a failure teaches positive skill; kept with its original goal, it teaches the critics what is still out of reach.</p>
 
@@ -177,7 +177,7 @@ bibtex: |
 </section>
 
 <section id="scaling">
-  <h2>Bigger networks need better replay</h2>
+  <h2>Scaling network width and depth</h2>
   <p>Scaling SAC width from 64 to 1024 keeps lifting HSP, while passive exploration peaks early and drops at the widest size—opening nearly a <strong>30-point gap</strong> (left). On FetchSlide, passive stays flat while a wider network lets HSP climb straight past it.</p>
   <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> show the same story. On <code>ant_push</code>, a small network favors passive learning—but scaling to 32 layers flips the outcome and pushes HSP past <strong>80%</strong> (middle), while <code>arm_grasp</code> stays roughly <strong>3&times;</strong> ahead at every depth (right). On pure locomotion mazes without object contact, passive exploration still scales better.</p>
 
@@ -187,7 +187,7 @@ bibtex: |
 </section>
 
 <section id="jaxgcrl">
-  <h2>Millions of steps in JaxGCRL</h2>
+  <h2>Large-scale control in JaxGCRL</h2>
   <p>Even at JaxGCRL&rsquo;s default 4-layer size with reward-free Contrastive RL, HSP beats both single- and five-critic passive baselines as well as unified VDS on <code>arm_grasp</code> (over <strong>2.5&times;</strong>), <code>arm_push_hard</code>, and the humanoid maze. Sampling only from already-visited states stalls whenever targets sit outside early rollouts.</p>
 
   <figure class="fig wide">
@@ -197,7 +197,7 @@ bibtex: |
 </section>
 
 <section id="backbones">
-  <h2>One rule, four off-policy algorithms</h2>
+  <h2>Transfer across four off-policy backbones</h2>
   <p>Because HSP only reads normalized critic values, the same five-line loop plugs straight into SAC, deterministic TD3, reward-free Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics (right). Holding the critics and candidate pool fixed, random sampling stalls while difficulty and uncertainty together drive the gain (left and middle).</p>
 
   <figure class="fig">
