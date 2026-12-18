@@ -1,169 +1,186 @@
-// LRR page: benchmark tabs and learning curves (data in results.js).
+// LRR page: aggregate learning curves and the divergence chart, computed from results.js (RESULTS) the way the
+// paper's docs/paper/figures.py computes benchmarks_figure and the divergence counts.
 {
-  // LRR lines: output-space normalization (keyed as 'LRR, velocity scale' in results.js) is the solid lead where present,
-  // falling back to per-dimension. Retired variants are filtered out so a data refresh cannot reintroduce them.
-  const OURS_RE = /LRR|W2PO/;
-  const LRR3 = ['LRR, velocity scale', 'LRR, per-dimension scale', 'LRR, constant scale'];
-  const SHOW = { '*': Object.fromEntries(LRR3.map(n => [n, n])) };
-  const keep = (map, ms) => ms.filter(m => !OURS_RE.test(m.name) || map[m.name]).map(m => map[m.name] ? { ...m, name: map[m.name] } : m);
-  const ORDER = ['ManiSkill', 'DM Control', 'Isaac Lab', 'Motion tracking', 'MuJoCo', 'Multimodality', 'Diagnostic tasks', 'DPPO benchmark', 'Robomimic + DexMimicGen', 'ReinFlow benchmark', 'D3IL'];
-  const TABNAME = {
-    'ManiSkill/Standard benchmark': 'ManiSkill',
-    'ManiSkill/Speedrun tasks': 'ManiSkill extended',
-    'Isaac Lab/FPO++ locomotion': 'Isaac Lab locomotion',
-    'Isaac Lab/GenPO tasks': 'Isaac Lab (GenPO)',
-    'Isaac Lab/G1 motion tracking': 'G1 motion tracking',
-    'DM Control': 'DM Control',
-    'MuJoCo': 'MuJoCo',
-    'Motion tracking': 'PHC tracking',
-    'Diagnostic tasks': 'Diagnostics',
-    'DPPO benchmark': 'Gym + Robomimic',
-    'Robomimic + DexMimicGen': 'Robomimic + DexMimicGen',
-    'ReinFlow benchmark': 'Kitchen + Robomimic + Gym',
-    'D3IL': 'D3IL'
+  const VEL = 'LRR, velocity scale';
+  const GRID = Array.from({ length: 25 }, (_, i) => (i + 1) / 25);  // np.linspace(0, 1, 26)[1:]
+  const DASH = { fpopp: '6 3', fpo: '6 2.5 1.5 2.5', dppo: '4 1.5 1.5 1.5 1.5 1.5', reinflow: '1.5 1.5', gaussian: '3 2' };
+  const METHOD = {
+    lrr: { label: 'LRR', c: 'var(--accent)' },
+    fpopp: { label: 'FPO++', c: 'var(--fpopp)' },
+    fpo: { label: 'FPO', c: 'var(--fpo)' },
+    dppo: { label: 'DPPO', c: 'var(--dppo)' },
+    reinflow: { label: 'ReinFlow', c: 'var(--reinflow)' },
+    gaussian: { label: 'Gaussian PPO', c: 'var(--gauss)' }
   };
-  const FT = new Set(['DPPO benchmark', 'Robomimic + DexMimicGen', 'ReinFlow benchmark', 'D3IL']);
-  RESULTS.benchmarks.sort((a, b) => (ORDER.indexOf(a.name) + 1 || 99) - (ORDER.indexOf(b.name) + 1 || 99));
+  const ORDER = Object.keys(METHOD);
 
-  const TABS = [];
-  for (const b of RESULTS.benchmarks) {
-    const map = SHOW[b.name] || (b.show && Object.fromEntries(b.show.map(n => [n, n]))) || SHOW['*'];
-    const fix = ts => ts.map(t => ({ ...t, methods: keep(map, t.methods) }));
-    if (b.name == 'ManiSkill' || b.name == 'Isaac Lab') {
-      for (const T of b.tiers) {
-        const k = b.name + '/' + T.name;
-        TABS.push({ key: k, name: TABNAME[k] || k, xname: b.xname, tasks: fix(T.tasks) });
+  // ---- data: a panel is a list of tasks, each with its page method names per paper method
+  const bench = n => RESULTS.benchmarks.find(b => b.name == n);
+  const tier = (b, t) => bench(b).tiers.find(T => T.name == t).tasks;
+  const flat = b => { const B = bench(b); return B.tiers ? B.tiers.flatMap(T => T.tasks) : B.tasks; };
+  const pick = (t, names) => {
+    for (const n of [].concat(names)) { const m = t.methods.find(x => x.name == n); if (m) return m; }
+  };
+
+  // One run: x as a fraction of the budget; score null while unfinished. Scratch suites: finished once diverged, scored
+  // (the page's final value, which Factory logs past its sparse curve) or at 95% of the budget. Fine-tuning: a failed run (cross on the page) scores 0, and a
+  // run its trainer stopped early is read at the stop, as the page's fine-tuning caption states.
+  function runsOf(t, m, how) {
+    const out = [];
+    (m.runs || []).forEach((r, j) => {
+      if (!r.length) return;
+      const div = !!(m.div && m.div[j]), stop = !!(m.stopped && m.stopped[j]);
+      const k = how.unit || 1, x = r.map(p => p[0] / t.budget), y = r.map(p => p[1] / k);
+      let score;
+      if (how.ft) {
+        const end = div || stop || r[r.length - 1][0] >= 0.95 * (t.budget - 1);
+        score = div ? 0 : end ? y[y.length - 1] : null;
+      } else {
+        const fin = m.final && m.final[j] != null, end = div || fin || x[x.length - 1] >= 0.94;
+        const f = fin ? m.final[j] / (how.final || 1) : div ? 0 : y[y.length - 1];
+        score = end ? f : null;
       }
-    } else if (b.tiers) {
-      TABS.push({
-        key: b.name,
-        name: TABNAME[b.name] || b.name,
-        xname: b.xname,
-        ft: b.finetune,
-        caption: b.caption,
-        tasks: fix(b.tiers.flatMap(T => T.tasks.map(t => ({
-          ...t,
-          tier: b.name != 'DM Control' ? T.name : T.name == 'Other' ? 'Other tasks' : T.name + ' tier'
-        }))))
-      });
-    } else {
-      TABS.push({ key: b.name, name: TABNAME[b.name] || b.name, xname: b.xname, ft: b.finetune, caption: b.caption, tasks: fix(b.tasks) });
-    }
+      out.push({ x, y, score, runaway: div });
+    });
+    return out;
   }
-  for (const t of TABS) t.ft = t.ft || FT.has(t.key);
+  const done = rs => rs.filter(r => r.score !== null);
 
-  const CAPS = {
-    'ManiSkill/Standard benchmark': 'Ten ManiSkill3 manipulation and control tasks at official PPO settings, scored by deterministic policy success at the end of training.',
-    'ManiSkill/Speedrun tasks': 'Ten additional ManiSkill3 tasks including TriFinger and two humanoids, scored by success (and return for the humanoids) at the end of training.',
-    'DM Control': 'The 24 DeepMind Control tasks of MuJoCo Playground, ordered easy, medium, hard, then untiered.',
-    'Isaac Lab/FPO++ locomotion': 'The four legged and humanoid robots from FPO++ in its official trainer, scored by mean training reward over the final iterations.',
-    'Isaac Lab/GenPO tasks': 'The eight Isaac Lab tasks from GenPO, from Ant to a dexterous hand, scored by mean training reward over the final iterations.',
-    'Isaac Lab/G1 motion tracking': 'A G1 humanoid imitating recorded human motions from FPO++, scored by mean training reward over the final iterations.',
-    'MuJoCo': 'Seven Gymnasium MuJoCo tasks in a shared training loop, scored by final evaluation return.',
-    'Motion tracking': 'Physics-based humanoid motion tracking on AMASS clips (PHC), scored by the fraction of clips tracked to completion. Dashed lines mark published finals.',
-    'DPPO benchmark': 'Gym locomotion (D4RL), state Robomimic and pixel Robomimic in DPPO\'s fine-tuning setups using its released diffusion checkpoints, scored by episode return on Gym and success rate on Robomimic. On pixel Robomimic, LRR uses the earlier constant scale, and the runs on Square and Transport are still training.',
-    'Robomimic + DexMimicGen': 'Image-based Robomimic and DexMimicGen manipulation in FPO++\'s fine-tuning setup, scored by deterministic success rate.',
-    'ReinFlow benchmark': 'Franka Kitchen, pixel Robomimic, and Gym locomotion in ReinFlow\'s fine-tuning setup, scored by success rate (episode return on Gym).',
-    'Multimodality': '2D navigation tasks with multiple equally good goals, scored by normalized visitation entropy across goals (1 when all goals are visited equally often).',
-    'Diagnostic tasks': 'Five small tasks in the shared training loop, each isolating one RL failure mode and scored by final evaluation return.'
-  };
-
-  const DASH = '6 3.5';
-  const STYLE = {
-    'LRR, velocity scale': { c: 'var(--accent)', label: 'LRR (output-space)' },
-    'LRR, per-dimension scale': { c: 'var(--accent)', dash: DASH, label: 'LRR (per-dim)' },
-    'LRR, constant scale': { c: 'var(--accent)', dash: '2 2.5', label: 'LRR (const)' },
-    'Gaussian PPO': { c: 'var(--gauss)' },
-    'Gaussian PPO (lr 1e-3, clip 0.2)': { c: 'var(--gauss)', label: 'Gaussian PPO' },
-    'ReinFlow': { c: 'var(--reinflow)' },
-    'FPO': { c: 'var(--fpo)' },
-    'FPO (original settings)': { c: 'var(--fpo)', label: 'FPO' },
-    'FPO, adapted (lr 1e-4, clip 0.1)': { c: 'var(--fpo)', dash: DASH, label: 'FPO (adapted)' },
-    "FPO with FPO++'s ratio stabilizers": { c: 'var(--fpopp)', label: 'FPO + FPO++ ratio' },
-    'FPO, lr 3e-4, clip 0.01': { c: 'var(--fpo)', dash: DASH, label: 'FPO (clip 0.01)' },
-    'FPO++ (released settings)': { c: 'var(--fpopp)', label: 'FPO++' },
-    'FPO++, lr 1e-4, clip 0.3': { c: 'var(--fpopp)', dash: DASH, label: 'FPO++ (lr 1e-4)' },
-    'FPO++, PickCube retune (lr 3e-4, clip 0.2)': { c: 'var(--fpopp)', label: 'FPO++ (retuned)' },
-    "FPO loss in FPO++'s trainer": { c: 'var(--fpo)', dash: DASH, label: 'FPO loss' },
-    "FPO loss in FPO++'s trainer, lr 3e-5, clip 0.02": { c: 'var(--fpo)', label: 'FPO loss (lr 3e-5)' },
-    "FPO++ loss in ReinFlow's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss' },
-    "FPO++ loss in DPPO's fine-tuning setup": { c: 'var(--fpopp)', label: 'FPO++ loss' },
-    "FPO loss in ReinFlow's fine-tuning setup": { c: 'var(--fpo)', label: 'FPO loss' },
-    'FPO++ (official code)': { c: 'var(--fpopp)', label: 'FPO++' },
-    'DPPO': { c: 'var(--dppo)' },
-    "ReinFlow in FPO++'s trainer": { c: 'var(--reinflow)', label: 'ReinFlow' },
-    "ReinFlow in DPPO's trainer": { c: 'var(--reinflow)', label: 'ReinFlow' },
-    "DPPO in FPO++'s trainer": { c: 'var(--dppo)', label: 'DPPO' },
-    "DPPO in ReinFlow's trainer": { c: 'var(--dppo)', label: 'DPPO' },
-    'GMM PPO': { c: 'var(--gauss)', dash: DASH },
-    'FPO, running normalizer': { c: 'var(--fpo)', label: 'FPO (running norm)' },
-    'FPO++, running normalizer': { c: 'var(--fpopp)', label: 'FPO++ (running norm)' }
-  };
-  const sty = n => STYLE[n] || (
-    /^FPO\+\+ loss, shared/.test(n)
-      ? { c: 'var(--fpopp)', label: 'FPO++ loss' + (/original/.test(n) ? ' (orig)' : ''), ...(/original/.test(n) ? { dash: DASH } : {}) }
-      : /^FPO loss, shared/.test(n)
-        ? { c: 'var(--fpo)', label: 'FPO loss' + (/original/.test(n) ? ' (orig)' : ''), ...(/original/.test(n) ? { dash: DASH } : {}) }
-        : {}
-  );
-
-  // Lead LRR line solid and heavier on top; baselines and other variants thinner beneath.
-  function looks(live) {
-    const cur = LRR3.find(n => live.includes(n)) || live.find(n => /^LRR/.test(n));
-    const nLrr = live.filter(n => /^LRR/.test(n)).length;
-    const L = {};
-    for (const n of live) {
-      const s = sty(n);
-      const disp = (n === cur && nLrr === 1) ? 'LRR' : (s.label || n);
-      L[n] = n == cur
-        ? { ...s, label: disp, c: 'var(--accent)', dash: undefined, w: 2.2, z: 2, cur: 1 }
-        : { ...s, label: disp, w: s.dash ? 1.2 : 1.4, o: s.dash ? 0.7 : 0.85, z: 0 };
-    }
-    return { cur, L, order: live.filter(n => n == cur).concat(live.filter(n => n != cur)) };
+  function suite(entries, how) {
+    const runs = {};
+    for (const [t, names] of entries)
+      for (const [key, n] of Object.entries(names)) {
+        const m = pick(t, n);
+        if (m) (runs[key] ||= {})[t.name] = runsOf(t, m, how);
+      }
+    return runs;
   }
 
-  // One line per method: the lead LRR and, per baseline family (same colour), its setting with the best mean rank over
-  // the tab's tasks; other LRR scales and baseline settings are dropped. Legend toggles hide a method's curve.
-  const offs = {};
-  function dropped(B, order, L) {
-    const lead = order.find(n => L[n].cur), fam = {};
-    for (const n of order) if (n != lead) (fam[n == 'GMM PPO' ? 'gmm' : L[n].c] ||= []).push(n);
-    const score = (n, t) => {
-      const m = t.methods.find(x => x.name == n), f = m ? m.runs.map(r => r[r.length - 1]).filter(Boolean) : [];
-      if (!f.length || (m.div && m.div.every(Boolean) && !m.final)) return -1e9;
-      const v = m.final || f.map(p => p[1]);
-      return v.reduce((a, x) => a + x, 0) / v.length;
-    };
-    const off = new Set(order.filter(n => n != lead && /^LRR/.test(n)));
-    for (const [c, ns] of Object.entries(fam)) {
-      if (ns.length < 2 || /^LRR/.test(ns[0])) continue;
-      const rank = n => B.tasks.reduce((a, t) => a + ns.filter(o => score(o, t) > score(n, t)).length, 0);
-      const best = ns.reduce((a, n) => rank(n) < rank(a) ? n : a);
-      ns.forEach(n => n != best && off.add(n));
-    }
-    return off;
+  // ---- statistics (figures.py: trace, IQM, stratified bootstrap)
+  function interp(g, xs, ys) {
+    if (g <= xs[0]) return ys[0];
+    for (let i = 1; i < xs.length; i++) if (g <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (g - xs[i - 1]) / (xs[i] - xs[i - 1] || 1);
+    return ys[ys.length - 1];
+  }
+  const trace = r => GRID.map(g => g > r.x[r.x.length - 1] ? r.score : interp(g, r.x, r.y));
+  const liveTrace = r => r.score !== null ? trace(r) : GRID.map(g => g > r.x[r.x.length - 1] ? NaN : interp(g, r.x, r.y));
+  const iqm = v => {
+    const s = [...v].sort((a, b) => a - b), c = Math.floor(0.25 * s.length), m = s.slice(c, s.length - c);
+    return m.reduce((a, b) => a + b, 0) / m.length;
+  };
+  let seed = 0;
+  const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pct = (v, q) => { const s = [...v].sort((a, b) => a - b), i = q * (s.length - 1), lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); };
+  const REPS = 400;
+  function bootIqm(cols) {
+    seed = 0;
+    const out = [];
+    for (let b = 0; b < REPS; b++) out.push(iqm(cols.flatMap(c => c.map(() => c[Math.floor(rand() * c.length)]))));
+    return [pct(out, 0.025), pct(out, 0.975)];
   }
 
-  // Compute mean and standard error across seeds at each evaluation step.
-  const stats = (runs, ragged) => {
-    runs = runs.filter(r => r.length);
-    if (!runs.length) return { mu: [], se: [] };
-    const n = (ragged ? Math.max : Math.min)(...runs.map(r => r.length));
-    const mu = [], se = [];
-    for (let i = 0; i < n; i++) {
-      const at = runs.filter(r => r.length > i);
-      const x = at[0][i][0];
-      const vals = at.map(r => r[i][1]);
-      const m = vals.reduce((a, b) => a + b, 0) / vals.length;
-      const v = vals.length > 1 ? vals.reduce((a, b) => a + (b - m) ** 2, 0) / (vals.length - 1) : 0;
-      mu.push([x, m]);
-      se.push([x, Math.sqrt(v / vals.length)]);
+  // A pooled suite's IQM curves (suite_curves with complete=True). Live suites (fine-tuning, Factory) pool every run
+  // that reached a point; a method drawn only with a run on every pooled task. Elsewhere a curve stops where over half
+  // its runs had diverged, at a cross; a method without a finished run on every task shows only that cross when over
+  // half its runs diverged (best_relative_curves' rule).
+  function suiteCurves(runs, live) {
+    const tasks = Object.keys(runs.lrr || {}).filter(t => live ? runs.lrr[t].length : done(runs.lrr[t]).length);
+    const out = [];
+    for (const key of ORDER) {
+      const R = runs[key];
+      if (!R) continue;
+      const have = tasks.filter(t => done(R[t] || []).some(r => r.x.length));
+      if (have.length != tasks.length) { crossOnly(key, tasks.flatMap(t => R[t] || []), out); continue; }
+      let mu = [], lo = [], hi = [];
+      if (live) {
+        const tr = tasks.map(t => R[t].map(liveTrace));
+        for (let k = 0; k < GRID.length; k++) {
+          const cols = tr.map(rs => rs.map(y => y[k]).filter(Number.isFinite));
+          if (cols.some(c => !c.length)) break;
+          const [a, b] = bootIqm(cols);
+          mu.push([GRID[k], iqm(cols.flat())]); lo.push(a); hi.push(b);
+        }
+        out.push({ key, mu, lo, hi });
+        continue;
+      }
+      const tr = tasks.map(t => done(R[t]).map(trace));
+      for (let k = 0; k < GRID.length; k++) {
+        const cols = tr.map(rs => rs.map(y => y[k]));
+        const [a, b] = bootIqm(cols);
+        mu.push([GRID[k], iqm(cols.flat())]); lo.push(a); hi.push(b);
+      }
+      const ends = tasks.flatMap(t => done(R[t]).map(r => r.runaway ? r.x[r.x.length - 1] : Infinity));
+      const gone = GRID.findIndex(g => ends.filter(e => e <= g).length / ends.length > 0.5);
+      let cross;
+      if (gone >= 0) {
+        const k = Math.max(gone - 1, 0);
+        [mu, lo, hi] = [mu.slice(0, k + 1), lo.slice(0, k + 1), hi.slice(0, k + 1)];
+        cross = mu[k];
+      }
+      out.push({ key, mu, lo, hi, cross });
     }
-    return { mu, se };
+    return out;
+  }
+  function crossOnly(key, rs, out) {
+    const ends = rs.map(r => r.runaway ? r.x[r.x.length - 1] : Infinity).sort((a, b) => a - b);
+    if (rs.length && ends.filter(Number.isFinite).length / rs.length > 0.5)
+      out.push({ key, mu: [], cross: [Math.min(ends[Math.floor(rs.length / 2)], 1), 0] });
+  }
+
+  // Raw-reward suites (best_relative_curves): mean over tasks of each method's mean curve as a share of the best
+  // method's final mean on that task, for methods finished on every task.
+  function bestRelative(runs, tasks) {
+    const all = Object.keys(runs.lrr || {});
+    tasks = tasks ? all.filter(tasks) : all;
+    const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+    const keys = ORDER.filter(k => runs[k] && tasks.every(t => done(runs[k][t] || []).length));
+    const best = Object.fromEntries(tasks.map(t => [t, Math.max(...keys.map(k => mean(done(runs[k][t]).map(r => r.score))))]));
+    const out = [];
+    for (const key of ORDER) {
+      if (!runs[key]) continue;
+      if (!keys.includes(key)) { crossOnly(key, tasks.flatMap(t => runs[key][t] || []), out); continue; }
+      const cols = tasks.map(t => done(runs[key][t]).map(r => trace(r).map(v => Number.isFinite(v) ? v / best[t] : 0)));
+      const line = cs => GRID.map((_, k) => mean(cs.map(c => Math.max(mean(c.map(y => y[k])), 0))));
+      seed = 0;
+      const boot = Array.from({ length: REPS }, () => line(cols.map(c => c.map(() => c[Math.floor(rand() * c.length)]))));
+      const mu = line(cols);
+      out.push({ key, mu: GRID.map((g, k) => [g, mu[k]]), lo: GRID.map((_, k) => pct(boot.map(b => b[k]), 0.025)),
+                 hi: GRID.map((_, k) => pct(boot.map(b => b[k]), 0.975)) });
+    }
+    return out;
+  }
+
+  // ---- panels (benchmarks_figure: from scratch on top, fine-tuning below; subtitles from PANEL_BUDGET)
+  const msN = { lrr: VEL, gaussian: 'Gaussian PPO', fpo: 'FPO', fpopp: 'FPO++, PickCube retune (lr 3e-4, clip 0.2)' };
+  const dmcN = { lrr: VEL, gaussian: 'Gaussian PPO (lr 1e-3, clip 0.2)', fpo: 'FPO, running normalizer', fpopp: 'FPO++, running normalizer' };
+  const isaacN = { lrr: VEL, gaussian: 'Gaussian PPO', fpo: "FPO loss in FPO++'s trainer", fpopp: 'FPO++ (released settings)' };
+  const facN = { lrr: VEL, gaussian: 'Gaussian PPO', fpopp: 'FPO++ (released settings)' };
+  const fppN = { lrr: VEL, fpopp: 'FPO++ (official code)', reinflow: "ReinFlow in FPO++'s trainer", dppo: "DPPO in FPO++'s trainer" };
+  const dppoN = { lrr: VEL, dppo: 'DPPO', reinflow: "ReinFlow in DPPO's trainer", fpopp: "FPO++ loss in DPPO's fine-tuning setup" };
+  const rfN = { lrr: VEL, reinflow: 'ReinFlow', dppo: "DPPO in ReinFlow's trainer", fpo: ['FPO', "FPO loss in ReinFlow's fine-tuning setup"],
+                fpopp: ["FPO++ loss in ReinFlow's fine-tuning setup", 'FPO++'] };
+  const each = (ts, names) => ts.map(t => [t, names]);
+  const isaacRuns = () => suite(each(tier('Isaac Lab', 'FPO++ locomotion'), isaacN), {});
+  const PANELS = {
+    scratch: [
+      { title: 'ManiSkill3', sub: '50-75M steps per task', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('ManiSkill', 'Standard benchmark'), msN), { final: 100 })) },
+      { title: 'DM Control', sub: '60-100M steps per task', y: 'return / 1000', raw: 1, curves: () => suiteCurves(suite(each(flat('DM Control'), dmcN), { unit: 1000, final: 1000 })) },
+      { title: 'Locomotion', sub: '147-197M steps per task', y: '% of best return', curves: () => { const R = isaacRuns(); return bestRelative(R, t => done(R.gaussian[t] || []).length); } },
+      { title: 'Assembly', sub: '3.3M steps per task', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('Isaac Lab', 'Factory assembly'), facN), { final: 100 }), true) }
+    ],
+    finetune: [
+      { title: 'Robomimic + DexMG', sub: "in FPO++'s trainer, 5-8M steps", y: 'success (%)', curves: () => suiteCurves(suite(each(flat('Robomimic + DexMimicGen'), fppN), { ft: 1 }), true) },
+      { title: 'Robomimic, state', sub: "in DPPO's trainer, 4.9-32M steps", y: 'success (%)', curves: () => suiteCurves(suite(each(tier('DPPO benchmark', 'Robomimic (state)'), dppoN), { ft: 1 }), true) },
+      { title: 'Kitchen + Robomimic', sub: "in ReinFlow's trainer, 9.1-32M steps", y: 'success (%)', curves: () => suiteCurves(suite(each([...tier('ReinFlow benchmark', 'Franka Kitchen'), ...tier('ReinFlow benchmark', 'Robomimic')], rfN), { ft: 1 }), true) },
+      { title: 'Gym locomotion', sub: "in ReinFlow's trainer, 80M steps", y: '% of best return', curves: () => bestRelative(suite(each(tier('ReinFlow benchmark', 'Gym locomotion'), rfN), { ft: 1 })) }
+    ]
   };
 
-  const fmtStep = v => v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'M' : Math.round(v / 1e3) + 'k';
-  const fmtNum = (v, k) => k && v ? +(v / 1e3).toFixed(2) + 'k' : +v.toFixed(2) + '';
+  // ---- drawing (the page's curve style: bold title, grey subtitle, soft axes, hover readout)
+  const ctx = document.createElement('canvas').getContext('2d');
+  const FONT = getComputedStyle(document.body).fontFamily;
+  const textW = (s, fs, b) => { ctx.font = (b ? '600 ' : '') + fs + 'px ' + FONT; return ctx.measureText(s).width; };
+  let clipN = 0;
   function ticks(lo, hi) {
     const steps = [1, 2, 2.5, 5, 10];
     let p = 10 ** Math.floor(Math.log10((hi - lo) / 8)), k = 0;
@@ -175,163 +192,129 @@
     while (t.length > 4) { if (++k == steps.length) { k = 0; p *= 10; } t = at(); }
     return t;
   }
+  const swatch = s => `<svg class="sw" width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/></svg>`;
+  const look = key => ({ ...METHOD[key], dash: DASH[key], w: key == 'lrr' ? 2.2 : 1.4, cur: key == 'lrr' });
+  const subLines = (sub, W) => textW(sub, 11) < W - 6 ? [sub] : sub.split(/(?<=,) /);
 
-  const ctx = document.createElement('canvas').getContext('2d');
-  const FONT = getComputedStyle(document.body).fontFamily;
-  const textW = (s, fs) => { ctx.font = fs + 'px ' + FONT; return ctx.measureText(s).width; };
-  let clipN = 0;
-
-  function plot(el, title, series, xmax, pct = true, xfmt = fmtStep, xname = 'environment steps', show = { xt: 1, xn: 1, yn: 1 }, yname = pct ? 'success (%)' : 'return', refs = []) {
-    const W = el.clientWidth, H = el.clientHeight, fs = 11;
-    const mus = series.map(s => ({ ...s, ...stats(s.runs, s.ragged) })), live = mus.filter(s => s.mu.length);
+  function plot(el, P, series, show, nsub) {
+    const W = el.clientWidth, H = el.clientHeight, fs = 11, raw = P.raw;
     let y0 = 0, y1 = 1, yt = [0, 0.5, 1];
-    if (!pct && live.length) {
-      const ys = live.flatMap(s => s.mu.map(q => q[1]));
-      const lo = Math.min(...ys), hi = Math.max(...ys), pad = 0.08 * (hi - lo || Math.abs(hi) || 1);
-      [y0, y1] = [lo - pad, hi + pad];
-      yt = ticks(y0, y1);
+    if (raw) {
+      const ys = series.flatMap(s => s.mu.map(q => q[1]).concat(s.hi || []));
+      y1 = Math.max(...ys) * 1.06; yt = ticks(0, y1);
     }
-    const r01 = pct === 'ratio', k = yt.every(v => !v || Math.abs(v) >= 1e3);
-    const lab = v => r01 ? +v.toFixed(2) + '' : pct ? Math.round(v * 100) + '' : fmtNum(v, k);
-    const fv = v => r01 ? v.toFixed(2) : pct ? Math.round(v * 100) + '%' : Math.abs(v) < 10 ? v.toFixed(2) : Math.round(v) + '';
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 10, t: 24, b: (show.xt ? fs + 8 : 6) + (show.xn ? fs + 6 : 0) };
-    const X = v => m.l + v / xmax * (W - m.l - m.r);
+    const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + '';
+    const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
+    const lines = subLines(P.sub, W), top = 18 + 13 * nsub + 8;
+    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 10, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const X = v => m.l + v * (W - m.l - m.r);
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
-    const clampY = v => Math.max(pct ? 0 : y0, Math.min(pct ? 1 : y1, v));
     const id = 'clip' + (++clipN);
-
     let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 3}" width="${Math.max(0, W - m.l - m.r + 3)}" height="${H - m.t - m.b + 6}"/></clipPath></defs>`;
-    g += `<text class="ttl" x="${textW(title, 12) * 1.05 < W - m.l - 6 ? m.l : 4}" y="14">${title}</text>`;
+    const ttl = `${P.title} (${P.ntasks} tasks)`;
+    g += `<text class="ttl" x="2" y="13">${textW(ttl, 12, 1) < W - 4 ? ttl : `${P.title} (${P.ntasks})`}</text>`;
+    g += lines.map((s, i) => `<text x="2" y="${28 + 13 * i}">${s}</text>`).join('');
     g += yt.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 6}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join('');
-    const xs = (W - m.l - m.r) / 2 > textW(xfmt(xmax / 2), fs) / 2 + textW(xfmt(xmax), fs) + 10 ? [0, 0.5, 1] : [0, 1];
-    if (show.xt) g += xs.map(f => `<text class="tick" x="${X(f * xmax).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f ? xfmt(f * xmax) : 0}</text>`).join('');
-    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${xname}</text>`;
-    if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${yname}</text>`;
-    g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/><g clip-path="url(#${id})">`;
-
+    g += [0, 0.5, 1].map(f => `<text class="tick" x="${X(f).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f * 100}</text>`).join('');
+    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">env steps (% of budget)</text>`;
+    if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y}</text>`;
+    g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/><line class="axis" x1="${m.l}" y1="${m.t - 3}" x2="${m.l}" y2="${H - m.b}"/><g clip-path="url(#${id})">`;
     const path = p => p.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
-    // ±1 standard-error band around the lead LRR curve.
-    mus.forEach(s => {
-      if (s.cur && s.runs.length > 1 && s.mu.length > 1) {
-        const up = s.mu.map((q, i) => [q[0], clampY(q[1] + s.se[i][1])]);
-        const dn = s.mu.map((q, i) => [q[0], clampY(q[1] - s.se[i][1])]).reverse();
-        g += `<path class="band" d="${path(up)}L${dn.map(q => X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('L')}Z" fill="${s.c}"/>`;
-      }
+    const live = series.filter(s => s.mu.length);
+    live.forEach(s => {
+      if (!s.lo) return;
+      const up = s.mu.map((q, i) => [q[0], s.hi[i]]), dn = s.mu.map((q, i) => [q[0], s.lo[i]]).reverse();
+      g += `<path class="band" d="${path(up)}L${dn.map(q => X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('L')}Z" fill="${s.c}" style="opacity:${s.cur ? 0.2 : 0.09}"/>`;
     });
-    mus.forEach(s => (s.div || []).forEach((d, j) => {
-      const r = s.runs[j];
-      if (!d || !r || !r.length) return;
-      const x = X(r[r.length - 1][0]), y = Y(r[r.length - 1][1]);
+    [...live].reverse().forEach(s => {
+      g += `<path class="mu" d="${path(s.mu)}" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`;
+    });
+    g += '</g>';
+    series.forEach(s => {
+      if (!s.cross) return;
+      const x = X(s.cross[0]), y = Y(s.cross[1]);
       g += `<path class="dv" d="M${(x - 3.5).toFixed(1)} ${(y - 3.5).toFixed(1)}L${(x + 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}M${(x - 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}L${(x + 3.5).toFixed(1)} ${(y - 3.5).toFixed(1)}" stroke="${s.c}"/>`;
-    }));
-    [...live].sort((a, b) => a.z - b.z).forEach(s => {
-      g += `<path class="mu" d="${path(s.mu)}" stroke="${s.c}" stroke-width="${s.w}" opacity="${s.o || 1}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`;
-      if (s.cur && s.mu.length && !(s.div || []).every(Boolean)) {
-        const last = s.mu[s.mu.length - 1];
-        g += `<circle cx="${X(last[0]).toFixed(1)}" cy="${Y(last[1]).toFixed(1)}" r="2.6" fill="${s.c}"/>`;
-      }
     });
-    refs.forEach(r => {
-      const c = /^FPO/.test(r.name) ? 'var(--fpo)' : 'var(--gauss)', y = Y(r.value);
-      g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${c}" stroke-width="1.2" stroke-dasharray="5 3"/><text class="tick" x="${W - m.r - 2}" y="${(y - 4).toFixed(1)}" text-anchor="end" style="fill:${c}">${r.name.replace(' (published)', '')} ${pct ? (r.value * 100).toFixed(1) + '%' : fv(r.value)}</text>`;
-    });
-    g += `</g><line class="xh" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/><rect x="${m.l}" y="0" width="${Math.max(0, W - m.l - m.r)}" height="${H}" fill="transparent"/>`;
+    g += `<line class="xh" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/><rect x="${m.l}" y="0" width="${Math.max(0, W - m.l - m.r)}" height="${H}" fill="transparent"/>`;
     el.querySelector('svg').innerHTML = g;
 
     const tip = el.querySelector('.tip'), xh = el.querySelector('.xh');
     el.onpointermove = e => {
       if (!live.length) return;
       const r = el.getBoundingClientRect();
-      const x = Math.max(0, Math.min(xmax, (e.clientX - r.left - m.l) / (W - m.l - m.r) * xmax));
-      const rows = live.map(s => {
-        let q = s.mu[0];
-        for (const p of s.mu) if (Math.abs(p[0] - x) < Math.abs(q[0] - x)) q = p;
-        return { s, q };
-      });
-      const sx = rows[0].q[0];
+      const x = Math.max(0, Math.min(1, (e.clientX - r.left - m.l) / (W - m.l - m.r)));
+      const k = Math.max(0, Math.min(GRID.length - 1, Math.round(x * 25) - 1)), sx = GRID[k];
+      const rows = live.filter(s => s.mu[k]);
       xh.setAttribute('x1', X(sx)); xh.setAttribute('x2', X(sx)); xh.setAttribute('visibility', 'visible');
-      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${xfmt(sx)}</div>` + rows.map(({ s, q }) => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${swatch(s)}${s.label}</span><b>${fv(q[1])}</b></div>`).join('');
+      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${Math.round(sx * 100)}% of budget</div>` + rows.map(s => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${swatch(s)}${s.label}</span><b>${fv(s.mu[k][1])}</b></div>`).join('');
       tip.style.display = 'block';
-      const left = X(sx) + 10 + tip.offsetWidth > W - 4 ? Math.max(4, X(sx) - 10 - tip.offsetWidth) : X(sx) + 10;
-      tip.style.left = left + 'px';
-      tip.style.top = '22px';
+      tip.style.left = (X(sx) + 10 + tip.offsetWidth > W - 4 ? Math.max(4, X(sx) - 10 - tip.offsetWidth) : X(sx) + 10) + 'px';
+      tip.style.top = m.t + 'px';
     };
     el.onpointerleave = () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); };
   }
 
-  const panel = id => `<div class="curve-panel" id="${id}"><svg></svg><div class="tip"></div></div>`;
-  const swatch = s => `<svg class="sw" width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="${s.c}" stroke-width="${s.w || 2}" opacity="${s.o || 1}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/></svg>`;
-  let cur = 0;
-  try { cur = Math.min(+localStorage.getItem('tab1206') || 0, TABS.length - 1); } catch (e) {}
-
-  function draw() {
-    const B = TABS[cur];
-    const btn = (b, i) => `<button role="tab" aria-selected="${b === B}" data-i="${i}">${b.name}</button>`;
-    document.getElementById('tabs').innerHTML = `<span>From scratch</span><div>` + TABS.map((b, i) => b.ft ? '' : btn(b, i)).join('') + `</div><span>Fine-tuning</span><div>` + TABS.map((b, i) => b.ft ? btn(b, i) : '').join('') + '</div>';
-    const live = B.tasks.length ? B.tasks[0].methods.map(m => m.name).filter(n => B.tasks.some(t => (t.methods.find(m => m.name == n) || { runs: [] }).runs.some(r => r.length))) : [];
-    const first = looks(live), drop = dropped(B, first.order, first.L);
-    const { cur: lead, L, order } = looks(live.filter(n => !drop.has(n)));
-    const off = offs[B.key] ||= new Set();
-    const named = t => order.filter(n => !off.has(n)).map(n => {
-      const m = t.methods.find(x => x.name == n) || { runs: [] };
-      return { name: n, runs: m.runs, div: m.div, ragged: t.ragged, ...L[n] };
+  const cache = {};
+  function drawFig(name) {
+    const box = document.getElementById(name + '-mult');
+    if (!box) return;
+    const P = PANELS[name];
+    const data = cache[name] ||= P.map(p => {
+      const s = p.curves();
+      return s.map(x => ({ ...x, ...look(x.key) }));
     });
-    document.getElementById('legend').innerHTML = order.map(n => `<button type="button" data-n="${n}" aria-pressed="${!off.has(n)}"${n == lead ? ' class="ours"' : ''}>${swatch(L[n])}${L[n].label}</button>`).join('') + (B.tasks.some(t => t.methods.some(m => (m.div || []).some(Boolean))) ? '<b><svg class="sw" width="20" height="8" aria-hidden="true"><path class="dv" d="M6 1L14 7M6 7L14 1" stroke="currentColor"/></svg>diverged</b>' : '');
-
-    // A name that appears twice in a tab carries its group, e.g. Can (state) and Can (pixels).
-    const title = t => B.tasks.filter(o => o.name == t.name).length > 1 ? `${t.name} (${(t.tier.match(/\((.*)\)/) || [, t.tier])[1]})` : t.name;
-    const mult = document.getElementById('mult'), n = B.tasks.length;
-    const cols = innerWidth < 600 ? 2 : n % 4 == 0 || n > 7 ? 4 : 3;
-    const sameX = B.tasks.every(t => t.budget == B.tasks[0].budget);
-    mult.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-    mult.innerHTML = B.tasks.map((t, i) => panel('p' + i)).join('');
-    B.tasks.forEach((t, i) => {
-      const bottom = i + cols >= n;
-      const show = { xt: bottom || !sameX, xn: bottom, yn: i % cols == 0 || t.metric != B.tasks[i - 1].metric };
-      plot(
-        document.getElementById('p' + i),
-        title(t),
-        named(t),
-        t.budget,
-        t.metric == 'ratio' ? 'ratio' : t.metric != 'return',
-        B.xname == 'iteration' || B.xname == 'updates' ? v => Math.round(v) : fmtStep,
-        B.xname || 'environment steps',
-        show,
-        t.yname,
-        t.refs || []
-      );
-    });
-    document.getElementById('cap').textContent = CAPS[B.key] || B.caption || '';
+    box.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+    box.innerHTML = P.map((_, i) => `<div class="curve-panel" id="${name}${i}"><svg></svg><div class="tip"></div></div>`).join('');
+    const W = box.firstElementChild.clientWidth, nsub = Math.max(...P.map(p => subLines(p.sub, W).length));
+    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: i >= 2, yn: i % 2 == 0 || p.y != P[i - 1].y }, nsub));
+    const keys = ORDER.filter(k => data.some(s => s.some(x => x.key == k && x.mu.length)));
+    const crossed = data.some(s => s.some(x => x.cross));
+    document.getElementById(name + '-legend').innerHTML = keys.map(k => `<b${k == 'lrr' ? ' class="ours"' : ''}>${swatch(look(k))}${METHOD[k].label}</b>`).join('') +
+      (crossed ? '<b><svg class="sw" width="20" height="8" aria-hidden="true"><path class="dv" d="M6 1L14 7M6 7L14 1" stroke="currentColor"/></svg>over half the runs diverged</b>' : '');
   }
+  // task count per panel, as in the paper's panel titles
+  const count = {
+    scratch: [tier('ManiSkill', 'Standard benchmark').length, flat('DM Control').length, tier('Isaac Lab', 'FPO++ locomotion').length, tier('Isaac Lab', 'Factory assembly').length],
+    finetune: [flat('Robomimic + DexMimicGen').length, tier('DPPO benchmark', 'Robomimic (state)').length,
+               tier('ReinFlow benchmark', 'Franka Kitchen').length + tier('ReinFlow benchmark', 'Robomimic').length, tier('ReinFlow benchmark', 'Gym locomotion').length]
+  };
+  for (const k in PANELS) PANELS[k].forEach((p, i) => { p.ntasks = count[k][i]; });
 
-  document.getElementById('legend').addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const off = offs[TABS[cur].key];
-    if (off.has(b.dataset.n)) off.delete(b.dataset.n); else off.add(b.dataset.n);
-    draw();
-  });
-  document.getElementById('tabs').addEventListener('click', e => {
-    const b = e.target.closest('button[data-i]');
-    if (!b) return;
-    cur = +b.dataset.i;
-    try { localStorage.setItem('tab1206', cur); } catch (e) {}
-    draw();
-    const bar = e.currentTarget, fig = document.getElementById('legend');
-    if (fig.getBoundingClientRect().top < bar.offsetHeight) {
-      fig.style.scrollMarginTop = bar.offsetHeight + 12 + 'px';
-      fig.scrollIntoView({ block: 'start' });
-    }
-  });
-
-  // Breadth line in the TL;DR, generated directly from RESULTS.versus.
-  {
-    const V = RESULTS.versus || [];
-    const chk = V.filter(g => g.lrrdiv[0] !== null), scr = chk.filter(g => g.setting == 'scratch');
-    const tot = (rows, f) => rows.reduce((a, g) => { const c = f(g); return c && c[0] !== null ? [a[0] + c[0], a[1] + c[1]] : a; }, [0, 0]);
-    const lrr = tot(scr, g => g.lrrdiv);
-    const ntask = V.reduce((a, g) => a + g.n, 0);
-    document.getElementById('breadth').innerHTML = `We test LRR across ${ntask} tasks in locomotion, manipulation, and legged control, both from scratch and when fine-tuning pretrained policies. None of its ${lrr[1]} checked from-scratch runs diverged.`;
+  // ---- divergence: % of finished from-scratch runs that diverged, per suite (the paper's stability suites)
+  function divRows() {
+    const S = [
+      ['ManiSkill3', each(tier('ManiSkill', 'Standard benchmark'), msN)],
+      ['ManiSkill3, extended', each(tier('ManiSkill', 'Speedrun tasks').filter(t => ['TriFinger', 'TwoRobotStack', 'Humanoid walk', 'G1 stand'].includes(t.name)), msN)],
+      ['Factory assembly', each(tier('Isaac Lab', 'Factory assembly'), facN)],
+      ['Isaac Lab locomotion', each(tier('Isaac Lab', 'FPO++ locomotion'), isaacN)],
+      ['GenPO tasks', each(tier('Isaac Lab', 'GenPO tasks'), facN)],
+      ['DM Control', each(flat('DM Control'), dmcN)],
+      ['MuJoCo', each(flat('MuJoCo'), { lrr: VEL, fpo: 'FPO loss, shared CPU setting (lr 1e-3, clip 0.02)', fpopp: 'FPO++ loss, shared CPU setting (lr 1e-3, clip 0.5)' })],
+      ['G1 motion tracking', each(tier('Isaac Lab', 'G1 motion tracking'), facN)]
+    ];
+    return S.map(([label, entries]) => {
+      const R = suite(entries, {}), v = {};
+      for (const k of ['fpo', 'fpopp', 'lrr']) {
+        const rs = Object.values(R[k] || {}).flatMap(done);
+        if (rs.length) v[k] = [rs.filter(r => r.runaway).length, rs.length];
+      }
+      return [label, v];
+    });
+  }
+  function drawDiv() {
+    const box = document.getElementById('divchart');
+    if (!box) return;
+    const rows = divRows(), K = ['fpo', 'fpopp', 'lrr'];
+    const head = `<div class="chart-head"><strong>Runs that diverged</strong><span class="chart-sub">% of finished from-scratch runs in each suite</span></div>`;
+    const leg = `<div class="legend">` + K.map(k => `<span style="--c:${METHOD[k].c}">${METHOD[k].label}</span>`).join('') + `</div>`;
+    const body = rows.map(([label, v]) => `<div class="chart-row"><span class="chart-lab">${label}</span><span class="chart-trk">` +
+      [50, 100].map(p => `<i class="gl" style="left:${p}%"></i>`).join('') +
+      K.filter(k => v[k]).map(k => `<b class="dot" style="left:${(100 * v[k][0] / v[k][1]).toFixed(1)}%;--c:${METHOD[k].c}" title="${METHOD[k].label}: ${v[k][0]} of ${v[k][1]} runs"></b>`).join('') +
+      `</span><span class="chart-val">${v.lrr ? Math.round(100 * v.lrr[0] / v.lrr[1]) + '%' : ''}</span></div>`).join('');
+    const tk = `<div class="chart-row chart-ticks"><span></span><span class="chart-trk">${[0, 50, 100].map(p => `<i style="left:${p}%">${p}</i>`).join('')}</span><span></span></div>`;
+    box.style.setProperty('--val', '48px');
+    box.innerHTML = head + leg + body + tk + `<div class="chart-ax">% of runs diverged (value: LRR)</div>`;
+    box.setAttribute('aria-label', 'Share of from-scratch runs that diverged per suite. ' + rows.map(([l, v]) => l + ': ' + K.filter(k => v[k]).map(k => `${METHOD[k].label} ${v[k][0]} of ${v[k][1]}`).join(', ')).join('; '));
   }
 
   // Lazy-load and auto-play clips as they scroll into view.
@@ -346,40 +329,12 @@
     } else vs.forEach(go);
   }
 
-  // Learning from pixels: one panel per image trainer, the lead LRR against that trainer's own method and the losses
-  // moved into it, read from the same tabs as the full results.
-  const pixBox = document.getElementById('pixmult');
-  const PIX = [['ReinFlow benchmark', 'Robomimic', 'Can', 'Can, ReinFlow\'s trainer'],
-               ['ReinFlow benchmark', 'Robomimic', 'Square', 'Square, ReinFlow\'s trainer'],
-               ['Robomimic + DexMimicGen', null, 'Threading', 'Threading, FPO++\'s trainer'],
-               ['DPPO benchmark', 'Robomimic (pixels)', 'Can', 'Can, DPPO\'s trainer']];
-  const pixTasks = PIX.map(([k, tier, nm, title]) => {
-    const B = TABS.find(b => b.key == k), t = B && B.tasks.find(x => x.name == nm && (!tier || x.tier == tier));
-    return t && { B, t, title };
-  }).filter(Boolean);
-  function drawPix() {
-    if (!pixBox || !pixTasks.length) return;
-    const cols = innerWidth < 600 ? 2 : pixTasks.length;
-    pixBox.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-    pixBox.innerHTML = pixTasks.map((_, i) => panel('px' + i)).join('');
-    const seen = new Map();
-    pixTasks.forEach(({ B, t, title }, i) => {
-      const ours = LRR3.find(n => t.methods.some(m => m.name == n && m.runs.some(r => r.length)));
-      const live = t.methods.filter(m => (!/^LRR/.test(m.name) || m.name == ours) && !/^FPO loss/.test(m.name) && m.runs.some(r => r.length)).map(m => m.name);
-      const { L, order } = looks(live);
-      if (L['FPO++ (official code)']) L['FPO++ (official code)'] = { ...L['FPO++ (official code)'], dash: DASH, label: 'FPO++ (its own trainer)' };
-      for (const n of order) if (!seen.has(L[n].label)) seen.set(L[n].label, L[n]);
-      const series = order.map(n => { const m = t.methods.find(x => x.name == n); return { name: n, runs: m.runs, div: m.div, ragged: t.ragged, ...L[n] }; });
-      plot(document.getElementById('px' + i), title, series, t.budget, true,
-        B.xname == 'iteration' || B.xname == 'updates' ? v => Math.round(v) : fmtStep, B.xname || 'environment steps',
-        { xt: 1, xn: 1, yn: i % cols == 0 });
-    });
-    const lead = [...seen.entries()].sort((a, b) => (b[1].cur || 0) - (a[1].cur || 0));
-    document.getElementById('pixlegend').innerHTML = lead.map(([lab, s]) => `<button type="button" tabindex="-1" aria-pressed="true"${s.cur ? ' class="ours"' : ''}>${swatch(s)}${lab}</button>`).join('');
+  drawDiv();
+  for (const name of ['scratch', 'finetune']) {
+    const box = document.getElementById(name + '-mult');
+    if (!box) continue;
+    drawFig(name);
+    let w = box.clientWidth;
+    new ResizeObserver(() => { if (box.clientWidth != w) { w = box.clientWidth; drawFig(name); } }).observe(box);
   }
-
-  draw();
-  drawPix();
-  new ResizeObserver(() => draw()).observe(document.getElementById('mult'));
-  if (pixBox) new ResizeObserver(() => drawPix()).observe(pixBox);
 }
