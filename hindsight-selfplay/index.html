@@ -196,14 +196,18 @@ bibtex: |
 
 </section>
 
-<section id="ablations">
-  <h2>What drives the gain—and where it stops</h2>
-  <p>Holding the critics and candidate pool fixed, random goal sampling stalls while difficulty and uncertainty together drive the leap. The same five-line loop transfers across SAC, TD3, Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics (right).</p>
-  <p>Where it does <em>not</em> help is just as clear: on in-hand Shadow Hand rotations, random motion already covers all orientations. With no coverage barrier left to break, shifting the goal distribution only adds critic error, and passive HER stays ahead.</p>
+<section id="backbones">
+  <h2>One rule, four off-policy algorithms</h2>
+  <p>Because HSP only reads normalized critic values, the same five-line loop plugs straight into SAC, deterministic TD3, reward-free Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics (right). Holding the critics and candidate pool fixed, random sampling stalls while difficulty and uncertainty together drive the gain (left and middle).</p>
 
   <figure class="fig">
     <img src="fig_multitask_ablations.svg" alt="FetchPush Go-Explore control, 20-DoF HandReach unified-pool control, and four-backbone generality including HL-Gauss distributional critics" loading="lazy">
   </figure>
+</section>
+
+<section id="limits">
+  <h2>Where it does not help</h2>
+  <p>HSP targets a <em>coverage</em> bottleneck, so it should stop helping when none exists. On in-hand Shadow Hand rotations and pure locomotion mazes, passive motion already covers the relevant goals—steering the goal distribution away from the evaluation task only adds critic error, and passive exploration stays ahead.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
