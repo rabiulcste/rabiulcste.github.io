@@ -151,8 +151,8 @@ bibtex: |
     <img src="fig_web_scaling.svg" alt="Left: compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs nearly 4x higher. Right: keeping failed episodes prevents collapse at 0% retention across four tasks (FetchPush, FetchPickAndPlace, HandReach, and ManifoldMaze-8D)." loading="lazy">
   </figure>
 
-  <h4 class="tiles-head wide">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
-  <div class="tiles tiles--sq wide" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;">
+  <h4 class="tiles-head">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
+  <div class="tiles tiles--sq" style="--cols: 2">
     <figure><video data-src="vid/v2_FetchPush_passive_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Passive SAC+HER policy stalled on FetchPush-v4"></video><figcaption>Passive SAC+HER (stalls)</figcaption></figure>
     <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption><strong>HSP (Ours)</strong> (solves)</figcaption></figure>
   </div>
@@ -162,7 +162,7 @@ bibtex: |
 <section id="manipulation">
   <h2>Learning to push, pick, slide and reach</h2>
   <h4 class="tiles-head wide">Trained HSP policies <span class="muted">Deterministic rollouts across manipulation, dexterous hands, and navigation</span></h4>
-  <div class="tiles tiles--sq wide" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+  <div class="tiles tiles--sq wide" style="--cols: 3">
     <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPush-v4"></video><figcaption>FetchPush</figcaption></figure>
     <figure><video data-src="vid/v2_FetchPickAndPlace_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
     <figure><video data-src="vid/v2_FetchSlide_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>

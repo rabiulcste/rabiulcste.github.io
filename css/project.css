@@ -177,8 +177,9 @@ footer.site a { color: var(--muted); text-decoration: none; }
 /* Shared pieces used by every project page ------------------------------------------------ */
 /* Wider than the text column on large screens, the column on phones. */
 /* Layout owns horizontal placement; components set only vertical spacing (margin-block), so they never undo this. */
-/* A figure holding a wide child takes the wide geometry itself, so its caption and controls line up with the diagram. */
-.wide, figure:has(> .wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide) / 2, 50vw - var(--gutter))); margin-right: 0; }
+/* A figure holding a wide child takes the wide geometry itself, so its caption and controls line up with the diagram.
+   Override --wide (not max-width) to narrow a .wide block while keeping it centred. */
+.wide, figure:has(> .wide) { width: min(var(--wide), 100vw - 2 * var(--gutter)); margin-left: calc(50% - min(var(--wide), 100vw - 2 * var(--gutter)) / 2); margin-right: 0; }
 figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .scroll { overflow-x: auto; }
 /* A wide section keeps its heading and text in the column. */
@@ -237,7 +238,8 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .tiles { --cols: 4; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; align-items: center; font-size: 12px; line-height: 1.3; color: var(--muted); }
 .tiles--lab { grid-template-columns: max-content repeat(var(--cols), minmax(0, 1fr)); }
 .tiles :is(img, video) { display: block; width: 100%; height: auto; border-radius: 3px; }
-.tiles figcaption { margin-top: 3px; font-size: inherit; text-align: center; }
+.tiles figcaption { margin-top: 6px; font-size: inherit; text-align: center; }
+.tiles figcaption strong { font-weight: 600; color: var(--text); }
 .tiles .tiles-lab { padding-right: 6px; color: var(--text); text-align: right; }
 .tiles + p { margin-top: 24px; }
 .tiles .is-ours { color: var(--accent); }
@@ -281,7 +283,8 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 @media (prefers-color-scheme: light) { .drift-clip { mix-blend-mode: multiply; } }   /* its white canvas takes the page colour */
 
 /* Square clip tiles: the box stays square before the clip loads; two across on phones. */
-.tiles--sq :is(img, video) { aspect-ratio: 1 / 1; object-fit: cover; }
+.tiles--sq { gap: 8px; }
+.tiles--sq :is(img, video) { aspect-ratio: 1 / 1; object-fit: cover; border-radius: 4px; }
 /* Two square clips in one file, side by side: a slit between the halves, and a caption of left label, name, right label. */
 .tiles--pair { gap: 12px; }
 .tiles--pair video { aspect-ratio: 2 / 1; object-fit: cover; mask-image: linear-gradient(90deg, #000 calc(50% - 1px), transparent 0 calc(50% + 1px), #000 0); }
@@ -312,8 +315,9 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 @keyframes term-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .code-diff .end::after { animation: none; } }
 /* A labelled group of clips: a plain heading above a .tiles grid (domain name, muted subtitle). */
-.tiles-head { margin-block: 24px 8px; font-size: var(--text-small); font-weight: 600; }
-.tiles-head .muted { margin-left: 6px; font-weight: 400; }
+.tiles-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-block: 28px 10px; font-size: var(--text-small); font-weight: 600; }
+.tiles-head .muted { font-weight: 400; }
+.fig + .tiles-head { margin-top: 32px; }
 
 /* Learning-curve small multiples drawn into SVG by a page script, with a hover readout; legend entries toggle curves. */
 .curve-mult { display: grid; gap: 16px 24px; }
