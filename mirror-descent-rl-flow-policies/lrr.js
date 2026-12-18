@@ -1,5 +1,5 @@
-// LRR page: aggregate learning curves and the divergence chart, computed from results.js (RESULTS) the way the
-// paper's docs/paper/figures.py computes benchmarks_figure and the divergence counts.
+// LRR page: aggregate learning curves and the stability chart, computed from results.js (RESULTS) the way the
+// paper's docs/paper/figures.py computes benchmarks_figure and the teaser's panel (b).
 {
   const VEL = 'LRR, velocity scale';
   const GRID = Array.from({ length: 25 }, (_, i) => (i + 1) / 25);  // np.linspace(0, 1, 26)[1:]
@@ -205,18 +205,18 @@
     }
     const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + '';
     const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
-    const lines = subLines(P.sub, W), top = 18 + 13 * nsub + 8;
+    const lines = P.title ? subLines(P.sub, W) : [], top = P.title ? 18 + 13 * nsub + 8 : 8, G = P.grid || GRID;
     const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 10, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v * (W - m.l - m.r);
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const id = 'clip' + (++clipN);
     let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 3}" width="${Math.max(0, W - m.l - m.r + 3)}" height="${H - m.t - m.b + 6}"/></clipPath></defs>`;
     const ttl = `${P.title} (${P.ntasks} tasks)`;
-    g += `<text class="ttl" x="2" y="13">${textW(ttl, 12, 1) < W - 4 ? ttl : `${P.title} (${P.ntasks})`}</text>`;
+    if (P.title) g += `<text class="ttl" x="2" y="13">${textW(ttl, 12, 1) < W - 4 ? ttl : `${P.title} (${P.ntasks})`}</text>`;
     g += lines.map((s, i) => `<text x="2" y="${28 + 13 * i}">${s}</text>`).join('');
     g += yt.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 6}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join('');
     g += [0, 0.5, 1].map(f => `<text class="tick" x="${X(f).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f * 100}</text>`).join('');
-    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">env steps (% of budget)</text>`;
+    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x || 'env steps (% of budget)'}</text>`;
     if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y}</text>`;
     g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/><line class="axis" x1="${m.l}" y1="${m.t - 3}" x2="${m.l}" y2="${H - m.b}"/><g clip-path="url(#${id})">`;
     const path = p => p.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
@@ -230,6 +230,14 @@
       g += `<path class="mu" d="${path(s.mu)}" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`;
     });
     g += '</g>';
+    // end labels (teaser (b)): right-aligned under each line's last point, pushed apart when they would overlap
+    const ends = live.filter(s => s.end).map(s => ({ s, y: Y(s.mu[s.mu.length - 1][1]) + fs + 3 })).sort((a, b) => a.y - b.y);
+    ends.forEach((e, i) => { if (i && e.y < ends[i - 1].y + fs + 2) e.y = ends[i - 1].y + fs + 2; });
+    for (let i = ends.length - 1; i >= 0; i--) {
+      const lim = i == ends.length - 1 ? H - m.b - 3 : ends[i + 1].y - fs - 2;
+      if (ends[i].y > lim) ends[i].y = lim;
+    }
+    ends.forEach(({ s, y }) => { g += `<text x="${(W - m.r - 2).toFixed(1)}" y="${y.toFixed(1)}" text-anchor="end" style="fill:${s.c}${s.cur ? ';font-weight:600' : ''}">${s.end}</text>`; });
     series.forEach(s => {
       if (!s.cross) return;
       const x = X(s.cross[0]), y = Y(s.cross[1]);
@@ -243,7 +251,7 @@
       if (!live.length) return;
       const r = el.getBoundingClientRect();
       const x = Math.max(0, Math.min(1, (e.clientX - r.left - m.l) / (W - m.l - m.r)));
-      const k = Math.max(0, Math.min(GRID.length - 1, Math.round(x * 25) - 1)), sx = GRID[k];
+      const k = G.reduce((b, v, i) => Math.abs(v - x) < Math.abs(G[b] - x) ? i : b, 0), sx = G[k];
       const rows = live.filter(s => s.mu[k]);
       xh.setAttribute('x1', X(sx)); xh.setAttribute('x2', X(sx)); xh.setAttribute('visibility', 'visible');
       tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${Math.round(sx * 100)}% of budget</div>` + rows.map(s => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${swatch(s)}${s.label}</span><b>${fv(s.mu[k][1])}</b></div>`).join('');
@@ -280,8 +288,12 @@
   };
   for (const k in PANELS) PANELS[k].forEach((p, i) => { p.ntasks = count[k][i]; });
 
-  // ---- divergence: % of finished from-scratch runs that diverged, per suite (the paper's stability suites)
-  function divRows() {
+  // ---- stability (teaser panel (b)): % of a method's finished from-scratch runs not yet diverged at each budget
+  // fraction, averaged over the suites it ran on. A diverged run's curve ends at its divergence, so its divergence time
+  // is its last point over the budget (0 without points); a run that never diverged never drops.
+  const STAB = Array.from({ length: 101 }, (_, i) => i / 100);
+  const SK = ['lrr', 'fpopp', 'fpo'];
+  function stableShare() {
     const S = [
       ['ManiSkill3', each(tier('ManiSkill', 'Standard benchmark'), msN)],
       ['ManiSkill3, extended', each(tier('ManiSkill', 'Speedrun tasks').filter(t => ['TriFinger', 'TwoRobotStack', 'Humanoid walk', 'G1 stand'].includes(t.name)), msN)],
@@ -292,29 +304,36 @@
       ['MuJoCo', each(flat('MuJoCo'), { lrr: VEL, fpo: 'FPO loss, shared CPU setting (lr 1e-3, clip 0.02)', fpopp: 'FPO++ loss, shared CPU setting (lr 1e-3, clip 0.5)' })],
       ['G1 motion tracking', each(tier('Isaac Lab', 'G1 motion tracking'), facN)]
     ];
-    return S.map(([label, entries]) => {
-      const R = suite(entries, {}), v = {};
-      for (const k of ['fpo', 'fpopp', 'lrr']) {
-        const rs = Object.values(R[k] || {}).flatMap(done);
-        if (rs.length) v[k] = [rs.filter(r => r.runaway).length, rs.length];
+    const per = Object.fromEntries(SK.map(k => [k, []])), info = Object.fromEntries(SK.map(k => [k, []]));
+    for (const [label, entries] of S)
+      for (const k of SK) {
+        const t = [];
+        for (const [task, names] of entries) {
+          const m = names[k] && pick(task, names[k]);
+          if (!m) continue;
+          runsOf(task, m, {}).filter(r => r.score !== null).forEach(r => t.push(r.runaway ? r.x[r.x.length - 1] : Infinity));
+          (m.runs || []).forEach((r, j) => { if (!r.length && m.div && m.div[j]) t.push(0); });
+        }
+        if (!t.length) continue;
+        per[k].push(STAB.map(g => t.filter(v => v > g).length / t.length));
+        info[k].push(`${label} ${t.filter(Number.isFinite).length}/${t.length}`);
       }
-      return [label, v];
+    return SK.filter(k => per[k].length).map(k => {
+      const mu = STAB.map((g, i) => [g, per[k].reduce((a, p) => a + p[i], 0) / per[k].length]);
+      return { key: k, mu, n: per[k].length, info: info[k], ...look(k), end: `${METHOD[k].label} ${Math.round(100 * mu[mu.length - 1][1])}%` };
     });
   }
-  function drawDiv() {
-    const box = document.getElementById('divchart');
+  let stab;
+  function drawStable() {
+    const box = document.getElementById('stabchart');
     if (!box) return;
-    const rows = divRows(), K = ['fpo', 'fpopp', 'lrr'];
-    const head = `<div class="chart-head"><strong>Runs that diverged</strong><span class="chart-sub">% of finished from-scratch runs in each suite</span></div>`;
-    const leg = `<div class="legend">` + K.map(k => `<span style="--c:${METHOD[k].c}">${METHOD[k].label}</span>`).join('') + `</div>`;
-    const body = rows.map(([label, v]) => `<div class="chart-row"><span class="chart-lab">${label}</span><span class="chart-trk">` +
-      [50, 100].map(p => `<i class="gl" style="left:${p}%"></i>`).join('') +
-      K.filter(k => v[k]).map(k => `<b class="dot" style="left:${(100 * v[k][0] / v[k][1]).toFixed(1)}%;--c:${METHOD[k].c}" title="${METHOD[k].label}: ${v[k][0]} of ${v[k][1]} runs"></b>`).join('') +
-      `</span><span class="chart-val">${v.lrr ? Math.round(100 * v.lrr[0] / v.lrr[1]) + '%' : ''}</span></div>`).join('');
-    const tk = `<div class="chart-row chart-ticks"><span></span><span class="chart-trk">${[0, 50, 100].map(p => `<i style="left:${p}%">${p}</i>`).join('')}</span><span></span></div>`;
-    box.style.setProperty('--val', '48px');
-    box.innerHTML = head + leg + body + tk + `<div class="chart-ax">% of runs diverged (value: LRR)</div>`;
-    box.setAttribute('aria-label', 'Share of from-scratch runs that diverged per suite. ' + rows.map(([l, v]) => l + ': ' + K.filter(k => v[k]).map(k => `${METHOD[k].label} ${v[k][0]} of ${v[k][1]}`).join(', ')).join('; '));
+    stab ||= stableShare();
+    box.innerHTML = `<div class="chart-head"><strong>Runs still stable (%)</strong><span class="chart-sub">share of finished from-scratch runs not yet diverged, averaged over suites</span></div>` +
+      `<div class="legend">` + stab.map(s => `<b${s.cur ? ' class="ours"' : ''}>${swatch(s)}${s.label}</b>`).join('') + `</div>` +
+      `<div class="curve-panel"><svg></svg><div class="tip"></div></div>`;
+    plot(box.querySelector('.curve-panel'), { y: 'runs still stable (%)', x: 'training budget (%)', grid: STAB }, stab, { xn: 1, yn: 1 }, 0);
+    box.setAttribute('aria-label', 'Share of from-scratch runs still stable across the training budget, averaged over suites. ' +
+      stab.map(s => `${s.label}: ${Math.round(100 * s.mu[s.mu.length - 1][1])}% stable at the end over ${s.n} suites (diverged/finished: ${s.info.join(', ')})`).join('; '));
   }
 
   // Lazy-load and auto-play clips as they scroll into view.
@@ -329,7 +348,9 @@
     } else vs.forEach(go);
   }
 
-  drawDiv();
+  drawStable();
+  { const box = document.getElementById('stabchart'); let w = box && box.clientWidth;
+    if (box) new ResizeObserver(() => { if (box.clientWidth != w) { w = box.clientWidth; drawStable(); } }).observe(box); }
   for (const name of ['scratch', 'finetune']) {
     const box = document.getElementById(name + '-mult');
     if (!box) continue;

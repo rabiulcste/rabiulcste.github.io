@@ -34,7 +34,7 @@ bibtex: |
   :root { --accent: #007759; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #8e6cc8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #5e5d59; --mc-adv: #aa4f09; --mc-scale: #56657c; }
   @media (prefers-color-scheme: dark) { :root { --accent: #3fbf94; --gauss: #668ee0; --fpo: #e69256; --fpopp: #b197f2; --reinflow: #46a7d4; --dppo: #e067a8; --mc-ref: #a3a3a9; --mc-adv: #f0a742; --mc-scale: #94a3b8; } }
   #scratch-mult .curve-panel, #finetune-mult .curve-panel { height: 210px; }
-  #divchart .chart-val { padding-left: 14px; }
+  #stabchart .curve-panel { height: 200px; }
   .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
 </style>
 
@@ -144,9 +144,10 @@ bibtex: |
 
 <section id="stability">
   <h2>Stable across suites</h2>
-  <p>With one setting per suite, LRR trained stably in every from-scratch suite except long G1 motion tracking, while the ratio-based flow methods diverged on several suites beyond their own benchmarks.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> The contrast is sharpest on ManiSkill3. On DM Control every method rarely diverges, and the methods differ mainly in return. Long G1 motion tracking (10,000 iterations) remains open for LRR, where almost half of its runs hit the loss guard, against fewer for FPO++.</p>
+  <p>With one setting per suite, LRR trained stably in every from-scratch suite except long G1 motion tracking, while the ratio-based flow methods diverged on several suites beyond their own benchmarks. The contrast is sharpest on ManiSkill3. On DM Control every method rarely diverges, and the methods differ mainly in return. Long G1 motion tracking (10,000 iterations) remains open for LRR, where almost half of its runs hit the loss guard, against fewer for FPO++.</p>
   <figure class="fig">
-    <div class="chart" id="divchart" role="img"></div>
+    <div id="stabchart" role="img"></div>
+    <figcaption>A run counts as diverged when its loss or weights become non-finite, its mean |action| exceeds 10 on a [&minus;1, 1] suite, or its policy loss passes 10<sup>3</sup> in Isaac Lab.</figcaption>
   </figure>
 </section>
 
@@ -212,7 +213,6 @@ bibtex: |
   <ol class="footnotes">
     <li id="fn1">For a Gaussian policy, the expected flow-matching error is \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) then gives the log-ratio in exact nats, but with curvature that grows as \(1/\sigma_j\). For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
     <li id="fn2">\(N=8\) on DM Control and the CPU suites. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
-    <li id="fn3">A run counts as diverged when its loss or weights become non-finite, its mean |action| exceeds 10 on a [&minus;1, 1] suite, or its policy loss passes 10<sup>3</sup> in Isaac Lab. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
   </ol>
 </section>
 
