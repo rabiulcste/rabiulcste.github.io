@@ -185,13 +185,21 @@ bibtex: |
   <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> behave similarly. On <code>ant_push</code>, a small network favors passive learning, but scaling depth climbs monotonically past <strong>70%</strong> at 32 layers (middle). On <code>arm_grasp</code>, HSP stays over <strong>2.2&times;</strong> ahead at every depth (right). On pure locomotion mazes with no object contact, passive exploration still scales better.</p>
 
   <figure class="fig wide">
-    {% include svg.html src="fig_capacity_scaling.svg" alt="Model capacity scaling: SAC width scaling across 4 tasks and JaxGCRL residual depth scaling up to 32 layers on AntPush, ArmGrasp, and ArmPushHard" %}
+    {% include svg.html src="fig_capacity_scaling.svg" alt="Model capacity scaling: SAC width scaling across 4 tasks and JaxGCRL residual depth scaling up to 64 layers on AntPush and 32 layers on ArmGrasp and ArmPushHard" %}
   </figure>
 </section>
 
 <section id="jaxgcrl">
   <h2>Large-scale control in JaxGCRL</h2>
   <p>Even at JaxGCRL&rsquo;s default 4-layer size with reward-free Contrastive RL, HSP beats both single- and five-critic passive baselines as well as unified VDS on <code>arm_grasp</code> (over <strong>2.5&times;</strong>), <code>arm_push_hard</code>, and the humanoid maze. Sampling only from already-visited states stalls whenever targets sit outside early rollouts.</p>
+
+  <h4 class="tiles-head wide">Reward-free Contrastive RL + HSP <span class="muted">Deterministic MJX rollouts across legged, manipulation, and bipedal control</span></h4>
+  <div class="tiles tiles--sq wide" style="--cols: 4">
+    <figure><video data-src="vid/v2_ant_push_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing past the block to reach the goal in AntPush"></video><figcaption>AntPush (d=32)</figcaption></figure>
+    <figure><video data-src="vid/v2_arm_grasp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy grasping the cube on ArmGrasp"></video><figcaption>ArmGrasp (d=4)</figcaption></figure>
+    <figure><video data-src="vid/v2_arm_push_hard_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing the cube into the target zone on ArmPushHard"></video><figcaption>ArmPushHard (d=8)</figcaption></figure>
+    <figure><video data-src="vid/v2_humanoid_u_maze_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP bipedal Humanoid navigating U-maze"></video><figcaption>Humanoid U-Maze</figcaption></figure>
+  </div>
 
   <figure class="fig wide">
     {% include svg.html src="fig_jaxgcrl_scaling.svg" alt="GPU-vectorized JaxGCRL learning curves on AntPush, ArmGrasp and ArmPushHard, and final success on all 7 tasks, with single-critic and five-critic agents without a curriculum" %}
