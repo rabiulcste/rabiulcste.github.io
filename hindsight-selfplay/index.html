@@ -89,16 +89,16 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> Hindsight Self-Play (HSP) lets an off-policy agent pick its own practice goals using the critics it already trains—a five-line change with no extra proposer, density model, or world model. It targets the edge of ability and learns from every failure, pushing FetchPush nearly <strong>4&times;</strong> higher than <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a> with <a href="https://arxiv.org/abs/2205.07802">resets</a> and letting larger networks keep scaling instead of stalling.</p>
+  <p class="tldr"><strong>TL;DR:</strong> Hindsight Self-Play (HSP) lets an off-policy agent choose its own practice goals from the critics it already trains, with no extra proposer, density model, or world model. It adds five lines of code, keeps every failed episode, reaches nearly <strong>4&times;</strong> the success of <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a> with <a href="https://arxiv.org/abs/2205.07802">resets</a> on FetchPush, and lets larger networks keep improving instead of stalling.</p>
 </section>
 
 <section id="method">
   <h2>How Hindsight Self-Play works</h2>
-  <p>When an episode starts, HSP looks for a goal that is worth practicing. It takes \(K\) candidates, some from places the agent has already been and some from the goals the task asks for. Its \(M=5\) critics then estimate how long each one would take to reach from the start \(s_0\).<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> Their average gives the distance \(\bar{\tau}\), from 0 to 1, and their disagreement gives the uncertainty \(\hat{\sigma}_V\). HSP picks a goal at random, with a weight that has nothing to tune:</p>
+  <p>At the start of each episode, HSP draws \(K\) candidate goals from visited states and observed task goals. Its \(M=5\) critics estimate how long each would take to reach from \(s_0\).<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> Their mean gives the distance \(\bar{\tau} \in [0, 1]\), and their standard deviation gives the uncertainty \(\hat{\sigma}_V\). HSP then samples a goal proportionally, with no weights to tune:</p>
   <div class="scroll">\[w_k \;=\; \class{mc-teal}{\bar{\tau}(s_0, g_k)} \cdot \class{mc-amber}{\bigl(1 - \bar{\tau}(s_0, g_k)\bigr)} \cdot \class{mc-blue}{\hat{\sigma}_V(s_0, g_k)}, \qquad P(g^* = g_k) \;=\; \frac{w_k}{\sum_{j=1}^K w_j}.\]</div>
   <p>The <span class="mc-teal">distance \(\bar{\tau}\)</span> skips goals that are already close. The <span class="mc-amber">feasibility \((1-\bar{\tau})\)</span> rules out goals the agent cannot reach. The <span class="mc-blue">uncertainty \(\hat{\sigma}_V\)</span> favors goals the critics still disagree about.</p>
 
-  <p>Here's a little sketch of the high-level idea. The critics score candidate goals, the agent practices one of medium difficulty, and the episode is kept whether it succeeds or fails. The plot is sketched, but the data is real: across 400 candidate goals on ManifoldMaze-8D, the score peaks in the middle and drops close to zero at both ends.</p>
+  <p>Below is the full loop. The sketch is hand-drawn, but the plot uses real data: across 400 candidate goals on ManifoldMaze-8D, the score peaks in the middle and drops near zero at both ends.</p>
   <figure class="fig"><picture><source media="(max-width: 767px)" srcset="loop-phone.svg" width="380" height="668"><img src="loop.svg" alt="Hand-drawn sketch titled practice at the edge. A robot&rsquo;s critics sort goals into too easy, just right and too hard. It tries a just-right goal, puts the attempt in replay whether it worked or failed, and picks again. Next to it, the measured score of 400 candidate goals against the time to reach them: near zero for easy goals, highest for goals in the middle, near zero again for goals out of reach." width="720" height="346" loading="lazy"></picture></figure>
 
   <p>HSP changes a few lines of SAC+HER and adds under 2% to the training time. We also use it with <a href="https://arxiv.org/abs/1802.09477">TD3</a>+HER, <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> and <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a>.</p>
@@ -131,8 +131,8 @@ bibtex: |
 
 <section id="mechanism">
   <h2>Using critic disagreement to find what to practice</h2>
-  <p>Each critic starts with a tiny, frozen random <a href="https://arxiv.org/abs/1806.03335">prior</a> that ignores the action—giving the ensemble distinct initial guesses without altering the policy gradient.</p>
-  <p>Surprisingly, we keep standard shared-target training (<a href="https://arxiv.org/abs/2101.05982">REDQ</a>) untouched. Sharing a target shrinks raw disagreement (left), but cuts value error in half—and because HSP samples proportionally, only <em>relative</em> disagreement matters. The one exception is unsupervised mazes with no task goals at all, where separate per-head targets still help carry uncertainty back to the start.</p>
+  <p>Each critic starts with a small, frozen random <a href="https://arxiv.org/abs/1806.03335">prior</a> that ignores the action. That gives the heads different initial guesses without changing the policy gradient.</p>
+  <p>Standard shared-target training (<a href="https://arxiv.org/abs/2101.05982">REDQ</a>) stays unchanged. Sharing a target shrinks raw disagreement (left), but cuts value error in half. Because HSP samples proportionally, only <em>relative</em> disagreement matters. The exception is unsupervised mazes with no task goals, where separate per-head targets are still needed to pass uncertainty back to the start.</p>
 
   <figure class="fig">
     <img src="fig_prop1_collapse.svg" alt="Epistemic mechanism: shared-target collapse across MuJoCo tasks, same-proposer HandReach control, and emergent 82% frontier data diet" loading="lazy">
@@ -141,8 +141,8 @@ bibtex: |
 
 <section id="results">
   <h2>Learning from failed episodes</h2>
-  <p>Taking extra gradient updates without new data quickly stalls passive exploration—even with parameter resets. Expanding replay with HSP breaks that plateau, climbing nearly <strong>4&times;</strong> higher on FetchPush (left). Training fresh agents strictly offline on frozen buffers confirms why: HSP&rsquo;s data alone crosses <strong>90%</strong> success, versus roughly <strong>20%</strong> for passive data.</p>
-  <p>The secret is keeping every failure. Discarding failed episodes collapses learning below 10% (right). Relabeled with the states it actually reached, a failure teaches positive skill; kept with its original goal, it teaches the critics what is still out of reach.</p>
+  <p>Taking more gradient updates without new data quickly stalls passive exploration, even with parameter resets. On FetchPush, expanding replay with HSP reaches nearly <strong>4&times;</strong> the success of passive replay (left). Trained strictly offline on frozen buffers, fresh agents pass <strong>90%</strong> on HSP data versus roughly <strong>20%</strong> on passive data.</p>
+  <p>Discarding failed episodes drops success below 10% (right). Relabeled with the states it actually reached, a failure supplies positive supervision; kept with its original goal, it teaches the critics which targets are still out of reach.</p>
 
   <figure class="fig">
     <img src="fig_web_scaling.svg" alt="Left: compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs nearly 4x higher. Right: keeping failed episodes prevents collapse on both FetchPush-v4 and ManifoldMaze-8D." loading="lazy">
@@ -151,7 +151,7 @@ bibtex: |
   <h4 class="tiles-head wide">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
   <div class="tiles tiles--sq wide" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:680px;">
     <figure><video data-src="vid/v2_FetchPush_passive_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Passive SAC+HER policy stalled on FetchPush-v4"></video><figcaption>Passive SAC+HER (stalls)</figcaption></figure>
-    <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption><strong>HSP (Ours)</strong> — nearly solved</figcaption></figure>
+    <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption><strong>HSP (Ours)</strong> (solves)</figcaption></figure>
   </div>
 
 </section>
@@ -168,7 +168,7 @@ bibtex: |
     <figure><video data-src="vid/v2_PointMazeLarge_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
   </div>
 
-  <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.880 IQM</strong>,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> beating every major curriculum family—<a href="https://arxiv.org/abs/1707.01495">HER</a>, <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER—with an 85–100% head-to-head win rate. Rather than excelling on one task and failing the next, it stays consistently strong from tabletop pushing to the 20-DoF Shadow Hand.</p>
+  <p>Across sparse MuJoCo manipulation, HSP reaches <strong>0.880 IQM</strong>,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> ahead of <a href="https://arxiv.org/abs/1707.01495">HER</a>, <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER, winning 85–100% of head-to-head comparisons. It holds up from tabletop pushing to the 20-DoF Shadow Hand.</p>
 
   <figure class="fig wide">
     <img src="fig_rliable_and_curves.svg" alt="Sparse MuJoCo manipulation learning curves over 5 seeds and task-equalized rliable IQM and probability of improvement" loading="lazy">
@@ -178,8 +178,8 @@ bibtex: |
 
 <section id="scaling">
   <h2>Scaling network width and depth</h2>
-  <p>Scaling SAC width from 64 to 1024 keeps lifting HSP, while passive exploration peaks early and drops at the widest size—opening nearly a <strong>30-point gap</strong> (left). On FetchSlide, passive stays flat while a wider network lets HSP climb straight past it.</p>
-  <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> show the same story. On <code>ant_push</code>, a small network favors passive learning—but scaling to 32 layers flips the outcome and pushes HSP past <strong>80%</strong> (middle), while <code>arm_grasp</code> stays roughly <strong>3&times;</strong> ahead at every depth (right). On pure locomotion mazes without object contact, passive exploration still scales better.</p>
+  <p>As SAC width grows from 64 to 1024, HSP keeps improving while passive HER peaks early and drops at the widest size, leaving nearly a <strong>30-point gap</strong> (left). On FetchSlide, passive stays flat while wider HSP climbs past it.</p>
+  <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> behave similarly. On <code>ant_push</code>, a small network favors passive learning, but at 32 layers HSP passes <strong>80%</strong> (middle). On <code>arm_grasp</code>, HSP stays roughly <strong>3&times;</strong> ahead at every depth (right). On pure locomotion mazes with no object contact, passive exploration still scales better.</p>
 
   <figure class="fig wide">
     <img src="fig_capacity_scaling.svg" alt="Model capacity scaling: SAC width scaling across 4 tasks and JaxGCRL residual depth scaling up to 32 layers on AntPush, ArmGrasp, and ArmPushHard" loading="lazy">
@@ -198,7 +198,7 @@ bibtex: |
 
 <section id="backbones">
   <h2>Transfer across four off-policy backbones</h2>
-  <p>Because HSP only reads normalized critic values, the same five-line loop plugs straight into SAC, deterministic TD3, reward-free Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics (right). Holding the critics and candidate pool fixed, random sampling stalls while difficulty and uncertainty together drive the gain (left and middle).</p>
+  <p>Because HSP only reads normalized critic values, the same loop runs unchanged with SAC, TD3, reward-free Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics (right). With the critics and candidate pool fixed, random sampling stalls while combining difficulty and uncertainty recovers the gain (left and middle).</p>
 
   <figure class="fig">
     <img src="fig_multitask_ablations.svg" alt="FetchPush Go-Explore control, 20-DoF HandReach unified-pool control, and four-backbone generality including HL-Gauss distributional critics" loading="lazy">
@@ -207,7 +207,7 @@ bibtex: |
 
 <section id="limits">
   <h2>Where it does not help</h2>
-  <p>HSP targets a <em>coverage</em> bottleneck, so it should stop helping when none exists. On in-hand Shadow Hand rotations and pure locomotion mazes, passive motion already covers the relevant goals—steering the goal distribution away from the evaluation task only adds critic error, and passive exploration stays ahead.</p>
+  <p>HSP addresses a coverage bottleneck, so it does not help when none exists. On in-hand Shadow Hand rotations and pure locomotion mazes, passive motion already covers the relevant goals. Shifting the training goals away from evaluation only raises critic error, leaving passive exploration ahead.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
