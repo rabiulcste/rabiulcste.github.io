@@ -198,10 +198,10 @@ bibtex: |
 
 <section id="backbones">
   <h2>Transfer across four off-policy backbones</h2>
-  <p>Because HSP only reads normalized critic values, the same loop runs unchanged with SAC, TD3, reward-free Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics (right). With the critics and candidate pool fixed, random sampling stalls while combining difficulty and uncertainty recovers the gain (left and middle).</p>
+  <p>Because HSP only reads normalized critic values, the same loop runs unchanged with SAC, TD3, reward-free Contrastive RL, and distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a> critics. On FetchPush (left), HSP more than doubles passive performance across every backbone tested; on ManifoldMaze-8D (right), it lifts all four.</p>
 
   <figure class="fig">
-    <img src="fig_multitask_ablations.svg" alt="FetchPush Go-Explore control, 20-DoF HandReach unified-pool control, and four-backbone generality including HL-Gauss distributional critics" loading="lazy">
+    <img src="fig_web_backbones.svg" alt="Transfer across off-policy backbones: FetchPush-v4 (SAC, TD3, HL-Gauss, 5 seeds) and ManifoldMaze-8D (SAC, TD3, HL-Gauss, Contrastive RL, 3 seeds)" loading="lazy">
   </figure>
 </section>
 
