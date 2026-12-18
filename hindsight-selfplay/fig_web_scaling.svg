@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="532.773125pt" height="278.1608pt" viewBox="0 0 532.773125 278.1608" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg id="dark" xmlns:xlink="http://www.w3.org/1999/xlink" width="532.773125pt" height="278.1608pt" viewBox="0 0 532.773125 278.1608" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -33,7 +33,8 @@
     --rose: #fb7185; --orange: #fb923c; --orange-d: #fb923c; --emerald: #34d399;
     --tint-blue: #172554; --tint-teal: #042f2e; --tint-amber: #431407;
   }
-}</style>
+}
+:root:target { --bg: transparent; --card: #18181b; --ink: #ececec; --ink-2: #cbd5e1; --muted: #a1a1aa; --muted-2: #94a3b8; --grid: #27272c; --border: #3f3f46; --hsp: #60a5fa; --amber: #fbbf24; --teal: #2dd4bf; --violet: #a78bfa; --rose: #fb7185; --orange: #fb923c; --orange-d: #fb923c; --emerald: #34d399; --tint-blue: #172554; --tint-teal: #042f2e; --tint-amber: #431407; }</style>
  </defs>
  <g id="figure_1">
   <g id="patch_1">
