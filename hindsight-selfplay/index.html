@@ -181,7 +181,7 @@ bibtex: |
 <section id="scaling">
   <h2>Scaling network width and depth</h2>
   <p>As SAC width grows from 64 to 1024, HSP keeps improving while passive HER peaks early and drops at the widest size, leaving a <strong>24-point gap</strong> (left). On FetchSlide, passive stays flat while wider HSP climbs past it.</p>
-  <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> behave similarly. On <code>ant_push</code>, a small network favors passive learning, but scaling depth climbs monotonically to <strong>71%</strong> at 32 layers while unified CRL+VDS stays flat (51–58%), and adding unroll-boundary frontier chaining at 8 layers reaches <strong>78%</strong> by 30M steps (middle). On <code>arm_grasp</code>, HSP stays over <strong>2.2&times;</strong> ahead of passive at every depth while VDS degrades (right). On pure locomotion mazes with no object contact, passive exploration still scales better.</p>
+  <p>Deep residual networks in <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> behave similarly. On <code>ant_push</code>, scaling depth climbs monotonically from <strong>55%</strong> (4 layers) to <strong>71%</strong> at 32 layers while unified CRL+VDS stays flat (51–58%), and adding unroll-boundary frontier chaining at 8 layers reaches <strong>78%</strong> by 30M steps (middle). On <code>arm_grasp</code>, HSP stays over <strong>2.2&times;</strong> ahead of passive at every depth while VDS degrades (right), and on <code>arm_push_hard</code> it reaches <strong>53%</strong> at 8 layers.</p>
 
   <figure class="fig wide">
     {% include svg.html src="fig_capacity_scaling.svg" alt="Model capacity scaling: SAC width scaling across 4 tasks and JaxGCRL residual depth scaling up to 64 layers on AntPush and 32 layers on ArmGrasp and ArmPushHard" %}
@@ -190,7 +190,7 @@ bibtex: |
 
 <section id="jaxgcrl">
   <h2>Large-scale control in JaxGCRL</h2>
-  <p>Even at JaxGCRL&rsquo;s default 4-layer size with reward-free Contrastive RL, HSP beats both single- and five-critic passive baselines as well as unified VDS on <code>arm_grasp</code> (over <strong>2.5&times;</strong>), <code>arm_push_hard</code>, and the humanoid maze. Sampling only from already-visited states stalls whenever targets sit outside early rollouts.</p>
+  <p>Even at JaxGCRL&rsquo;s default 4-layer size with reward-free Contrastive RL, both pure InfoNCE <strong>CRL+HSP</strong> and one-line failed-goal negative <strong>CRL+HSP-FN</strong> outperform single-critic passive, five-critic passive, and matched full-buffer VDS across manipulation and locomotion mazes: <code>ant_push</code> (<strong>55%</strong>), <code>ant_big_maze</code> (<strong>47%</strong> vs. 35% passive and 27% VDS), <code>ant_hardest_maze</code> (<strong>24%</strong> vs. 17%), <code>arm_push_hard</code> (<strong>40%</strong> vs. 34%), and <code>humanoid_u_maze</code> (<strong>16–23%</strong> vs. 11% passive and 4% VDS). On dynamic-target <code>arm_grasp</code>, reset-only querying reaches <strong>58%</strong> (2.5&times; passive). Sampling only from already-visited states stalls whenever targets sit outside early rollouts.</p>
 
   <h4 class="tiles-head wide">Reward-free Contrastive RL + HSP <span class="muted">Deterministic MJX rollouts across legged, manipulation, and bipedal control</span></h4>
   <div class="tiles tiles--sq wide" style="--cols: 4">
@@ -201,7 +201,7 @@ bibtex: |
   </div>
 
   <figure class="fig wide">
-    {% include svg.html src="fig_jaxgcrl_scaling.svg" alt="GPU-vectorized JaxGCRL learning curves on AntPush, ArmGrasp and ArmPushHard, and final success on all 7 tasks, with single-critic and five-critic agents without a curriculum" %}
+    {% include svg.html src="fig_jaxgcrl_scaling.svg" alt="GPU-vectorized JaxGCRL learning curves on AntPush, AntBigMaze, AntHardestMaze, and ArmPushHard comparing CRL+HSP-FN, pure InfoNCE CRL+HSP, five-critic passive CRL, matched full-buffer VDS, and single-critic passive CRL" %}
   </figure>
 
 </section>
@@ -217,7 +217,7 @@ bibtex: |
 
 <section id="limits">
   <h2>Where it does not help</h2>
-  <p>HSP addresses a coverage bottleneck, so it does not help when none exists. On in-hand Shadow Hand rotations and pure locomotion mazes, passive motion already covers the relevant goals. Shifting the training goals away from evaluation only raises critic error, leaving passive exploration ahead.</p>
+  <p>HSP addresses a coverage bottleneck, so it does not help when none exists. On in-hand Shadow Hand rotations and fixed-goal OGBench tasks, random or direct motion already covers the relevant goals. Shifting the training goals away from evaluation only raises critic error, leaving passive exploration ahead.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
