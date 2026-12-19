@@ -144,11 +144,11 @@ bibtex: |
 
 <section id="results">
   <h2>Learning from failed episodes</h2>
-  <p>Taking more gradient updates without new data quickly stalls passive exploration, even with parameter resets. On FetchPush, expanding replay with HSP reaches nearly <strong>4&times;</strong> the success of passive replay (left). Trained strictly offline on frozen buffers, fresh agents pass <strong>90%</strong> on HSP data versus roughly <strong>20%</strong> on passive data.</p>
+  <p>Taking more gradient updates without better data stalls passive exploration and disagreement-only VDS alike, even with parameter resets. On FetchPush, HSP climbs to <strong>93%</strong> (left, ahead of MEGA at 80%, VDS at 28%, and passive at 25%). Subsampling equal-sized frozen buffers at controlled contact rates from 5% to 55% shifts offline scaling monotonically from <strong>4%</strong> to <strong>91%</strong>.</p>
   <p>Discarding failed episodes drops success below 10% (right). Relabeled with the states it actually reached, a failure supplies positive supervision; kept with its original goal, it teaches the critics which targets are still out of reach.</p>
 
   <figure class="fig">
-    {% include svg.html src="fig_web_scaling.svg" alt="Left: compute scaling on FetchPush-v4 where passive SAC+HER stalls even with resets while HSP climbs nearly 4x higher. Right: keeping failed episodes prevents collapse at 0% retention across four tasks (FetchPush, FetchPickAndPlace, HandReach, and ManifoldMaze-8D)." %}
+    {% include svg.html src="fig_web_scaling.svg" alt="Left: compute scaling on FetchPush-v4 where passive SAC+HER and unified VDS stall even with resets while HSP climbs to 93%, ahead of MEGA at 80%. Right: keeping failed episodes prevents the zero-retention drop across four tasks (FetchPush, FetchPickAndPlace, HandReach, and ManifoldMaze-8D)." %}
   </figure>
 
   <h4 class="tiles-head">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
