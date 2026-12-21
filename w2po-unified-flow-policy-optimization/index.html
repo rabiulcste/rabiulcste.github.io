@@ -304,7 +304,7 @@ bibtex: |
   <figure class="fig">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
-    <figcaption>Offline to online, 1M offline then 1M online gradient steps, stochastic evaluation, averaged over tasks (W2PO one to five seeds per task, FQL and <a href="https://arxiv.org/abs/2302.02948">RLPD</a> three). FQL tunes its behavior-cloning weight per task, and RLPD has no offline phase. AntMaze squares are FQL&rsquo;s reported means at the end of each phase. Robomimic averages lift, can and square, since transport has no evaluation yet. DPPO fine-tunes its released pretrained diffusion policy online, so it starts at 1M from a different policy. W2PO&rsquo;s markers are its evaluations so far, and shading is the standard error of the task mean over seeds.</figcaption>
+    <figcaption>Offline to online, 1M offline then 1M online gradient steps, stochastic evaluation, averaged over tasks (W2PO one to five seeds per task. FQL and <a href="https://arxiv.org/abs/2302.02948">RLPD</a> three on OGBench, FQL one on Adroit and Kitchen so far, more running). FQL tunes its behavior-cloning weight per task, and RLPD has no offline phase. AntMaze squares are FQL&rsquo;s reported means at the end of each phase. Robomimic averages lift, can and square, since transport has no evaluation yet. DPPO fine-tunes its released pretrained diffusion policy online, so it starts at 1M from a different policy. W2PO&rsquo;s markers are its evaluations so far, and shading is the standard error of the task mean over seeds.</figcaption>
   </figure>
 </section>
 
