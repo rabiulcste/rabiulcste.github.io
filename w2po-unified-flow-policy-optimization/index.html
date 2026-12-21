@@ -61,7 +61,11 @@ bibtex: |
   .m-svg .m-rule { stroke: var(--border); stroke-width: 1; }
   :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; }
   @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; } }
-  #online-mult .curve-panel, #offline-mult .curve-panel { height: 210px; }
+  #online-mult .curve-panel { height: 236px; } #offline-mult .curve-panel { height: 196px; } #offline-mult .full { height: 216px; }
+  .curve-panel .grid { stroke-width: 0.6; } .curve-panel .phase { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
+  .curve-panel .tsub { font-weight: 400; fill: var(--muted); } .curve-panel .end { font-size: 11px; }
+  .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
+  .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   #offline-mult .full { grid-column: 1 / -1; }
   @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
@@ -293,14 +297,14 @@ bibtex: |
   <figure class="fig">
     <div class="legend" id="online-legend"></div>
     <div class="curve-mult" id="online-mult"></div>
-    <figcaption>Online control, deterministic evaluation of the averaged policy over 1M environment steps. MuJoCo returns are normalized so that a uniform-random policy is 0 and SAC at 1M steps is 1, then averaged over tasks (W2PO five seeds, baselines three). DM Control is the mean return over cheetah-run, finger-spin, hopper-hop and humanoid-stand, up to three seeds. SAC is the stronger of two implementations on each task.</figcaption>
+    <figcaption>Online control, deterministic evaluation of the averaged policy over 1M environment steps. MuJoCo returns are normalized so that a uniform-random policy is 0 and SAC at 1M steps is 1, then averaged over tasks (W2PO five seeds, baselines three). DM Control is the mean return over cheetah-run, finger-spin, hopper-hop and humanoid-stand, up to three seeds. SAC is the stronger of two implementations on each task. Shading is the standard error of the task mean over seeds.</figcaption>
   </figure>
   <p><strong>Offline to online.</strong> W2PO starts from a 50k-step behavior-cloning warm start, runs the same update on the dataset for 1M gradient steps, then continues on a half-and-half mix of dataset and online data. Its runs are partway through the offline phase, 400k steps in (200k on Kitchen and Robomimic). At that point W2PO averages 33.3% on the nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks against 35.9% for FQL at the same number of steps, without any per-task weight. On the six <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze mazes it averages 64.3%, where FQL reports 74.8% at the end of its offline phase. It is at 21.5% on Adroit against 13.9% for FQL at the same step, at 46.5% on Kitchen against 17.7%, and at 59.3% on three of the four <a href="https://arxiv.org/abs/2108.03298">Robomimic</a> tasks. The online phase, where FQL gains most, is still ahead.</p>
   <p>The charts also show what is hard. Long-horizon navigation is the clearest case, where W2PO stays at zero on the largest OGBench maze. Contact-rich manipulation is slow too. W2PO trails FQL on the cube tasks, and on Adroit only the pen tasks rise far above zero for either method. Kitchen and Robomimic have only their first offline evaluation, with fewer seeds.</p>
   <figure class="fig">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
-    <figcaption>Offline to online, 1M offline then 1M online gradient steps, stochastic evaluation, averaged over tasks (W2PO one to five seeds per task, FQL and <a href="https://arxiv.org/abs/2302.02948">RLPD</a> three). FQL tunes its behavior-cloning weight per task, and RLPD has no offline phase. AntMaze squares are FQL&rsquo;s reported means at the end of each phase. Robomimic averages lift, can and square, since transport has no evaluation yet. DPPO fine-tunes its released pretrained diffusion policy online, so it starts at 1M from a different policy.</figcaption>
+    <figcaption>Offline to online, 1M offline then 1M online gradient steps, stochastic evaluation, averaged over tasks (W2PO one to five seeds per task, FQL and <a href="https://arxiv.org/abs/2302.02948">RLPD</a> three). FQL tunes its behavior-cloning weight per task, and RLPD has no offline phase. AntMaze squares are FQL&rsquo;s reported means at the end of each phase. Robomimic averages lift, can and square, since transport has no evaluation yet. DPPO fine-tunes its released pretrained diffusion policy online, so it starts at 1M from a different policy. W2PO&rsquo;s markers are its evaluations so far, and shading is the standard error of the task mean over seeds.</figcaption>
   </figure>
 </section>
 
