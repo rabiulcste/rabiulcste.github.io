@@ -49,7 +49,7 @@
       const H = Math.max(el.clientHeight || 196, 160);
       const isNarrow = window.innerWidth <= 767;
       const showY = isNarrow || idx % 2 === 0;
-      const showX = true;
+      const showX = isNarrow || idx >= panels.length - 2;
 
       const xmax = P.budget_k || P.budget_m || 100;
       const ymax = P.ymax || 1.0;

@@ -84,7 +84,6 @@ bibtex: |
   .tiles + figure.fig { margin-top: 32px; }
   @media (min-width: 768px) {
     .tiles-2 { --cols: 2; }
-    .tiles-3 { --cols: 3; }
     .tiles-4 { --cols: 4; }
   }
 
@@ -127,7 +126,6 @@ bibtex: |
 
   /* Native .chart fine-tuning for HSP */
   .hsp-chart { --lab: 112px; --val: 40px; }
-  .hsp-chart--iqm { max-width: 560px; margin: 0 auto; --lab: 118px; --val: 42px; }
   .hsp-chart--bb { --lab: 108px; --val: 44px; }
   .hsp-chart .chart-trk .dot-pas { background: var(--muted); }
   .hsp-chart .chart-trk .dot-hsp { background: var(--accent); }
@@ -137,7 +135,6 @@ bibtex: |
   .hsp-frozen .chart-trk .bar { height: 10px; margin-top: -5px; }
   @media (max-width: 767px) {
     .hsp-chart { --lab: 112px; --val: 36px; font-size: 12.5px; }
-    .hsp-chart--iqm { --lab: 112px; --val: 38px; }
     .hsp-chart--bb { --lab: 110px; --val: 40px; }
     .hsp-frozen { --lab: 112px; --val: 38px; }
   }
@@ -276,32 +273,19 @@ bibtex: |
 <section id="manipulation">
   <h2>Manipulation, dexterous hands, and navigation</h2>
   <h4 class="tiles-head wide">Trained HSP policies <span class="muted">Deterministic rollouts across manipulation, dexterous hands, and navigation</span></h4>
-  <div class="tiles tiles--sq tiles-3 wide">
-    <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPush-v4"></video><figcaption>FetchPush</figcaption></figure>
+  <div class="tiles tiles--sq tiles-4 wide">
     <figure><video data-src="vid/v2_FetchPickAndPlace_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
     <figure><video data-src="vid/v2_FetchSlide_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>
     <figure><video data-src="vid/v2_HandReach_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF Shadow Hand HandReach-v3"></video><figcaption>HandReach (20-DoF)</figcaption></figure>
-    <figure><video data-src="vid/v2_BlockRotateZ_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF HandManipulateBlockRotateZ-v1"></video><figcaption>BlockRotateZ (20-DoF)</figcaption></figure>
     <figure><video data-src="vid/v2_PointMazeLarge_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
   </div>
 
   <p>Simply upgrading passive HER to matched 10-MLP independent twin critics already lifts sparse MuJoCo manipulation from 0.62 to 0.78 IQM,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> mostly because independent twins stay better calibrated than shared REDQ targets on the 20-DoF Shadow Hand. Adding HSP&rsquo;s frontier selection and chaining closes the remaining gap on contact and bottleneck tasks, reaching 0.89 IQM across all five seeds (matched at 0.89 by a compact 3-critic ensemble) ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER. Giving MEGA and OUTPACE the exact same 10-MLP independent twin critics still leaves them behind HSP on every tested task, and under strictly standard 80/20 HER replay, HSP leads FetchPush by 65 points (91% against 26% for Passive Twins). Without retuning, the same loop solves Key&ndash;Door (96%), thin 8D and 20D manifolds (74%), and long-horizon PointMaze-Large (88%).</p>
 
-  <figure class="fig">
-    <div class="chart hsp-chart hsp-chart--iqm" role="img" aria-label="Task-equalized rliable IQM with 95% bootstrap confidence intervals across 5 seeds and 4 sparse manipulation tasks: HSP 0.89, Passive Twins 0.78, VDS unified 0.71, OUTPACE 0.65, Passive HER 0.62, VDS 0.59, MEGA 0.53, Goal-PLR 0.47, SGS+HER 0.45.">
-      <div class="chart-head"><strong>Sparse MuJoCo manipulation: rliable IQM (95% CI)</strong><span class="chart-sub">5 seeds &times; 4 tasks (FetchPush, FetchPickAndPlace, FetchSlide, HandReach)</span></div>
-      <div class="chart-row is-ours c-ours"><span class="chart-lab">HSP (Ours)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:86.25%;width:6.00%"></b><b class="dot" style="left:89.25%"></b></span><span class="chart-val">0.89</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">Passive Twins</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:71.25%;width:10.75%"></b><b class="dot" style="left:78.00%"></b></span><span class="chart-val">0.78</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">VDS (unified)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:62.75%;width:14.25%"></b><b class="dot" style="left:70.50%"></b></span><span class="chart-val">0.71</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">OUTPACE</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:60.25%;width:12.25%"></b><b class="dot" style="left:65.00%"></b></span><span class="chart-val">0.65</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">Passive HER</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:51.75%;width:22.25%"></b><b class="dot" style="left:61.75%"></b></span><span class="chart-val">0.62</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">VDS</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:45.75%;width:22.00%"></b><b class="dot" style="left:58.75%"></b></span><span class="chart-val">0.59</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">MEGA</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:48.00%;width:10.25%"></b><b class="dot" style="left:52.75%"></b></span><span class="chart-val">0.53</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">Goal-PLR</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:36.25%;width:21.25%"></b><b class="dot" style="left:46.75%"></b></span><span class="chart-val">0.47</span></div>
-      <div class="chart-row c-base"><span class="chart-lab">SGS+HER</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:36.25%;width:12.25%"></b><b class="dot" style="left:44.75%"></b></span><span class="chart-val">0.45</span></div>
-      <div class="chart-row chart-ticks"><span></span><span class="chart-trk"><i style="left:0%">0</i><i style="left:25%">0.25</i><i style="left:50%">0.5</i><i style="left:75%">0.75</i><i style="left:100%">1.0</i></span><span></span></div>
-    </div>
-    <figcaption>Task-equalized rliable IQM with 95% stratified bootstrap intervals over five seeds. HSP beats every baseline with 81&ndash;99% probability of improvement; per-task learning curves are in the paper.</figcaption>
+  <figure class="fig wide">
+    <div class="legend hsp-legend" id="manip-legend"></div>
+    <div class="curve-mult hsp-mult" id="manip-mult"></div>
+    <figcaption>Five-seed learning curves on sparse MuJoCo manipulation (mean &plusmn; 1 std shaded on HSP and Passive Twins). Click any legend entry to toggle curves, or hover to inspect values.</figcaption>
   </figure>
 </section>
 
