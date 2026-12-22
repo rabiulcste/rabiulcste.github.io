@@ -49,7 +49,7 @@
       const H = Math.max(el.clientHeight || 196, 160);
       const isNarrow = window.innerWidth <= 767;
       const showY = isNarrow || idx % 2 === 0;
-      const showX = isNarrow || idx >= panels.length - 2;
+      const showX = true;
 
       const xmax = P.budget_k || P.budget_m || 100;
       const ymax = P.ymax || 1.0;
@@ -175,8 +175,13 @@
 
   function init() {
     if (typeof HSP_CURVES === 'undefined') return;
-    buildSection('manip-mult', 'manip-legend', HSP_CURVES.manip, MANIP_STYLE, 'k');
-    buildSection('jax-mult', 'jax-legend', HSP_CURVES.jax, JAX_STYLE, 'M');
+    if (document.getElementById('manip-mult')) {
+      buildSection('manip-mult', 'manip-legend', HSP_CURVES.manip, MANIP_STYLE, 'k');
+    }
+    if (document.getElementById('jax-mult')) {
+      const jaxHeadline = HSP_CURVES.jax.filter(p => p.id === 'ant_push' || p.id === 'ant_hardest_d16');
+      buildSection('jax-mult', 'jax-legend', jaxHeadline, JAX_STYLE, 'M');
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
