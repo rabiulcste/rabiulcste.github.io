@@ -3,7 +3,7 @@ layout: project
 title: "Unified Flow Policy Optimization Across Data Regimes"
 seo_title: "W2PO: Unified Flow Policy Optimization Across Data Regimes"
 description: "W2PO trains flow-matching policies with one update rule for online, offline and offline-to-online RL. A value-filtered data flow models the replay, and a policy flow fits one bounded Wasserstein-Fisher-Rao step from it by weighted flow matching, with one step size shared by every task. It reaches SAC's level on online MuJoCo; offline-to-online and DM Control runs are in progress."
-abstract: "Flow-matching policies naturally represent multimodal continuous actions, yet reinforcement learning for flows remains fractured across data regimes. On-policy methods rely on trajectory likelihood ratios, while offline and offline-to-online methods typically distill the flow into a one-step actor restrained by per-task behavior-cloning weights. We design one update for all regimes by moving policy optimization into action space while decoupling in-support data modeling from policy improvement. W2PO maintains a value-filtered data flow restricted to replayed actions and trains the policy flow by weighted conditional flow matching toward a single scale-normalized Wasserstein-Fisher-Rao step anchored to that data flow. It requires no policy likelihoods, ODE backpropagation, one-step distillation or per-task behavior-cloning weights, and its target moves each action at most a fixed fraction of the data spread from a value-filtered model of the replay. With one dimensionless step size across all tasks, W2PO retains a multi-step flow policy and reaches SAC's level on eight online MuJoCo tasks at 1M steps (a SAC-normalized interquartile mean of 1.00, against 1.00 for SAC and 0.97 for TD3); offline-to-online OGBench and D4RL and online DM Control runs are in progress."
+abstract: "Flow-matching policies naturally represent multimodal continuous actions, yet reinforcement learning for flows remains fractured across data regimes. On-policy methods rely on trajectory likelihood ratios, while offline and offline-to-online methods typically distill the flow into a one-step actor restrained by per-task behavior-cloning weights. We design one update for all regimes by moving policy optimization into action space while decoupling in-support data modeling from policy improvement. W2PO maintains a value-filtered data flow restricted to replayed actions and trains the policy flow by weighted conditional flow matching toward a single scale-normalized Wasserstein-Fisher-Rao step anchored to that data flow. It requires no policy likelihoods, ODE backpropagation, one-step distillation or per-task behavior-cloning weights, and its target moves each action at most a fixed fraction of the data spread from a value-filtered model of the replay. With one dimensionless step size across all tasks, W2PO retains a multi-step flow policy and reaches SAC's level on eight online MuJoCo tasks at 1M steps (a SAC-normalized interquartile mean of 1.00, against 1.05 for the flow policy SAC Flow, 1.00 for SAC and 0.97 for TD3); offline-to-online OGBench and D4RL and online DM Control runs are in progress."
 keywords: ["W2PO", "flow policies", "flow-matching policies", "reinforcement learning", "offline reinforcement learning", "offline-to-online reinforcement learning", "Wasserstein-Fisher-Rao", "optimal transport", "weighted flow matching", "FQL", "SAC", "MuJoCo", "DM Control", "OGBench", "D4RL", "Robomimic", "continuous control"]
 authors:
   - name: Rabiul Awal
@@ -90,17 +90,17 @@ bibtex: |
     <figure><video data-src="vid/w2po_Puzzle4x4.mp4" poster="vid/w2po_Puzzle4x4.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench puzzle-4x4, offline to online"></video><figcaption>puzzle-4&times;4</figcaption></figure>
     <figure><video data-src="vid/w2po_Scene.mp4" poster="vid/w2po_Scene.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench scene, offline to online"></video><figcaption>scene</figcaption></figure>
   </div>
-  <p class="caption">Each clip is the first episode of a run near its task&rsquo;s mean score, whatever its outcome, and OGBench episodes are sped up. The clips come from an earlier version of W2PO (December 18) and will be replaced by rollouts of the final runs.</p>
+  <p class="caption">Each clip is the first evaluation episode of one run, whatever its outcome, and OGBench episodes are sped up. MuJoCo clips show final 1M-step policies, and Hopper&rsquo;s is the best of its five seeds. OGBench clips come from an earlier version of W2PO (December 18) while final runs finish.</p>
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> W2PO trains flow-matching policies with one update rule for online, offline and offline-to-online RL. A data flow models the better actions in the replay data, and a policy flow learns to improve on its samples by moving each one a bounded step up the critic and reweighting it by value. One step size, \(h = 0.9\), is shared by every task.</p>
+  <p class="tldr"><strong>TL;DR:</strong> Flow-matching policies naturally represent multimodal continuous actions, yet RL for flows tends to use different methods for online, offline, and offline-to-online data. W2PO moves policy improvement into action space. A value-filtered data flow models the better actions in the replay buffer, and a policy flow fits one bounded uphill step and value reweighting from it by weighted flow matching, using a single shared step size across every task and data regime.</p>
 </section>
 
 <section id="idea">
-  <h2>One update for every data regime</h2>
-  <p>Flow-matching policies represent multimodal actions, such as passing an obstacle on the left or right, yet RL for flows splits by data regime. On-policy methods like <a href="https://arxiv.org/abs/2409.00588">DPPO</a> rely on sampling-chain likelihood ratios tied to fresh rollouts, while offline methods like <a href="https://arxiv.org/abs/2502.02538">FQL</a> distill the flow into a one-step actor held near the data by a per-task weight tuned over a 300-fold range.</p>
-  <p>W2PO improves the action distribution directly on the critic landscape and fits the result by weighted <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. Because weighted flow matching needs only weighted action samples, with no log-densities and no ODE gradients, one update runs on fresh rollouts, a fixed dataset, or a mix of both.</p>
+  <h2>Why flow-policy RL splits by data regime</h2>
+  <p>Flow-matching policies generate rich, multimodal actions, such as passing an obstacle on the left or right, by integrating a velocity field from Gaussian noise. Yet RL for flow policies has split by data regime. On-policy methods such as <a href="https://arxiv.org/abs/2409.00588">DPPO</a> differentiate stochastic sampling chains or likelihood ratios, which ties them to fresh rollouts. Offline and offline-to-online methods such as <a href="https://arxiv.org/abs/2502.02538">FQL</a> instead distill the multi-step flow into a one-step actor held near the dataset by a behavior-cloning weight tuned per task across orders of magnitude.</p>
+  <p>Both families optimize the policy through its generator, by tracking likelihoods along a sampling chain or by distilling the flow away. W2PO instead improves the action distribution directly on the critic and fits the result by weighted <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. Because weighted flow matching only needs weighted action samples, with no log-densities and no ODE gradients, the exact same update runs on fresh rollouts, a rolling replay buffer, a fixed dataset, or an offline-to-online mix.</p>
 
   <figure class="fig">
     <div class="inline-tabs" id="idea-tabs" role="tablist" aria-label="Highlight one update">
@@ -113,7 +113,7 @@ bibtex: |
     <figcaption id="idea-cap">One-dimensional simulation on a two-hill critic (shaded). Use the tabs to highlight one curve.</figcaption>
   </figure>
 
-  <p>From the data flow (dotted), gradient steps climb only the nearest hill and reweighting stops short on sampled actions, whereas W2PO reaches the higher peak. These two moves correspond to Wasserstein ascent (smooth local progress in any dimension) and Fisher&ndash;Rao ascent (jumping across modes within sampled support), combined into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step.</p>
+  <p>Even in action space, pure updates run into a geometric split. Starting from the data flow (dotted), gradient steps climb smoothly in any dimension, yet get trapped on the nearest hill and can drift out of distribution without a restraining penalty. Value reweighting can jump across low-value valleys within sampled support, yet stops short of the peak on finite samples and slows down on narrow action manifolds. W2PO pairs both moves into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step, a local uphill nudge (Wasserstein) followed by cross-mode reweighting (Fisher&ndash;Rao). In this example it crosses the valley and settles on the higher peak.</p>
 
   <div class="table-wrap">
     <table class="text">
@@ -131,7 +131,7 @@ bibtex: |
 
 <section id="method">
   <h2>How W2PO works</h2>
-  <p>Each phase updates twin critics, a data flow \(\mu_\phi\), and a policy flow \(\pi_\theta\). Critics train by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> using the target twin mean, while the lower estimate \(Q_{\min}\) guards the policy.</p>
+  <p>Updating a flow policy recursively onto its own improved outputs can compound small out-of-distribution errors offline and narrow exploration online. W2PO is designed to avoid that feedback loop by separating replay modeling from policy improvement. At each phase, twin critics train by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> using the target twin mean, while the lower estimate \(Q_{\min}\) guards the policy. A data flow \(\mu_\phi\) tracks the replay buffer using only replayed actions, and the policy flow \(\pi_\theta\) fits one bounded step anchored to \(\mu_\phi\).</p>
 
   <figure class="fig wide" aria-label="W2PO phase diagram">
     <!-- Desktop horizontal schematic (plain English, monochrome ink + single accent) -->
@@ -245,16 +245,15 @@ bibtex: |
     <figcaption>One W2PO training phase. Only the replay buffer, critic budget, and learning rate change across suites.</figcaption>
   </figure>
 
-  <p>The <span class="eq-data">data flow \(\mu_\phi\)</span> trains by flow matching on replayed actions that \(Q_{\min}\) scores at least as high as a draw \(a_{\mathrm{ref}}\) from a frozen copy. Because every kept action comes from replay, \(\mu_\phi\) sharpens while staying inside the data.</p>
+  <p>Raw replay buffers mix weak and strong trajectories, so the <span class="eq-data">data flow \(\mu_\phi\)</span> sharpens strictly on replayed actions. At the start of each phase we freeze a copy of \(\mu_\phi\), draw a reference action \(a_{\mathrm{ref}}\) at each replayed state, and keep only replayed actions that \(Q_{\min}\) scores at least as high. Because every kept action comes directly from replay, \(\mu_\phi\) concentrates on better behavior while staying close to the data, with no behavior-cloning penalty.</p>
   <div class="scroll">\[w_{\mathrm{data}}(s, a) \;=\; \class{eq-data}{\mathbb{1}\bigl[\,Q_{\min}(s, a) \ge Q_{\min}(s, a_{\mathrm{ref}})\,\bigr]}.\]</div>
 
-  <p>At each replayed state, the policy flow draws eight candidates \(a_1, \dots, a_8 \sim \mu_\phi\) (spread \(\sigma\)), takes a <span class="eq-push">bounded step</span> up the mean critic \(\bar{Q}\) (capped at \(h\sigma\)), and assigns <span class="eq-rew">value weights</span> under \(Q_{\min}\), scaling both by the <span class="eq-scale">critic scale \(\sigma_Q\)</span>.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
+  <p>To improve on \(\mu_\phi\), the policy flow draws eight candidates \(a_1, \dots, a_8 \sim \mu_\phi\) (with empirical spread \(\sigma\)), takes a <span class="eq-push">bounded step</span> up the mean critic \(\bar{Q}\) capped at \(h\sigma\), and assigns <span class="eq-rew">value weights</span> under \(Q_{\min}\), scaling both by the <span class="eq-scale">critic scale \(\sigma_Q\)</span>.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
   <div class="scroll">\[\begin{aligned}
     \tilde{a}_m &\;=\; \operatorname{clip}\!\left(a_m + \class{eq-push}{\underbrace{\operatorname{cap}_{h\sigma}\!\left(\frac{h\,\sigma^2}{\class{eq-scale}{\sigma_Q}}\,\nabla_a \bar{Q}(s, a_m)\right)}_{\text{bounded uphill step}}}\right), \\[6pt]
     w_m &\;=\; \class{eq-rew}{\underbrace{8\,\operatorname{softmax}_m\!\left(h\,\min\!\left(\frac{Q_{\min}(s, \tilde{a}_m) - \frac{1}{8}\sum_j Q_{\min}(s, \tilde{a}_j)}{\class{eq-scale}{\sigma_Q}},\, 4\right)\right)}_{\text{value reweighting}}}.
   \end{aligned}\]</div>
-  <p>The policy flow fits \(\{(\tilde{a}_m, w_m)\}\) by weighted flow matching. Because every target starts from \(\mu_\phi\) rather than the previous policy, offline steps do not compound across phases.</p>
-  <p>Measuring moves in units of action spread \(\sigma\) and critic spread \(\sigma_Q\) removes task scales and automatically damps updates when twin critics disagree. For a Gaussian data flow and linear critic, each move takes a fixed KL step regardless of spread, reward scale, or dimension, letting one \(h = 0.9\) stand in for per-task behavior-cloning weights.</p>
+  <p>The policy flow then fits \(\{(\tilde{a}_m, w_m)\}\) by weighted flow matching. Because every target starts from \(\mu_\phi\) rather than the previous policy, offline steps do not compound across phases. Measuring both stages in units of action spread \(\sigma\) and critic spread \(\sigma_Q\) removes task-specific reward and action scales, and automatically damps updates when the twin critics disagree. For a Gaussian data flow and linear critic, each move takes a fixed KL step regardless of action spread, reward scale, or dimension. That scale invariance lets a single dimensionless step size, \(h = 0.9\), replace per-task behavior-cloning weights.</p>
 
   <figure class="fig">
   <div class="code-diff" role="region" aria-label="Pseudocode of one W2PO training phase">
@@ -290,22 +289,22 @@ bibtex: |
     </div>
   </div>
   </figure>
-  <p class="note">Every task shares \(h = 0.9\), eight candidates, and the advantage clip (4); only critic budget, target rate, and learning rate follow each suite. No likelihoods, ODE backprop, distillation, or per-task weights are used.</p>
+  <p class="note">Every task shares \(h = 0.9\), eight candidates, and the advantage clip (4); only the critic budget, target rate, and learning rate follow each suite. No likelihoods, ODE backprop, distillation, or per-task weights are used.</p>
 </section>
 
 <section id="routes">
   <h2>Keeping both routes</h2>
-  <p>Because W2PO keeps its multi-step flow rather than distilling to a one-step actor, it preserves multiple valid behaviors. At an <code>antmaze-large</code> junction with two equally short paths to the goal (W2PO at offline phase 245 of 500; FQL at offline end), W2PO keeps both routes while FQL collapses onto one.</p>
+  <p>Distilling a flow into a one-step actor makes deployment fast, but it gives up the reason to use a flow policy in the first place. Because W2PO keeps its multi-step flow intact, it can represent more than one valid behavior at the same state. We check this at an <code>antmaze-large</code> junction with two equally short paths to the goal (W2PO at offline phase 245 of 500; FQL at offline end).</p>
   <figure class="fig" id="branch-fig">{% include svg.html src="branch.svg" phone="branch-phone.svg" phone_width="380" phone_height="365" alt="Route choice at the start of antmaze-large. Dataset paths go 70% down and 3% right, W2PO rollouts go 64% down and 34% right, and FQL rollouts go 92% down. On the first two principal components of the actions, W2PO&rsquo;s samples form two clusters and FQL&rsquo;s one." width="760" height="166" %}
     <figcaption>An <code>antmaze-large</code> junction (64 rollouts of 200 steps per method, one seed each; right: 256 action samples on the first two principal components).</figcaption>
   </figure>
-  <p>Where the dataset goes 70% down and 3% right, W2PO takes both routes (64% down, 34% right) from two action clusters, while FQL goes 92% down from one. Across ten nearby start states, W2PO keeps a second route (at least 10% of rollouts) in six states versus two for FQL.</p>
+  <p>Where the dataset goes 70% down and 3% right, W2PO takes both routes (64% down, 34% right) from two distinct action clusters, while FQL collapses onto one route (92% down) from a single cluster. Across ten nearby start states, W2PO keeps a second route (at least 10% of rollouts) in six states versus two for FQL.</p>
 </section>
 
 <section id="results">
-  <h2>Results</h2>
-  <p>We evaluate this single setting across five benchmark families against each regime&rsquo;s standard baseline. <a href="https://mujoco.org/">MuJoCo</a> has finished; the other suites are still running and stop at their latest evaluation.</p>
-  <p><strong>Online.</strong> At 1M steps on MuJoCo, W2PO matches <a href="https://arxiv.org/abs/1801.01290">SAC</a> while keeping a multi-step flow policy (normalized score 1.00, against 1.00 for SAC and 0.97 for <a href="https://arxiv.org/abs/1802.09477">TD3</a>).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> It is level with SAC on five tasks, ahead on Swimmer, and behind on HalfCheetah and Pendulum. On <a href="https://arxiv.org/abs/1801.00690">DM Control</a>, four of 24 tasks have passed 300k steps so far.</p>
+  <h2>One step size across five suites</h2>
+  <p>Keeping a multi-step flow without per-task tuning is only useful if the same rule holds up across data regimes. We evaluate this single setting (\(h = 0.9\)) across five benchmark families against each regime&rsquo;s standard baseline. <a href="https://mujoco.org/">MuJoCo</a> has finished; the other suites are still running and stop at their latest evaluation.</p>
+  <p><strong>Online.</strong> At 1M steps on MuJoCo, W2PO matches <a href="https://arxiv.org/abs/1801.01290">SAC</a> while retaining a multi-step flow policy, reaching a normalized score of 1.00 against 1.00 for SAC and 0.97 for <a href="https://arxiv.org/abs/1802.09477">TD3</a>.<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a>, which also trains a flow policy online, reaches 1.05, leaving out two Pendulum seeds that diverged (1.02 if they count as failures). W2PO is level with SAC on five tasks, ahead on Swimmer, and behind on HalfCheetah and Pendulum. On <a href="https://arxiv.org/abs/1801.00690">DM Control</a>, four of 24 tasks have passed 300k steps so far.</p>
   <figure class="fig wide">
     <div class="legend" id="online-legend"></div>
     <div class="curve-mult" id="online-mult"></div>
@@ -313,7 +312,7 @@ bibtex: |
   </figure>
   <p>MuJoCo scales a uniform-random policy to 0 and SAC at 1M steps to 1 across all eight tasks (five seeds for W2PO, three for baselines). DM Control averages cheetah-run, finger-spin, hopper-hop, and humanoid-stand (up to three seeds against the stronger of two SAC implementations per task).</p>
 
-  <p><strong>Offline to online.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO runs the same update offline (1M steps) and then on a 50/50 offline and online mix. Partway through offline training (400k steps in, 200k on Kitchen and <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>), it tracks FQL on <a href="https://arxiv.org/abs/2410.20092">OGBench</a> without per-task tuning, climbs steadily on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze, and leads FQL early on Adroit and Kitchen. The online phase, where FQL gains most, is still ahead.</p>
+  <p><strong>Offline to online.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO runs the same update offline for 1M gradient steps and then continues on a 50/50 offline and online mix, without per-task behavior-cloning weights. Partway through offline training (400k steps in, 200k on Kitchen and <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>), it tracks FQL on <a href="https://arxiv.org/abs/2410.20092">OGBench</a>, climbs steadily on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze, and leads FQL early on Adroit and Kitchen. The online phase, where FQL gains most, is still ahead.</p>
   <figure class="fig wide">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
@@ -324,10 +323,11 @@ bibtex: |
 </section>
 
 <section id="limitations">
-  <h2>Open problems</h2>
-  <p><strong>Long-horizon navigation.</strong> W2PO remains at zero on <code>antmaze-giant</code>, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online; one bounded step from the data likely reaches too little on mazes this large.</p>
-  <p><strong>Uneven action spreads.</strong> Normalizing by one spread per state overestimates intra-mode width when modes lie far apart or joint scales differ, weakening scale invariance. Per-mode or per-dimension scaling is a natural next step.</p>
-  <p><strong>Wide replay and sampled evaluation.</strong> Online windows of 32 and 80 rollouts required more critic training to keep up, and sampled MuJoCo evaluation still trails deterministic evaluation.</p>
+  <h2>Where one bounded step falls short</h2>
+  <p>We suspect the current gaps come from trade-offs inside W2PO&rsquo;s update.</p>
+  <p><strong>Long-horizon navigation.</strong> W2PO remains at zero on <code>antmaze-giant</code>, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay likely reaches too little on mazes this large.</p>
+  <p><strong>Uneven action spreads.</strong> Normalizing by a single scalar spread \(\sigma\) per state works when modes are compact, but overestimates intra-mode width when modes sit far apart or joints act on different scales, weakening scale invariance. Per-mode or per-dimension scaling is a natural next step.</p>
+  <p><strong>Wide replay and sampled evaluation.</strong> Anchoring to older online replay (windows of 32 and 80 rollouts) lets the buffer lag the policy unless critic training scales up, and sampled MuJoCo evaluation still trails deterministic evaluation.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
