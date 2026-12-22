@@ -11,7 +11,7 @@ authors:
 affiliations: "Mila"
 venue: "Work in progress"
 year: 2026
-last_modified_at: 2026-12-21
+last_modified_at: 2026-12-22
 links:
   - label: Paper
     url: paper.pdf
@@ -34,8 +34,26 @@ bibtex: |
   }
 ---
 <style>
-  :root { --accent: #1d4ed8; --mc-amber: #aa4f09; --eq-dist: #4d7c0f; --eq-marg: #9d174d; --eq-unc: #155e75; }
-  @media (prefers-color-scheme: dark) { :root { --accent: #60a5fa; --mc-amber: #fbbf24; --eq-dist: #a3e635; --eq-marg: #f472b6; --eq-unc: #22d3ee; } }
+  :root {
+    --accent: #1d4ed8; --mc-amber: #aa4f09;
+    --eq-dist: #4d7c0f; --eq-marg: #9d174d; --eq-unc: #155e75;
+    --c-teal: #0d9488; --c-indigo: #4f46e5; --c-violet: #7c3aed;
+    --c-plum: #a21caf; --c-amber: #b45309; --c-slate: #475569; --c-rose: #be123c;
+    --seg-easy: #0d9488; --seg-easy-bg: rgba(13, 148, 136, 0.22);
+    --seg-front: #1d4ed8; --seg-front-bg: rgba(29, 78, 216, 0.22);
+    --seg-hard: #be123c; --seg-hard-bg: rgba(190, 18, 60, 0.20);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --accent: #60a5fa; --mc-amber: #fbbf24;
+      --eq-dist: #a3e635; --eq-marg: #f472b6; --eq-unc: #22d3ee;
+      --c-teal: #2dd4bf; --c-indigo: #818cf8; --c-violet: #a78bfa;
+      --c-plum: #e879f9; --c-amber: #fbbf24; --c-slate: #94a3b8; --c-rose: #fb7185;
+      --seg-easy: #5eead4; --seg-easy-bg: rgba(45, 212, 191, 0.24);
+      --seg-front: #93c5fd; --seg-front-bg: rgba(96, 165, 250, 0.28);
+      --seg-hard: #fda4af; --seg-hard-bg: rgba(251, 113, 133, 0.26);
+    }
+  }
   .eq-dist { color: var(--eq-dist); } .eq-marg { color: var(--eq-marg); } .eq-unc { color: var(--eq-unc); }
 
   /* Replay viewer */
@@ -60,9 +78,87 @@ bibtex: |
   .hsp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.45; }
   .hsp-ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--mc-amber); box-sizing: border-box; }
   .hsp-ln { width: 14px; height: 2px; background: var(--accent); }
+
+  /* Responsive video tile columns (overrides cleanly to 2-up on mobile) */
+  .tiles--sq video { background: var(--well); }
+  .tiles + figure.fig { margin-top: 32px; }
+  @media (min-width: 768px) {
+    .tiles-2 { --cols: 2; }
+    .tiles-3 { --cols: 3; }
+    .tiles-4 { --cols: 4; }
+  }
+
+  /* 2x2 interactive learning-curve small multiples */
+  .hsp-mult { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hsp-mult .curve-panel { height: 204px; }
+  .curve-panel .tsub { font-weight: 400; fill: var(--muted); }
+  .hsp-legend { justify-content: flex-start; gap: 6px 18px; margin-bottom: 14px; }
+  @media (max-width: 767px) {
+    .hsp-mult { grid-template-columns: minmax(0, 1fr); }
+    .hsp-mult .curve-panel { height: 184px; }
+  }
+
+  /* Single-panel web SVGs inside .panels */
+  .hsp-panels { gap: 28px; }
+  .hsp-panels img { display: block; width: 100%; height: auto; }
+  @media (max-width: 767px) {
+    .hsp-panels { padding: 0; gap: 24px; }
+  }
+
+  /* Native stacked 100% bar chart (ManifoldMaze proposed goals) */
+  .hsp-diet { max-width: 580px; margin: 28px auto 0; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .hsp-diet .chart-head { margin-bottom: 8px; }
+  .hsp-diet-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 10px; height: 30px; }
+  .hsp-diet-lab { text-align: right; white-space: nowrap; }
+  .hsp-diet-row.is-ours .hsp-diet-lab { color: var(--accent); font-weight: 600; }
+  .hsp-stack { display: flex; height: 20px; width: 100%; border-radius: 3px; overflow: hidden; background: var(--well); }
+  .hsp-seg { display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .seg-easy { background: var(--seg-easy-bg); color: var(--seg-easy); }
+  .seg-front { background: var(--seg-front-bg); color: var(--seg-front); }
+  .seg-hard { background: var(--seg-hard-bg); color: var(--seg-hard); }
+  .hsp-diet .legend { margin-bottom: 10px; }
+  .hsp-diet .legend .l-easy::before { background: var(--seg-easy); }
+  .hsp-diet .legend .l-front::before { background: var(--seg-front); }
+  .hsp-diet .legend .l-hard::before { background: var(--seg-hard); }
+  @media (max-width: 767px) {
+    .hsp-diet-row { grid-template-columns: 88px minmax(0, 1fr); }
+    .hsp-seg { font-size: 10.5px; }
+  }
+
+  /* Native .chart fine-tuning for HSP */
+  .hsp-chart { --lab: 112px; --val: 40px; }
+  .hsp-chart--poi { --lab: 126px; --val: 40px; }
+  .hsp-chart--bb { --lab: 108px; --val: 44px; }
+  .hsp-ref { position: absolute; top: 0; bottom: 0; border-left: 1.2px dashed var(--line); }
+  .hsp-pair-val { padding-left: 8px; white-space: nowrap; }
+  .hsp-pair-val .pas { color: var(--muted); font-size: 11.5px; }
+  .hsp-chart .chart-trk .dot-pas { background: var(--muted); }
+  .hsp-chart .chart-trk .dot-hsp { background: var(--accent); }
+  .hsp-chart .chart-trk .pair { height: 2px; background: var(--border); }
+  .hsp-chart .is-ours .chart-lab, .hsp-chart .is-ours .chart-val { font-weight: 600; }
+  .hsp-frozen { max-width: 560px; margin: 28px auto 0; --lab: 118px; --val: 42px; }
+  .hsp-frozen .chart-trk .bar { height: 10px; margin-top: -5px; }
+  @media (max-width: 767px) {
+    .hsp-chart { --lab: 112px; --val: 36px; font-size: 12.5px; }
+    .hsp-chart--poi { --lab: 128px; --val: 36px; }
+    .hsp-chart--bb { --lab: 110px; --val: 40px; }
+    .hsp-frozen { --lab: 112px; --val: 38px; }
+  }
+  @media (max-width: 480px) {
+    #method .scroll mjx-container { font-size: 84% !important; }
+  }
+
+  /* Compact pixel summary table */
+  .hsp-pix-table { margin-top: 24px; }
+  .hsp-pix-table table.summary { min-width: min(100%, 580px); }
+  @media (max-width: 767px) {
+    .hsp-pix-table table.summary { min-width: 0; width: 100%; font-size: 12.5px; }
+    .hsp-pix-table .summary :is(th, td):first-child { white-space: nowrap; padding-right: 8px; }
+    .hsp-pix-table .summary :is(th, td):not(:first-child) { padding-left: 10px; }
+  }
 </style>
 
-<p class="notice">Work in progress. Last updated December 21, 2026.</p>
+<p class="notice">Work in progress. Last updated December 22, 2026.</p>
 
 <section id="overview" aria-label="Overview">
   <figure class="fig wide" id="hsp-hero">
@@ -100,7 +196,10 @@ bibtex: |
   <p>Off-policy RL is supposed to trade environment interaction for compute: take more gradient updates per step, or train larger networks. Under sparse rewards, though, passive exploration hits a simple data wall. If the agent rarely pushes the block or never crosses a doorway, no amount of gradient descent on the replay buffer can teach it how.</p>
   <p>Most automatic curricula fix this by training an auxiliary model, such as a goal generator, density estimator, or discriminator, to propose harder targets. Yet an off-policy agent already maintains the two things self-play needs: a replay buffer of states it has actually reached, and a critic ensemble estimating how far away each one is.</p>
   <p>From any state \(s\), HSP draws \(K-1\) visited goals uniformly from replay alongside the episode&rsquo;s task goal \(g_{\mathrm{env}}\) under a balanced 50/50 prior \(\pi_0 = \tfrac{1}{2}\delta_{g_{\mathrm{env}}} + \tfrac{1}{2}\mathcal{U}(\mathcal{C}_{\mathrm{ach}})\). Its \(M\) critics estimate how long each candidate would take to reach from \(s\).<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> Their mean gives the normalized cost \(\bar{\tau} \in [0, 1]\), and their standard deviation gives the disagreement \(\hat{\sigma}_V\). HSP reweights \(\pi_0\) with no thresholds or coefficients to tune:</p>
-  <div class="scroll">\[w(s, g) \;=\; \class{eq-dist}{\underbrace{\bar{\tau}(s, g)}_{\text{cost}}} \cdot \class{eq-marg}{\underbrace{\bigl(1 - \bar{\tau}(s, g)\bigr)}_{\text{reachability margin}}} \cdot \class{eq-unc}{\underbrace{\hat{\sigma}_V(s, g)}_{\text{disagreement}}}, \qquad P(g^* = g \mid s) \;\propto\; \pi_0(g)\, w(s, g).\]</div>
+  <div class="scroll">\[\begin{aligned}
+    w(s, g) &\;=\; \class{eq-dist}{\underbrace{\bar{\tau}(s, g)}_{\text{cost}}} \cdot \class{eq-marg}{\underbrace{\bigl(1 - \bar{\tau}(s, g)\bigr)}_{\text{reachability margin}}} \cdot \class{eq-unc}{\underbrace{\hat{\sigma}_V(s, g)}_{\text{disagreement}}}, \\[6pt]
+    P(g^* = g \mid s) &\;\propto\; \pi_0(g)\, w(s, g).
+  \end{aligned}\]</div>
   <p>The <span class="eq-dist">cost \(\bar{\tau}\)</span> skips goals the agent already solves easily. The <span class="eq-marg">reachability margin \((1-\bar{\tau})\)</span> suppresses unreachable targets and leaves steps to keep going. The <span class="eq-unc">disagreement \(\hat{\sigma}_V\)</span> favors under-explored goals while rejecting stochastic distractors, where independent critics converge to the same expected cost. Anchoring half of \(\pi_0\) on \(g_{\mathrm{env}}\) keeps the replay pool from drowning out the actual task. Whenever the agent reaches a practice goal before the episode ends, it sits right on its own frontier, so HSP immediately re-queries from that state to chain further, and stores every full trajectory in replay so hindsight stitches across subgoals automatically.</p>
 
   <p>Here is the full loop. The sketch is hand-drawn, while the plot on the right uses real data: across 400 on-manifold goals on ManifoldMaze-8D, the score peaks on the frontier and drops near zero at both ends.</p>
@@ -115,15 +214,15 @@ bibtex: |
 <span class="cl">s0, g_env = env.reset()</span>
 <span class="cl is-del"><span class="cc"># HER: practice only the task goal</span></span>
 <span class="cl is-del">g = g_env</span>
-<span class="cl is-add"><span class="cc"># HSP: sample from balanced 50/50 prior over g_env and replay</span></span>
-<span class="cl is-add">g = propose_frontier(D, Q, mu, s0, g_env)   # p ~ pi0 * tau*(1-tau)*sig</span>
+<span class="cl is-add"><span class="cc"># HSP: 50/50 prior over task goal and replay states</span></span>
+<span class="cl is-add">g = propose(D, Q, mu, s0, g_env)   # p ~ pi0 * tau*(1-tau)*sig</span>
 <span class="cl step"><span class="cc"># roll out, chain on subgoal reach, and keep every episode</span></span>
 <span class="cl">traj = rollout(policy, s0, g,</span>
-<span class="cl is-add">               on_subgoal_reach=lambda st: propose_frontier(D, Q, mu, st, g_env))</span>
+<span class="cl is-add">               on_reach=lambda st: propose(D, Q, mu, st, g_env))</span>
 <span class="cl">D.add(traj)</span>
-<span class="cl step"><span class="cc"># independent twin critics: twin-min inside each critic, no shared target</span></span>
-<span class="cl is-del">q_next = min_pair(Q_targ(s', a', g))        # shared across all M critics</span>
-<span class="cl is-add">q_next = Q_targ(s', a', g).min(axis=1)      # shape (M, B): preserves spread</span>
+<span class="cl step"><span class="cc"># independent twin critics: twin-min inside each critic</span></span>
+<span class="cl is-del">q_next = min_pair(Q_targ(s', a', g))     # shared across critics</span>
+<span class="cl is-add">q_next = Q_targ(s', a', g).min(axis=1)   # (M, B): keeps spread</span>
 <span class="cl">y = clip(r + gamma * q_next, -H_eff, 0)</span>
 <span class="cl">update_critics_and_actor(y)</span>
 <span class="end" aria-hidden="true"><span class="ps">$</span> </span></code></pre>
@@ -137,9 +236,40 @@ bibtex: |
   <p>Reading uncertainty from a critic ensemble runs into a classic tension in off-policy RL. Standard high-UTD ensembles like <a href="https://arxiv.org/abs/2101.05982">REDQ</a> curb value overestimation by taking a minimum over critics and broadcasting that one shared target to the whole ensemble. That keeps values honest, but it also pulls all the critics toward the same target and collapses their disagreement exponentially.</p>
   <p>HSP separates the two jobs. Each ensemble member keeps its own clipped twin pair to control overestimation internally, while training strictly against its own Bellman target. An optional frozen, action-free <a href="https://arxiv.org/abs/1806.03335">randomized prior</a> gives the critics distinct initial guesses outside visited states without ever changing a policy gradient.</p>
 
+  <figure class="fig wide">
+    <div class="panels hsp-panels">
+      <div>{% include svg.html src="fig_web_collapse.svg" alt="Failed-goal critic spread across FetchPush, HandReach, and FetchPickAndPlace: shared-target REDQ collapses spread while independent twins preserve 6x to 12x wider disagreement." %}</div>
+      <div>{% include svg.html src="fig_web_priors.svg" alt="Fixed-proposer HandReach calibration control: adding frozen randomized priors to independent twins lowers critic MAE and sharpens failed-vs.-solved spread contrast." %}</div>
+    </div>
+    <figcaption>Left: shared-target REDQ collapses critic spread across MuJoCo tasks, while independent twins keep 6&times;&ndash;12&times; wider spread (VDS&rsquo;s raw spread reflects uncalibrated overestimation). Right: on a fixed-data HandReach control, frozen priors lower value error and sharpen failed-vs.-solved uncertainty contrast.</figcaption>
+  </figure>
+
   <figure class="fig">
-    {% include svg.html src="fig_prop1_collapse.svg" alt="Mechanism probes: shared-target collapse across MuJoCo tasks, fixed-proposer HandReach calibration control, and emergent 82% frontier goal distribution on ManifoldMaze-8D" %}
-    <figcaption>Left: shared-target REDQ collapses ensemble spread across MuJoCo tasks, while independent twins keep 6&times;&ndash;12&times; wider spread. Middle: on a fixed-data HandReach control, frozen priors lower value error and sharpen failed-vs.-solved uncertainty contrast. Right: on ManifoldMaze-8D, HSP puts 82% of proposals on the frontier and none in unreachable regions.</figcaption>
+    <div class="hsp-diet" role="img" aria-label="Share of proposed goals on ManifoldMaze-8D across three regimes. HSP: 18% easy, 82% frontier, 0% unreachable. MEGA: 43% easy, 57% frontier, 0% unreachable. VDS: 9% easy, 61% frontier, 30% unreachable. Passive HER: 1% easy, 18% frontier, 82% unreachable.">
+      <div class="chart-head"><strong>Where each method places its practice goals</strong><span class="chart-sub">ManifoldMaze-8D, mean across training (3 seeds)</span></div>
+      <div class="legend" aria-hidden="true">
+        <span class="l-easy">Already easy</span>
+        <span class="l-front">Learnable frontier</span>
+        <span class="l-hard">Unreachable</span>
+      </div>
+      <div class="hsp-diet-row is-ours">
+        <span class="hsp-diet-lab">HSP (Ours)</span>
+        <div class="hsp-stack"><span class="hsp-seg seg-easy" style="width:18.0%">18%</span><span class="hsp-seg seg-front" style="width:82.0%">82%</span></div>
+      </div>
+      <div class="hsp-diet-row">
+        <span class="hsp-diet-lab">MEGA</span>
+        <div class="hsp-stack"><span class="hsp-seg seg-easy" style="width:43.3%">43%</span><span class="hsp-seg seg-front" style="width:56.7%">57%</span></div>
+      </div>
+      <div class="hsp-diet-row">
+        <span class="hsp-diet-lab">VDS</span>
+        <div class="hsp-stack"><span class="hsp-seg seg-easy" style="width:9.2%">9%</span><span class="hsp-seg seg-front" style="width:60.9%">61%</span><span class="hsp-seg seg-hard" style="width:29.9%">30%</span></div>
+      </div>
+      <div class="hsp-diet-row">
+        <span class="hsp-diet-lab">Passive HER</span>
+        <div class="hsp-stack"><span class="hsp-seg seg-front" style="width:18.0%">18%</span><span class="hsp-seg seg-hard" style="width:82.0%">82%</span></div>
+      </div>
+    </div>
+    <figcaption>On ManifoldMaze-8D, HSP puts 82% of its practice goals on the learnable frontier and none in unreachable regions, whereas passive exploration spends 82% of episodes on unreachable goals and VDS drifts 30% into unreachable targets.</figcaption>
   </figure>
 </section>
 
@@ -148,23 +278,25 @@ bibtex: |
   <p>Taking more gradient updates without better data stalls passive exploration even when we match the 10-MLP twin critic architecture and add periodic <a href="https://arxiv.org/abs/2205.07802">resets</a>. With the exact same critics, HSP climbs steadily with UTD on FetchPush and reaches higher success nearly four times faster in wall-clock time.</p>
   <p>In on-policy self-play (like pass/fail samplers or reasoning-LLM curricula), zero-success rollouts carry no learning signal and get thrown away. Off-policy hindsight flips that completely. When we subsample equal-size FetchPush buffers with different mixes of successes and failures, buffers made of 50&ndash;75% failed episodes match all-success buffers, and even a buffer of 100% failures still solves 80% of tasks. Throw failures away online from cold start, on the other hand, and learning collapses below 10%. Every failed rollout does two jobs at once: hindsight turns the states it actually visited into positive subgoal supervision, while keeping its original unreached goal teaches the critics which targets are still out of reach.</p>
 
-  <figure class="fig">
-    {% include svg.html src="fig_web_scaling.svg" alt="Left: matched 10-MLP UTD compute scaling on FetchPush-v4 (60k steps) where Passive Twins stall at 43% while HSP scales monotonically from 59% to 92%. Right: equal-size 8.4k offline buffers across 10 seeds where 50-75% failed episodes match all-success buffers (90-92%) and 100% failures solve 80%, while online cold-start failure filtering collapses to 0-10%." %}
-    <figcaption>Left: FetchPush compute scaling with matched 10-MLP critics and resets at UTD &ge; 2. Right: equal-size 8.4k offline buffers across 10 seeds vs. dropping failed episodes online from cold start (red band).</figcaption>
+  <figure class="fig wide">
+    <div class="panels hsp-panels">
+      <div>{% include svg.html src="fig_web_utd.svg" alt="Matched 10-MLP UTD compute scaling on FetchPush-v4 at 60k steps: Passive Twins stall near 43% while HSP scales monotonically from 59% to 92%." %}</div>
+      <div>{% include svg.html src="fig_web_failures.svg" alt="Equal-size 8.4k offline buffers across 10 seeds on FetchPush: 50 to 75% failed episodes match all-success buffers (90 to 92%) and 100% failures solve 80%, while dropping failures online from cold start collapses to 0 to 10%." %}</div>
+    </div>
+    <figcaption>Left: FetchPush compute scaling with matched 10-MLP critics and resets at UTD &ge; 2. Right: equal-size 8.4k offline buffers across 10 seeds versus dropping failed episodes online from cold start (red band).</figcaption>
   </figure>
 
   <h4 class="tiles-head">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
-  <div class="tiles tiles--sq" style="--cols: 2">
+  <div class="tiles tiles--sq tiles-2">
     <figure><video data-src="vid/v2_FetchPush_passive_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Passive SAC+HER policy stalled on FetchPush-v4"></video><figcaption>Passive SAC+HER (stalls)</figcaption></figure>
     <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption>HSP (solves)</figcaption></figure>
   </div>
-
 </section>
 
 <section id="manipulation">
   <h2>Manipulation, dexterous hands, and navigation</h2>
   <h4 class="tiles-head wide">Trained HSP policies <span class="muted">Deterministic rollouts across manipulation, dexterous hands, and navigation</span></h4>
-  <div class="tiles tiles--sq wide" style="--cols: 3">
+  <div class="tiles tiles--sq tiles-3 wide">
     <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPush-v4"></video><figcaption>FetchPush</figcaption></figure>
     <figure><video data-src="vid/v2_FetchPickAndPlace_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
     <figure><video data-src="vid/v2_FetchSlide_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>
@@ -173,23 +305,74 @@ bibtex: |
     <figure><video data-src="vid/v2_PointMazeLarge_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
   </div>
 
-  <p>Simply upgrading passive HER to matched 10-MLP independent twin critics already lifts sparse MuJoCo manipulation from 0.62 to 0.78 IQM,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> mostly because independent twins stay better calibrated than shared REDQ targets on the 20-DoF Shadow Hand. Adding HSP&rsquo;s frontier selection and chaining closes the remaining gap on contact and bottleneck tasks, reaching 0.89 IQM across all five seeds (matched at 0.89 by a compact 3-critic ensemble) ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER. Without retuning, the same loop solves Key&ndash;Door (96%), thin 8D and 20D manifolds (74%), and long-horizon PointMaze-Large (88%).</p>
+  <p>Simply upgrading passive HER to matched 10-MLP independent twin critics already lifts sparse MuJoCo manipulation from 0.62 to 0.78 IQM,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> mostly because independent twins stay better calibrated than shared REDQ targets on the 20-DoF Shadow Hand. Adding HSP&rsquo;s frontier selection and chaining closes the remaining gap on contact and bottleneck tasks, reaching 0.89 IQM across all five seeds (matched at 0.89 by a compact 3-critic ensemble) ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER. Giving MEGA and OUTPACE the exact same 10-MLP independent twin critics still leaves them behind HSP on every tested task, and under strictly standard 80/20 HER replay, HSP leads FetchPush by 65 points (91% against 26% for Passive Twins). Without retuning, the same loop solves Key&ndash;Door (96%), thin 8D and 20D manifolds (74%), and long-horizon PointMaze-Large (88%).</p>
 
   <figure class="fig wide">
-    {% include svg.html src="fig_rliable_and_curves.svg" alt="Sparse MuJoCo manipulation learning curves over 5 seeds and task-equalized rliable IQM and probability of improvement against six baselines and matched 10-MLP Passive Twins" %}
-    <figcaption>Top: five-seed learning curves on sparse MuJoCo manipulation. Bottom: task-equalized rliable IQM with 95% confidence intervals (left) and probability of improvement over each baseline (right).</figcaption>
+    <div class="legend hsp-legend" id="manip-legend"></div>
+    <div class="curve-mult hsp-mult" id="manip-mult"></div>
+    <figcaption>Five-seed learning curves on sparse MuJoCo manipulation (mean &plusmn; 1 std shaded on HSP and Passive Twins). Click any legend entry to toggle a curve, or hover to inspect values.</figcaption>
   </figure>
 
+  <figure class="fig wide">
+    <div class="panels">
+      <div>
+        <div class="chart hsp-chart" role="img" aria-label="Task-equalized rliable IQM with 95% bootstrap confidence intervals across 5 seeds and 4 sparse manipulation tasks: HSP 0.89, Passive Twins 0.78, VDS unified 0.71, OUTPACE 0.65, Passive HER 0.62, VDS 0.59, MEGA 0.53, Goal-PLR 0.47, SGS+HER 0.45.">
+          <div class="chart-head"><strong>Aggregate IQM (95% CI)</strong><span class="chart-sub">5 seeds &times; 4 sparse manipulation tasks</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">HSP (Ours)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:86.25%;width:6.00%"></b><b class="dot" style="left:89.25%"></b></span><span class="chart-val">0.89</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">Passive Twins</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:71.25%;width:10.75%"></b><b class="dot" style="left:78.00%"></b></span><span class="chart-val">0.78</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">VDS (unified)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:62.75%;width:14.25%"></b><b class="dot" style="left:70.50%"></b></span><span class="chart-val">0.71</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">OUTPACE</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:60.25%;width:12.25%"></b><b class="dot" style="left:65.00%"></b></span><span class="chart-val">0.65</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">Passive HER</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:51.75%;width:22.25%"></b><b class="dot" style="left:61.75%"></b></span><span class="chart-val">0.62</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">VDS</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:45.75%;width:22.00%"></b><b class="dot" style="left:58.75%"></b></span><span class="chart-val">0.59</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">MEGA</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:48.00%;width:10.25%"></b><b class="dot" style="left:52.75%"></b></span><span class="chart-val">0.53</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">Goal-PLR</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:36.25%;width:21.25%"></b><b class="dot" style="left:46.75%"></b></span><span class="chart-val">0.47</span></div>
+          <div class="chart-row c-base"><span class="chart-lab">SGS+HER</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:36.25%;width:12.25%"></b><b class="dot" style="left:44.75%"></b></span><span class="chart-val">0.45</span></div>
+          <div class="chart-row chart-ticks"><span></span><span class="chart-trk"><i style="left:0%">0</i><i style="left:25%">0.25</i><i style="left:50%">0.5</i><i style="left:75%">0.75</i><i style="left:100%">1.0</i></span><span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="chart hsp-chart hsp-chart--poi" role="img" aria-label="Probability that HSP improves over each baseline with 95% confidence intervals: vs Passive Twins 0.83, vs VDS unified 0.81, vs OUTPACE 0.95, vs Passive HER 0.96, vs VDS 0.88, vs MEGA 0.99, vs Goal-PLR 0.99, vs SGS+HER 0.95.">
+          <div class="chart-head"><strong>Probability of improvement</strong><span class="chart-sub">P(HSP &gt; baseline), 95% bootstrap CI</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. Passive Twins</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:45.83%;width:45.00%"></b><b class="dot" style="left:70.83%"></b></span><span class="chart-val">0.83</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. VDS (unified)</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:49.17%;width:30.00%"></b><b class="dot" style="left:67.50%"></b></span><span class="chart-val">0.81</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. OUTPACE</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:75.00%;width:25.00%"></b><b class="dot" style="left:91.67%"></b></span><span class="chart-val">0.95</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. Passive HER</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:82.50%;width:17.50%"></b><b class="dot" style="left:92.50%"></b></span><span class="chart-val">0.96</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. VDS</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="dot" style="left:79.17%"></b></span><span class="chart-val">0.88</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. MEGA</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:90.00%;width:10.00%"></b><b class="dot" style="left:98.33%"></b></span><span class="chart-val">0.99</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. Goal-PLR</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:90.00%;width:10.00%"></b><b class="dot" style="left:98.33%"></b></span><span class="chart-val">0.99</span></div>
+          <div class="chart-row is-ours c-ours"><span class="chart-lab">vs. SGS+HER</span><span class="chart-trk"><i class="hsp-ref" style="left:16.67%"></i><i class="gl" style="left:58.33%"></i><i class="gl" style="left:100%"></i><b class="band" style="left:79.17%;width:20.83%"></b><b class="dot" style="left:91.67%"></b></span><span class="chart-val">0.95</span></div>
+          <div class="chart-row chart-ticks"><span></span><span class="chart-trk"><i style="left:16.67%">0.5</i><i style="left:58.33%">0.75</i><i style="left:100%">1.0</i></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Task-equalized rliable summary over all five seeds. Left: aggregate IQM with 95% stratified bootstrap intervals. Right: probability that HSP beats each baseline (dashed line marks 0.5 parity; against VDS, HSP wins all five seeds on three tasks and ties at 1.00 on PickAndPlace, giving a point estimate of 0.88).</figcaption>
+  </figure>
 </section>
 
 <section id="scaling">
   <h2>Why bigger networks need wider replay</h2>
   <p>Scaling network capacity hits the exact same data wall. As SAC MLP width grows from 64 to 1024 across four manipulation tasks, both passive HER and matched 10-MLP Passive Twins peak and drop at the widest size, while HSP leads at every width and stays ahead by 8 points over Passive Twins and 24 points over passive HER.</p>
-  <p>Frozen-buffer experiments show that replay coverage is the cause, not just a byproduct. Subsampling equal-size FetchPush buffers to fixed object-contact rates creates a smooth offline scaling ladder from 4% to 91%, and training fresh agents offline on frozen HSP buffers reaches 94%, against 18% on passive and 23% on VDS. Even when we match the contact rate, HSP buffers still train far stronger policies because HSP moves the block across the table instead of grazing it in place.</p>
+  <p>Frozen-buffer experiments show that replay coverage is the cause, not just a byproduct. Subsampling equal-size FetchPush buffers to fixed object-contact rates creates a smooth offline scaling ladder from 4% to 91%, and training fresh agents offline on frozen HSP buffers reaches 96%, against 46% on matched Passive Twins, 23% on VDS, and 18% on passive HER. Even when we match the contact rate, HSP buffers still train far stronger policies because HSP moves the block across the table instead of grazing it in place.</p>
 
   <figure class="fig wide">
-    {% include svg.html src="fig_scaling_coverage.svg" alt="Left: SAC MLP width scaling from 64 to 1024 across four manipulation tasks where both passive HER and matched 10-MLP Passive Twins degrade at 1024 while HSP leads at every width (+8 vs. Twins, +24 vs. HER). Middle: FetchPush offline contact-rate ladder from 5% to 55% (4% to 91% success). Right: offline retraining on frozen 60k buffers reaching 94% on HSP vs. 18% passive and 23% VDS." %}
-    <figcaption>Left: average zero-shot success across four manipulation tasks as MLP width grows from 64 to 1024. Middle: offline scaling on 60k buffers subsampled to exact contact rates. Right: fresh offline agents trained for 200k updates on frozen 60k buffers.</figcaption>
+    <div class="panels hsp-panels">
+      <div>{% include svg.html src="fig_web_width.svg" alt="SAC MLP hidden width scaling from 64 to 1024 across four manipulation tasks: both passive HER and matched 10-MLP Passive Twins peak and drop at 1024 while HSP leads at every width." %}</div>
+      <div>{% include svg.html src="fig_web_contact.svg" alt="Controlled object-contact rate offline scaling ladder on FetchPush from 5% to 55% contact, compared with natural 60k buffers from Passive (24%), VDS (25%), and HSP (66%)." %}</div>
+    </div>
+    <figcaption>Left: average zero-shot success across four manipulation tasks as MLP width grows from 64 to 1024. Right: offline scaling on 60k FetchPush buffers subsampled to exact object-contact rates, with natural collector endpoints marked on the right.</figcaption>
+  </figure>
+
+  <figure class="fig">
+    <div class="chart hsp-chart hsp-frozen" role="img" aria-label="Fresh offline agents trained for 200k updates on frozen 60k FetchPush buffers: HSP 96%, MEGA unified 87%, Passive Twins 46%, VDS unified 23%, Passive HER 18%.">
+      <div class="chart-head"><strong>Offline retraining on frozen 60k buffers</strong><span class="chart-sub">Fresh SAC agents trained for 200k offline updates on each collector&rsquo;s replay (mean &plusmn; 1 std)</span></div>
+      <div class="chart-row is-ours c-ours"><span class="chart-lab">HSP (Ours)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="bar" style="width:96.33%"></b><b class="band" style="left:94.39%;width:3.88%"></b></span><span class="chart-val">96%</span></div>
+      <div class="chart-row c-base"><span class="chart-lab">MEGA (unified)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="bar" style="width:86.67%"></b><b class="band" style="left:76.29%;width:20.76%"></b></span><span class="chart-val">87%</span></div>
+      <div class="chart-row c-base"><span class="chart-lab">Passive Twins</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="bar" style="width:46.00%"></b><b class="band" style="left:17.65%;width:56.70%"></b></span><span class="chart-val">46%</span></div>
+      <div class="chart-row c-base"><span class="chart-lab">VDS (unified)</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="bar" style="width:22.67%"></b><b class="band" style="left:0.00%;width:45.73%"></b></span><span class="chart-val">23%</span></div>
+      <div class="chart-row c-base"><span class="chart-lab">Passive HER</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="bar" style="width:17.67%"></b><b class="band" style="left:0.00%;width:46.55%"></b></span><span class="chart-val">18%</span></div>
+      <div class="chart-row chart-ticks"><span></span><span class="chart-trk"><i style="left:0%">0%</i><i style="left:25%">25%</i><i style="left:50%">50%</i><i style="left:75%">75%</i><i style="left:100%">100%</i></span><span></span></div>
+    </div>
+    <figcaption>Training identical offline agents on frozen 60k replay buffers isolates data quality from online optimization: HSP&rsquo;s replay reaches 96% zero-shot success against 46% for matched Passive Twins.</figcaption>
   </figure>
 </section>
 
@@ -199,28 +382,75 @@ bibtex: |
   <p>Larger replay buffers and deeper networks widen the gap. With JaxGCRL&rsquo;s official replay size, a compact 3-critic ensemble reaches 81% on AntPush and 53% on AntBigMaze, beating every matched passive ensemble (1, 3, and 5 critics) at the wall-clock speed of 5-critic passive. Scaled to 16-layer residual networks on AntHardestMaze, CRL+HSP climbs steadily to 45% while 5-critic passive collapses.</p>
 
   <h4 class="tiles-head wide">Reward-free Contrastive RL + HSP <span class="muted">Deterministic MJX rollouts across legged, manipulation, and bipedal control</span></h4>
-  <div class="tiles tiles--sq wide" style="--cols: 4">
-    <figure><video data-src="vid/v2_ant_push_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing past the block to reach the goal in AntPush"></video><figcaption>AntPush (d=32)</figcaption></figure>
-    <figure><video data-src="vid/v2_arm_grasp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy grasping the cube on ArmGrasp"></video><figcaption>ArmGrasp (d=4)</figcaption></figure>
-    <figure><video data-src="vid/v2_arm_push_hard_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing the cube into the target zone on ArmPushHard"></video><figcaption>ArmPushHard (d=8)</figcaption></figure>
+  <div class="tiles tiles--sq tiles-4 wide">
+    <figure><video data-src="vid/v2_ant_push_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing past the block to reach the goal in AntPush"></video><figcaption>AntPush</figcaption></figure>
+    <figure><video data-src="vid/v2_arm_grasp_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy grasping the cube on ArmGrasp"></video><figcaption>ArmGrasp</figcaption></figure>
+    <figure><video data-src="vid/v2_arm_push_hard_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing the cube into the target zone on ArmPushHard"></video><figcaption>ArmPushHard</figcaption></figure>
     <figure><video data-src="vid/v2_humanoid_u_maze_512.mp4" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP bipedal Humanoid navigating U-maze"></video><figcaption>Humanoid U-Maze</figcaption></figure>
   </div>
 
   <figure class="fig wide">
-    {% include svg.html src="fig_jaxgcrl_scaling.svg" alt="GPU-vectorized JaxGCRL learning curves (reward-free CRL, 3 seeds): 50M runs on ant_push, ant_big, and arm_push_hard, plus 60M 16-layer ResNet scaling on ant_hardest where CRL+HSP climbs to 45% while passive M=5 collapses" %}
-    <figcaption>Reward-free Contrastive RL learning curves over three seeds: 50M runs on AntPush, AntBigMaze, and AntHardestMaze (a&ndash;c), plus 16-layer ResNet scaling on AntHardestMaze over 60M steps (d).</figcaption>
+    <div class="legend hsp-legend" id="jax-legend"></div>
+    <div class="curve-mult hsp-mult" id="jax-mult"></div>
+    <figcaption>Reward-free Contrastive RL learning curves over three seeds (mean &plusmn; 1 std shaded): 50M-step runs on AntPush, AntBigMaze, and AntHardestMaze, plus 16-layer ResNet scaling on AntHardestMaze over 60M steps where CRL+HSP climbs to 45% while passive M=5 collapses.</figcaption>
   </figure>
-
 </section>
 
 <section id="backbones">
-  <h2>One rule across four off-policy backbones</h2>
+  <h2>One rule across four backbones and raw pixels</h2>
   <p>Because HSP only reads normalized reachability estimates from the critics, the exact same loop works unchanged across SAC, TD3, distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a>, and reward-free Contrastive RL. On FetchPush it more than doubles passive performance across every backbone (reaching 98% on both TD3 and HL-Gauss), and on ManifoldMaze-8D it lifts all four.</p>
 
-  <figure class="fig">
-    {% include svg.html src="fig_web_backbones.svg" alt="Four-backbone transfer under Algorithm 1: FetchPush-v4 (SAC 0.32 to 0.93, TD3 0.48 to 0.98, HL-Gauss 0.36 to 0.98) and ManifoldMaze-8D (SAC 0.31 to 0.74, TD3 0.31 to 0.52, HL-Gauss 0.45 to 0.85, CRL 0.43 to 0.71)" %}
-    <figcaption>Zero-shot success with the same HSP loop plugged into four off-policy RL families on FetchPush-v4 (left) and ManifoldMaze-8D (right).</figcaption>
+  <figure class="fig wide">
+    <div class="legend" aria-hidden="true"><span class="c-base">Passive HER</span><span class="c-ours">HSP (Ours)</span></div>
+    <div class="panels">
+      <div>
+        <div class="chart hsp-chart hsp-chart--bb" role="img" aria-label="FetchPush-v4 zero-shot success moving from Passive to HSP across three backbones: SAC 32% to 93%, TD3 48% to 98%, HL-Gauss 37% to 98%.">
+          <div class="chart-head"><strong>FetchPush-v4</strong><span class="chart-sub">100k steps, Passive &rarr; HSP</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">SAC</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:32.0%;width:60.5%"></b><b class="dot dot-pas" style="left:32.0%"></b><b class="dot dot-hsp" style="left:92.5%"></b></span><span class="chart-val">93%</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">TD3</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:47.5%;width:50.0%"></b><b class="dot dot-pas" style="left:47.5%"></b><b class="dot dot-hsp" style="left:97.5%"></b></span><span class="chart-val">98%</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">HL-Gauss</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:36.5%;width:61.0%"></b><b class="dot dot-pas" style="left:36.5%"></b><b class="dot dot-hsp" style="left:97.5%"></b></span><span class="chart-val">98%</span></div>
+          <div class="chart-row chart-ticks"><span></span><span class="chart-trk"><i style="left:0%">0%</i><i style="left:25%">25%</i><i style="left:50%">50%</i><i style="left:75%">75%</i><i style="left:100%">100%</i></span><span></span></div>
+        </div>
+      </div>
+      <div>
+        <div class="chart hsp-chart hsp-chart--bb" role="img" aria-label="ManifoldMaze-8D zero-shot success moving from Passive to HSP across four backbones: SAC 31% to 74%, TD3 31% to 52%, HL-Gauss 45% to 85%, Contrastive RL 43% to 71%.">
+          <div class="chart-head"><strong>ManifoldMaze-8D</strong><span class="chart-sub">50k steps, Passive &rarr; HSP</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">SAC</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:30.7%;width:43.3%"></b><b class="dot dot-pas" style="left:30.7%"></b><b class="dot dot-hsp" style="left:74.0%"></b></span><span class="chart-val">74%</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">TD3</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:30.7%;width:21.7%"></b><b class="dot dot-pas" style="left:30.7%"></b><b class="dot dot-hsp" style="left:52.4%"></b></span><span class="chart-val">52%</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">HL-Gauss</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:44.7%;width:40.7%"></b><b class="dot dot-pas" style="left:44.7%"></b><b class="dot dot-hsp" style="left:85.4%"></b></span><span class="chart-val">85%</span></div>
+          <div class="chart-row is-ours"><span class="chart-lab">Contrastive RL</span><span class="chart-trk"><i class="gl" style="left:25%"></i><i class="gl" style="left:50%"></i><i class="gl" style="left:75%"></i><i class="gl" style="left:100%"></i><b class="pair" style="left:43.4%;width:27.5%"></b><b class="dot dot-pas" style="left:43.4%"></b><b class="dot dot-hsp" style="left:70.9%"></b></span><span class="chart-val">71%</span></div>
+          <div class="chart-row chart-ticks"><span></span><span class="chart-trk"><i style="left:0%">0%</i><i style="left:25%">25%</i><i style="left:50%">50%</i><i style="left:75%">75%</i><i style="left:100%">100%</i></span><span></span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Zero-shot success gain from Passive HER (grey dot) to HSP (blue dot) using the same frontier selection rule across four off-policy RL families (3&ndash;5 seeds).</figcaption>
   </figure>
+
+  <p>The same rule also transfers to raw 64&times;64 RGB images with no coordinate access at all. Replacing the state MLP with a Siamese convolutional encoder and frozen convolutional priors, HSP averages 78% across six 2D visual navigation and pushing tasks, ahead of matched Passive Twins (71%), passive HER (70%), and VDS (66%). The largest gains show up where walls and locks block naive exploration, solving Visual FourRooms completely (100%) and lifting Visual Key&ndash;Door to 88% against 49% for Passive Twins.</p>
+
+  <div class="table-wrap hsp-pix-table">
+    <table class="summary">
+      <thead>
+        <tr>
+          <th>64&times;64 RGB task</th>
+          <th>Passive HER</th>
+          <th>VDS</th>
+          <th>Passive Twins</th>
+          <th class="ours">HSP (Ours)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Visual U-Maze</td><td>97%</td><td>76%</td><td><strong>99%</strong></td><td class="ours">98%</td></tr>
+        <tr><td>Visual S-Maze</td><td><strong>99%</strong></td><td>82%</td><td>98%</td><td class="ours">94%</td></tr>
+        <tr><td>Visual FourRooms</td><td>97%</td><td>97%</td><td>95%</td><td class="ours"><strong>100%</strong></td></tr>
+        <tr><td>Visual Spiral</td><td>54%</td><td>55%</td><td><strong>67%</strong></td><td class="ours">60%</td></tr>
+        <tr><td>Visual Key&ndash;Door</td><td>54%</td><td>48%</td><td>49%</td><td class="ours"><strong>88%</strong></td></tr>
+        <tr><td>Visual PushBlock</td><td>21%</td><td><strong>37%</strong></td><td>17%</td><td class="ours">26%</td></tr>
+        <tr class="grp"><td><strong>6-task mean</strong></td><td>70%</td><td>66%</td><td>71%</td><td class="ours"><strong>78%</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Zero-shot success from raw 64&times;64 RGB observations with zero coordinate access (Siamese CNN + frozen ConvNet priors, standard 80/20 HER, 5 seeds; 4 seeds on Visual Spiral VDS).</p>
 </section>
 
 <section id="limits">
@@ -230,7 +460,10 @@ bibtex: |
 
 <section id="notes" aria-label="Notes">
   <ol class="footnotes">
-    <li id="fn1">A hitting time is how many steps it takes to reach the goal. Scaled this way, 0 means the agent is already there and −1 means it never gets there. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn1">A hitting time is how many steps it takes to reach the goal. Scaled this way, 0 means the agent is already there and &minus;1 means it never gets there. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
     <li id="fn2">The interquartile mean: drop the best and worst quarter of the runs and average the rest, so a few lucky or failed seeds do not decide the score. It comes from <a href="https://arxiv.org/abs/2108.13264">rliable</a>. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
   </ol>
 </section>
+
+<script src="hsp-data.js" defer></script>
+<script src="hsp-curves.js" defer></script>
