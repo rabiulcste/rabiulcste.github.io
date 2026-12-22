@@ -70,7 +70,6 @@ bibtex: |
   .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
   .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   #offline-mult .full { grid-column: 1 / -1; }
-  #results .table-wrap { margin-bottom: 24px; }
   @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
 
@@ -304,24 +303,7 @@ bibtex: |
 
 <section id="results">
   <h2>One step size across data regimes</h2>
-  <p>Keeping a multi-step flow without per-task tuning is only useful if the same rule holds up in every regime. We run one setting (\(h = 0.9\)) online, offline, and from offline to online. Each row reads the latest step that at least two seeds of every task have reached, except where marked early.</p>
-  <div class="table-wrap">
-    <table class="text">
-      <thead>
-        <tr><th>Regime</th><th>Suite</th><th>Read at</th><th>W2PO</th><th>Baseline</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>Online</td><td>DM Control, 22 of 24 tasks</td><td>307k of 1M steps</td><td class="ours">414</td><td>SAC 175</td></tr>
-        <tr><td></td><td>MuJoCo, 8 tasks</td><td>1M steps, finished</td><td class="ours">1.00</td><td>SAC 1.00, SAC Flow 1.05</td></tr>
-        <tr><td>Offline</td><td>OGBench, 9 tasks</td><td>800k of 1M</td><td class="ours">39.5%</td><td>FQL 40.7%</td></tr>
-        <tr><td></td><td>D4RL AntMaze, 6 mazes</td><td>400k of 1M</td><td class="ours">64.0%</td><td>FQL 74.8% at 1M (reported)</td></tr>
-        <tr><td></td><td>D4RL Adroit, 8 tasks</td><td>400k of 1M</td><td class="ours">21.1</td><td>FQL 13.9 (one seed)</td></tr>
-        <tr><td></td><td>D4RL Kitchen, 3 tasks</td><td>200k of 1M</td><td class="ours">51.9</td><td>FQL 17.7 (one seed)</td></tr>
-        <tr><td></td><td>Robomimic, 3 of 4 tasks</td><td>200k of 1M</td><td class="ours">59.3%</td><td>none at this step</td></tr>
-        <tr><td>Offline to online</td><td>OGBench, 9 tasks</td><td>200k online of 1M, early</td><td class="ours">52.3%</td><td>FQL 59.9%</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <p>Keeping a multi-step flow without per-task tuning is only useful if the same rule holds up in every regime. We run one setting (\(h = 0.9\)) online, offline, and from offline to online. Numbers for running suites are read at the latest step that at least two seeds of every task have reached, except where noted.</p>
   <p><strong>Online.</strong> On <a href="https://arxiv.org/abs/1801.00690">DM Control</a>, W2PO learns faster than <a href="https://arxiv.org/abs/1801.01290">SAC</a> so far, with a mean return of 414 against 175 at 307k steps over 22 tasks. SAC reaches 373 on the same tasks by 1M steps. On <a href="https://mujoco.org/">MuJoCo</a>, where a single Gaussian policy already does well, W2PO keeps its multi-step flow and matches SAC (1.00 each, with 0.97 for <a href="https://arxiv.org/abs/1802.09477">TD3</a>).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a>, which also trains a flow policy online, reaches 1.05, leaving out two Pendulum seeds that diverged (1.02 if they count as failures). The same update also runs on-policy, from the latest rollouts alone. On Hopper, Walker2d, and Ant its mean return is then 2,762, against 4,664 when it reuses 16 phases of replay.</p>
   <figure class="fig wide">
     <div class="legend" id="online-legend"></div>
@@ -330,7 +312,7 @@ bibtex: |
   </figure>
   <p>DM Control averages the 22 tasks that two seeds have carried past 300k steps, against the stronger of two SAC implementations per task. MuJoCo scales a uniform-random policy to 0 and SAC at 1M steps to 1 (five seeds for W2PO, three for baselines).</p>
 
-  <p><strong>Offline.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps on the fixed dataset, without per-task behavior-cloning weights. On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks it is close to FQL at 800k steps (39.5% against 40.7%), ahead on <code>scene</code>, <code>humanoidmaze</code>, <code>antsoccer</code>, and <code>puzzle-4x4</code> and behind on the cube tasks, <code>puzzle-3x3</code>, and the ant mazes. Over all 45 OGBench tasks it trails by a little more (37.8% against 41.1%). On <a href="https://arxiv.org/abs/2004.07219">D4RL</a>, it leads the FQL seed we have so far on Adroit and Kitchen.</p>
+  <p><strong>Offline.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps on the fixed dataset, without per-task behavior-cloning weights. On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks it is close to FQL at 800k steps (39.5% against 40.7%), ahead on <code>scene</code>, <code>humanoidmaze</code>, <code>antsoccer</code>, and <code>puzzle-4x4</code> and behind on the cube tasks, <code>puzzle-3x3</code>, and the ant mazes. Over all 45 OGBench tasks it trails by a little more (37.8% against 41.1%). On <a href="https://arxiv.org/abs/2004.07219">D4RL</a>, it leads the FQL seed we have so far on Adroit (21.1 against 13.9 at 400k steps) and Kitchen (51.9 against 17.7 at 200k).</p>
   <p><strong>Offline to online.</strong> W2PO then continues with the same update on an equal mix of offline and online data. The first OGBench runs are 200k steps into this phase, with one or two seeds per task. They have risen to 52.3%, against 59.9% for FQL. W2PO is within five points of FQL or ahead on seven of the nine tasks, and the average gap comes from <code>antmaze-giant</code> (0% against 62.5%) and <code>puzzle-4x4</code> (2% against 51.3%).</p>
   <figure class="fig wide">
     <div class="legend" id="offline-legend"></div>
