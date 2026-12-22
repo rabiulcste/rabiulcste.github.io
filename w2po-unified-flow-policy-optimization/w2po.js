@@ -21,13 +21,12 @@
   const pctNote = (D, x) => { const q = D.fql.find(p => Math.abs(p[0] - x) < 1e-6); return q ? q[1].toFixed(1) : null; };
   const FIGS = {
     online: [
-      { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1], f: v => v.toFixed(2), t: v => String(v), name: "normalized return" }, s: ["w2po", "sac", "td3"],
-        note: () => "IQM at 1M: W2PO 1.00, SAC 1.00, TD3 0.97" },
+      { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1], f: v => v.toFixed(2), t: v => String(v), name: "normalized return" }, s: ["w2po", "sac", "td3"] },
       { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", x: ENV, y: { lo: 0, hi: 400, ticks: [0, 100, 200, 300, 400], f: v => v.toFixed(0), name: "return" }, s: ["w2po", "sac"], live: 1 }
     ],
     offline: [
       { key: "ogbench", title: "OGBench", n: "9 tasks", x: GRAD, y: PCT, s: ["w2po", "fql", "rlpd"], live: 1, full: 1,
-        note: D => { const x = D.w2po.at(-1)[0], f = pctNote(D, x); return `${Math.round(x * 1000)}k offline steps in` + (f ? `; FQL ${f}% at the same step` : ""); }, arrow: 1 },
+        note: D => { const x = D.w2po.at(-1)[0], f = pctNote(D, x); return `${Math.round(x * 1000)}k offline` + (f ? ` (FQL ${f}%)` : ""); }, arrow: 1 },
       { key: "antmaze", title: "D4RL AntMaze", n: "6 mazes", x: GRAD, y: PCT, s: ["w2po", "fql_reported"], live: 1 },
       { key: "adroit", title: "D4RL Adroit", n: "8 tasks", x: GRAD, y: SCORE, s: ["w2po", "fql"], live: 1 },
       { key: "kitchen", title: "D4RL Kitchen", n: "3 tasks", x: GRAD, y: SCORE, s: ["w2po", "fql"], live: 1 },
@@ -54,17 +53,18 @@
     const W = el.clientWidth, H = el.clientHeight, D = DATA[P.key], fs = 11, roomy = W > 260;
     const lab = v => P.y.t ? P.y.t(v) : P.y.f(v).replace(/\.0%?$|%$/, "");
     const top = 22 + (P.x.phase ? 13 : 0);
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...P.y.ticks.map(v => textW(lab(v), fs))), r: 8, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const hasEdge = P.s.some(k => k != "fql_reported" && !(LOOK[k].ours && P.live));
+    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...P.y.ticks.map(v => textW(lab(v), fs))), r: hasEdge && roomy ? 46 : 10, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
     const ttl = `${letter} ${P.title}`, sub = ` (${P.n})`;
     let g = `<text class="ttl" x="2" y="13">${ttl}<tspan class="tsub" dx="2">${textW(ttl + sub, 12, 1) < W - 4 ? sub : ""}</tspan></text>`;
     g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 6}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
-    g += P.x.ticks.map(([v, l], i) => `${i && v < P.x.max ? `<line class="grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${m.t - 3}" y2="${H - m.b}"/>` : ""}<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
+    g += P.x.ticks.map(([v, l], i) => `<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
     if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x.unit}</text>`;
     if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y.name}</text>`;
     if (P.x.phase) g += `<line class="phase" x1="${X(1)}" x2="${X(1)}" y1="${m.t - 3}" y2="${H - m.b}"/><text x="${X(1) - 5}" y="${m.t - 6}" text-anchor="end">offline</text><text x="${X(1) + 5}" y="${m.t - 6}">online</text>`;
-    g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/><line class="axis" x1="${m.l}" y1="${m.t - 3}" x2="${m.l}" y2="${H - m.b}"/>`;
+    g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
     const S = P.s.map(k => ({ k, ...LOOK[k], p: D[k] || [] })).filter(s => s.p.length);
     // bands, then lines, then markers, ours on top
     [...S].reverse().forEach(s => {
@@ -80,27 +80,25 @@
       g += ev.map(x => at(s, x)).filter(Boolean).filter(q => !(P.live && s.ours && q === s.p.at(-1))).map(q => marker(s.mk, X(q[0]), Y(q[1]), s.c, s.ours)).join("");
     });
     const ours = S.find(s => s.ours);
-    // end labels: ours (with its latest value while running) beside its last point, baselines right-aligned at theirs
+    // end labels: ours (with its latest value while running) beside its last point, baselines outside right margin
     const labs = [];
     S.forEach(s => {
       const q = s.p.at(-1), x = X(q[0]), y = Y(q[1]);
-      if (s.sq) { if (roomy) labs.push({ x: X(s.p[0][0]) + 7, y: Y(s.p[0][1]) + 16, a: "start", t: "FQL reported", c: s.c }); return; }
+      if (s.sq) { if (roomy) labs.push({ x: X(s.p.at(-1)[0]) - 8, y: Y(s.p.at(-1)[1]) + 4, a: "end", t: "FQL reported", c: s.c }); return; }
       if (s.ours && P.live) {
         g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>`;
         labs.push({ x: x + 7, y: y - 6, a: "start", t: (roomy ? "W2PO " : "") + P.y.f(q[1]), c: s.c, b: 1 });
-      } else if (s.ours || roomy) labs.push({ x: W - m.r - 1, y: y - 7, a: "end", t: s.label, c: s.c, b: s.ours, edge: 1 });
+      } else if (roomy) labs.push({ x: W - m.r + 6, y: y + 3.5, a: "start", t: s.label, c: s.c, b: s.ours, edge: 1 });
     });
-    // edge labels sit above their line's end; one that would collide with the label above goes under its line instead
     const edge = labs.filter(l => l.edge).sort((a, b) => a.y - b.y);
-    edge.forEach((l, i) => { if (i && l.y < edge[i - 1].y + fs + 1) l.y = Math.max(l.y + 7 + fs + 2, edge[i - 1].y + fs + 1); });
-    labs.forEach(l => { l.y = Math.max(m.t + fs, Math.min(l.y, H - m.b - 3)); g += `<text class="end" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.a}" style="fill:${l.c}${l.b ? ";font-weight:600" : ""}">${l.t}</text>`; });
-    // the figure's one note
+    edge.forEach((l, i) => { if (i && l.y < edge[i - 1].y + fs + 3) l.y = edge[i - 1].y + fs + 3; });
+    labs.forEach(l => { l.y = Math.max(m.t + fs, Math.min(l.y, H - m.b - 2)); g += `<text class="end" x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.a}" style="fill:${l.c}${l.b ? ";font-weight:600" : ""}">${l.t}</text>`; });
+    // the figure's one note (kept strictly inside the offline half on OGBench)
     if (P.note && (W > 300 || P.full)) {
       const t = P.note(D);
       if (P.arrow && ours) {
-        // one line when it fits right of the arrow, else split at the semicolon into two
-        const q = ours.p.at(-1), tx = X(q[0]) + 34, ty = Y(q[1]) + 30, ls = textW(t, 11, 1) < W - m.r - tx ? [t] : t.split("; ");
-        g += `<path class="note-ln" d="M${(tx - 4).toFixed(1)} ${(ty - 10).toFixed(1)}L${(X(q[0]) + 5).toFixed(1)} ${(Y(q[1]) + 5).toFixed(1)}"/><text class="note" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${ls.map((l, i) => `<tspan x="${tx.toFixed(1)}" dy="${i ? 13 : 0}">${l}</tspan>`).join("")}</text>`;
+        const q = ours.p.at(-1), tx = Math.min(X(q[0]) + 18, X(0.95) - textW(t, 11, 1)), ty = Y(q[1]) + 28;
+        g += `<path class="note-ln" d="M${(tx + 8).toFixed(1)} ${(ty - 12).toFixed(1)}L${(X(q[0]) + 4).toFixed(1)} ${(Y(q[1]) + 5).toFixed(1)}"/><text class="note" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${t}</text>`;
       } else g += `<text class="note" x="${W - m.r - 4}" y="${(H - m.b - 8).toFixed(1)}" text-anchor="end">${t}</text>`;
     }
     g += `<line class="xh" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
@@ -139,10 +137,16 @@
   }
 
   // Concept figure: the paper's one-dimensional simulation (Figure 1), drawn on the page; the tabs highlight one curve.
+  const IDEA_CAPS = {
+    all: "One-dimensional simulation on a two-hill critic (shaded). Use the tabs to highlight one curve.",
+    w2: "Gradient steps alone climb the nearest hill and settle on the lower peak.",
+    fr: "Reweighting alone shifts mass toward higher value among sampled actions, stopping short of the peak.",
+    w2po: "W2PO pairs gradient ascent with value reweighting to reach the higher peak."
+  };
   let mode = "all";
   function idea() {
     const el = document.getElementById("idea-plot"), T = DATA.teaser, W = el.clientWidth, H = el.clientHeight;
-    const m = { l: 6, r: 6, t: 10, b: 22 }, a0 = T.a[0], a1 = T.a.at(-1);
+    const m = { l: 6, r: 6, t: 20, b: 22 }, a0 = T.a[0], a1 = T.a.at(-1);
     const X = v => m.l + (v - a0) / (a1 - a0) * (W - m.l - m.r), Y = v => H - m.b - v / 3.6 * (H - m.t - m.b);
     const path = ys => T.a.map((a, i) => (i ? "L" : "M") + X(a).toFixed(1) + " " + Y(ys[i]).toFixed(1)).join("");
     const q = T.q.map(v => v * 0.78);
@@ -152,15 +156,18 @@
     const op = k => mode == "all" || mode == k ? 1 : 0.15, on = k => mode == "all" || mode == k;
     g += `<path class="mu" d="${path(T.w2)}" stroke="var(--eq-push)" stroke-width="1.4" stroke-dasharray="6 2.5 1.5 2.5" opacity="${op("w2")}"/>`;
     g += `<path class="mu" d="${path(T.fr)}" stroke="var(--fql)" stroke-width="1.4" stroke-dasharray="6 3" opacity="${op("fr")}"/>`;
+    g += `<path d="${path(T.w2po)}L${X(a1)} ${Y(0)}L${X(a0)} ${Y(0)}Z" fill="var(--accent)" opacity="${on("w2po") ? 0.08 : 0.015}"/>`;
     g += `<path class="mu" d="${path(T.w2po)}" stroke="var(--accent)" stroke-width="2.2" opacity="${op("w2po")}"/>`;
     g += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}"/><text class="ax" x="${W - m.r}" y="${H - 5}" text-anchor="end">action</text>`;
     const iw = peak(T.w2), ir = peak(T.fr), io = peak(T.w2po), im = peak(T.mu);
     if (on("w2")) g += `<text x="${X(T.a[iw])}" y="${Y(T.w2[iw]) - 8}" text-anchor="middle" style="fill:var(--eq-push)">gradient only</text>`;
-    if (on("fr")) g += `<text x="${X(T.a[ir]) - 10}" y="${Y(T.fr[ir]) + 14}" text-anchor="end" style="fill:var(--fql)">reweight only</text>`;
-    if (on("w2po")) g += `<text x="${X(T.a[io]) + 8}" y="${Y(T.w2po[io]) + 4}" style="fill:var(--accent);font-weight:600">W2PO</text>`;
-    g += `<text x="${X(T.a[im]) + 26}" y="${Y(T.mu[im]) - 2}">data flow</text>`;
+    if (on("fr")) g += `<text x="${X(T.a[ir]) - 14}" y="${Y(T.fr[ir]) + 2}" text-anchor="end" style="fill:var(--fql)">reweight only</text>`;
+    if (on("w2po")) g += `<text x="${X(T.a[io]) + 9}" y="${Y(T.w2po[io]) + 4}" style="fill:var(--accent);font-weight:600">W2PO</text>`;
+    g += `<text x="${X(T.a[im]) + 32}" y="${Y(T.mu[im]) - 8}">data flow</text>`;
     g += `<text x="${X(1.62)}" y="${Y(q[peak(q)] * 0.62)}">critic</text>`;
     el.querySelector("svg").innerHTML = g;
+    const cap = document.getElementById("idea-cap");
+    if (cap) cap.textContent = IDEA_CAPS[mode];
   }
 
   document.getElementById("idea-tabs").addEventListener("click", e => {
