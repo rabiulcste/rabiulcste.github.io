@@ -33,8 +33,11 @@ bibtex: |
 <style>
   :root { --accent: #007759; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #8e6cc8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #5e5d59; --mc-adv: #aa4f09; --mc-scale: #56657c; }
   @media (prefers-color-scheme: dark) { :root { --accent: #3fbf94; --gauss: #668ee0; --fpo: #e69256; --fpopp: #b197f2; --reinflow: #46a7d4; --dppo: #e067a8; --mc-ref: #a3a3a9; --mc-adv: #f0a742; --mc-scale: #94a3b8; } }
-  #scratch-mult .curve-panel, #finetune-mult .curve-panel { height: 210px; }
+  #scratch-mult .curve-panel, #finetune-mult .curve-panel { height: 200px; }
   #stabchart .curve-panel { height: 200px; }
+  .curve-panel .grid { stroke-width: 0.6; } .curve-panel .tsub { font-weight: 400; fill: var(--muted); } .curve-panel .end { font-size: 11px; }
+  .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
+  .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
 </style>
 
@@ -121,11 +124,11 @@ bibtex: |
 
 <section id="scratch">
   <h2>Learning from scratch</h2>
-  <p>Every method trains on the same environment-step budget for each task, stated under each panel, and LRR keeps one setting per suite. LRR matches or exceeds the strongest flow baseline on most suites. On ManiSkill3, FPO and FPO++ diverge in nearly every run, while LRR learns multi-step and high-precision tasks such as stacking cubes and inserting a peg. On the 24 DM Control tasks it leads every baseline (0.59 against 0.47 for FPO and 0.31 for FPO++), and it leads FPO++ on Factory assembly.</p>
+  <p>Every method trains on the same environment-step budget for each task, stated in the caption, and LRR keeps one setting per suite. LRR matches or exceeds the strongest flow baseline on most suites. On ManiSkill3, FPO and FPO++ diverge in nearly every run, while LRR learns multi-step and high-precision tasks such as stacking cubes and inserting a peg. On the 24 DM Control tasks it leads every baseline (0.59 against 0.47 for FPO and 0.31 for FPO++), and it leads FPO++ on Factory assembly.</p>
   <figure class="fig">
     <div class="legend" id="scratch-legend"></div>
     <div class="curve-mult" id="scratch-mult"></div>
-    <figcaption>Interquartile mean over tasks and runs with 95% bootstrap intervals. Locomotion reports return as a share of the best final return on each task. Gaussian PPO is a reference. A cross marks where over half of a method&rsquo;s runs had diverged.</figcaption>
+    <figcaption>Interquartile mean over tasks and runs with 95% bootstrap intervals. Each task runs for 50-75M environment steps on ManiSkill3, 60-100M on DM Control, 147-197M on locomotion and 3.3M on assembly. Locomotion reports return as a share of the best final return on each task. Gaussian PPO is a reference. A cross marks where over half of a method&rsquo;s runs had diverged.</figcaption>
   </figure>
   <p>LRR does not lead everywhere. FPO++ leads on the four Isaac Lab locomotion robots, where LRR&rsquo;s action spread narrows faster, and Gaussian PPO leads on AnymalC-Reach and TwoRobotStack.</p>
 </section>
@@ -136,7 +139,7 @@ bibtex: |
   <figure class="fig">
     <div class="legend" id="finetune-legend"></div>
     <div class="curve-mult" id="finetune-mult"></div>
-    <figcaption>Success, interquartile mean over tasks and runs with 95% bootstrap intervals; Gym reports return as a share of the best final return. Each panel is one trainer, and its own method is among the baselines. A run the trainer stopped as failed counts as zero, and FPO++&rsquo;s runs that stopped early on Can and Box Cleanup are read at the stop. LRR&rsquo;s Kitchen rollouts add Gaussian action noise with standard deviation 0.1.</figcaption>
+    <figcaption>Success, interquartile mean over tasks and runs with 95% bootstrap intervals; Gym reports return as a share of the best final return. Each panel is one trainer, and its own method is among the baselines. Panel (a) runs in FPO++&rsquo;s trainer for 5-8M steps per task, (b) in DPPO&rsquo;s for 4.9-32M, and (c) and (d) in ReinFlow&rsquo;s for 9.1-32M and 80M. A run the trainer stopped as failed counts as zero, and FPO++&rsquo;s runs that stopped early on Can and Box Cleanup are read at the stop. LRR&rsquo;s Kitchen rollouts add Gaussian action noise with standard deviation 0.1.</figcaption>
   </figure>
   <p>Each trainer&rsquo;s own method still leads LRR on its hardest tasks, DPPO on state Square and Transport (99% and 92% success against 46% and 27%), ReinFlow on Kitchen partial (75% against 57%), and FPO++ on Threading (83% against 37%).</p>
   <p>Several of these tasks are learned from camera images. In ReinFlow&rsquo;s image trainer LRR improves every flow policy, while every FPO++ run on Can and Square falls below its pretrained start. In DPPO&rsquo;s image trainer it fine-tunes a diffusion policy together with its ViT encoder to nearly DPPO&rsquo;s Can success (97% against 99%).</p>
