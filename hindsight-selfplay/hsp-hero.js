@@ -18,14 +18,14 @@
 
   let data = null;
   let playing = !reduce;
-  let progress = reduce ? 1.0 : 0.0; // 0..1 across 0 -> 50k steps
+  let progress = 1.0; // open on the 50k breakthrough (47% vs 85%), hold briefly, then loop 0 -> 50k
   let holdTimer = 0.0;
   let lastTs = null;
   let pulsePhase = 0.0;
   let visible = true;
 
   const PROG_SEC = 8.5;
-  const HOLD_SEC = 2.2;
+  const HOLD_SEC = 2.6;
 
   function theme() {
     const cs = getComputedStyle(document.documentElement);
