@@ -146,7 +146,7 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> Extra gradient steps and larger networks stall under sparse rewards when the replay buffer never covers the states needed to solve the task. Hindsight Self-Play (HSP) uses the replay buffer and critic ensemble the agent already trains to pick practice goals at the edge of current ability, without a separate goal generator, density model, or world model. Keeping independent twin critics, chaining to a new goal on reach, and retaining every failed episode restores compute and capacity scaling across four off-policy RL families.</p>
+  <p class="tldr"><strong>TL;DR:</strong> Extra updates and wider networks stall under sparse rewards when replay never covers the states needed to solve the task. Hindsight Self-Play (HSP) uses the agent&rsquo;s own replay buffer and critic ensemble to pick practice goals at the edge of current ability, with no separate generator or world model, restoring compute and capacity scaling across four off-policy RL families.</p>
 </section>
 
 <section id="method">
@@ -158,7 +158,7 @@ bibtex: |
     w(s, g) &\;=\; \class{eq-dist}{\underbrace{\bar{\tau}(s, g)}_{\text{cost}}} \cdot \class{eq-marg}{\underbrace{\bigl(1 - \bar{\tau}(s, g)\bigr)}_{\text{reachability margin}}} \cdot \class{eq-unc}{\underbrace{\hat{\sigma}_V(s, g)}_{\text{disagreement}}}, \\[6pt]
     P(g^* = g \mid s) &\;\propto\; \pi_0(g)\, w(s, g).
   \end{aligned}\]</div>
-  <p>Each factor plays a distinct role. The <span class="eq-dist">cost \(\bar{\tau}\)</span> skips goals the policy already solves easily. The <span class="eq-marg">reachability margin \((1-\bar{\tau})\)</span> downweights unreachable targets and leaves room in the episode to keep moving. The <span class="eq-unc">disagreement \(\hat{\sigma}_V\)</span> favors under-explored goals while ignoring stochastic distractors, where independent critics converge to the same expected cost. Keeping half of \(\pi_0\) on \(g_{\mathrm{env}}\) prevents the replay pool from crowding out the actual task. Whenever the agent reaches a practice goal mid-episode, it is standing on its own frontier, so HSP immediately picks a new goal from there and stores the full trajectory in replay so hindsight relabeling stitches across subgoals.</p>
+  <p>The <span class="eq-dist">cost \(\bar{\tau}\)</span> skips easy goals; the <span class="eq-marg">margin \((1-\bar{\tau})\)</span> filters out unreachable targets; and <span class="eq-unc">disagreement \(\hat{\sigma}_V\)</span> picks under-explored goals while ignoring noisy distractors where critics converge to the same expected cost. Keeping half of \(\pi_0\) on \(g_{\mathrm{env}}\) anchors the task. When the agent reaches a practice goal mid-episode, HSP immediately chains to a new goal from that frontier state and stores the full trajectory so hindsight stitches across subgoals.</p>
 
   <p>Here is the full loop. The sketch is hand-drawn, while the plot on the right uses real data: across 400 on-manifold goals on ManifoldMaze-8D, the score peaks on the frontier and drops near zero at both ends.</p>
   <figure class="fig">{% include svg.html src="loop.svg" phone="loop-phone.svg" phone_width="380" phone_height="668" alt="Hand-drawn sketch titled practice at the edge. A robot&rsquo;s critics sort goals into too easy, just right and too hard. It tries a just-right goal, puts the attempt in replay whether it worked or failed, and picks again. Next to it, the measured score of 400 candidate goals against the time to reach them: near zero for easy goals, highest for goals in the middle, near zero again for goals out of reach." width="720" height="346" %}</figure>
@@ -192,7 +192,7 @@ bibtex: |
 <section id="results">
   <h2>Why failed episodes make off-policy self-play scale</h2>
   <p>Increasing the update-to-data (UTD) ratio stalls passive exploration on FetchPush, even with matched 10-MLP twin critics and periodic <a href="https://arxiv.org/abs/2205.07802">resets</a>. With the same critics, HSP climbs steadily as compute increases (left, 3 seeds) and reaches higher success nearly four times faster in wall-clock time.</p>
-  <p>The reason comes from how off-policy hindsight uses failure. In on-policy self-play, zero-success rollouts carry no reward signal and are usually filtered out. In off-policy hindsight, every failed rollout provides two kinds of supervision: the states the agent actually visited become positive subgoals under relabeling, while the unreached original goal teaches the critics which targets remain out of reach. When we train offline on equal-size FetchPush buffers with varying failure rates (right, 10 seeds), buffers with 50&ndash;75% failed episodes match all-success buffers, and even 100% failures still solve 80% of test goals. Dropping failed episodes online from a cold start, by contrast, collapses learning below 10%.</p>
+  <p>Unlike on-policy self-play, where failed rollouts carry no signal and get dropped, off-policy hindsight uses every failure twice: visited states become positive subgoals under relabeling, while the unreached target teaches the critics what is still out of reach. On equal-size FetchPush buffers (right, 10 seeds), 50&ndash;75% failed episodes match all-success buffers and even 100% failures still solve 80% of test goals, whereas dropping failures online collapses learning below 10%.</p>
 
   <figure class="fig wide">
     <div class="hsp-pair-curves">
@@ -221,7 +221,7 @@ bibtex: |
     <figure><video data-src="vid/v2_PointMazeLarge_512.mp4" poster="vid/v2_PointMazeLarge_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
   </div>
 
-  <p>Two separate mechanisms explain the gains on sparse MuJoCo manipulation. Upgrading passive HER to matched independent twin critics already lifts interquartile mean (IQM) success from 0.62 to 0.78,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> primarily because independent twins stay better calibrated than shared targets on the 20-DoF Shadow Hand. Adding HSP&rsquo;s frontier goal selection and chaining then resolves the harder contact and bottleneck tasks, raising IQM to 0.89 across five seeds (matched by a compact 3-critic ensemble) ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER. The margin holds when MEGA and OUTPACE receive the same twin critics and under standard 80/20 HER replay, and the same loop transfers without retuning to Key&ndash;Door, thin high-dimensional manifolds, and PointMaze-Large.</p>
+  <p>Two pieces separate the gains on sparse MuJoCo manipulation. Independent twin critics alone lift interquartile mean (IQM) success from 0.62 to 0.78<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> by keeping value estimates calibrated on the 20-DoF Shadow Hand. HSP&rsquo;s frontier selection and chaining then solve the contact and bottleneck tasks, reaching 0.89 IQM across five seeds ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER&mdash;even when baselines get the same twin critics&mdash;and transfer unchanged to Key&ndash;Door, thin manifolds, and PointMaze-Large.</p>
 
   <figure class="fig wide">
     <div class="legend hsp-legend" id="manip-legend"></div>
@@ -233,7 +233,7 @@ bibtex: |
 <section id="scaling">
   <h2>Why bigger networks need wider replay</h2>
   <p>Network capacity is limited by the same coverage bottleneck. As MLP width grows from 64 to 1024 across four manipulation tasks (3&ndash;5 seeds per width), both passive HER and Passive Twins peak at 512 and degrade at 1024, whereas HSP improves with width and stays ahead throughout.</p>
-  <p>Frozen-buffer experiments isolate replay coverage as the cause. When fresh agents train offline on fixed FetchPush buffers of equal size, performance tracks how often the buffer moves the block: agents trained on frozen HSP buffers reach 96% success, more than double Passive Twins (46%) and far above VDS and passive HER. Even when buffers are subsampled to the same object-contact rate, HSP&rsquo;s data still trains stronger policies because self-play pushes the block across the table rather than grazing it in place.</p>
+  <p>Frozen-buffer tests confirm replay coverage is the cause. Training fresh agents offline on fixed FetchPush buffers reaches 96% success on HSP data versus 46% on Passive Twins (and lower on VDS and HER), even when buffers are matched for object-contact rate, because self-play moves the block across the table instead of grazing it in place.</p>
 
   <figure class="fig">
     <div class="hsp-single-curve">
@@ -296,7 +296,7 @@ bibtex: |
 
 <section id="limits">
   <h2>Where it does not help</h2>
-  <p>HSP fixes a replay-coverage bottleneck, so it does not help when coverage is not the limit. Random motion already explores single-axis Shadow Hand rotations (<code>BlockRotateZ</code>), leaving passive exploration ahead, though HSP still helps on harder 3D <code>Egg</code> rotations. On fixed-goal OGBench mazes, active baselines drift away from the test tasks while HSP&rsquo;s 50/50 task anchor matches passive. Finally, when initial rollouts make no contact or forward progress at all, replay has no frontier to expand, and every method stalls on AntMaze-UMaze, <code>arm_binpick</code>, and out-of-reach manipulation tasks.</p>
+  <p>HSP fixes a coverage bottleneck, so it does not help when something else is the limit. Random motion already covers single-axis Shadow Hand rotations (<code>BlockRotateZ</code>), though HSP still helps on 3D <code>Egg</code> rotations; on fixed-goal OGBench mazes, its 50/50 task anchor matches passive while active baselines drift. And when early rollouts make no forward progress at all, there is no frontier to expand, so every method stalls on AntMaze-UMaze, <code>arm_binpick</code>, and out-of-reach tasks.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
