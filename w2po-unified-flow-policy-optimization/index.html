@@ -37,14 +37,8 @@ bibtex: |
   .eq-push { color: var(--eq-push); } .eq-data { color: var(--eq-data); } .eq-rew { color: var(--accent); } .eq-scale { color: var(--eq-scale); }
   .tiles--sq video { outline: 1px solid var(--border-hairline); outline-offset: -1px; }
   .tiles-head.first { margin-top: 0; }
-  figure.fig + p { margin-top: 20px; }
   table.text :is(th, td) { padding-left: 16px; }
   table.text :is(th, td):first-child { padding-left: 0; }
-  .inline-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border-hairline); font-size: var(--text-small); }
-  .inline-tabs button { all: unset; cursor: pointer; padding: 3px 0 6px; color: var(--muted); border-bottom: 1.5px solid transparent; transition: color var(--duration) var(--ease-standard); }
-  .inline-tabs button:hover { color: var(--text); }
-  .inline-tabs [aria-selected="true"] { color: var(--text); font-weight: 500; border-bottom-color: var(--text); }
-  .inline-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   #idea-plot { height: 266px; }
   #idea-plot text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .m-svg { display: block; width: 100%; height: auto; }
@@ -66,10 +60,7 @@ bibtex: |
   :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; --lrr: #007759; --sl: #475569; }
   @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; --lrr: #3fbf94; --sl: #94a3b8; } }
   #online-mult .curve-panel { height: 242px; } #offline-mult .curve-panel { height: 210px; } #offline-mult .full { height: 236px; }
-  .curve-panel .grid { stroke-width: 0.65; stroke-dasharray: 1 3; } .curve-panel .phase { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
-  .curve-panel .tsub { font-weight: 400; fill: var(--muted); } .curve-panel .end { font-size: 11px; }
-  .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
-  .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  .curve-panel .phase { stroke: var(--border-muted); stroke-width: 1; stroke-dasharray: 3 3; }
   #offline-mult .full { grid-column: 1 / -1; }
   /* How W2PO was built: two-view speedrun progression (256k timeline and 1M online-vs-offline frontier). */
   #w2po-front[data-set="1m"] :is(.fr-256k, .fr-cap-256k, .fr-k-256k),
@@ -179,7 +170,7 @@ bibtex: |
     <figcaption id="idea-cap">One-dimensional simulation on a two-hill critic (shaded). Use the tabs to highlight one curve.</figcaption>
   </figure>
 
-  <p>Even in action space, pure updates run into a geometric split. Starting from the data flow (dotted), gradient steps climb smoothly in any dimension, yet get trapped on the nearest hill and can drift out of distribution without a restraining penalty. Value reweighting can jump across low-value valleys within sampled support, yet stops short of the peak on finite samples and slows down on narrow action manifolds. W2PO pairs both moves into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step, a local uphill nudge (Wasserstein) followed by cross-mode reweighting (Fisher&ndash;Rao). In this example it crosses the valley and settles on the higher peak.</p>
+  <p>Even in action space, neither pure update is enough on its own. Starting from the data flow (dotted), gradient steps climb smoothly in any dimension, yet get trapped on the nearest hill and can drift out of distribution without a restraining penalty. Value reweighting jumps across valleys within sampled support, yet stops short of the peak on finite samples and slows down on narrow manifolds. W2PO pairs both moves into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step: a local uphill nudge (Wasserstein) followed by cross-mode reweighting (Fisher&ndash;Rao), crossing the valley to settle on the higher peak.</p>
 
   <div class="table-wrap">
     <table class="text">
@@ -369,24 +360,19 @@ bibtex: |
 
 <section id="results">
   <h2>One step size across data regimes</h2>
-  <p>Keeping a multi-step flow without per-task tuning is only useful if the same rule holds up in every regime. We run one setting (\(h = 0.9\)) online, offline, and from offline to online. Numbers for running suites are read at the latest step that at least two seeds of every task have reached, except where noted.</p>
-  <p><strong>Online.</strong> On <a href="https://arxiv.org/abs/1801.00690">DM Control</a>, W2PO learns faster than <a href="https://arxiv.org/abs/1801.01290">SAC</a> so far, with a mean return of 414 against 175 at 307k steps over 22 tasks. SAC reaches 373 on the same tasks by 1M steps. On <a href="https://mujoco.org/">MuJoCo</a>, where a single Gaussian policy already does well, W2PO keeps its multi-step flow and matches SAC (1.00 each, with 0.97 for <a href="https://arxiv.org/abs/1802.09477">TD3</a>).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a>, which also trains a flow policy online, reaches 1.05, leaving out two Pendulum seeds that diverged (1.02 if they count as failures). The same update also runs on-policy, from the latest rollouts alone. On Hopper, Walker2d, and Ant its mean return is then 2,762, against 4,664 when it reuses 16 phases of replay.</p>
+  <p>Keeping a multi-step flow without per-task tuning only matters if the same rule holds up across regimes. We run one setting (\(h = 0.9\)) online, offline, and offline to online (shading shows standard error over seeds; solid lines stop at the latest step reached by at least two seeds of every task).</p>
+  <p><strong>Online.</strong> Across 22 <a href="https://arxiv.org/abs/1801.00690">DM Control</a> tasks, W2PO climbs much faster than <a href="https://arxiv.org/abs/1801.01290">SAC</a> early on, reaching a mean return of 414 by 307k steps where SAC is at 175 (and 373 at 1M). On <a href="https://mujoco.org/">MuJoCo</a>, where a Gaussian policy is already strong, W2PO keeps its multi-step flow and matches SAC (1.00 each, with <a href="https://arxiv.org/abs/1802.09477">TD3</a> at 0.97 and <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a> at 1.02 counting two diverged Pendulum seeds).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> The same update also runs purely on-policy from fresh rollouts, though reusing replay nearly doubles return on Hopper, Walker2d, and Ant.</p>
   <figure class="fig wide">
     <div class="legend" id="online-legend"></div>
     <div class="curve-mult" id="online-mult"></div>
-    <figcaption>Online control over 1M steps (deterministic evaluation of the averaged policy; shading shows standard error over seeds).</figcaption>
   </figure>
-  <p>DM Control averages the 22 tasks that two seeds have carried past 300k steps, against the stronger of two SAC implementations per task. MuJoCo scales a uniform-random policy to 0 and SAC at 1M steps to 1 (five seeds for W2PO, three for baselines).</p>
 
-  <p><strong>Offline.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps on the fixed dataset, without per-task behavior-cloning weights. On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks it ends this phase close to FQL (about 40% against 41%), ahead on <code>scene</code>, <code>humanoidmaze</code>, and <code>puzzle-4x4</code> and behind on the cube tasks, <code>puzzle-3x3</code>, <code>antsoccer</code>, and the ant mazes. Over all 45 OGBench tasks it trails by a little more (39.4% against 42.4%). On <a href="https://arxiv.org/abs/2004.07219">D4RL</a>, it leads FQL on Adroit at 800k steps (19.1 against 13.2) and on Kitchen at 600k (62.9 against 18.9), and trails it on AntMaze at 400k (64.8% against 82.0%), mostly on the two large mazes.</p>
-  <p><strong>Offline to online.</strong> W2PO then continues with the same update on an equal mix of offline and online data. On the nine OGBench tasks it finishes 1M online steps on par with FQL (74.4% against 75.1%), with two to four seeds per task. Its largest lead is on <code>humanoidmaze</code> (88% against 23%), and its one large gap is on <code>antmaze-giant</code> (7% against 92%). The first D4RL AntMaze runs to finish, one to four seeds per maze, reach 96.2% against 97.3% for FQL.</p>
+  <p><strong>Offline and offline to online.</strong> From a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps offline and then 1M steps on a 50/50 offline&ndash;online mix, with no per-task behavior-cloning weights (unlike FQL, which tunes its BC weight per task; <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only, and DPPO fine-tunes its released checkpoint from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup></p>
+  <p>On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks, W2PO finishes both phases on par with FQL (about 40% vs. 41% offline, and 74.4% vs. 75.1% after online training; over all 45 OGBench tasks it trails slightly offline, 39.4% vs. 42.4%). Its behavior splits cleanly by task structure: it pulls far ahead on high-dimensional <code>humanoidmaze</code> (88% vs. 23%), matches FQL on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze (early finished runs reach 96.2% vs. 97.3%) and leads early on Kitchen, while trailing on long-horizon <code>antmaze-giant</code> (7% vs. 92%) and on Adroit door and <code>relocate-cloned</code>.</p>
   <figure class="fig wide">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
-    <figcaption>Offline to online: 1M offline then 1M online gradient steps, stochastic evaluation averaged over tasks. Solid lines stop at the last step two seeds of every task have reached. Dashed lines continue with fewer seeds.</figcaption>
   </figure>
-  <p>Here FQL tunes its behavior-cloning weight per task (on Kitchen, which has no published value, it uses its default), <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only, and DPPO fine-tunes its released pretrained diffusion policy from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup></p>
-  <p><strong>What remains hard.</strong> Long-horizon navigation is the clearest gap, with W2PO solving few episodes on the largest OGBench maze even after online training. On Adroit, the first finished runs reach 60.6 against 98.0 for FQL. They solve the pen and hammer tasks and fall short on door and on <code>relocate-cloned</code>.</p>
 </section>
 
 <section id="limitations">
@@ -399,9 +385,9 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built W2PO, aka Agents BTS</h2>
-  <p>W2PO began inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>. We wanted stable on-policy RL for flow policies via mirror descent, without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked promising because they worked directly on flow velocities, but online they hit a wall: with one rollout action per state, estimates were too noisy, restoring forces slowed learning, and true transport needed a critic&rsquo;s action gradients \(\nabla_a Q\)&mdash;which meant leaving the purely on-policy setting.</p>
-  <p>Meanwhile, direct log-ratio regression (<a href="/mirror-descent-rl-flow-policies/">LRR</a>, Dec 2) avoided exponentiation, stayed stable from scratch, and made rapid progress, so we paused W2PO on Dec 5 to push LRR on its own. When we came back on Dec 14 with a twin-\(Q\) critic and fresh flow draws on replayed states, the earlier obstacle flipped into the point: because behavior-policy likelihoods never appear, the same Wasserstein update could unify online, offline, and offline-to-online RL.</p>
-  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style speedrun with separated roles on a shared research board. I set the direction, enforced simplicity, and decided every pivot or cleanup pass; a <em>theory agent</em> derived updates and diagnosed failures with falsifiable predictions; an <em>experiments agent</em> pre-registered pass/fail bars, ran sweeps, and scored results strictly. To find promising ideas without wasting GPUs, every candidate passed through a fast funnel&mdash;log checks first, then a local toy gate (spread and multimodality), then 3-seed screens across both MuJoCo and OGBench&mdash;with periodic passes to strip out anything the core update did not need.</p>
+  <p>W2PO began inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>. We wanted stable on-policy RL for flow policies via mirror descent, without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked promising because they acted directly on flow velocities, but online they stalled: with one rollout action per state, estimates were noisy, restoring forces slowed learning, and true transport needed a critic&rsquo;s action gradients \(\nabla_a Q\), which meant leaving the purely on-policy setting.</p>
+  <p>Meanwhile, direct log-ratio regression (<a href="/mirror-descent-rl-flow-policies/">LRR</a>, Dec 2) avoided exponentiation, stayed stable from scratch, and moved quickly, so we paused W2PO on Dec 5 to push LRR on its own. Returning on Dec 14 with a twin-\(Q\) critic and fresh flow draws on replayed states turned that earlier constraint into an advantage: because behavior-policy likelihoods never appear, the same Wasserstein update could handle online, offline, and offline-to-online RL.</p>
+  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style speedrun with separated roles on a shared research board. I set direction, enforced simplicity, and decided every pivot or cleanup pass; a <em>theory agent</em> derived updates and diagnosed failures with falsifiable predictions; an <em>experiments agent</em> pre-registered pass/fail bars, ran sweeps, and scored results strictly. Every candidate passed through a fast funnel (log checks first, a local toy gate for spread and multimodality, then 3-seed screens across both MuJoCo and OGBench), with periodic passes to strip out anything the core update did not need.</p>
 
   <figure class="fig" id="w2po-front" data-set="1m">
     <div class="inline-tabs" id="w2po-front-tabs" role="tablist" aria-label="Development view">

@@ -5,53 +5,33 @@
 //   - Secondary baselines: quiet muted strokes that lift to full color on hover or toggle
 {
   const UTD_STYLE = {
-    hsp:    { label: 'HSP', short: 'HSP', c: 'var(--accent)', w: 2.5, dash: '', tier: 2 },
-    twins:  { label: 'Passive Twins', short: 'Twins', c: 'var(--c-twins)', w: 1.8, dash: '6 3', tier: 1 },
-    diff:   { label: 'Difficulty only', short: 'Diff.', c: 'var(--c-sky)', w: 1.4, dash: '4 2.5', tier: 0 },
-    sigmav: { label: 'Disagreement only', short: 'Disag.', c: 'var(--c-violet)', w: 1.4, dash: '2 2.5', tier: 0 }
+    hsp:    { label: 'HSP', c: 'var(--accent)', w: 2.25, dash: '', tier: 2 },
+    twins:  { label: 'Passive Twins', c: 'var(--c-twins)', w: 1.6, dash: '6 3', tier: 1 },
+    diff:   { label: 'Difficulty only', c: 'var(--c-sky)', w: 1.35, dash: '4 2.5', tier: 0 },
+    sigmav: { label: 'Disagreement only', c: 'var(--c-violet)', w: 1.35, dash: '2 2.5', tier: 0 }
   };
 
   const MANIP_STYLE = {
-    hsp_prop_unified: { label: 'HSP (Ours)', short: 'HSP', c: 'var(--accent)', w: 2.5, dash: '', tier: 2 },
-    passive_twins:    { label: 'Passive Twins', short: 'Twins', c: 'var(--c-twins)', w: 1.8, dash: '6 3', tier: 1 },
-    vds_unified:      { label: 'VDS (unified)', short: 'VDS', c: 'var(--c-violet)', w: 1.35, dash: '5 2.5 1.5 2.5', tier: 0 },
-    outpace_faithful: { label: 'OUTPACE', short: 'OUTPACE', c: 'var(--c-plum)', w: 1.35, dash: '4 2 1.2 2', tier: 0 },
-    sac_her:          { label: 'Passive HER', short: 'HER', c: 'var(--muted)', w: 1.35, dash: '2 2.5', tier: 0 },
-    mega_faithful:    { label: 'MEGA', short: 'MEGA', c: 'var(--c-amber)', w: 1.35, dash: '6 3', tier: 0 }
+    hsp_prop_unified: { label: 'HSP (Ours)', c: 'var(--accent)', w: 2.25, dash: '', tier: 2 },
+    passive_twins:    { label: 'Passive Twins', c: 'var(--c-twins)', w: 1.6, dash: '6 3', tier: 1 },
+    vds_unified:      { label: 'VDS (unified)', c: 'var(--c-violet)', w: 1.3, dash: '5 2.5 1.5 2.5', tier: 0 },
+    outpace_faithful: { label: 'OUTPACE', c: 'var(--c-plum)', w: 1.3, dash: '4 2 1.2 2', tier: 0 },
+    sac_her:          { label: 'Passive HER', c: 'var(--muted)', w: 1.3, dash: '2 2.5', tier: 0 },
+    mega_faithful:    { label: 'MEGA', c: 'var(--c-amber)', w: 1.3, dash: '6 3', tier: 0 }
   };
 
   const WIDTH_STYLE = {
-    hsp:   { label: 'HSP (Ours)', short: 'HSP', c: 'var(--accent)', w: 2.5, dash: '', tier: 2 },
-    twins: { label: 'Passive Twins', short: 'Twins', c: 'var(--c-twins)', w: 1.8, dash: '6 3', tier: 1 },
-    pas:   { label: 'Passive HER', short: 'HER', c: 'var(--muted)', w: 1.4, dash: '2 2.5', tier: 0 }
+    hsp:   { label: 'HSP (Ours)', c: 'var(--accent)', w: 2.25, dash: '', tier: 2 },
+    twins: { label: 'Passive Twins', c: 'var(--c-twins)', w: 1.6, dash: '6 3', tier: 1 },
+    pas:   { label: 'Passive HER', c: 'var(--muted)', w: 1.35, dash: '2 2.5', tier: 0 }
   };
 
   const JAX_STYLE = {
-    hsp: { label: 'CRL + HSP (Ours)', short: 'HSP', c: 'var(--accent)', w: 2.5, dash: '', tier: 2 },
-    m5:  { label: 'Passive CRL (M=5)', short: 'M=5', c: 'var(--c-twins)', w: 1.8, dash: '6 3', tier: 1 },
-    vds: { label: 'CRL + VDS (unified)', short: 'VDS', c: 'var(--c-violet)', w: 1.4, dash: '5 2.5 1.5 2.5', tier: 0 },
-    m1:  { label: 'Passive CRL (M=1)', short: 'M=1', c: 'var(--muted)', w: 1.35, dash: '2 2.5', tier: 0 }
+    hsp: { label: 'CRL + HSP (Ours)', c: 'var(--accent)', w: 2.25, dash: '', tier: 2 },
+    m5:  { label: 'Passive CRL (M=5)', c: 'var(--c-twins)', w: 1.6, dash: '6 3', tier: 1 },
+    vds: { label: 'CRL + VDS (unified)', c: 'var(--c-violet)', w: 1.35, dash: '5 2.5 1.5 2.5', tier: 0 },
+    m1:  { label: 'Passive CRL (M=1)', c: 'var(--muted)', w: 1.3, dash: '2 2.5', tier: 0 }
   };
-
-  // Collision-free vertical spreading for right-margin direct end labels
-  function spread(items, gap, lo, hi) {
-    items.sort((a, b) => a.y - b.y);
-    for (let it = 0; it < 120; it++) {
-      let moved = false;
-      for (let i = 1; i < items.length; i++) {
-        const d = items[i].y - items[i - 1].y;
-        if (d < gap - 0.01) {
-          items[i - 1].y -= (gap - d) / 2;
-          items[i].y += (gap - d) / 2;
-          moved = true;
-        }
-      }
-      items.forEach(l => { l.y = Math.max(lo, Math.min(hi, l.y)); });
-      if (!moved) break;
-    }
-    for (let i = 1; i < items.length; i++) items[i].y = Math.max(items[i].y, items[i - 1].y + gap);
-    for (let i = items.length - 2; i >= 0; i--) items[i].y = Math.min(items[i].y, items[i + 1].y - gap);
-  }
 
   const swatch = s =>
     `<svg class="sw" width="20" height="10" aria-hidden="true">` +
@@ -97,14 +77,12 @@
     }
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
-      if (i > 0 && i < n - 1) svg += `<line class="grid" x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}"/>`;
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
     svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Update-to-data ratio (+r = resets)</text>`;
     svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
-    svg += `<line class="axis" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => UTD_STYLE[a.key].tier - UTD_STYLE[b.key].tier);
     for (const s of order) {
@@ -183,7 +161,6 @@
     svg += `<text class="end" x="${(ex - 10).toFixed(1)}" y="${(ey + 24).toFixed(1)}" text-anchor="end" style="fill:var(--accent);font-weight:600">100% failures → 80% solved</text>`;
 
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
-    svg += `<line class="axis" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}"/>`;
 
     const svgEl = el.querySelector('svg');
     svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -208,14 +185,12 @@
     }
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
-      if (i > 0 && i < n - 1) svg += `<line class="grid" x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}"/>`;
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
     svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">SAC MLP hidden width</text>`;
     svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
-    svg += `<line class="axis" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => WIDTH_STYLE[a.key].tier - WIDTH_STYLE[b.key].tier);
     for (const s of order) {
@@ -234,7 +209,7 @@
   }
 
   // ---- 2. Interactive small-multiple learning curves (#manip-mult and #jax-mult)
-  function buildMultiples(mountId, legendId, panels, styles, xUnit, labelAll) {
+  function buildMultiples(mountId, legendId, panels, styles, xUnit) {
     const mount = document.getElementById(mountId);
     const legEl = document.getElementById(legendId);
     if (!mount || !legEl || !panels) return;
@@ -292,7 +267,6 @@
       }
       for (const v of xt) {
         const xx = X(v).toFixed(1);
-        if (v > 0 && v < xmax) svg += `<line class="grid" x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}"/>`;
         const anchor = v === 0 ? 'start' : v === xmax ? 'end' : 'middle';
         svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${v === 0 ? '0' : v + xUnit}</text>`;
       }
@@ -300,7 +274,6 @@
       if (showY) svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
 
       svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
-      svg += `<line class="axis" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}"/>`;
 
       const vis = P.series.filter(s => active.has(s.key) && styles[s.key]);
       vis.sort((a, b) => {
@@ -383,11 +356,11 @@
     window.addEventListener('resize', () => { clearTimeout(tSingle); tSingle = setTimeout(drawAllSingle, 80); });
 
     if (document.getElementById('manip-mult')) {
-      buildMultiples('manip-mult', 'manip-legend', HSP_CURVES.manip, MANIP_STYLE, 'k', false);
+      buildMultiples('manip-mult', 'manip-legend', HSP_CURVES.manip, MANIP_STYLE, 'k');
     }
     if (document.getElementById('jax-mult')) {
       const jaxHeadline = HSP_CURVES.jax.filter(p => p.id === 'ant_push' || p.id === 'ant_hardest_d16');
-      buildMultiples('jax-mult', 'jax-legend', jaxHeadline, JAX_STYLE, 'M', true);
+      buildMultiples('jax-mult', 'jax-legend', jaxHeadline, JAX_STYLE, 'M');
     }
   }
 

@@ -100,6 +100,7 @@ p { margin-block: 0 16px; }
 
 /* Figures */
 main p + :is(figure, .table-wrap) { margin-top: 24px; }   /* a figure follows its sentence with a little air */
+figure.fig + p { margin-top: 20px; }
 /* Paper figures are drawn on white. In light mode multiply turns that white into the page colour, so no box shows;
    in dark mode they keep a white sheet, dimmed a little so it does not glare. */
 .fig-img img { mix-blend-mode: multiply; }
@@ -225,8 +226,8 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .chart--cols .chart-row { grid-template-columns: var(--lab) repeat(3, minmax(0, 1fr)); column-gap: 18px; }
 .chart-cell { display: grid; grid-template-columns: minmax(0, 1fr) var(--val); align-items: center; height: 100%; }
 .chart-colhead { height: 22px; font-size: 14px; font-weight: 600; }
-/* Legend: one line of round markers and muted labels, left-aligned above the plot area */
-.legend { --c: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+/* Legend: one line of markers and muted labels, left-aligned above the plot area */
+.legend { --c: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 16px; font-size: 12px; color: var(--muted); }
 .chart > .legend { margin-bottom: 8px; }
 .legend span { white-space: nowrap; }
 .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c); }
@@ -256,6 +257,11 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 /* Tabs and toggles above a figure */
 .tabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-block: 0 12px; }
 .tabs[hidden] { display: none; }
+.inline-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border-hairline); font-size: var(--text-small); }
+.inline-tabs button { all: unset; cursor: pointer; padding: 3px 0 6px; color: var(--muted); border-bottom: 1.5px solid transparent; transition: color var(--duration) var(--ease-standard); }
+.inline-tabs button:hover { color: var(--text); }
+.inline-tabs [aria-selected="true"] { color: var(--text); font-weight: 500; border-bottom-color: var(--text); }
+.inline-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Phones: tables and BibTeX wrap instead of scrolling sideways. */
 @media (max-width: 767px) {
     .split, .split--sm, .panels { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -319,19 +325,20 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .tiles-head .muted { font-weight: 400; }
 .fig + .tiles-head { margin-top: 32px; }
 
-/* Learning-curve small multiples drawn into SVG by a page script, with a hover readout; legend entries toggle curves. */
-.curve-mult { display: grid; gap: 16px 24px; }
+/* Learning-curve small multiples drawn into SVG by a page script: horizontal-only hairlines, open left edge, clean baseline. */
+.curve-mult { display: grid; gap: 24px 28px; }
 .curve-panel { position: relative; height: 176px; }
 .curve-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .curve-panel text { font-family: var(--font); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.curve-panel .ttl { font-size: 12px; font-weight: 600; fill: var(--text); }
+.curve-panel .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); letter-spacing: -0.005em; }
+.curve-panel .tsub { font-weight: 400; fill: var(--muted); }
 .curve-panel .grid { stroke: var(--grid); stroke-width: 0.75; }
-.curve-panel .axis { stroke: var(--muted); stroke-width: 0.8; }
-.curve-panel .xh { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
-.curve-panel .band { stroke: none; opacity: 0.18; }
+.curve-panel .axis { stroke: var(--border-muted); stroke-width: 1; }
+.curve-panel .band { stroke: none; opacity: 0.15; }
 .curve-panel .mu, .dv { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .dv { stroke-width: 1.8; }
-.curve-panel .tip { position: absolute; z-index: 3; display: none; pointer-events: none; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); font-size: 12px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
 .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
 .legend b { font-weight: 400; display: inline-flex; align-items: center; }
 .legend [aria-pressed="false"] { opacity: 0.4; }

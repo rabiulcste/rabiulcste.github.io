@@ -34,20 +34,11 @@ bibtex: |
 <style>
   :root { --accent: #007759; --gauss: #3d5fa8; --fpo: #d4793a; --fpopp: #8e6cc8; --reinflow: #2a7fa8; --dppo: #b8456f; --mc-ref: #5e5d59; --mc-adv: #aa4f09; --mc-scale: #56657c; }
   @media (prefers-color-scheme: dark) { :root { --accent: #3fbf94; --gauss: #668ee0; --fpo: #e69256; --fpopp: #b197f2; --reinflow: #46a7d4; --dppo: #e067a8; --mc-ref: #a3a3a9; --mc-adv: #f0a742; --mc-scale: #94a3b8; } }
-  #scratch-mult .curve-panel, #finetune-mult .curve-panel { height: 200px; }
-  #stabchart .curve-panel { height: 200px; }
-  .curve-panel .grid { stroke-width: 0.6; } .curve-panel .tsub { font-weight: 400; fill: var(--muted); } .curve-panel .end { font-size: 11px; }
-  .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
-  .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+  #scratch-mult .curve-panel, #finetune-mult .curve-panel { height: 204px; }
+  #stabchart .curve-panel { height: 204px; }
   .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
   :root { --sl: #475569; }
   @media (prefers-color-scheme: dark) { :root { --sl: #94a3b8; } }
-  figure.fig + p { margin-top: 20px; }
-  .inline-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border-hairline); font-size: var(--text-small); }
-  .inline-tabs button { all: unset; cursor: pointer; padding: 3px 0 6px; color: var(--muted); border-bottom: 1.5px solid transparent; transition: color var(--duration) var(--ease-standard); }
-  .inline-tabs button:hover { color: var(--text); }
-  .inline-tabs [aria-selected="true"] { color: var(--text); font-weight: 500; border-bottom-color: var(--text); }
-  .inline-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
   #lrr-front[data-set="timeline"] :is(.fr-ab, .fr-cap-ab, .fr-k-ab),
   #lrr-front[data-set="ablations"] :is(.fr-tl, .fr-cap-tl, .fr-k-tl) { display: none; }
   .lrr-svg { display: block; width: 100%; height: auto; }

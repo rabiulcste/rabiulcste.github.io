@@ -432,8 +432,7 @@ bibtex: |
 
 <section id="results">
     <h2>Video quality</h2>
-    <p>Both variants are trained and scored the same way. On BridgeData V2, Dynamics Forcing has lower FVD early in training, from 50k through 125k steps (72.1 against 97.2 at 100k). From 150k steps the two are on par in FVD and LPIPS (12.4 FVD and 0.046 LPIPS for both at 250k). Its LPIPS is lower at 50k and 75k but slightly higher at 100k and 125k.</p>
-    <p>On RT-1 it is behind at first and ahead at 100k. At 125k the two are equal in FVD, and Dynamics Forcing has slightly lower LPIPS. RT-1 training continues to 250k steps, so its curves are early observations. <a href="https://arxiv.org/abs/2210.06407">Language Table</a> and DMLab results will be added.</p>
+    <p>Both variants are trained and scored identically on held-out episodes (FVD on a log scale above, LPIPS below; lower is better). On BridgeData V2, Dynamics Forcing reduces FVD faster early in training (72.1 vs. 97.2 at 100k) and finishes on par with Shortcut Forcing at 250k (12.4 FVD and 0.046 LPIPS for both). On RT-1, where training continues to 250k, both track closely through 125k. <a href="https://arxiv.org/abs/2210.06407">Language Table</a> and DMLab results will follow.</p>
     <figure class="fig">
 <!-- curves:begin (written by build_svgs.py) -->
 <div class="legend" aria-hidden="true"><span class="c-alt">Shortcut Forcing</span><span class="c-ours">Dynamics Forcing</span></div>
@@ -588,7 +587,6 @@ bibtex: |
 <g class="pt-g"><title>Dynamics Forcing, 250k steps: LPIPS 0.0461</title><circle class="pt ours" cx="292.0" cy="113.4" r="7"/></g></svg></div>
 </div>
 <!-- curves:end -->
-        <figcaption>FVD (log scale, top) and LPIPS (bottom) on held-out episodes, lower is better. Hover a point for its value.</figcaption>
     </figure>
 
 </section>

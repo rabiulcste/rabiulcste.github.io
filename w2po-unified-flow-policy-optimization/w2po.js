@@ -5,12 +5,12 @@
   // Chart style: our method bold in the page accent with filled markers, each baseline in its own colour, dash and
   // marker shape; mean +- standard error bands; light grid; bold lettered title; legend above; occasional short note.
   const LOOK = {
-    w2po: { label: "W2PO", c: "var(--accent)", w: 2.4, ours: 1, mk: "o" },
-    sac: { label: "SAC", c: "var(--sac)", w: 1.5, dash: "4 2.5", mk: "s" },
-    td3: { label: "TD3", c: "var(--td3)", w: 1.5, dash: "6 2.5 1.5 2.5", mk: "t" },
-    fql: { label: "FQL", c: "var(--fql)", w: 1.5, dash: "6 3", mk: "d" },
-    rlpd: { label: "RLPD", c: "var(--rlpd)", w: 1.5, dash: "6 2.5 1.5 2.5", mk: "t" },
-    dppo: { label: "DPPO", c: "var(--dppo)", w: 1.5, dash: "4 1.5 1.5 1.5", mk: "s" },
+    w2po: { label: "W2PO", c: "var(--accent)", w: 2.25, ours: 1, mk: "o" },
+    sac: { label: "SAC", c: "var(--sac)", w: 1.4, dash: "4 2.5", mk: "s" },
+    td3: { label: "TD3", c: "var(--td3)", w: 1.4, dash: "6 2.5 1.5 2.5", mk: "t" },
+    fql: { label: "FQL", c: "var(--fql)", w: 1.4, dash: "6 3", mk: "d" },
+    rlpd: { label: "RLPD", c: "var(--rlpd)", w: 1.4, dash: "6 2.5 1.5 2.5", mk: "t" },
+    dppo: { label: "DPPO", c: "var(--dppo)", w: 1.4, dash: "4 1.5 1.5 1.5", mk: "s" },
     fql_reported: { label: "FQL (reported)", c: "var(--fql)", sq: 1 }
   };
   const ENV = { max: 1, ticks: [[0, "0"], [0.25, ""], [0.5, "0.5M"], [0.75, ""], [1, "1M"]], unit: "env steps", mk: 0.2 };
@@ -56,8 +56,8 @@
     const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
     const ttl = `${letter} ${P.title}`, sub = ` (${P.n})`;
-    let g = `<text class="ttl" x="2" y="13">${ttl}<tspan class="tsub" dx="2">${textW(ttl + sub, 12, 1) < W - 4 ? sub : ""}</tspan></text>`;
-    g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 6}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
+    let g = `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub" dx="2">${textW(ttl + sub, 12.5, 1) < W - m.l - m.r ? sub : ""}</tspan></text>`;
+    g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
     g += P.x.ticks.map(([v, l], i) => `<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
     if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x.unit}</text>`;
     if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y.name}</text>`;
@@ -68,7 +68,7 @@
     [...S].reverse().forEach(s => {
       if (s.sq || !s.p.some(q => q[2] > 0)) return;
       const up = s.p.map(q => [q[0], Math.min(q[1] + q[2], P.y.hi)]), dn = s.p.map(q => [q[0], Math.max(q[1] - q[2], P.y.lo)]).reverse();
-      g += `<path class="band" d="${path(up)}L${path(dn).slice(1)}Z" fill="${s.c}" style="opacity:${s.ours ? 0.2 : 0.12}"/>`;
+      g += `<path class="band" d="${path(up)}L${path(dn).slice(1)}Z" fill="${s.c}" style="opacity:${s.ours ? 0.16 : 0.09}"/>`;
     });
     // early readings: past the last step that two seeds of every task have reached, drawn dashed
     if (D.early) {
