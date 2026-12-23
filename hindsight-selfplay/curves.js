@@ -139,7 +139,7 @@
 
     // Online cold-start collapse band (0-10%)
     const y10 = Y(0.10), y0 = Y(0);
-    svg += `<defs><marker id="hsp-fail-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1.5 1.5L6.5 4L1.5 6.5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+    svg += `<defs><marker id="hsp-fail-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     svg += `<rect x="${m.l}" y="${y10.toFixed(1)}" width="${pw}" height="${(y0 - y10).toFixed(1)}" fill="var(--c-rose)" opacity="0.11"/>`;
     svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y10.toFixed(1)}" y2="${y10.toFixed(1)}" stroke="var(--c-rose)" stroke-width="1" stroke-dasharray="3 3" opacity="0.78"/>`;
     svg += `<text x="${(m.l + 6).toFixed(1)}" y="${(y10 - 7).toFixed(1)}" style="fill:var(--c-rose);font-weight:500;font-size:10.5px">Drop failures online (cold start): 0&ndash;10%</text>`;
@@ -160,16 +160,15 @@
       svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(D.mu[i]).toFixed(1)}" r="3.4" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.2"/>`;
     }
 
-    // Figma-grade editorial callout badge + graceful curved leader to 100%-failure endpoint
+    // Borderless editorial annotation + delicate curved hairline to 100%-failure endpoint
     svg += `<text x="${(X(0.08)).toFixed(1)}" y="${(Y(0.74)).toFixed(1)}" style="fill:var(--accent);font-weight:600;font-size:10.5px">Offline equal-size buffer</text>`;
-    const bw = 172, bh = 33, bx = Math.max(m.l + 8, ex - bw - 14), by = Math.min(y10 - bh - 20, ey + 26);
-    const sx = bx + bw * 0.82, sy = by;
-    const hx = ex - 5, hy = ey + 8;
-    const cx = ex - 1, cy = by - 2;
+    const tx = ex - 22, ty = Math.min(y10 - 34, ey + 34);
+    const sx = tx - 2, sy = ty - 14;
+    const hx = ex - 4, hy = ey + 8.5;
+    const cx = ex - 1, cy = ty - 18;
     svg += `<path class="callout-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#hsp-fail-ah)"/>`;
-    svg += `<rect class="callout-bg" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="5"/>`;
-    svg += `<text class="callout-hd" x="${(bx + 9).toFixed(1)}" y="${(by + 14).toFixed(1)}">100% failures &rarr; 80% solved</text>`;
-    svg += `<text class="callout-sub" x="${(bx + 9).toFixed(1)}" y="${(by + 26.5).toFixed(1)}">hindsight relabels failures</text>`;
+    svg += `<text class="callout-hd" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="end">100% failures &rarr; 80% solved</text>`;
+    svg += `<text class="callout-sub" x="${tx.toFixed(1)}" y="${(ty + 13).toFixed(1)}" text-anchor="end">hindsight relabels failures</text>`;
 
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
