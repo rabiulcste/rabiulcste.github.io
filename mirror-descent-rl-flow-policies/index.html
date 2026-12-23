@@ -20,6 +20,7 @@ jump:
   - {label: Why ratios fail, id: background}
   - {label: Method, id: lrr}
   - {label: Results, id: scratch}
+  - {label: Agents BTS, id: speedrun}
   - {label: BibTeX, id: bibtex}
 bibtex: |
   @misc{awal2026lrr,
@@ -39,6 +40,64 @@ bibtex: |
   .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
   .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .mc-new { color: var(--accent); } .mc-ref { color: var(--mc-ref); } .mc-adv { color: var(--mc-adv); } .mc-scale { color: var(--mc-scale); }
+  :root { --sl: #475569; }
+  @media (prefers-color-scheme: dark) { :root { --sl: #94a3b8; } }
+  figure.fig + p { margin-top: 20px; }
+  .inline-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border-hairline); font-size: var(--text-small); }
+  .inline-tabs button { all: unset; cursor: pointer; padding: 3px 0 6px; color: var(--muted); border-bottom: 1.5px solid transparent; transition: color var(--duration) var(--ease-standard); }
+  .inline-tabs button:hover { color: var(--text); }
+  .inline-tabs [aria-selected="true"] { color: var(--text); font-weight: 500; border-bottom-color: var(--text); }
+  .inline-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  #lrr-front[data-set="timeline"] :is(.fr-ab, .fr-cap-ab, .fr-k-ab),
+  #lrr-front[data-set="ablations"] :is(.fr-tl, .fr-cap-tl, .fr-k-tl) { display: none; }
+  .lrr-svg { display: block; width: 100%; height: auto; }
+  .lrr-svg text { font-family: var(--font); font-size: 13px; fill: var(--text); }
+  .lrr-svg .tick { font-size: 12.5px; fill: var(--muted); }
+  .lrr-svg .ax { font-size: 12.5px; fill: var(--text); }
+  .lrr-svg .grid { stroke: var(--grid); }
+  .lrr-svg .axis { stroke: var(--muted); }
+  .lrr-front .fr-band { fill: var(--accent); opacity: 0.045; }
+  .lrr-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+  .lrr-front .fr-phase { font-size: 12px; font-weight: 500; fill: var(--muted); }
+  .lrr-front .fr-phase-acc { fill: var(--accent); }
+  .lrr-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
+  .lrr-front .fr-ref-fpo { stroke: var(--fpo); opacity: 0.6; }
+  .lrr-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
+  .lrr-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
+  .lrr-front .fr-ref-fpo-t { fill: var(--fpo); }
+  .lrr-front .fr-pt { fill: var(--sl); opacity: 0.34; }
+  .lrr-front .fr-front { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0.28; }
+  .lrr-front .fr-path { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 2.5 2.5; }
+  .lrr-front .fr-rec { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .lrr-front .fr-rec.fail { stroke: var(--mc-adv); }
+  .lrr-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
+  .lrr-front .fr-lab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .lrr-front .lab { font-size: 12.5px; fill: var(--muted); }
+  .lrr-front .lab-acc { fill: var(--accent); font-weight: 600; }
+  .lrr-front .lab-fail { fill: var(--mc-adv); }
+  .lrr-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
+  .lrr-front .ab-sub { font-size: 11px; fill: var(--muted); }
+  .lrr-front .ab-row { font-size: 12.5px; fill: var(--text); }
+  .lrr-front .ab-ours { fill: var(--accent); font-weight: 600; }
+  .lrr-front .ab-dot-ours { fill: var(--accent); stroke: var(--bg); stroke-width: 1.2; }
+  .lrr-front .ab-stem { stroke: var(--muted); stroke-width: 1.8; opacity: 0.55; }
+  .lrr-front .ab-stem.drop { stroke: var(--mc-adv); opacity: 0.8; }
+  .lrr-front .ab-dot { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
+  .lrr-front .ab-dot.drop { stroke: var(--mc-adv); }
+  .lrr-front .ab-note { font-size: 11px; fill: var(--mc-adv); font-weight: 500; }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .fr-key .k-pt { background: var(--sl); opacity: 0.45; }
+  .fr-key .k-rec { border: 2px solid var(--accent); }
+  .fr-key .k-fail { border: 2px solid var(--mc-adv); }
+  .fr-key .k-path { width: 18px; height: 0; border-radius: 0; border-top: 2px dotted var(--accent); }
+  #speedrun > .caption { margin-bottom: 24px; }
+  #speedrun .table-wrap { margin-bottom: 24px; }
+  #speedrun table :is(th, td) { padding-left: 14px; }
+  #speedrun table :is(th, td):first-child { padding-left: 0; white-space: nowrap; }
+  #speedrun table :is(th, td):nth-child(2) { white-space: nowrap; }
+  #speedrun table :is(th, td):last-child { white-space: normal; }
 </style>
 
 <p class="notice">Early implementation; we are still improving the method and will update the results. Last updated December 17, 2026.</p>
@@ -124,33 +183,29 @@ bibtex: |
 
 <section id="scratch">
   <h2>Learning from scratch</h2>
-  <p>Every method trains on the same environment-step budget for each task, stated in the caption, and LRR keeps one setting per suite. LRR matches or exceeds the strongest flow baseline on most suites. On ManiSkill3, FPO and FPO++ diverge in nearly every run, while LRR learns multi-step and high-precision tasks such as stacking cubes and inserting a peg. On the 24 DM Control tasks it leads every baseline (0.59 against 0.47 for FPO and 0.31 for FPO++), and it leads FPO++ on Factory assembly.</p>
+  <p>Every method runs under the same per-task step budget, with one LRR setting per suite (curves show interquartile mean with 95% bootstrap intervals; Gaussian PPO is a reference). On ManiSkill3, FPO and FPO++ diverge in nearly every run, whereas LRR solves multi-step and high-precision tasks such as stacking cubes and inserting a peg. Across the 24 DM Control tasks it leads every baseline (0.59 against 0.47 for FPO and 0.31 for FPO++), and it leads FPO++ on Factory assembly.</p>
   <figure class="fig">
     <div class="legend" id="scratch-legend"></div>
     <div class="curve-mult" id="scratch-mult"></div>
-    <figcaption>Interquartile mean over tasks and runs with 95% bootstrap intervals. Each task runs for 50-75M environment steps on ManiSkill3, 60-100M on DM Control, 147-197M on locomotion and 3.3M on assembly. Locomotion reports return as a share of the best final return on each task. Gaussian PPO is a reference. A cross marks where over half of a method&rsquo;s runs had diverged.</figcaption>
   </figure>
-  <p>LRR does not lead everywhere. FPO++ leads on the four Isaac Lab locomotion robots, where LRR&rsquo;s action spread narrows faster, and Gaussian PPO leads on AnymalC-Reach and TwoRobotStack.</p>
+  <p>LRR does not win everywhere: FPO++ stays ahead on the four Isaac Lab locomotion robots, where LRR&rsquo;s action spread contracts faster, and Gaussian PPO still leads on AnymalC-Reach and TwoRobotStack.</p>
 </section>
 
 <section id="finetune">
   <h2>Fine-tuning inside other methods&rsquo; trainers</h2>
-  <p>We also drop LRR into three external trainers, ReinFlow&rsquo;s and FPO++&rsquo;s for flow policies and DPPO&rsquo;s for diffusion policies, and replace only the actor loss. Each trainer keeps its checkpoints, critic, rollouts and schedule, and runs the other methods too. LRR improves the pretrained policy on every task in all three trainers. It lifts bimanual Box Cleanup from 22% to 93% success and Kitchen complete from 73% to 99%. Outside its own trainer, FPO++ often ends below the pretrained policy and falls to zero success on state Square and Transport.</p>
+  <p>To test transfer, we drop LRR into three external trainers (FPO++&rsquo;s in (a), DPPO&rsquo;s in (b), and ReinFlow&rsquo;s in (c, d)), replacing only the actor loss while keeping each trainer&rsquo;s checkpoints, critic, rollouts, and schedule. LRR improves the pretrained policy on every task across all three trainers (lifting bimanual Box Cleanup from 22% to 93% and Kitchen complete from 73% to 99%), whereas FPO++ frequently degrades outside its own trainer and collapses to zero on state Square and Transport.</p>
   <figure class="fig">
     <div class="legend" id="finetune-legend"></div>
     <div class="curve-mult" id="finetune-mult"></div>
-    <figcaption>Success, interquartile mean over tasks and runs with 95% bootstrap intervals; Gym reports return as a share of the best final return. Each panel is one trainer, and its own method is among the baselines. Panel (a) runs in FPO++&rsquo;s trainer for 5-8M steps per task, (b) in DPPO&rsquo;s for 4.9-32M, and (c) and (d) in ReinFlow&rsquo;s for 9.1-32M and 80M. A run the trainer stopped as failed counts as zero, and FPO++&rsquo;s runs that stopped early on Can and Box Cleanup are read at the stop. LRR&rsquo;s Kitchen rollouts add Gaussian action noise with standard deviation 0.1.</figcaption>
   </figure>
-  <p>Each trainer&rsquo;s own method still leads LRR on its hardest tasks, DPPO on state Square and Transport (99% and 92% success against 46% and 27%), ReinFlow on Kitchen partial (75% against 57%), and FPO++ on Threading (83% against 37%).</p>
-  <p>Several of these tasks are learned from camera images. In ReinFlow&rsquo;s image trainer LRR improves every flow policy, while every FPO++ run on Can and Square falls below its pretrained start. In DPPO&rsquo;s image trainer it fine-tunes a diffusion policy together with its ViT encoder to nearly DPPO&rsquo;s Can success (97% against 99%).</p>
+  <p>Each trainer&rsquo;s native method still leads LRR on its hardest tasks: DPPO on state Square and Transport, ReinFlow on Kitchen partial, and FPO++ on Threading. The same drop-in works from pixels: in ReinFlow&rsquo;s image trainer LRR improves every flow policy where FPO++ drops below initialization, and in DPPO&rsquo;s image trainer it fine-tunes a diffusion policy and its ViT encoder to nearly match DPPO on Can.</p>
 </section>
 
 <section id="stability">
   <h2>Stable across suites</h2>
-  <p>With one setting per suite, LRR trained stably in every from-scratch suite except long G1 motion tracking, while the ratio-based flow methods diverged on several suites beyond their own benchmarks. The contrast is sharpest on ManiSkill3. On DM Control every method rarely diverges, and the methods differ mainly in return. Long G1 motion tracking (10,000 iterations) remains open for LRR, where almost half of its runs hit the loss guard, against fewer for FPO++.</p>
+  <p>With one setting per suite, LRR stays finite across every from-scratch benchmark except long G1 motion tracking (10,000 iterations, where nearly half of its runs hit the loss guard), whereas ratio-based flow methods diverge once moved off their home suites. Below, a run counts as diverged when its loss or weights become non-finite, its mean \(|a|\) exceeds 10 on a \([-1, 1]\) task, or its policy loss passes \(10^3\) in Isaac Lab.</p>
   <figure class="fig">
     <div id="stabchart" role="img"></div>
-    <figcaption>A run counts as diverged when its loss or weights become non-finite, its mean |action| exceeds 10 on a [&minus;1, 1] suite, or its policy loss passes 10<sup>3</sup> in Isaac Lab.</figcaption>
   </figure>
 </section>
 
@@ -212,6 +267,301 @@ bibtex: |
   </div>
 </section>
 
+<section id="speedrun">
+  <h2>How we built LRR, aka Agents BTS</h2>
+  <p>Over the past year I spent a lot of time on diffusion and flow models, trying several world-modeling ideas and growing frustrated with how slowly progress came. Things finally clicked in the second half of the year with <a href="/dem-denoising-embeddings/">DEM</a>. My broader plan (written into the second pillar of my Predoc 2) was to build world models first and then move to experience scaling. Along the way I stayed curious about RL for diffusion and flow policies; after giving a presentation on flow policies, the intractable log-density problem stuck with me because it looked clean and fun.</p>
+  <p>One night I started searching in AI mode for alternatives to exact log-densities. Working through the thread, regressing log-ratios directly onto advantages looked surprisingly simple, and I noticed that <a href="https://arxiv.org/abs/2501.12599">Kimi k1.5</a> uses the same mirror-descent regression at LLM scale, which meant that if it worked for flows it could scale too. I kept going in the same thread, had an agent code up a toy version, and watched it actually work. From there I wrote a proposal and moved into a full speedrun, pairing Claude on implementation and experiments with Gemini as a dedicated math agent. Even with agents moving fast, I had to work through a mountain of mirror-descent and flow-matching math myself to cut through the fog and verify each piece.</p>
+  <p>The first prototype on Dec 2 was immediately stable where ratio and transport updates collapsed (solving Isaac Go2 on the first try), but it learned slowly. Over the next two weeks, every candidate went through a strict pre-registered gate across CPU diagnostics, ManiSkill3, DM Control, and external fine-tuning trainers. Adding an EMA reference, Gaussian-centered initialization, <code>arsinh</code> advantages, output-space normalization \(\sqrt{\min(\bar c_j, c_0)\,c_0}\), and stratified-antithetic draws turned a slow curiosity into a single rule that holds across domains, while the gate quietly discarded dozens of tempting extras (KL controllers, momentum, Huber losses, centering, and dead-zone variants).</p>
+
+  <figure class="fig" id="lrr-front" data-set="timeline">
+    <div class="inline-tabs" id="lrr-front-tabs" role="tablist" aria-label="Development view">
+      <button type="button" role="tab" data-set="timeline" aria-selected="true">Speedrun timeline (95 variants)</button>
+      <button type="button" role="tab" data-set="ablations" aria-selected="false">Why each piece stays (ablations)</button>
+    </div>
+
+    <div class="fr-set fr-tl">
+<svg class="lrr-svg lrr-front" viewBox="0 0 640 396" role="img" aria-labelledby="fr-t-tl">
+<title id="fr-t-tl">Seven-task MuJoCo return at 256k steps (Gaussian PPO = 1) across 95 three-seed LRR variants from December 2 to December 17, 2026. The adopted recipe climbs from the first log-ratio regression (0.52) through EMA reference (0.75), Gaussian start (0.81), and arsinh advantages (0.95) to output-space normalization with paired draws (1.14), while extra mechanisms that failed multi-suite gates were rejected.</title>
+<defs><clipPath id="fr-clip-tl"><rect x="58" y="20" width="566" height="328"/></clipPath></defs>
+<rect class="fr-band" x="192.3" y="26.0" width="166.5" height="316.0"/>
+<line class="fr-div" x1="192.3" y1="26.0" x2="192.3" y2="342.0"/>
+<line class="fr-div" x1="358.7" y1="26.0" x2="358.7" y2="342.0"/>
+<text class="fr-phase" x="128.1" y="16" text-anchor="middle">core mirror descent</text>
+<text class="fr-phase fr-phase-acc" x="275.5" y="16" text-anchor="middle">scale &amp; variance</text>
+<text class="fr-phase" x="488.4" y="16" text-anchor="middle">ablations &amp; pruning</text>
+<line class="grid" x1="88.6" y1="26" x2="88.6" y2="342"/>
+<text class="tick" x="88.6" y="361" text-anchor="middle">2 Dec</text>
+<line class="grid" x1="186.8" y1="26" x2="186.8" y2="342"/>
+<text class="tick" x="186.8" y="361" text-anchor="middle">5 Dec</text>
+<line class="grid" x1="285.1" y1="26" x2="285.1" y2="342"/>
+<text class="tick" x="285.1" y="361" text-anchor="middle">8 Dec</text>
+<line class="grid" x1="383.3" y1="26" x2="383.3" y2="342"/>
+<text class="tick" x="383.3" y="361" text-anchor="middle">11 Dec</text>
+<line class="grid" x1="481.5" y1="26" x2="481.5" y2="342"/>
+<text class="tick" x="481.5" y="361" text-anchor="middle">14 Dec</text>
+<line class="grid" x1="579.8" y1="26" x2="579.8" y2="342"/>
+<text class="tick" x="579.8" y="361" text-anchor="middle">17 Dec</text>
+<line class="grid" x1="64" y1="342.0" x2="618" y2="342.0"/>
+<text class="tick" x="56" y="346.0" text-anchor="end">0.00</text>
+<line class="grid" x1="64" y1="283.5" x2="618" y2="283.5"/>
+<text class="tick" x="56" y="287.5" text-anchor="end">0.25</text>
+<line class="grid" x1="64" y1="225.0" x2="618" y2="225.0"/>
+<text class="tick" x="56" y="229.0" text-anchor="end">0.50</text>
+<line class="grid" x1="64" y1="166.4" x2="618" y2="166.4"/>
+<text class="tick" x="56" y="170.4" text-anchor="end">0.75</text>
+<line class="grid" x1="64" y1="107.9" x2="618" y2="107.9"/>
+<text class="tick" x="56" y="111.9" text-anchor="end">1.00</text>
+<line class="grid" x1="64" y1="49.4" x2="618" y2="49.4"/>
+<text class="tick" x="56" y="53.4" text-anchor="end">1.25</text>
+<line class="fr-ref" x1="64" y1="107.9" x2="618" y2="107.9"/>
+<text class="fr-ref-lab" x="614" y="102.9" text-anchor="end">Gaussian PPO (1.0)</text>
+<line class="fr-ref fr-ref-fpo" x1="64" y1="230.3" x2="618" y2="230.3"/>
+<text class="fr-ref-lab fr-ref-fpo-t" x="614" y="225.3" text-anchor="end">FPO tuned (0.48)</text>
+<line class="axis" x1="64" y1="342" x2="618" y2="342"/>
+<line class="axis" x1="64" y1="26" x2="64" y2="342"/>
+<text class="ax" x="341.0" y="388" text-anchor="middle">Date (December 2026)</text>
+<text class="ax" transform="translate(15 184.0) rotate(-90)" text-anchor="middle">7-task MuJoCo return (PPO = 1)</text>
+<g clip-path="url(#fr-clip-tl)">
+<path class="fr-front" d="M85.7 220.3 L94.8 220.3 L94.8 202.8 L107.1 202.8 L107.1 192.0 L118.4 192.0 L118.4 166.9 L137.7 166.9 L137.7 131.1 L165.4 131.1 L165.4 130.2 L165.4 130.2 L165.4 86.8 L329.8 86.8 L329.8 74.7 L358.1 74.7 L358.1 48.2 L593.9 48.2"/>
+<circle class="fr-pt" cx="94.8" cy="202.8" r="3.4"><title>lrrnc (02 Dec): 0.59x PPO</title></circle>
+<circle class="fr-pt" cx="107.1" cy="192.0" r="3.4"><title>lrrkl (03 Dec): 0.64x PPO</title></circle>
+<circle class="fr-pt" cx="118.4" cy="195.9" r="3.4"><title>lrrema1e3 (03 Dec): 0.62x PPO</title></circle>
+<circle class="fr-pt" cx="126.4" cy="186.4" r="3.4"><title>lrremaexec (03 Dec): 0.66x PPO</title></circle>
+<circle class="fr-pt" cx="131.1" cy="180.5" r="3.4"><title>lrremamirror (03 Dec): 0.69x PPO</title></circle>
+<circle class="fr-pt" cx="131.1" cy="236.9" r="3.4"><title>lrrmirror (03 Dec): 0.45x PPO</title></circle>
+<circle class="fr-pt" cx="134.0" cy="235.7" r="3.4"><title>lrr_lin_ema (03 Dec): 0.45x PPO</title></circle>
+<circle class="fr-pt" cx="134.0" cy="211.9" r="3.4"><title>lrr_lin (03 Dec): 0.56x PPO</title></circle>
+<circle class="fr-pt" cx="137.7" cy="131.1" r="3.4"><title>lrrema_init061 (03 Dec): 0.90x PPO</title></circle>
+<circle class="fr-pt" cx="138.4" cy="150.2" r="3.4"><title>lrrema_init100 (04 Dec): 0.82x PPO</title></circle>
+<circle class="fr-pt" cx="140.2" cy="147.3" r="3.4"><title>lrremasc10 (04 Dec): 0.83x PPO</title></circle>
+<circle class="fr-pt" cx="140.4" cy="207.5" r="3.4"><title>lrrlinemaprefit (04 Dec): 0.57x PPO</title></circle>
+<circle class="fr-pt" cx="141.3" cy="181.3" r="3.4"><title>lrrlinemaprefitt01 (04 Dec): 0.69x PPO</title></circle>
+<circle class="fr-pt" cx="141.9" cy="140.5" r="3.4"><title>lrremaprefit2 (04 Dec): 0.86x PPO</title></circle>
+<circle class="fr-pt" cx="160.8" cy="157.8" r="3.4"><title>lrrfix2 (04 Dec): 0.79x PPO</title></circle>
+<circle class="fr-pt" cx="165.4" cy="130.2" r="3.4"><title>lrrnocanon (04 Dec): 0.90x PPO</title></circle>
+<circle class="fr-pt" cx="199.4" cy="123.5" r="3.4"><title>lrrfixed (05 Dec): 0.93x PPO</title></circle>
+<circle class="fr-pt" cx="228.8" cy="178.6" r="3.4"><title>lrrlinnc (06 Dec): 0.70x PPO</title></circle>
+<circle class="fr-pt" cx="228.9" cy="134.0" r="3.4"><title>lrrinit1 (06 Dec): 0.89x PPO</title></circle>
+<circle class="fr-pt" cx="232.8" cy="162.9" r="3.4"><title>lrrs1self (06 Dec): 0.77x PPO</title></circle>
+<circle class="fr-pt" cx="232.8" cy="178.1" r="3.4"><title>lrrs1sig (06 Dec): 0.70x PPO</title></circle>
+<circle class="fr-pt" cx="233.8" cy="160.5" r="3.4"><title>lrraklself (06 Dec): 0.78x PPO</title></circle>
+<circle class="fr-pt" cx="234.2" cy="153.0" r="3.4"><title>lrrrefold (06 Dec): 0.81x PPO</title></circle>
+<circle class="fr-pt" cx="235.7" cy="172.6" r="3.4"><title>lrrselfk2 (06 Dec): 0.72x PPO</title></circle>
+<circle class="fr-pt" cx="235.8" cy="291.9" r="3.4"><title>lrrselfk4 (06 Dec): 0.21x PPO</title></circle>
+<circle class="fr-pt" cx="236.1" cy="146.9" r="3.4"><title>lrrrank (07 Dec): 0.83x PPO</title></circle>
+<circle class="fr-pt" cx="237.8" cy="140.7" r="3.4"><title>lrrpink (07 Dec): 0.86x PPO</title></circle>
+<circle class="fr-pt" cx="237.9" cy="160.4" r="3.4"><title>lrrelbo (07 Dec): 0.78x PPO</title></circle>
+<circle class="fr-pt" cx="238.6" cy="117.7" r="3.4"><title>lrrconstrt (07 Dec): 0.96x PPO</title></circle>
+<circle class="fr-pt" cx="239.1" cy="131.4" r="3.4"><title>lrrloo (07 Dec): 0.90x PPO</title></circle>
+<circle class="fr-pt" cx="240.6" cy="93.8" r="3.4"><title>lrrprior03c (07 Dec): 1.06x PPO</title></circle>
+<circle class="fr-pt" cx="240.6" cy="174.1" r="3.4"><title>lrrtauls1 (07 Dec): 0.72x PPO</title></circle>
+<circle class="fr-pt" cx="242.2" cy="238.3" r="3.4"><title>lrrtaukl03 (07 Dec): 0.44x PPO</title></circle>
+<circle class="fr-pt" cx="242.2" cy="168.8" r="3.4"><title>lrrtaualr1e3 (07 Dec): 0.74x PPO</title></circle>
+<circle class="fr-pt" cx="242.2" cy="203.8" r="3.4"><title>lrrconstkl03 (07 Dec): 0.59x PPO</title></circle>
+<circle class="fr-pt" cx="242.4" cy="203.1" r="3.4"><title>lrrconstklnat03 (07 Dec): 0.59x PPO</title></circle>
+<circle class="fr-pt" cx="243.8" cy="197.2" r="3.4"><title>lrrselfloo (07 Dec): 0.62x PPO</title></circle>
+<circle class="fr-pt" cx="253.0" cy="147.2" r="3.4"><title>lrranchor05 (07 Dec): 0.83x PPO</title></circle>
+<circle class="fr-pt" cx="255.5" cy="134.3" r="3.4"><title>lrrhinge05 (07 Dec): 0.89x PPO</title></circle>
+<circle class="fr-pt" cx="255.5" cy="158.8" r="3.4"><title>lrrconstmid (07 Dec): 0.78x PPO</title></circle>
+<circle class="fr-pt" cx="255.5" cy="172.3" r="3.4"><title>lrrselfmid (07 Dec): 0.72x PPO</title></circle>
+<circle class="fr-pt" cx="256.5" cy="159.7" r="3.4"><title>lrrtreg (07 Dec): 0.78x PPO</title></circle>
+<circle class="fr-pt" cx="256.5" cy="178.4" r="3.4"><title>lrrtregmid (07 Dec): 0.70x PPO</title></circle>
+<circle class="fr-pt" cx="257.8" cy="98.7" r="3.4"><title>lrrselfB4 (07 Dec): 1.04x PPO</title></circle>
+<circle class="fr-pt" cx="258.7" cy="99.3" r="3.4"><title>lrrconstB4 (07 Dec): 1.04x PPO</title></circle>
+<circle class="fr-pt" cx="258.7" cy="243.9" r="3.4"><title>lrrselfB4eq (07 Dec): 0.42x PPO</title></circle>
+<circle class="fr-pt" cx="259.3" cy="93.9" r="3.4"><title>lrrselfref0B4 (07 Dec): 1.06x PPO</title></circle>
+<circle class="fr-pt" cx="259.3" cy="224.4" r="3.4"><title>lrrselfref0 (07 Dec): 0.50x PPO</title></circle>
+<circle class="fr-pt" cx="261.5" cy="154.7" r="3.4"><title>lrrselfbeta (07 Dec): 0.80x PPO</title></circle>
+<circle class="fr-pt" cx="262.4" cy="96.6" r="3.4"><title>lrrselfnoclip (07 Dec): 1.05x PPO</title></circle>
+<circle class="fr-pt" cx="262.4" cy="131.2" r="3.4"><title>lrrconstnoclip (07 Dec): 0.90x PPO</title></circle>
+<circle class="fr-pt" cx="262.7" cy="107.6" r="3.4"><title>lrrselfpw (07 Dec): 1.00x PPO</title></circle>
+<circle class="fr-pt" cx="262.7" cy="124.7" r="3.4"><title>lrrconstpw (07 Dec): 0.93x PPO</title></circle>
+<circle class="fr-pt" cx="263.9" cy="143.6" r="3.4"><title>lrrselfpw2 (07 Dec): 0.85x PPO</title></circle>
+<circle class="fr-pt" cx="263.9" cy="112.8" r="3.4"><title>lrrconstpw2 (07 Dec): 0.98x PPO</title></circle>
+<circle class="fr-pt" cx="271.4" cy="204.0" r="3.4"><title>lrrselfref0rst (08 Dec): 0.59x PPO</title></circle>
+<circle class="fr-pt" cx="271.4" cy="162.6" r="3.4"><title>lrrselfref0rstasc (08 Dec): 0.77x PPO</title></circle>
+<circle class="fr-pt" cx="271.4" cy="157.5" r="3.4"><title>lrrselfref0asc (08 Dec): 0.79x PPO</title></circle>
+<circle class="fr-pt" cx="280.5" cy="149.0" r="3.4"><title>lrrselfsqd (08 Dec): 0.82x PPO</title></circle>
+<circle class="fr-pt" cx="283.5" cy="152.1" r="3.4"><title>lrrselfqm (08 Dec): 0.81x PPO</title></circle>
+<circle class="fr-pt" cx="285.0" cy="149.1" r="3.4"><title>lrrselfsqdqm (08 Dec): 0.82x PPO</title></circle>
+<circle class="fr-pt" cx="289.9" cy="183.7" r="3.4"><title>lrrselfpd (08 Dec): 0.68x PPO</title></circle>
+<circle class="fr-pt" cx="289.9" cy="168.1" r="3.4"><title>lrrconstpd (08 Dec): 0.74x PPO</title></circle>
+<circle class="fr-pt" cx="294.3" cy="163.6" r="3.4"><title>lrrselfcap (08 Dec): 0.76x PPO</title></circle>
+<circle class="fr-pt" cx="294.3" cy="94.9" r="3.4"><title>lrrconstash (08 Dec): 1.06x PPO</title></circle>
+<circle class="fr-pt" cx="294.3" cy="137.7" r="3.4"><title>lrrselfashcap (08 Dec): 0.87x PPO</title></circle>
+<circle class="fr-pt" cx="299.0" cy="89.8" r="3.4"><title>lrrconstln (08 Dec): 1.08x PPO</title></circle>
+<circle class="fr-pt" cx="302.6" cy="153.5" r="3.4"><title>lrrselfcaplnaff (09 Dec): 0.81x PPO</title></circle>
+<circle class="fr-pt" cx="314.8" cy="215.8" r="3.4"><title>lrrselfashcapsig (09 Dec): 0.54x PPO</title></circle>
+<circle class="fr-pt" cx="324.4" cy="126.6" r="3.4"><title>lrrselfashcapvel (09 Dec): 0.92x PPO</title></circle>
+<circle class="fr-pt" cx="329.8" cy="89.7" r="3.4"><title>lrrselfashvelsqd (09 Dec): 1.08x PPO</title></circle>
+<circle class="fr-pt" cx="351.4" cy="154.7" r="3.4"><title>lrrselfashvelekl (10 Dec): 0.80x PPO</title></circle>
+<circle class="fr-pt" cx="358.1" cy="132.7" r="3.4"><title>lrrselfashvelmom (10 Dec): 0.89x PPO</title></circle>
+<circle class="fr-pt" cx="358.1" cy="118.7" r="3.4"><title>lrrselfashvel2ep (10 Dec): 0.95x PPO</title></circle>
+<circle class="fr-pt" cx="358.1" cy="48.2" r="3.4"><title>lrrselfashvelsqdmom (10 Dec): 1.26x PPO</title></circle>
+<circle class="fr-pt" cx="383.4" cy="118.8" r="3.4"><title>ablgeo_lrrselfashvelsqd (11 Dec): 0.95x PPO</title></circle>
+<circle class="fr-pt" cx="383.4" cy="115.3" r="3.4"><title>ablnocen_lrrselfashvelsqd (11 Dec): 0.97x PPO</title></circle>
+<circle class="fr-pt" cx="383.4" cy="171.6" r="3.4"><title>ablnoema_lrrselfashvelsqd (11 Dec): 0.73x PPO</title></circle>
+<circle class="fr-pt" cx="383.4" cy="121.0" r="3.4"><title>ablclip_lrrselfashvelsqd (11 Dec): 0.94x PPO</title></circle>
+<circle class="fr-pt" cx="383.4" cy="110.5" r="3.4"><title>ablnogi_lrrselfashvelsqd (11 Dec): 0.99x PPO</title></circle>
+<circle class="fr-pt" cx="455.2" cy="166.5" r="3.4"><title>lrr-center (13 Dec): 0.75x PPO</title></circle>
+<circle class="fr-pt" cx="455.8" cy="171.6" r="3.4"><title>lrr-center-beta (13 Dec): 0.73x PPO</title></circle>
+<circle class="fr-pt" cx="459.6" cy="113.2" r="3.4"><title>lrr-maxent (13 Dec): 0.98x PPO</title></circle>
+<circle class="fr-pt" cx="544.3" cy="154.4" r="3.4"><title>lrr-logclip (16 Dec): 0.80x PPO</title></circle>
+<circle class="fr-pt" cx="548.8" cy="147.6" r="3.4"><title>lrr-constbeta (16 Dec): 0.83x PPO</title></circle>
+<circle class="fr-pt" cx="593.9" cy="133.9" r="3.4"><title>abldraws32_lrrselfashvelsqd (17 Dec): 0.89x PPO</title></circle>
+<circle class="fr-pt" cx="593.9" cy="119.2" r="3.4"><title>abldraws4_lrrselfashvelsqd (17 Dec): 0.95x PPO</title></circle>
+<path class="fr-path" d="M85.7 220.3 L118.4 166.9 L143.9 152.6 L294.3 120.8 L329.8 74.7"/>
+<circle class="fr-rec fail" cx="165.4" cy="86.8" r="4.5"><title>lrrprior03 (04 Dec): 1.09x PPO</title></circle>
+<text class="lab lab-fail fr-lab" x="175.4" y="90.8" text-anchor="start">prior pull (failed DMC)</text>
+<circle class="fr-rec fail" cx="240.1" cy="186.3" r="4.5"><title>lrrtau (07 Dec): 0.66x PPO</title></circle>
+<text class="lab lab-fail fr-lab" x="249.1" y="190.3" text-anchor="start">τ-flow</text>
+<circle class="fr-rec fail" cx="544.3" cy="177.2" r="4.5"><title>lrr-deadzone (16 Dec): 0.70x PPO</title></circle>
+<text class="lab lab-fail fr-lab" x="534.3" y="181.2" text-anchor="end">center / dead-zone</text>
+<circle class="fr-rec" cx="85.7" cy="220.3" r="4.8"><title>lrr (02 Dec): 0.52x PPO</title></circle>
+<text class="lab fr-lab" x="81.7" y="239.3" text-anchor="start">first LRR</text>
+<circle class="fr-rec" cx="118.4" cy="166.9" r="4.8"><title>lrrema (03 Dec): 0.75x PPO</title></circle>
+<text class="lab fr-lab" x="109.4" y="156.9" text-anchor="end">EMA ref</text>
+<circle class="fr-rec" cx="143.9" cy="152.6" r="4.8"><title>lrremacanon (04 Dec): 0.81x PPO</title></circle>
+<text class="lab fr-lab" x="153.9" y="167.6" text-anchor="start">Gaussian start</text>
+<circle class="fr-rec" cx="294.3" cy="120.8" r="4.8"><title>lrrselfash (08 Dec): 0.95x PPO</title></circle>
+<text class="lab fr-lab" x="284.3" y="111.8" text-anchor="end">arsinh</text>
+<polygon class="fr-star" points="329.8,67.2 331.8,71.9 336.9,72.4 333.0,75.7 334.2,80.8 329.8,78.1 325.3,80.8 326.5,75.7 322.6,72.4 327.8,71.9"><title>lrrselfashvelsa (09 Dec): 1.14x PPO</title></polygon>
+<text class="lab lab-acc fr-lab" x="317.8" y="62.7" text-anchor="end">output-space + paired draws</text>
+</g>
+</svg>
+    </div>
+    <div class="fr-set fr-ab">
+<svg class="lrr-svg lrr-front" viewBox="0 0 640 326" role="img" aria-labelledby="fr-t-abl">
+<title id="fr-t-abl">One-change ablations of LRR across DM Control (24 tasks), ManiSkill3 (10 tasks), and MuJoCo (7 tasks). Removing EMA drops ManiSkill3 from 0.83 to 0.58 and MuJoCo from 0.86 to 0.68; replacing arsinh with clip drops DM Control from 0.59 to 0.49; direct min drops MuJoCo to 0.73 and causes DPPO fine-tuning to diverge; constant scale drops ManiSkill3 to 0.75.</title>
+<text class="ab-hd" x="191.3" y="16" text-anchor="middle">DM Control</text>
+<text class="ab-sub" x="191.3" y="31" text-anchor="middle">24 tasks (IQM)</text>
+<line class="grid" x1="136.0" y1="44" x2="136.0" y2="288"/>
+<text class="tick" x="136.0" y="304" text-anchor="middle">0.4</text>
+<line class="grid" x1="180.3" y1="44" x2="180.3" y2="288"/>
+<text class="tick" x="180.3" y="304" text-anchor="middle">0.5</text>
+<line class="grid" x1="224.5" y1="44" x2="224.5" y2="288"/>
+<text class="tick" x="224.5" y="304" text-anchor="middle">0.6</text>
+<line class="fr-ref-acc" x1="219.2" y1="40" x2="219.2" y2="290"/>
+<line class="axis" x1="136.0" y1="288" x2="246.7" y2="288"/>
+<text class="ab-hd" x="324.0" y="16" text-anchor="middle">ManiSkill3</text>
+<text class="ab-sub" x="324.0" y="31" text-anchor="middle">10 tasks (success)</text>
+<line class="grid" x1="268.7" y1="44" x2="268.7" y2="288"/>
+<text class="tick" x="268.7" y="304" text-anchor="middle">0.5</text>
+<line class="grid" x1="324.0" y1="44" x2="324.0" y2="288"/>
+<text class="tick" x="324.0" y="304" text-anchor="middle">0.7</text>
+<line class="grid" x1="379.3" y1="44" x2="379.3" y2="288"/>
+<text class="tick" x="379.3" y="304" text-anchor="middle">0.9</text>
+<line class="fr-ref-acc" x1="359.4" y1="40" x2="359.4" y2="290"/>
+<line class="axis" x1="268.7" y1="288" x2="379.3" y2="288"/>
+<text class="ab-hd" x="456.7" y="16" text-anchor="middle">MuJoCo</text>
+<text class="ab-sub" x="456.7" y="31" text-anchor="middle">7 tasks (PPO = 1)</text>
+<line class="grid" x1="401.3" y1="44" x2="401.3" y2="288"/>
+<text class="tick" x="401.3" y="304" text-anchor="middle">0.6</text>
+<line class="grid" x1="456.7" y1="44" x2="456.7" y2="288"/>
+<text class="tick" x="456.7" y="304" text-anchor="middle">0.8</text>
+<line class="grid" x1="512.0" y1="44" x2="512.0" y2="288"/>
+<text class="tick" x="512.0" y="304" text-anchor="middle">1.0</text>
+<line class="fr-ref-acc" x1="474.7" y1="40" x2="474.7" y2="290"/>
+<line class="axis" x1="401.3" y1="288" x2="512.0" y2="288"/>
+<text class="ab-row ab-ours" x="126" y="63.2" text-anchor="end">LRR (default)</text>
+<circle class="ab-dot-ours" cx="219.2" cy="59.2" r="5.2"><title>LRR (default): 0.59</title></circle>
+<circle class="ab-dot-ours" cx="359.4" cy="59.2" r="5.2"><title>LRR (default): 0.83</title></circle>
+<circle class="ab-dot-ours" cx="474.7" cy="59.2" r="5.2"><title>LRR (default): 0.86</title></circle>
+<line class="grid" x1="136" y1="74.5" x2="512.0" y2="74.5" opacity="0.45"/>
+<text class="ab-row" x="126" y="93.8" text-anchor="end">No EMA reference</text>
+<line class="ab-stem" x1="219.2" y1="89.8" x2="221.4" y2="89.8"/>
+<circle class="ab-dot" cx="221.4" cy="89.8" r="4.0"><title>No EMA reference: 0.59 (default 0.59)</title></circle>
+<line class="ab-stem drop" x1="359.4" y1="89.8" x2="290.8" y2="89.8"/>
+<circle class="ab-dot drop" cx="290.8" cy="89.8" r="4.0"><title>No EMA reference: 0.58 (default 0.83)</title></circle>
+<line class="ab-stem drop" x1="474.7" y1="89.8" x2="422.6" y2="89.8"/>
+<circle class="ab-dot drop" cx="422.6" cy="89.8" r="4.0"><title>No EMA reference: 0.68 (default 0.86)</title></circle>
+<text class="ab-note" x="522" y="93.2" text-anchor="start">MS3 &amp; MuJoCo drop</text>
+<line class="grid" x1="136" y1="105.0" x2="512.0" y2="105.0" opacity="0.45"/>
+<text class="ab-row" x="126" y="124.2" text-anchor="end">Clip ±1 (no arsinh)</text>
+<line class="ab-stem drop" x1="219.2" y1="120.2" x2="175.4" y2="120.2"/>
+<circle class="ab-dot drop" cx="175.4" cy="120.2" r="4.0"><title>Clip ±1 (no arsinh): 0.49 (default 0.59)</title></circle>
+<line class="ab-stem" x1="359.4" y1="120.2" x2="356.1" y2="120.2"/>
+<circle class="ab-dot" cx="356.1" cy="120.2" r="4.0"><title>Clip ±1 (no arsinh): 0.82 (default 0.83)</title></circle>
+<line class="ab-stem" x1="474.7" y1="120.2" x2="473.3" y2="120.2"/>
+<circle class="ab-dot" cx="473.3" cy="120.2" r="4.0"><title>Clip ±1 (no arsinh): 0.86 (default 0.86)</title></circle>
+<text class="ab-note" x="522" y="123.8" text-anchor="start">DMC drops</text>
+<line class="grid" x1="136" y1="135.5" x2="512.0" y2="135.5" opacity="0.45"/>
+<text class="ab-row" x="126" y="154.8" text-anchor="end">Direct min(c̄, c₀)</text>
+<line class="ab-stem" x1="219.2" y1="150.8" x2="213.5" y2="150.8"/>
+<circle class="ab-dot" cx="213.5" cy="150.8" r="4.0"><title>Direct min(c̄, c₀): 0.57 (default 0.59)</title></circle>
+<line class="ab-stem" x1="359.4" y1="150.8" x2="350.3" y2="150.8"/>
+<circle class="ab-dot" cx="350.3" cy="150.8" r="4.0"><title>Direct min(c̄, c₀): 0.80 (default 0.83)</title></circle>
+<line class="ab-stem drop" x1="474.7" y1="150.8" x2="437.0" y2="150.8"/>
+<circle class="ab-dot drop" cx="437.0" cy="150.8" r="4.0"><title>Direct min(c̄, c₀): 0.73 (default 0.86)</title></circle>
+<text class="ab-note" x="522" y="154.2" text-anchor="start">DPPO diverges</text>
+<line class="grid" x1="136" y1="166.0" x2="512.0" y2="166.0" opacity="0.45"/>
+<text class="ab-row" x="126" y="185.2" text-anchor="end">Constant c₀ = π/2</text>
+<line class="ab-stem" x1="219.2" y1="181.2" x2="213.5" y2="181.2"/>
+<circle class="ab-dot" cx="213.5" cy="181.2" r="4.0"><title>Constant c₀ = π/2: 0.57 (default 0.59)</title></circle>
+<line class="ab-stem drop" x1="359.4" y1="181.2" x2="338.1" y2="181.2"/>
+<circle class="ab-dot drop" cx="338.1" cy="181.2" r="4.0"><title>Constant c₀ = π/2: 0.75 (default 0.83)</title></circle>
+<line class="ab-stem" x1="474.7" y1="181.2" x2="487.7" y2="181.2"/>
+<circle class="ab-dot" cx="487.7" cy="181.2" r="4.0"><title>Constant c₀ = π/2: 0.91 (default 0.86)</title></circle>
+<text class="ab-note" x="522" y="184.8" text-anchor="start">MS3 drops</text>
+<line class="grid" x1="136" y1="196.5" x2="512.0" y2="196.5" opacity="0.45"/>
+<text class="ab-row" x="126" y="215.8" text-anchor="end">Uncapped √(c̄ c₀)</text>
+<line class="ab-stem" x1="219.2" y1="211.8" x2="206.8" y2="211.8"/>
+<circle class="ab-dot" cx="206.8" cy="211.8" r="4.0"><title>Uncapped √(c̄ c₀): 0.56 (default 0.59)</title></circle>
+<line class="ab-stem" x1="359.4" y1="211.8" x2="356.1" y2="211.8"/>
+<circle class="ab-dot" cx="356.1" cy="211.8" r="4.0"><title>Uncapped √(c̄ c₀): 0.82 (default 0.83)</title></circle>
+<line class="ab-stem" x1="474.7" y1="211.8" x2="466.9" y2="211.8"/>
+<circle class="ab-dot" cx="466.9" cy="211.8" r="4.0"><title>Uncapped √(c̄ c₀): 0.84 (default 0.86)</title></circle>
+<line class="grid" x1="136" y1="227.0" x2="512.0" y2="227.0" opacity="0.45"/>
+<text class="ab-row" x="126" y="246.2" text-anchor="end">No Gaussian init</text>
+<line class="ab-stem drop" x1="219.2" y1="242.2" x2="196.2" y2="242.2"/>
+<circle class="ab-dot drop" cx="196.2" cy="242.2" r="4.0"><title>No Gaussian init: 0.54 (default 0.59)</title></circle>
+<line class="ab-stem" x1="359.4" y1="242.2" x2="349.7" y2="242.2"/>
+<circle class="ab-dot" cx="349.7" cy="242.2" r="4.0"><title>No Gaussian init: 0.79 (default 0.83)</title></circle>
+<line class="ab-stem drop" x1="474.7" y1="242.2" x2="463.3" y2="242.2"/>
+<circle class="ab-dot drop" cx="463.3" cy="242.2" r="4.0"><title>No Gaussian init: 0.82 (default 0.86)</title></circle>
+<text class="ab-note" x="522" y="245.8" text-anchor="start">all three drop</text>
+<line class="grid" x1="136" y1="257.5" x2="512.0" y2="257.5" opacity="0.45"/>
+<text class="ab-row" x="126" y="276.8" text-anchor="end">Swapped κ</text>
+<line class="ab-stem drop" x1="219.2" y1="272.8" x2="188.7" y2="272.8"/>
+<circle class="ab-dot drop" cx="188.7" cy="272.8" r="4.0"><title>Swapped κ: 0.52 (default 0.59)</title></circle>
+<line class="ab-stem drop" x1="359.4" y1="272.8" x2="299.1" y2="272.8"/>
+<circle class="ab-dot drop" cx="299.1" cy="272.8" r="4.0"><title>Swapped κ: 0.61 (default 0.83)</title></circle>
+<line class="ab-stem" x1="474.7" y1="272.8" x2="470.5" y2="272.8"/>
+<circle class="ab-dot" cx="470.5" cy="272.8" r="4.0"><title>Swapped κ: 0.85 (default 0.86)</title></circle>
+<text class="ab-note" x="522" y="276.2" text-anchor="start">DMC &amp; MS3 drop</text>
+</svg>
+    </div>
+
+    <div class="fr-key fr-k-tl" aria-hidden="true">
+      <span><i class="k-pt"></i>tested variant</span>
+      <span><i class="k-rec"></i>adopted step</span>
+      <span><i class="k-fail"></i>rejected branch</span>
+      <span><i class="k-path"></i>adopted progression</span>
+    </div>
+    <figcaption class="fr-cap fr-cap-tl">95 three-seed LRR variants on 7-task MuJoCo (256k steps, Dec 2&ndash;17). Amber circles mark ideas that scored well in one place or looked clean on paper but failed the multi-suite or simplicity gate.</figcaption>
+    <figcaption class="fr-cap fr-cap-ab">One-change ablations across DM Control (24 tasks, 5 seeds), ManiSkill3 (10 tasks, 3 seeds), and MuJoCo (7 tasks, 5 seeds). Vertical dashed lines mark default LRR; amber stems highlight drops &ge; 0.04.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="text">
+      <thead>
+        <tr><th>Date</th><th>Milestone</th><th>What changed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>2 Dec</td><td>First LRR (<code>lrr</code>)</td><td>Dropped the exponential ratio; stable on Go2 and StackCube, slow on MuJoCo</td></tr>
+        <tr><td>3 Dec</td><td>EMA reference (0.5)</td><td>Cut reference drift; lifted MuJoCo and prevented ManiSkill3 collapse</td></tr>
+        <tr><td>4 Dec</td><td>Gaussian-centered start</td><td>Removed initial velocity bias from scratch without pre-fitting</td></tr>
+        <tr><td>8 Dec</td><td><code>arsinh</code> advantages</td><td>Hybrid &chi;&sup2;/KL target lifted 24-task DM Control with 0/72 divergences</td></tr>
+        <tr><td>9 Dec</td><td>Output-space scale + paired draws</td><td>Unified from-scratch and DPPO fine-tuning; 20.8&times; lower estimator MSE</td></tr>
+        <tr><td>11&ndash;17 Dec</td><td>Ablations &amp; pruning</td><td>Verified every term across 3 suites; rejected momentum, Huber, and centering</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>No single benchmark tells the whole story.</strong> Direct per-dimension scaling worked on DM Control yet blew up on sharp pretrained DPPO policies; constant scaling scored highest on MuJoCo yet lost ManiSkill3 and destabilized Pendulum. Output-space normalization stayed only because it resolved both regimes at once.</p>
+  <p><strong>The hard part was saying no.</strong> Most ideas that beat the current best on a 256k MuJoCo screen (prior pull, unclipped advantages, momentum) either hurt DM Control or failed a multi-suite ablation. Keeping a strict deletion bar left an actor loss that fits in ten lines of code.</p>
+</section>
+
 <section id="notes" aria-label="Notes">
   <ol class="footnotes">
     <li id="fn1">For a Gaussian policy, the expected flow-matching error is \(\frac{\pi}{2}\sigma_j\). Dividing by \(\bar c_j\) then gives the log-ratio in exact nats, but with curvature that grows as \(1/\sigma_j\). For diffusion noise predictors such as DPPO, the same formula replaces velocity MSE with noise-prediction MSE. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
@@ -221,3 +571,16 @@ bibtex: |
 
 <script src="results.js"></script>
 <script src="lrr.js"></script>
+<script>
+(() => {
+  const fig = document.getElementById("lrr-front");
+  if (!fig) return;
+  const bar = document.getElementById("lrr-front-tabs");
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    fig.dataset.set = b.dataset.set;
+    bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  });
+})();
+</script>
