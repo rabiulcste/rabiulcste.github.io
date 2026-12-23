@@ -154,7 +154,7 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> W2PO replaces separate online, offline, and fine-tuning flow-RL recipes with one action-space update. A value-filtered data flow tracks better replay actions, and a policy flow fits one bounded uphill nudge and value reweighting by weighted flow matching, sharing one step size across every task and regime.</p>
+  <p class="tldr"><strong>TL;DR:</strong> W2PO replaces separate online, offline, and fine-tuning flow-RL recipes with one action-space update. A value-filtered data flow models better replay actions. From that anchor, a policy flow nudges sampled actions uphill within a fixed bound, reweights them by value, and fits the targets by weighted flow matching, using one step size across every task and regime.</p>
 </section>
 
 <section id="idea">
@@ -315,7 +315,7 @@ bibtex: |
     <figcaption>One W2PO training phase. Only the replay buffer, critic budget, and learning rate change across suites.</figcaption>
   </figure>
 
-  <p>Because raw replay mixes weak and strong trajectories, the <span class="eq-data">data flow \(\mu_\phi\)</span> filters strictly on replayed actions. Each phase freezes a copy of \(\mu_\phi\), draws a reference action \(a_{\mathrm{ref}}\) at each replayed state, and keeps only replayed actions scored at least as high by \(Q_{\min}\)&mdash;sharpening onto better behavior while staying in support with no behavior-cloning penalty.</p>
+  <p>Because raw replay mixes weak and strong trajectories, each phase freezes a copy of the <span class="eq-data">data flow \(\mu_\phi\)</span>, draws a reference action \(a_{\mathrm{ref}}\) at each replayed state, and keeps only replayed actions scored at least as high by \(Q_{\min}\). This concentrates \(\mu_\phi\) on better behavior while keeping it inside the replay support without a behavior-cloning penalty.</p>
   <div class="scroll">\[w_{\mathrm{data}}(s, a) \;=\; \class{eq-data}{\mathbb{1}\bigl[\,Q_{\min}(s, a) \ge Q_{\min}(s, a_{\mathrm{ref}})\,\bigr]}.\]</div>
 
   <p>To improve on \(\mu_\phi\), the policy flow draws eight candidates \(a_1, \dots, a_8 \sim \mu_\phi\) (with empirical spread \(\sigma\)), takes a <span class="eq-push">bounded step</span> up the mean critic \(\bar{Q}\) capped at \(h\sigma\), and assigns <span class="eq-rew">value weights</span> under \(Q_{\min}\), scaling both by the <span class="eq-scale">critic scale \(\sigma_Q\)</span>.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
@@ -405,12 +405,12 @@ bibtex: |
 <section id="speedrun">
   <h2>How we built W2PO, aka Agents BTS</h2>
   <p>W2PO started inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q\).</p>
-  <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that earlier obstacle into the whole point: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
-  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style loop on a shared research board with clear role separation:</p>
+  <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that requirement into an advantage: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
+  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style loop on a shared research board with three roles:</p>
   <ul>
     <li><strong>Direction and pruning (me).</strong> Set hypotheses, called pivots, and ran regular cleanup passes to delete anything the core update did not need.</li>
     <li><strong>Theory agent.</strong> Derived candidate updates with explicit falsifiable predictions before launch.</li>
-    <li><strong>Experiments agent.</strong> Ran pre-registered sweeps through a cheap funnel&mdash;log checks, a local toy gate, then 3-seed MuJoCo and OGBench screens.</li>
+    <li><strong>Experiments agent.</strong> Ran pre-registered sweeps through a cheap filter (log checks, a local toy gate, then 3-seed MuJoCo and OGBench screens).</li>
   </ul>
 
   <figure class="fig" id="w2po-front" data-set="1m">

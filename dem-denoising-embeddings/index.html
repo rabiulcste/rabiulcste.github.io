@@ -504,7 +504,7 @@ bibtex: |
     </div>
 
     <h3 id="autoencoder">DEM as an autoencoder</h3>
-    <p>DEM can also be read as a <a href="https://arxiv.org/abs/2111.15640">diffusion autoencoder</a>. An image is encoded into two latents, its embedding z, which holds the high-level semantics, and a pixel noise η, which holds the low-level details. The teacher gives z, and running the pixel denoiser's ODE from the image back to noise gives η. Decoding both reconstructs the image almost exactly (47.1 dB PSNR at 64x64), and a fresh η changes only the low-level details.</p>
+    <p>DEM can also be read as a <a href="https://arxiv.org/abs/2111.15640">diffusion autoencoder</a>. An image is encoded into two latents: an embedding z for high-level semantics, and a pixel noise η for low-level details. The teacher gives z, and running the pixel denoiser's ODE from the image back to noise gives η. Decoding both reconstructs the image almost exactly (47.1 dB PSNR at 64x64), and a fresh η changes only the low-level details.</p>
     <figure class="dem-fig"><svg class="dem-svg dem-flow dem-sketch" viewBox="0 0 400 112" role="img" aria-labelledby="ae-t">
 <title id="ae-t">An autoencoder. The image x is encoded into its embedding z from the teacher and a pixel noise eta from ODE inversion. Together they form the bottleneck, and the pixel denoiser decodes them into the reconstruction x-hat.</title>
 <defs><marker id="ah-ae-sl" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" class="ah-sl"/></marker></defs>
@@ -557,7 +557,7 @@ bibtex: |
 
 <section id="in1k">
     <h2>ImageNet-1K at 256x256</h2>
-    <p>We train DEM with a ViT-B/16 on ImageNet-1K at 256x256, without labels. After 50 epochs, its linear probe reaches 72.5%. The same network generates images without labels at an FID-50k of 10.8, where ADM, a pixel diffusion model trained for 400 epochs, reaches 26.2. <a href="https://arxiv.org/abs/2312.03701">RCG</a>, which generates from a frozen pretrained encoder with models trained in stages, reaches 4.87. A linear classifier fit on 1% of the labels turns DEM into a class-conditional generator without retraining, at an FID-50k of 6.7. Longer runs and a ViT-L/16 are in training.</p>
+    <p>We train a ViT-B/16 DEM on ImageNet-1K at 256x256 without labels. After 50 epochs, its linear probe reaches 72.5%, and the same network generates unconditional images at an FID-50k of 10.8. For comparison, ADM (a pixel diffusion model trained for 400 epochs) reaches 26.2, while <a href="https://arxiv.org/abs/2312.03701">RCG</a> (which generates from a frozen pretrained encoder with staged models) reaches 4.87. Fitting a linear classifier on 1% of the labels turns DEM into a class-conditional generator without retraining, reaching an FID-50k of 6.7. Longer runs and a ViT-L/16 are in training.</p>
     <figure class="dem-fig">
         <div class="dem-media wide"><img src="samples256.webp" width="1052" height="348" alt="A grid of 12 images generated without labels at 256x256: a plant, a whale, a bird, a statue, a man in a doorway, a flamingo, a piano, a clock and a spaniel on grass." loading="lazy"></div>
         <figcaption>Uncurated samples at 256x256, generated without labels by DEM (ViT-B/16, 50 epochs).</figcaption>
@@ -649,7 +649,7 @@ bibtex: |
 
 <section id="speedrun">
     <h2>How we built DEM, aka Agents BTS</h2>
-    <p>We built DEM through a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style speedrun on a fixed protocol: one change per run, ViT-S/8 for 20k iterations on ImageNet-100 (64&times;64), judged by linear probe and label-free FID-5k. Before launch we write down a falsifiable prediction; seed 0 nominates a change and seed 1 confirms it when the two-seed mean clears seed spread (1.0 probe points or 2.5 FID) without hurting the other metric.</p>
+    <p>We built DEM through a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style speedrun on a fixed protocol: one change per run, ViT-S/8 for 20k iterations on ImageNet-100 (64&times;64), judged by linear probe and label-free FID-5k. Before each launch we wrote down a falsifiable prediction; seed 0 nominated a change, and seed 1 confirmed it when the two-seed mean cleared seed spread (1.0 probe points or 2.5 FID) without hurting the other metric.</p>
     <p>I set the initial idea and every pivot, while AI agents implemented candidates, ran sweeps, checked outcomes against predictions, and proposed follow-ups. Because speedruns accumulate clutter fast, we ran regular deletion passes and kept every removal that left both metrics level.</p>
     <figure class="dem-fig" id="dem-front" data-set="adopted">
         <div class="tabs dem-btns" role="group" aria-label="Sampler" hidden>

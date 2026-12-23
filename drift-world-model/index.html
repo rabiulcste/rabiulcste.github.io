@@ -243,7 +243,7 @@ main h2 + h3 { margin-top: 0; }
         <figcaption class="drift-steps wide only-desk"><p><strong>World-model training</strong></p><p><strong>Actor&ndash;critic learning in imagination</strong></p></figcaption>
     </figure>
     <h3>Self-supervised features for control</h3>
-    <p>Denoising features alone make a weak policy state. Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, DRIFT trains the control state to predict the next frame's latent, given the action. This lifts IQM<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> from 0.24 to 0.82 (left), and the state explains more of the player's motion beyond the actions (right).</p>
+    <p>Following <a href="https://arxiv.org/abs/2007.05929">SPR</a>, adding the next-latent objective lifts 8-game Atari IQM<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> from 0.24 to 0.82 (left), and the control state explains more of the player's motion beyond the actions (right).</p>
     <figure class="fig">
         <div class="legend" aria-hidden="true"><span class="c-alt">w/ next-latent</span><span class="c-base">w/o next-latent</span></div>
 <div class="panels">
@@ -307,7 +307,7 @@ main h2 + h3 { margin-top: 0; }
 
 <section id="one-step">
     <h2>One step is enough</h2>
-    <p>Each imagined frame takes one denoising step. Four steps give almost the same frames and cost more. Latent world models such as <a href="https://arxiv.org/abs/2301.04104">DreamerV3</a> still train faster.</p>
+    <p>Each imagined frame takes one denoising step; four steps look nearly identical at higher cost (left). One-step generation uses 33&times; fewer FLOPs per imagined step than DIAMOND and roughly a third of its end-to-end GPU-hours on Atari 100k (right), though latent world models such as <a href="https://arxiv.org/abs/2301.04104">DreamerV3</a> still train faster.</p>
     <figure class="fig">
         <div class="panels panels--steps">
 <div>
