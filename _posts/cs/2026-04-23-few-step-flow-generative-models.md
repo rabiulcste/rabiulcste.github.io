@@ -69,6 +69,10 @@ tag: [flow-matching, diffusion, one-step-generation]
   border-radius: var(--well-radius);
   padding: 14px;
 }
+.fig-card-inner .tabs {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  margin: 0;
+}
 .fig-card svg, .fig-card canvas {
   display: block;
   width: 100%;
@@ -313,11 +317,13 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       <input type="range" min="0" max="100" value="100" step="1" id="mvScrub" style="flex:1;">
       <span id="mvTout" style="font-size:12px;font-weight:500;color:var(--fig-ink-soft);min-width:28px;">1.00</span>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;">
+    <div style="display:flex;align-items:center;gap:8px;">
       <span style="font-size:12px;color:var(--fig-ink-mute);">candidates</span>
-      <button id="mvN1" class="btn mv-nbtn" aria-pressed="false">1</button>
-      <button id="mvN3" class="btn mv-nbtn" aria-pressed="false">3</button>
-      <button id="mvN5" class="btn mv-nbtn" aria-pressed="false">5</button>
+      <div class="tabs" role="group" aria-label="Candidates">
+        <button id="mvN1" type="button" class="mv-nbtn" aria-pressed="false">1</button>
+        <button id="mvN3" type="button" class="mv-nbtn" aria-pressed="false">3</button>
+        <button id="mvN5" type="button" class="mv-nbtn" aria-pressed="false">5</button>
+      </div>
     </div>
   </div>
   <canvas id="cvMarginal" style="width:100%;display:block;border-radius:4px;"></canvas>

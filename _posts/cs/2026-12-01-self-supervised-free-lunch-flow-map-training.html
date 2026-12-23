@@ -38,8 +38,6 @@ tag: [flow-matching, one-step-generation, representation-learning]
 .ifeco figure:has(.wide) .wide { width: auto; margin-left: 0; }
 .ifeco figure:has(.wide) > figcaption { max-width: var(--col); margin-left: auto; margin-right: auto; }
 .ifeco .wide > h2, .ifeco .wide > p { max-width: var(--col); margin-left: auto; margin-right: auto; }
-.ifeco .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-block: 0 12px; }
-.ifeco .tabs[hidden] { display: none; }
 @media (min-width: 768px) { .ifeco .only-phone { display: none !important; } }
 @media (max-width: 767px) { .ifeco .only-desk { display: none !important; }
     .ifeco td, .ifeco th { white-space: normal; padding-left: 6px; padding-right: 0; }
@@ -184,8 +182,8 @@ tag: [flow-matching, one-step-generation, representation-learning]
     <p>Both models start from the same noise and class label and generate an image in one step, so you can compare the same position in the two grids.</p>
     <figure class="fe-fig" id="fe-samples" data-on="shortcut">
         <div class="tabs fe-tabs" role="group" aria-label="Flow-map family" hidden>
-            <button type="button" class="btn" data-on="shortcut" aria-pressed="true">Shortcut<span class="fe-long"> DiT-B/2</span></button>
-            <button type="button" class="btn" data-on="meanflow" aria-pressed="false">MeanFlow<span class="fe-long"> SiT-B/2</span></button>
+            <button type="button" data-on="shortcut" aria-pressed="true">Shortcut<span class="fe-long"> DiT-B/2</span></button>
+            <button type="button" data-on="meanflow" aria-pressed="false">MeanFlow<span class="fe-long"> SiT-B/2</span></button>
         </div>
         <div class="fe-media fe-pair set-shortcut">
             <figure><figcaption>Vanilla</figcaption><img src="/img/ifeco/samples_shortcut_baseline.webp" width="768" height="768" alt="Shortcut vanilla model, one-step samples: four classes, four samples each." loading="lazy"></figure>
@@ -207,9 +205,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
     <p id="meanflow-target">MeanFlow estimates what the features would be a little farther along the path. Its training step already computes a Jacobian-vector product, which measures how fast the features change along that path. I use that rate for a first-order estimate and stop the gradient through it.<sup id="fnref:mf-teacher" role="doc-noteref"><a href="#fn:mf-teacher" class="footnote" rel="footnote">1</a></sup></p>
     <figure class="fe-fig" id="fe-free">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
-            <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
-            <button type="button" class="btn" data-on="1" aria-pressed="false">MeanFlow</button>
-            <button type="button" class="btn" data-on="2" aria-pressed="false">LSD</button>
+            <button type="button" data-on="0" aria-pressed="true">Shortcut</button>
+            <button type="button" data-on="1" aria-pressed="false">MeanFlow</button>
+            <button type="button" data-on="2" aria-pressed="false">LSD</button>
         </div>
         <div class="fe-media fe-panels wide">
 <svg class="fd" viewBox="0.0 0 346.7 330" role="img" aria-label="Shortcut. Target: two EMA half steps. Teacher: EMA at the start of the second half step.">
@@ -309,9 +307,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
     <p>The loss itself is the same for all three models. The student still learns where its jump should land. A small predictor attached to an early block also learns to match the deeper features from the cleaner view. That predictor and its loss are the only added cost, at most about 2% more time per training step.</p>
     <figure class="fe-fig fe-btnfig" id="fe-method">
         <div class="tabs fe-btns" role="group" aria-label="Losses" hidden>
-            <button type="button" class="btn" data-task="" aria-pressed="true">Both<span class="fe-long"> losses</span></button>
-            <button type="button" class="btn" data-task="flow" aria-pressed="false">Flow-map loss</button>
-            <button type="button" class="btn" data-task="cons" aria-pressed="false">Consistency loss</button>
+            <button type="button" data-task="" aria-pressed="true">Both<span class="fe-long"> losses</span></button>
+            <button type="button" data-task="flow" aria-pressed="false">Flow-map loss</button>
+            <button type="button" data-task="cons" aria-pressed="false">Consistency loss</button>
         </div>
         <div class="fe-media only-desk"><svg class="fs method" viewBox="0 0 700 330" role="img" aria-labelledby="md-t">
 <title id="md-t">One training step. The student reads the noisier view and the EMA teacher reads the cleaner view. The flow-map loss uses the teacher's output as its target. The consistency loss maps the student's block-2 features through a predictor to the teacher's block-7 features, with no gradient into the teacher.</title>
@@ -427,9 +425,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
     <p>The B/2 plots also show two references. REPA uses a frozen DINOv2 encoder. LayerSync, on Shortcut and MeanFlow, aligns a weaker block with a deeper block of the same forward pass.</p>
     <figure class="fe-fig" id="fe-curves">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
-            <button type="button" class="btn" data-on="0" aria-pressed="true">MeanFlow</button>
-            <button type="button" class="btn" data-on="1" aria-pressed="false">Shortcut</button>
-            <button type="button" class="btn" data-on="2" aria-pressed="false">LSD</button>
+            <button type="button" data-on="0" aria-pressed="true">MeanFlow</button>
+            <button type="button" data-on="1" aria-pressed="false">Shortcut</button>
+            <button type="button" data-on="2" aria-pressed="false">LSD</button>
         </div>
         <div class="fe-key wide" aria-hidden="true"><span><i></i>Vanilla</span><span><i class="k-ours"></i>iFeCo</span><span><i class="k-all"></i>iFeCo, all rows</span><span><i class="k-repa"></i>REPA (frozen DINOv2)</span><span><i class="k-ls"></i>LayerSync</span></div>
         <div class="fe-media fe-curves wide">
@@ -789,9 +787,9 @@ tag: [flow-matching, one-step-generation, representation-learning]
     <p>FID measures the quality of the generated images. To see what changed inside the model, I tested how well a linear classifier could predict the ImageNet class from the features of each frozen block. With iFeCo, the class is easier to predict from early blocks. On Shortcut, REPA scores higher at block 2, but iFeCo gives better one-step FID (28.03 versus 36.11).</p>
     <figure class="fe-fig" id="fe-probe">
         <div class="tabs fe-tabs only-phone" role="group" aria-label="Flow-map family" hidden>
-            <button type="button" class="btn" data-on="0" aria-pressed="true">Shortcut</button>
-            <button type="button" class="btn" data-on="1" aria-pressed="false">MeanFlow</button>
-            <button type="button" class="btn" data-on="2" aria-pressed="false">LSD</button>
+            <button type="button" data-on="0" aria-pressed="true">Shortcut</button>
+            <button type="button" data-on="1" aria-pressed="false">MeanFlow</button>
+            <button type="button" data-on="2" aria-pressed="false">LSD</button>
         </div>
         <div class="fe-key wide" aria-hidden="true"><span><i></i>Vanilla</span><span><i class="k-ours"></i>iFeCo</span><span><i class="k-repa"></i>REPA (frozen DINOv2)</span></div>
         <div class="fe-media fe-curves wide">
