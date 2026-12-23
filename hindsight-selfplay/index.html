@@ -180,7 +180,7 @@ bibtex: |
       <span><i class="hsp-ln"></i>self-play rollout</span>
     </div>
   </figure>
-  <p>These are two real training runs in the same maze, ManifoldMaze-8D, for 50k steps each. The passive agent never reaches the top corridor. HSP keeps choosing goals at the edge of what it can do, so even its failed episodes get it a little further across the maze.</p>
+  <p>These are two real training runs in the same maze, ManifoldMaze-8D, for 50k steps each. The passive agent never reaches the top corridor. HSP keeps choosing goals at the edge of what it can do, so even its <em>failed</em> episodes get it a little further across the maze.</p>
   <script src="hero.js" defer></script>
 </section>
 
@@ -191,7 +191,7 @@ bibtex: |
 <section id="method">
   <h2>How Hindsight Self-Play works</h2>
   <p>Off-policy RL is meant to trade environment interaction for compute: take more gradient steps per transition, or train wider networks. Under sparse rewards, passive exploration breaks that trade-off. If the policy rarely touches the block or crosses a doorway, extra updates on the replay buffer have nothing new to learn from.</p>
-  <p>Automatic curricula usually address this with an auxiliary model (a goal generator, density estimator, or discriminator) to propose harder targets. An off-policy agent already maintains the two pieces this requires: a replay buffer of states it has actually visited, and a critic ensemble estimating how far away each one is.</p>
+  <p>Automatic curricula usually address this with an auxiliary model (a goal generator, density estimator, or discriminator) to propose harder targets. An off-policy agent <em>already</em> maintains the two pieces this requires: a replay buffer of states it has actually visited, and a critic ensemble estimating how far away each one is.</p>
   <p>From a state \(s\), HSP samples \(K-1\) visited goals from replay alongside the task goal \(g_{\mathrm{env}}\) under a 50/50 prior \(\pi_0 = \tfrac{1}{2}\delta_{g_{\mathrm{env}}} + \tfrac{1}{2}\mathcal{U}(\mathcal{C}_{\mathrm{ach}})\). Its \(M\) critics estimate how many steps each candidate takes to reach from \(s\).<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup> Their mean gives the normalized cost \(\bar{\tau} \in [0, 1]\) and their standard deviation gives the disagreement \(\hat{\sigma}_V\). HSP reweights \(\pi_0\) with no thresholds or tunable weights:</p>
   <div class="scroll">\[\begin{aligned}
     w(s, g) &\;=\; \class{eq-dist}{\underbrace{\bar{\tau}(s, g)}_{\text{cost}}} \cdot \class{eq-marg}{\underbrace{\bigl(1 - \bar{\tau}(s, g)\bigr)}_{\text{reachability margin}}} \cdot \class{eq-unc}{\underbrace{\hat{\sigma}_V(s, g)}_{\text{disagreement}}}, \\[6pt]
@@ -237,7 +237,7 @@ bibtex: |
 <section id="results">
   <h2>Why failed episodes make off-policy self-play scale</h2>
   <p>Increasing the update-to-data (UTD) ratio stalls passive exploration on FetchPush, even with matched 10-MLP twin critics and periodic <a href="https://arxiv.org/abs/2205.07802">resets</a>. With the same critics, HSP climbs steadily as compute increases (left, 3 seeds) and reaches higher success nearly four times faster in wall-clock time.</p>
-  <p>Unlike on-policy self-play, where zero-success rollouts get discarded, off-policy hindsight uses every failed episode twice:</p>
+  <p>Unlike on-policy self-play, where zero-success rollouts get discarded, off-policy hindsight uses every failed episode <em>twice</em>:</p>
   <ul>
     <li><strong>Positive supervision.</strong> Visited states along the trajectory become reachable subgoals under hindsight relabeling.</li>
     <li><strong>Negative calibration.</strong> The unreached target teaches the critics what is still out of reach, curbing overestimation.</li>
@@ -287,7 +287,7 @@ bibtex: |
 <section id="scaling">
   <h2>Why bigger networks need wider replay</h2>
   <p>Network capacity is limited by the same coverage bottleneck. As MLP width grows from 64 to 1024 across four manipulation tasks (3&ndash;5 seeds per width), both passive HER and Passive Twins peak at 512 and degrade at 1024, whereas HSP improves with width and stays ahead throughout.</p>
-  <p>Frozen-buffer tests confirm replay coverage is the cause. Training fresh agents offline on fixed FetchPush buffers reaches 96% success on HSP data versus 46% on Passive Twins (and lower on VDS and HER), even when buffers are matched for object-contact rate, because self-play moves the block across the table instead of grazing it in place.</p>
+  <p>Frozen-buffer tests confirm replay coverage is the cause. Training fresh agents offline on fixed FetchPush buffers reaches 96% success on HSP data versus 46% on Passive Twins (and lower on VDS and HER), even when buffers are matched for object-contact rate, because self-play moves the block <em>across</em> the table instead of grazing it in place.</p>
 
   <figure class="fig">
     <div class="hsp-single-curve">
@@ -366,7 +366,7 @@ bibtex: |
   <ul>
     <li><strong>Me (problem &amp; scope).</strong> Framed the scaling question, pushed to simplify (&ldquo;this reads like three ideas; make it one&rdquo;), and insisted on testing where HSP fails.</li>
     <li><strong>Coding &amp; experiments agent.</strong> Built the backbones, ran sweeps, checked every table against raw logs, and pruned dead code.</li>
-    <li><strong>Blind reviewers &amp; code auditor.</strong> Zero-history agents critiqued each draft and verified the code against the paper.</li>
+    <li><strong>Blind reviewers, persona critics &amp; code auditor.</strong> Zero-history agents critiqued each draft and verified the code against the paper, while persona agents distilled taste from great minds in the field to push simplification and clarity.</li>
   </ul>
 
   <figure class="fig" id="hsp-front" data-set="evolution">
