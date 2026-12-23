@@ -37,8 +37,6 @@ bibtex: |
   .eq-push { color: var(--eq-push); } .eq-data { color: var(--eq-data); } .eq-rew { color: var(--accent); } .eq-scale { color: var(--eq-scale); }
   .tiles--sq video { outline: 1px solid var(--border-hairline); outline-offset: -1px; }
   .tiles-head.first { margin-top: 0; }
-  table.text :is(th, td) { padding-left: 16px; }
-  table.text :is(th, td):first-child { padding-left: 0; }
   #idea-plot { height: 266px; }
   #idea-plot text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .m-svg { display: block; width: 100%; height: auto; }
@@ -115,9 +113,14 @@ bibtex: |
   .fr-key .k-path { width: 18px; height: 0; border-radius: 0; border-top: 2px dotted var(--accent); }
   .fr-key .k-front { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--accent); opacity: 0.4; }
   #speedrun > .caption { margin-bottom: 28px; }
-  #speedrun table :is(th, td) { padding-left: 12px; }
-  #speedrun table :is(th, td):first-child { padding-left: 0; }
-  #speedrun table td:not(:first-child), #speedrun table th:not(:first-child) { white-space: nowrap; }
+  #speedrun table { width: 100%; }
+  #speedrun table :is(th, td) { padding-left: 14px; vertical-align: top; }
+  #speedrun table :is(th, td):first-child { padding-left: 0; white-space: normal; }
+  #speedrun table :is(th, td):nth-child(2) { white-space: nowrap; }
+  @media (max-width: 640px) {
+    #speedrun table :is(th, td) { white-space: normal; padding-left: 8px; }
+    #speedrun table :is(th, td):first-child { padding-left: 0; }
+  }
   @media (max-width: 640px) {
     .w2-front .fr-pt, .w2-front .fr-lrr-pt { r: 5px; }
     .w2-front .fr-rec { r: 7.5px; stroke-width: 2.8; }

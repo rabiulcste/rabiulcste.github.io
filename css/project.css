@@ -151,7 +151,10 @@ th.l, td.l { text-align: left; }
 tr.ours td { font-weight: 600; }
 /* Our method's column takes the page accent; each page sets --accent to its own colour. */
 table .ours { color: var(--accent, var(--text)); }
-table.text th, table.text td { text-align: left; white-space: normal; vertical-align: top; }
+table.text { width: 100%; }
+table.text th, table.text td { text-align: left; white-space: normal; vertical-align: top; padding-left: 18px; }
+table.text :is(th, td):first-child { padding-left: 0; }
+.table-wrap + p { margin-top: 20px; }
 /* Summary table: small-caps group rows (a colspan cell) over a thin rule, indented rows, our column tinted, best entries in <strong>. */
 table.summary { min-width: min(100%, 640px); }
 .summary thead th { vertical-align: bottom; }
