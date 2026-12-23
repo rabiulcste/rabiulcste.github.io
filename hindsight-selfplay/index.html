@@ -169,7 +169,7 @@ bibtex: |
   <p>Here is the full loop. The sketch is hand-drawn, while the plot on the right uses real data: across 400 on-manifold goals on ManifoldMaze-8D, the score peaks on the frontier and drops near zero at both ends.</p>
   <figure class="fig">{% include svg.html src="loop.svg" phone="loop-phone.svg" phone_width="380" phone_height="668" alt="Hand-drawn sketch titled practice at the edge. A robot&rsquo;s critics sort goals into too easy, just right and too hard. It tries a just-right goal, puts the attempt in replay whether it worked or failed, and picks again. Next to it, the measured score of 400 candidate goals against the time to reach them: near zero for easy goals, highest for goals in the middle, near zero again for goals out of reach." width="720" height="346" %}</figure>
 
-  <p>Standard high-UTD ensembles like <a href="https://arxiv.org/abs/2101.05982">REDQ</a> share one Bellman target across critics, which collapses the spread needed to spot under-explored states. HSP keeps each critic&rsquo;s twin pair on its own target, preserving ensemble disagreement on unreached goals (with an optional frozen, action-free <a href="https://arxiv.org/abs/1806.03335">randomized prior</a> to sharpen uncertainty without altering policy gradients). Because the rule reads only normalized reachability estimates, it adds a few lines to <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a> and transfers unchanged to <a href="https://arxiv.org/abs/1802.09477">TD3</a>, distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a>, and reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a>.</p>
+  <p>High-UTD ensembles like <a href="https://arxiv.org/abs/2101.05982">REDQ</a> share one Bellman target across critics, collapsing the spread needed to spot under-explored states. HSP keeps each twin pair on its own target (with an optional frozen, action-free <a href="https://arxiv.org/abs/1806.03335">randomized prior</a> to sharpen uncertainty without touching policy gradients). Reading only normalized reachability, the same few lines transfer across <a href="https://arxiv.org/abs/1801.01290">SAC</a>+<a href="https://arxiv.org/abs/1707.01495">HER</a>, <a href="https://arxiv.org/abs/1802.09477">TD3</a>, <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a>, and reward-free <a href="https://arxiv.org/abs/2206.07568">Contrastive RL</a>.</p>
   <figure>
     <div class="code-diff" role="region" aria-label="Pseudocode diff from SAC+HER to HSP: minus lines are SAC+HER, plus lines are HSP">
       <div>
@@ -198,7 +198,12 @@ bibtex: |
 <section id="results">
   <h2>Why failed episodes make off-policy self-play scale</h2>
   <p>Increasing the update-to-data (UTD) ratio stalls passive exploration on FetchPush, even with matched 10-MLP twin critics and periodic <a href="https://arxiv.org/abs/2205.07802">resets</a>. With the same critics, HSP climbs steadily as compute increases (left, 3 seeds) and reaches higher success nearly four times faster in wall-clock time.</p>
-  <p>Unlike on-policy self-play, where failed rollouts carry no signal and get dropped, off-policy hindsight uses every failure twice: visited states become positive subgoals under relabeling, while the unreached target teaches the critics what is still out of reach. On equal-size FetchPush buffers (right, 10 seeds), 50&ndash;75% failed episodes match all-success buffers and even 100% failures still solve 80% of test goals, whereas dropping failures online collapses learning below 10%.</p>
+  <p>Unlike on-policy self-play, where zero-success rollouts get discarded, off-policy hindsight uses every failed episode twice:</p>
+  <ul>
+    <li><strong>Positive supervision.</strong> Visited states along the trajectory become reachable subgoals under hindsight relabeling.</li>
+    <li><strong>Negative calibration.</strong> The unreached target teaches the critics what is still out of reach, curbing overestimation.</li>
+  </ul>
+  <p>On equal-size FetchPush buffers (right, 10 seeds), 50&ndash;75% failed episodes match all-success buffers and even 100% failures solve 80% of test goals, whereas dropping failures online collapses learning below 10%.</p>
 
   <figure class="fig wide">
     <div class="hsp-pair-curves">
@@ -227,7 +232,11 @@ bibtex: |
     <figure><video data-src="vid/pointmaze-large.mp4" poster="vid/pointmaze-large.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
   </div>
 
-  <p>Two pieces separate the gains on sparse MuJoCo manipulation. Independent twin critics alone lift interquartile mean (IQM) success from 0.62 to 0.78<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> by keeping value estimates calibrated on the 20-DoF Shadow Hand. HSP&rsquo;s frontier selection and chaining then solve the contact and bottleneck tasks, reaching 0.89 IQM across five seeds ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER&mdash;even when baselines get the same twin critics&mdash;and transfer unchanged to Key&ndash;Door, thin manifolds, and PointMaze-Large.</p>
+  <p>Two pieces separate the gains on sparse MuJoCo manipulation:</p>
+  <ul>
+    <li><strong>Independent twin critics.</strong> Lift interquartile mean (IQM) success from 0.62 to 0.78<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> on their own by keeping value estimates calibrated on the 20-DoF Shadow Hand.</li>
+    <li><strong>Frontier selection and chaining.</strong> Solve the contact and bottleneck tasks, reaching 0.89 IQM across five seeds ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER&mdash;even with matched twin critics&mdash;and transferring unchanged to Key&ndash;Door, thin manifolds, and PointMaze-Large.</li>
+  </ul>
 
   <figure class="fig wide">
     <div class="legend hsp-legend" id="manip-legend"></div>
@@ -251,7 +260,7 @@ bibtex: |
 
 <section id="jaxgcrl">
   <h2>Scaling to 50M steps with reward-free Contrastive RL</h2>
-  <p>The same selection rule scales to GPU-vectorized <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> with reward-free Contrastive RL, where critics learn reachability from future-state pairs rather than Bellman backups. At 50M steps, chained CRL+HSP outperforms passive CRL on five of six tasks and leads unified VDS on AntPush and the Ant mazes. The one exception is ArmGrasp, where switching goals mid-episode can open the gripper and drop the cube; querying only at episode reset avoids this and outperforms passive CRL on all six tasks.</p>
+  <p>The same rule scales to GPU-vectorized <a href="https://arxiv.org/abs/2408.11052">JaxGCRL</a> with reward-free Contrastive RL, where critics learn reachability from future-state pairs instead of Bellman backups. At 50M steps, chained CRL+HSP beats passive CRL on five of six tasks and leads unified VDS on AntPush and the Ant mazes. Only ArmGrasp prefers reset-only proposals (mid-episode switches can open the gripper), where HSP beats passive CRL on all six tasks.</p>
   <p>The advantage grows with larger replay buffers and deeper networks. Below (three seeds, mean &plusmn; 1 std), CRL+HSP separates clearly from passive ensembles and VDS on AntPush (left), and with 16-layer residual networks on AntHardestMaze (right) it keeps climbing while the 5-critic passive baseline collapses.</p>
 
   <h4 class="tiles-head wide">Reward-free Contrastive RL + HSP <span class="muted">Deterministic MJX rollouts across legged, manipulation, and bipedal control</span></h4>

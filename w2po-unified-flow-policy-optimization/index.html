@@ -154,7 +154,7 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> RL for flow policies usually splits into separate algorithms for online, offline, and offline-to-online data. W2PO moves improvement into action space: a value-filtered data flow tracks the better actions in replay, and a policy flow fits one bounded uphill step and value reweighting from it by weighted flow matching, with one shared step size across every task and regime.</p>
+  <p class="tldr"><strong>TL;DR:</strong> W2PO replaces separate online, offline, and fine-tuning flow-RL recipes with one action-space update. A value-filtered data flow tracks better replay actions, and a policy flow fits one bounded uphill nudge and value reweighting by weighted flow matching, sharing one step size across every task and regime.</p>
 </section>
 
 <section id="idea">
@@ -196,7 +196,12 @@ bibtex: |
 
 <section id="method">
   <h2>How W2PO works</h2>
-  <p>Updating a flow policy recursively onto its own improved outputs can compound small out-of-distribution errors offline and narrow exploration online. W2PO is designed to avoid that feedback loop by separating replay modeling from policy improvement. At each phase, twin critics train by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> using the target twin mean, while the lower estimate \(Q_{\min}\) guards the policy. A data flow \(\mu_\phi\) tracks the replay buffer using only replayed actions, and the policy flow \(\pi_\theta\) fits one bounded step anchored to \(\mu_\phi\).</p>
+  <p>Updating a flow policy recursively onto its own improved outputs compounds small out-of-distribution errors offline and narrows exploration online. W2PO breaks that feedback loop by splitting each phase into three pieces:</p>
+  <ul>
+    <li><strong>Twin critics \(Q\).</strong> Trained by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> on the target twin mean, while the lower estimate \(Q_{\min}\) guards policy updates.</li>
+    <li><strong>Data flow \(\mu_\phi\).</strong> Tracks the replay buffer strictly on replayed actions, never on generated samples.</li>
+    <li><strong>Policy flow \(\pi_\theta\).</strong> Fits one bounded improvement step anchored to \(\mu_\phi\).</li>
+  </ul>
 
   <figure class="fig wide" aria-label="W2PO phase diagram">
     <!-- Desktop horizontal schematic (plain English, monochrome ink + single accent) -->
@@ -310,7 +315,7 @@ bibtex: |
     <figcaption>One W2PO training phase. Only the replay buffer, critic budget, and learning rate change across suites.</figcaption>
   </figure>
 
-  <p>Raw replay buffers mix weak and strong trajectories, so the <span class="eq-data">data flow \(\mu_\phi\)</span> sharpens strictly on replayed actions. At the start of each phase we freeze a copy of \(\mu_\phi\), draw a reference action \(a_{\mathrm{ref}}\) at each replayed state, and keep only replayed actions that \(Q_{\min}\) scores at least as high. Because every kept action comes directly from replay, \(\mu_\phi\) concentrates on better behavior while staying close to the data, with no behavior-cloning penalty.</p>
+  <p>Because raw replay mixes weak and strong trajectories, the <span class="eq-data">data flow \(\mu_\phi\)</span> filters strictly on replayed actions. Each phase freezes a copy of \(\mu_\phi\), draws a reference action \(a_{\mathrm{ref}}\) at each replayed state, and keeps only replayed actions scored at least as high by \(Q_{\min}\)&mdash;sharpening onto better behavior while staying in support with no behavior-cloning penalty.</p>
   <div class="scroll">\[w_{\mathrm{data}}(s, a) \;=\; \class{eq-data}{\mathbb{1}\bigl[\,Q_{\min}(s, a) \ge Q_{\min}(s, a_{\mathrm{ref}})\,\bigr]}.\]</div>
 
   <p>To improve on \(\mu_\phi\), the policy flow draws eight candidates \(a_1, \dots, a_8 \sim \mu_\phi\) (with empirical spread \(\sigma\)), takes a <span class="eq-push">bounded step</span> up the mean critic \(\bar{Q}\) capped at \(h\sigma\), and assigns <span class="eq-rew">value weights</span> under \(Q_{\min}\), scaling both by the <span class="eq-scale">critic scale \(\sigma_Q\)</span>.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
@@ -359,7 +364,7 @@ bibtex: |
 
 <section id="routes">
   <h2>Keeping both routes</h2>
-  <p>Distilling a flow into a one-step actor makes deployment fast, but it gives up the reason to use a flow policy in the first place. Because W2PO keeps its multi-step flow intact, it can represent more than one valid behavior at the same state. We check this at an <code>antmaze-large</code> junction with two equally short paths to the goal (W2PO at offline phase 245 of 500; FQL at offline end).</p>
+  <p>Distilling a flow into a one-step actor buys fast inference at the cost of multimodality. Keeping the multi-step flow intact lets W2PO retain multiple valid behaviors at the same state, which we test at an <code>antmaze-large</code> junction with two equally short paths to the goal (W2PO at offline phase 245 of 500; FQL at offline end).</p>
   <figure class="fig" id="branch-fig">{% include svg.html src="branch.svg" phone="branch-phone.svg" phone_width="380" phone_height="365" alt="Route choice at the start of antmaze-large. Dataset paths go 70% down and 3% right, W2PO rollouts go 64% down and 34% right, and FQL rollouts go 92% down. On the first two principal components of the actions, W2PO&rsquo;s samples form two clusters and FQL&rsquo;s one." width="760" height="166" %}
     <figcaption>An <code>antmaze-large</code> junction (64 rollouts of 200 steps per method, one seed each; right: 256 action samples on the first two principal components).</figcaption>
   </figure>
@@ -375,8 +380,12 @@ bibtex: |
     <div class="curve-mult" id="online-mult"></div>
   </figure>
 
-  <p><strong>Offline and offline to online.</strong> From a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps offline and then 1M steps on a 50/50 offline&ndash;online mix, with no per-task behavior-cloning weights (unlike FQL, which tunes its BC weight per task; <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only, and DPPO fine-tunes its released checkpoint from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup></p>
-  <p>On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks, W2PO finishes both phases on par with FQL (about 40% vs. 41% offline, and 74.4% vs. 75.1% after online training; over all 45 OGBench tasks it trails slightly offline, 39.4% vs. 42.4%). Its behavior splits cleanly by task structure: it pulls far ahead on high-dimensional <code>humanoidmaze</code> (88% vs. 23%), matches FQL on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze (early finished runs reach 96.2% vs. 97.3%) and leads early on Kitchen, while trailing on long-horizon <code>antmaze-giant</code> (7% vs. 92%) and on Adroit door and <code>relocate-cloned</code>.</p>
+  <p><strong>Offline and offline to online.</strong> From a 50k-step BC warm start, W2PO runs 1M offline steps followed by 1M steps on a 50/50 mix, with no per-task BC weights (FQL tunes its BC weight per task; <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only; DPPO fine-tunes its released checkpoint from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> Results split cleanly by task structure:</p>
+  <ul>
+    <li><strong>On par on OGBench and D4RL AntMaze.</strong> Across nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks, W2PO matches FQL offline (~40% vs. 41%) and after online training (74.4% vs. 75.1%), and tracks FQL on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze (early finished runs reach 96.2% vs. 97.3%).</li>
+    <li><strong>Ahead on high-dimensional control and Kitchen.</strong> It pulls far ahead on <code>humanoidmaze</code> (88% vs. 23%) and leads early on D4RL Kitchen.</li>
+    <li><strong>Behind on giant mazes and Adroit.</strong> It trails on long-horizon <code>antmaze-giant</code> (7% vs. 92%), on Adroit door and <code>relocate-cloned</code>, and slightly over all 45 OGBench tasks offline (39.4% vs. 42.4%).</li>
+  </ul>
   <figure class="fig wide">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
@@ -397,7 +406,12 @@ bibtex: |
   <h2>How we built W2PO, aka Agents BTS</h2>
   <p>W2PO started inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q\).</p>
   <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that earlier obstacle into the whole point: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
-  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we worked <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a> style on a shared research board: I set direction and made pivot or cleanup calls, a theory agent derived updates with falsifiable predictions, and an experiments agent ran pre-registered sweeps. Every idea had to clear a cheap funnel (log checks, a local toy gate, then 3-seed MuJoCo and OGBench screens), with regular passes to cut anything the core update did not need.</p>
+  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style loop on a shared research board with clear role separation:</p>
+  <ul>
+    <li><strong>Direction and pruning (me).</strong> Set hypotheses, called pivots, and ran regular cleanup passes to delete anything the core update did not need.</li>
+    <li><strong>Theory agent.</strong> Derived candidate updates with explicit falsifiable predictions before launch.</li>
+    <li><strong>Experiments agent.</strong> Ran pre-registered sweeps through a cheap funnel&mdash;log checks, a local toy gate, then 3-seed MuJoCo and OGBench screens.</li>
+  </ul>
 
   <figure class="fig" id="w2po-front" data-set="1m">
     <div class="tabs" id="w2po-front-tabs" role="tablist" aria-label="Development view">
