@@ -3,7 +3,7 @@ layout: project
 title: "Unified Flow Policy Optimization Across Data Regimes"
 seo_title: "W2PO: Unified Flow Policy Optimization Across Data Regimes"
 description: "W2PO trains flow-matching policies with one update rule for online, offline and offline-to-online RL. A value-filtered data flow models the replay, and a policy flow fits one bounded Wasserstein-Fisher-Rao step from it by weighted flow matching, with one step size shared by every task. Runs on DM Control, OGBench, D4RL and Robomimic are in progress; MuJoCo has finished."
-abstract: "Flow-matching policies naturally represent multimodal continuous actions, yet reinforcement learning for flows remains fractured across data regimes. On-policy methods rely on trajectory likelihood ratios, while offline and offline-to-online methods typically distill the flow into a one-step actor restrained by per-task behavior-cloning weights. We design one update for all regimes by moving policy optimization into action space while decoupling in-support data modeling from policy improvement. W2PO maintains a value-filtered data flow restricted to replayed actions and trains the policy flow by weighted conditional flow matching toward a single scale-normalized Wasserstein-Fisher-Rao step anchored to that data flow. It requires no policy likelihoods, ODE backpropagation, one-step distillation or per-task behavior-cloning weights, and its target moves each action at most a fixed fraction of the data spread from a value-filtered model of the replay. With one dimensionless step size across all tasks, W2PO retains a multi-step flow policy. In runs still in progress it leads SAC early on DM Control (mean return 414 against 175 at 307k steps, 22 tasks) and is close to FQL late in offline training on nine OGBench tasks (39.5% against 40.7%); on eight finished MuJoCo tasks it matches SAC."
+abstract: "Flow-matching policies naturally represent multimodal continuous actions, yet reinforcement learning for flows remains fractured across data regimes. On-policy methods rely on trajectory likelihood ratios, while offline and offline-to-online methods typically distill the flow into a one-step actor restrained by per-task behavior-cloning weights. We design one update for all regimes by moving policy optimization into action space while decoupling in-support data modeling from policy improvement. W2PO maintains a value-filtered data flow restricted to replayed actions and trains the policy flow by weighted conditional flow matching toward a single scale-normalized Wasserstein-Fisher-Rao step anchored to that data flow. It requires no policy likelihoods, ODE backpropagation, one-step distillation or per-task behavior-cloning weights, and its target moves each action at most a fixed fraction of the data spread from a value-filtered model of the replay. With one dimensionless step size across all tasks, W2PO retains a multi-step flow policy. In runs still in progress it leads SAC early on DM Control (mean return 414 against 175 at 307k steps, 22 tasks) and is on par with FQL after offline-to-online training on nine OGBench tasks (74.4% against 75.1%); on eight finished MuJoCo tasks it matches SAC."
 keywords: ["W2PO", "flow policies", "flow-matching policies", "reinforcement learning", "offline reinforcement learning", "offline-to-online reinforcement learning", "Wasserstein-Fisher-Rao", "optimal transport", "weighted flow matching", "FQL", "SAC", "MuJoCo", "DM Control", "OGBench", "D4RL", "Robomimic", "continuous control"]
 authors:
   - name: Rabiul Awal
@@ -11,7 +11,7 @@ authors:
 affiliations: "Mila, Université de Montréal"
 venue: "Work in progress"
 year: 2026
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-23
 mathjax: true
 jump:
   - {label: Rollouts, id: rollouts}
@@ -73,7 +73,7 @@ bibtex: |
   @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
 
-<p class="notice">Work in progress. The MuJoCo runs have finished. The other suites are still running, and their numbers will change. Last updated December 22, 2026.</p>
+<p class="notice">Work in progress. The MuJoCo runs have finished. The other suites are still running, and their numbers will change. Last updated December 23, 2026.</p>
 
 <section id="rollouts" aria-label="Rollouts">
   <h4 class="tiles-head wide first">OGBench <span class="muted">offline to online</span></h4>
@@ -312,21 +312,21 @@ bibtex: |
   </figure>
   <p>DM Control averages the 22 tasks that two seeds have carried past 300k steps, against the stronger of two SAC implementations per task. MuJoCo scales a uniform-random policy to 0 and SAC at 1M steps to 1 (five seeds for W2PO, three for baselines).</p>
 
-  <p><strong>Offline.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps on the fixed dataset, without per-task behavior-cloning weights. On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks it is close to FQL at 800k steps (39.5% against 40.7%), ahead on <code>scene</code>, <code>humanoidmaze</code>, <code>antsoccer</code>, and <code>puzzle-4x4</code> and behind on the cube tasks, <code>puzzle-3x3</code>, and the ant mazes. Over all 45 OGBench tasks it trails by a little more (37.8% against 41.3%). On <a href="https://arxiv.org/abs/2004.07219">D4RL</a>, it leads FQL at 400k steps on Adroit (20.7 against 15.6) and Kitchen (59.3 against 19.3), and trails it on AntMaze (64.7% against 82.0%), mostly on the two large mazes.</p>
-  <p><strong>Offline to online.</strong> W2PO then continues with the same update on an equal mix of offline and online data. The first OGBench runs are 512k steps into this phase, with one or two seeds per task. They have risen to 67.0%, against 69.1% for FQL. W2PO matches FQL or is ahead on seven of the nine tasks, with its largest leads on <code>humanoidmaze</code> (56% against 21%) and <code>puzzle-4x4</code> (100% against 71%), and it trails on <code>antmaze-giant</code> (0% against 84%) and <code>antsoccer</code> (52% against 74%).</p>
+  <p><strong>Offline.</strong> Starting from a 50k-step behavior-cloning warm start, W2PO trains for 1M gradient steps on the fixed dataset, without per-task behavior-cloning weights. On nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks it ends this phase close to FQL (about 40% against 41%), ahead on <code>scene</code>, <code>humanoidmaze</code>, and <code>puzzle-4x4</code> and behind on the cube tasks, <code>puzzle-3x3</code>, <code>antsoccer</code>, and the ant mazes. Over all 45 OGBench tasks it trails by a little more (39.4% against 42.4%). On <a href="https://arxiv.org/abs/2004.07219">D4RL</a>, it leads FQL on Adroit at 800k steps (19.1 against 13.2) and on Kitchen at 600k (62.9 against 18.9), and trails it on AntMaze at 400k (64.8% against 82.0%), mostly on the two large mazes.</p>
+  <p><strong>Offline to online.</strong> W2PO then continues with the same update on an equal mix of offline and online data. On the nine OGBench tasks it finishes 1M online steps on par with FQL (74.4% against 75.1%), with two to four seeds per task. Its largest lead is on <code>humanoidmaze</code> (88% against 23%), and its one large gap is on <code>antmaze-giant</code> (7% against 92%). The first D4RL AntMaze runs to finish, one to four seeds per maze, reach 96.2% against 97.3% for FQL.</p>
   <figure class="fig wide">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
-    <figcaption>Offline to online: 1M offline then 1M online gradient steps, stochastic evaluation averaged over tasks. Solid lines stop at the last step two seeds of every task have reached. Dashed lines continue with fewer seeds, on OGBench into the online phase.</figcaption>
+    <figcaption>Offline to online: 1M offline then 1M online gradient steps, stochastic evaluation averaged over tasks. Solid lines stop at the last step two seeds of every task have reached. Dashed lines continue with fewer seeds.</figcaption>
   </figure>
-  <p>Here FQL tunes its behavior-cloning weight per task, <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only, and DPPO fine-tunes its released pretrained diffusion policy from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup></p>
-  <p><strong>What remains hard.</strong> Long-horizon navigation is the clearest gap, with W2PO still at zero on the largest OGBench maze offline and online. W2PO also trails on the large D4RL mazes offline. On Adroit, only the pen tasks rise far above zero for either method at this stage.</p>
+  <p>Here FQL tunes its behavior-cloning weight per task (on Kitchen, which has no published value, it uses its default), <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only, and DPPO fine-tunes its released pretrained diffusion policy from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>.<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup></p>
+  <p><strong>What remains hard.</strong> Long-horizon navigation is the clearest gap, with W2PO solving few episodes on the largest OGBench maze even after online training. On Adroit, the first finished runs reach 60.6 against 98.0 for FQL. They solve the pen and hammer tasks and fall short on door and on <code>relocate-cloned</code>.</p>
 </section>
 
 <section id="limitations">
   <h2>Where one bounded step falls short</h2>
   <p>We suspect the current gaps come from trade-offs inside W2PO&rsquo;s update.</p>
-  <p><strong>Long-horizon navigation.</strong> W2PO remains at zero on <code>antmaze-giant</code>, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay likely reaches too little on mazes this large.</p>
+  <p><strong>Long-horizon navigation.</strong> W2PO reaches only 7% on <code>antmaze-giant</code> after online training, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay likely reaches too little on mazes this large.</p>
   <p><strong>Uneven action spreads.</strong> Normalizing by a single scalar spread \(\sigma\) per state works when modes are compact, but overestimates intra-mode width when modes sit far apart or joints act on different scales, weakening scale invariance. Per-mode or per-dimension scaling is a natural next step.</p>
   <p><strong>Wide replay and sampled evaluation.</strong> Anchoring to older online replay (windows of 32 and 80 rollouts) lets the buffer lag the policy unless critic training scales up, and sampled MuJoCo evaluation still trails deterministic evaluation.</p>
 </section>
@@ -335,7 +335,7 @@ bibtex: |
   <ol class="footnotes">
     <li id="fn1">The critic scale is \(\sigma_Q = \sigma_A + \sigma_{\mathrm{noise}}^2 / \sigma_A\), where \(\sigma_A\) is the standard deviation of the candidates&rsquo; advantages under \(Q_{\min}\) over the batch and \(\sigma_{\mathrm{noise}}^2\) is the variance of the disagreement between the two critics&rsquo; advantages. When the critics disagree, \(\sigma_Q\) grows and damps both moves. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
     <li id="fn2">Interquartile mean of the final normalized scores over every task and seed (W2PO five seeds, SAC and TD3 three), which drops the top and bottom quarter of runs as in <a href="https://arxiv.org/abs/2108.13264">rliable</a>. The curves below average tasks without trimming, so Swimmer, where W2PO&rsquo;s return is more than twice SAC&rsquo;s, lifts the W2PO curve above 1. <a href="#fnref2" aria-label="Back to text">&#8617;</a></li>
-    <li id="fn3">Seed counts in solid lines: W2PO has two to five seeds per task. FQL and RLPD have three on OGBench. On D4RL, FQL has three on AntMaze and Adroit and one so far on Kitchen. Robomimic averages lift, can, and square while transport is at its first evaluation. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
+    <li id="fn3">Seed counts in solid lines: W2PO has two to five seeds per task. FQL and RLPD have three on OGBench. On D4RL, FQL has three. Robomimic averages lift, can, and square while transport is at its first evaluation. <a href="#fnref3" aria-label="Back to text">&#8617;</a></li>
   </ol>
 </section>
 
