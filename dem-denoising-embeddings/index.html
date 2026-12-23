@@ -24,7 +24,7 @@ jump:
   - {label: Method, id: method}
   - {label: Results, id: in1k}
   - {label: Applications, id: segmentation}
-  - {label: Details, id: speedrun}
+  - {label: Agents BTS, id: speedrun}
 bibtex: |
   @misc{awal2026dem,
     title  = {Denoising Embedding Models Are Generative Self-Supervised Learners},
@@ -645,7 +645,7 @@ bibtex: |
 </section>
 
 <section id="speedrun">
-    <h2>How we built DEM</h2>
+    <h2>How we built DEM, aka Agents BTS</h2>
     <p>We built DEM through a speedrun in the style of <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>. A component stayed in the model only if it improved results on a fixed protocol. Every run changes one component of the current best model and trains a ViT-S/8 for 20k iterations at batch size 512 on ImageNet-100 at 64x64. Two numbers decide whether the change stays, the linear probe and FID-5k without labels.</p>
     <p>Before each run, we write down what we expect and which numbers would prove us wrong. Seed 0 nominates a change and seed 1 confirms it. A change sets a record when its two-seed mean improves one metric by more than the seed spread (1.0 probe points or 2.5 FID) and does not worsen the other metric by more than its spread.</p>
     <p>We set the initial idea and every change of direction. AI agents implemented candidate changes, launched the runs, checked each outcome against the prediction written down before launch and proposed the next experiments. This process adds components quickly, so we paused periodically to simplify the model by removing the components the central claim did not need. We kept a removal when both metrics stayed level.</p>

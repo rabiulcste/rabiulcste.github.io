@@ -20,6 +20,7 @@ jump:
   - {label: Routes, id: routes}
   - {label: Results, id: results}
   - {label: Open problems, id: limitations}
+  - {label: Agents BTS, id: speedrun}
   - {label: BibTeX, id: bibtex}
 bibtex: |
   @misc{awal2026w2po,
@@ -62,14 +63,79 @@ bibtex: |
   .m-svg .m-line-acc { fill: none; stroke: var(--accent); stroke-width: 1.2; }
   .m-svg .m-dash { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.85; }
   .m-svg .m-rule { stroke: var(--border); stroke-width: 1; }
-  :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; }
-  @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; } }
+  :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; --lrr: #007759; --sl: #475569; }
+  @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; --lrr: #3fbf94; --sl: #94a3b8; } }
   #online-mult .curve-panel { height: 242px; } #offline-mult .curve-panel { height: 210px; } #offline-mult .full { height: 236px; }
   .curve-panel .grid { stroke-width: 0.65; stroke-dasharray: 1 3; } .curve-panel .phase { stroke: var(--muted); stroke-width: 0.8; stroke-dasharray: 3 3; }
   .curve-panel .tsub { font-weight: 400; fill: var(--muted); } .curve-panel .end { font-size: 11px; }
   .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); } .curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
   .curve-panel :is(.end, .note) { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   #offline-mult .full { grid-column: 1 / -1; }
+  /* How W2PO was built: two-view speedrun progression (256k timeline and 1M online-vs-offline frontier). */
+  #w2po-front[data-set="1m"] :is(.fr-256k, .fr-cap-256k, .fr-k-256k),
+  #w2po-front[data-set="256k"] :is(.fr-1m, .fr-cap-1m) { display: none; }
+  .w2-svg { display: block; width: 100%; height: auto; }
+  .w2-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); }
+  .w2-svg .tick { font-size: 13px; fill: var(--muted); }
+  .w2-svg .ax { font-size: 13px; fill: var(--text); }
+  .w2-svg .grid { stroke: var(--grid); }
+  .w2-svg .axis { stroke: var(--muted); }
+  .w2-front .fr-band { fill: var(--lrr); opacity: 0.05; }
+  .w2-front .fr-zone { fill: var(--accent); opacity: 0.06; }
+  .w2-front .fr-zone-b { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0.45; }
+  .w2-front .fr-rug-bg { fill: var(--sl); opacity: 0.04; }
+  .w2-front .fr-rug-lab { font-size: 11px; fill: var(--muted); }
+  .w2-front .fr-rug-note { font-size: 11.5px; font-weight: 500; fill: var(--accent); }
+  .w2-front .fr-rug-key { fill: var(--bg); stroke: var(--accent); stroke-width: 1.6; }
+  .w2-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+  .w2-front .fr-phase { font-size: 12px; font-weight: 500; fill: var(--muted); }
+  .w2-front .fr-phase-lrr { fill: var(--lrr); }
+  .w2-front .fr-phase-acc { fill: var(--accent); }
+  .w2-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
+  .w2-front .fr-ref-sac { stroke: var(--sac); opacity: 0.65; }
+  .w2-front .fr-ref-fql { stroke: var(--fql); opacity: 0.5; }
+  .w2-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
+  .w2-front .fr-ref-sac-t { fill: var(--sac); }
+  .w2-front .fr-ref-fql-t { fill: var(--fql); }
+  .w2-front .fr-pt { fill: var(--sl); opacity: 0.34; }
+  .w2-front .fr-lrr-pt { fill: var(--lrr); opacity: 0.36; }
+  .w2-front .fr-lrr-path { fill: none; stroke: var(--lrr); stroke-width: 1.4; stroke-dasharray: 2 3; opacity: 0.7; }
+  .w2-front .fr-front { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.3; }
+  .w2-front .fr-whisk { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; opacity: 0.22; }
+  .w2-front .fr-whisk.fail { stroke: var(--eq-push); opacity: 0.22; }
+  .w2-front .fr-branch-fail { fill: none; stroke: var(--eq-push); stroke-width: 1.3; stroke-dasharray: 2.5 2.5; opacity: 0.85; }
+  .w2-front .fr-lead { stroke: var(--muted); stroke-width: 1; }
+  .w2-front .fr-path { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 2.5 2.5; }
+  .w2-front .fr-rec { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .w2-front .fr-rec.fail { stroke: var(--eq-push); }
+  .w2-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
+  .w2-front .fr-lab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .w2-front .lab { font-size: 13px; fill: var(--muted); }
+  .w2-front .lab-acc { fill: var(--accent); font-weight: 600; }
+  .w2-front .lab-fail { fill: var(--eq-push); }
+  .w2-front .lab-lrr { fill: var(--lrr); font-weight: 600; }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .fr-key .k-pt { background: var(--sl); opacity: 0.45; }
+  .fr-key .k-lrr { background: var(--lrr); opacity: 0.5; }
+  .fr-key .k-rec { border: 2px solid var(--accent); }
+  .fr-key .k-fail { border: 2px solid var(--eq-push); }
+  .fr-key .k-path { width: 18px; height: 0; border-radius: 0; border-top: 2px dotted var(--accent); }
+  .fr-key .k-front { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--accent); opacity: 0.4; }
+  #speedrun > .caption { margin-bottom: 28px; }
+  #speedrun table :is(th, td) { padding-left: 12px; }
+  #speedrun table :is(th, td):first-child { padding-left: 0; }
+  #speedrun table td:not(:first-child), #speedrun table th:not(:first-child) { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .w2-front .fr-pt, .w2-front .fr-lrr-pt { r: 5px; }
+    .w2-front .fr-rec { r: 7.5px; stroke-width: 2.8; }
+    .w2-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.6); }
+    .w2-front :is(.fr-path, .fr-front, .fr-lrr-path) { stroke-width: 2.2; }
+    .w2-front .lab { font-size: 16px; }
+    .w2-front .tick { font-size: 15px; }
+    .w2-front .ax { font-size: 15px; }
+  }
   @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
 
@@ -331,6 +397,351 @@ bibtex: |
   <p><strong>Wide replay and sampled evaluation.</strong> Anchoring to older online replay (windows of 32 and 80 rollouts) lets the buffer lag the policy unless critic training scales up, and sampled MuJoCo evaluation still trails deterministic evaluation.</p>
 </section>
 
+<section id="speedrun">
+  <h2>How we built W2PO, aka Agents BTS</h2>
+  <p>W2PO began inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>. We wanted stable on-policy RL for flow policies via mirror descent, without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked promising because they worked directly on flow velocities, but online they hit a wall: with one rollout action per state, estimates were too noisy, restoring forces slowed learning, and true transport needed a critic&rsquo;s action gradients \(\nabla_a Q\)&mdash;which meant leaving the purely on-policy setting.</p>
+  <p>Meanwhile, direct log-ratio regression (<a href="/mirror-descent-rl-flow-policies/">LRR</a>, Dec 2) avoided exponentiation, stayed stable from scratch, and made rapid progress, so we paused W2PO on Dec 5 to push LRR on its own. When we came back on Dec 14 with a twin-\(Q\) critic and fresh flow draws on replayed states, the earlier obstacle flipped into the point: because behavior-policy likelihoods never appear, the same Wasserstein update could unify online, offline, and offline-to-online RL.</p>
+  <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style speedrun with separated roles on a shared research board. I set the direction, enforced simplicity, and decided every pivot or cleanup pass; a <em>theory agent</em> derived updates and diagnosed failures with falsifiable predictions; an <em>experiments agent</em> pre-registered pass/fail bars, ran sweeps, and scored results strictly. To find promising ideas without wasting GPUs, every candidate passed through a fast funnel&mdash;log checks first, then a local toy gate (spread and multimodality), then 3-seed screens across both MuJoCo and OGBench&mdash;with periodic passes to strip out anything the core update did not need.</p>
+
+  <figure class="fig" id="w2po-front" data-set="1m">
+    <div class="inline-tabs" id="w2po-front-tabs" role="tablist" aria-label="Development view">
+      <button type="button" role="tab" data-set="256k" aria-selected="false">On-policy to unified (256k)</button>
+      <button type="button" role="tab" data-set="1m" aria-selected="true">Online vs. offline frontier (1M)</button>
+    </div>
+
+    <div class="fr-set fr-256k">
+<svg class="w2-svg w2-front" viewBox="0 0 640 408" role="img" aria-labelledby="fr-t-256k">
+<title id="fr-t-256k">Seven-task MuJoCo return at 256k steps (PPO-normalized) across 154 three-seed variants from November 29 to December 20, 2026. On-policy W2PO attempts stay below 1x PPO while LRR climbs past 1x; returning on December 14 with a twin-Q critic and replay lifts W2PO through WFR and the data flow to 2.56x PPO.</title>
+<defs><clipPath id="fr-clip-256k"><rect x="63" y="21" width="564" height="330"/></clipPath></defs>
+<rect class="fr-band" x="230.7" y="28.0" width="210.1" height="316.0"/>
+<line class="fr-div" x1="230.7" y1="28.0" x2="230.7" y2="344.0"/>
+<line class="fr-div" x1="440.8" y1="28.0" x2="440.8" y2="344.0"/>
+<text class="fr-phase" x="150.3" y="17" text-anchor="middle">on-policy W2PO</text>
+<text class="fr-phase fr-phase-lrr" x="335.7" y="17" text-anchor="middle">LRR focus (W2PO paused)</text>
+<text class="fr-phase fr-phase-acc" x="530.4" y="17" text-anchor="middle">unified W2PO</text>
+<line class="grid" x1="70.0" y1="28" x2="70.0" y2="344"/><text class="tick" x="70.0" y="366" text-anchor="middle">29 Nov</text>
+<line class="grid" x1="168.9" y1="28" x2="168.9" y2="344"/><text class="tick" x="168.9" y="366" text-anchor="middle">3 Dec</text>
+<line class="grid" x1="267.8" y1="28" x2="267.8" y2="344"/><text class="tick" x="267.8" y="366" text-anchor="middle">7 Dec</text>
+<line class="grid" x1="366.6" y1="28" x2="366.6" y2="344"/><text class="tick" x="366.6" y="366" text-anchor="middle">11 Dec</text>
+<line class="grid" x1="465.5" y1="28" x2="465.5" y2="344"/><text class="tick" x="465.5" y="366" text-anchor="middle">15 Dec</text>
+<line class="grid" x1="589.1" y1="28" x2="589.1" y2="344"/><text class="tick" x="589.1" y="366" text-anchor="middle">20 Dec</text>
+<line class="grid" x1="70" y1="344.0" x2="620" y2="344.0"/><text class="tick" x="60" y="348.5" text-anchor="end">0.0</text>
+<line class="grid" x1="70" y1="286.5" x2="620" y2="286.5"/><text class="tick" x="60" y="291.0" text-anchor="end">0.5</text>
+<line class="grid" x1="70" y1="229.1" x2="620" y2="229.1"/><text class="tick" x="60" y="233.6" text-anchor="end">1.0</text>
+<line class="grid" x1="70" y1="171.6" x2="620" y2="171.6"/><text class="tick" x="60" y="176.1" text-anchor="end">1.5</text>
+<line class="grid" x1="70" y1="114.2" x2="620" y2="114.2"/><text class="tick" x="60" y="118.7" text-anchor="end">2.0</text>
+<line class="grid" x1="70" y1="56.7" x2="620" y2="56.7"/><text class="tick" x="60" y="61.2" text-anchor="end">2.5</text>
+<line class="fr-ref" x1="70" y1="229.1" x2="620" y2="229.1"/>
+<text class="fr-ref-lab" x="616.0" y="224.1" text-anchor="end">Gaussian PPO (1.0)</text>
+<line class="fr-ref fr-ref-sac" x1="70" y1="85.5" x2="620" y2="85.5"/>
+<text class="fr-ref-lab fr-ref-sac-t" x="76.0" y="80.5" text-anchor="start">SAC 256k (2.25)</text>
+<line class="axis" x1="70" y1="344" x2="620" y2="344"/><line class="axis" x1="70" y1="28" x2="70" y2="344"/>
+<text class="ax" x="345.0" y="396" text-anchor="middle">Date (2026)</text>
+<text class="ax" transform="translate(16 186.0) rotate(-90)" text-anchor="middle">7-task MuJoCo return (PPO = 1), higher is better</text>
+<g clip-path="url(#fr-clip-256k)">
+<path class="fr-front" d="M85.2 253.7 L130.6 253.7 L130.6 250.8 L133.2 250.8 L133.2 243.0 L136.6 243.0 L136.6 237.8 L154.7 237.8 L154.7 233.9 L459.1 233.9 L459.1 176.8 L481.3 176.8 L481.3 81.9 L489.1 81.9 L489.1 76.1 L489.1 71.0 L503.1 71.0 L503.1 70.6 L601.6 70.6 L601.6 49.9"/>
+<path class="fr-lrr-path" d="M154.4 250.4 L161.2 247.4 L179.1 245.2 L185.1 239.7 L195.5 233.6 L196.7 223.9 L211.1 222.1 L214.5 200.9 L214.5 189.5 L436.6 189.5"/>
+<circle class="fr-pt" cx="87.8" cy="300.0" r="3.5"><title>w2por6 (29 Nov): 0.38x PPO</title></circle>
+<circle class="fr-pt" cx="88.3" cy="304.5" r="3.5"><title>w2podual (29 Nov): 0.34x PPO</title></circle>
+<circle class="fr-pt" cx="88.3" cy="279.7" r="3.5"><title>w2porollout (29 Nov): 0.56x PPO</title></circle>
+<circle class="fr-pt" cx="88.7" cy="295.4" r="3.5"><title>w2por7 (29 Nov): 0.42x PPO</title></circle>
+<circle class="fr-pt" cx="89.0" cy="300.4" r="3.5"><title>w2porpd (29 Nov): 0.38x PPO</title></circle>
+<circle class="fr-pt" cx="89.6" cy="296.4" r="3.5"><title>w2poakl (29 Nov): 0.41x PPO</title></circle>
+<circle class="fr-pt" cx="90.0" cy="287.6" r="3.5"><title>w2poclip (29 Nov): 0.49x PPO</title></circle>
+<circle class="fr-pt" cx="91.3" cy="285.1" r="3.5"><title>w2poclipd (29 Nov): 0.51x PPO</title></circle>
+<circle class="fr-pt" cx="92.5" cy="291.6" r="3.5"><title>w2poclipdir (29 Nov): 0.46x PPO</title></circle>
+<circle class="fr-pt" cx="93.4" cy="273.0" r="3.5"><title>w2poclipdird (29 Nov): 0.62x PPO</title></circle>
+<circle class="fr-pt" cx="108.8" cy="280.0" r="3.5"><title>w2polA (30 Nov): 0.56x PPO</title></circle>
+<circle class="fr-pt" cx="108.8" cy="281.7" r="3.5"><title>w2polB (30 Nov): 0.54x PPO</title></circle>
+<circle class="fr-pt" cx="108.8" cy="291.9" r="3.5"><title>w2polC (30 Nov): 0.45x PPO</title></circle>
+<circle class="fr-pt" cx="109.5" cy="265.4" r="3.5"><title>w2polD (30 Nov): 0.68x PPO</title></circle>
+<circle class="fr-pt" cx="109.5" cy="281.0" r="3.5"><title>w2polE (30 Nov): 0.55x PPO</title></circle>
+<circle class="fr-pt" cx="109.5" cy="268.9" r="3.5"><title>w2polF (30 Nov): 0.65x PPO</title></circle>
+<circle class="fr-pt" cx="109.6" cy="265.3" r="3.5"><title>w2poent (30 Nov): 0.68x PPO</title></circle>
+<circle class="fr-pt" cx="109.6" cy="262.7" r="3.5"><title>w2potsp (30 Nov): 0.71x PPO</title></circle>
+<circle class="fr-pt" cx="111.5" cy="255.1" r="3.5"><title>w2potneg (30 Nov): 0.77x PPO</title></circle>
+<circle class="fr-pt" cx="111.5" cy="271.9" r="3.5"><title>w2potgt (30 Nov): 0.63x PPO</title></circle>
+<circle class="fr-pt" cx="112.9" cy="307.6" r="3.5"><title>w2powmd (30 Nov): 0.32x PPO</title></circle>
+<circle class="fr-pt" cx="120.4" cy="277.4" r="3.5"><title>twin (01 Dec): 0.58x PPO</title></circle>
+<circle class="fr-pt" cx="130.6" cy="250.8" r="3.5"><title>rescale (01 Dec): 0.81x PPO</title></circle>
+<circle class="fr-pt" cx="130.6" cy="272.8" r="3.5"><title>natgrad (01 Dec): 0.62x PPO</title></circle>
+<circle class="fr-pt" cx="133.2" cy="243.0" r="3.5"><title>ln (01 Dec): 0.88x PPO</title></circle>
+<circle class="fr-pt" cx="135.0" cy="265.1" r="3.5"><title>box (01 Dec): 0.69x PPO</title></circle>
+<circle class="fr-pt" cx="136.4" cy="288.3" r="3.5"><title>wn (01 Dec): 0.48x PPO</title></circle>
+<circle class="fr-pt" cx="136.4" cy="250.6" r="3.5"><title>sn (01 Dec): 0.81x PPO</title></circle>
+<circle class="fr-pt" cx="136.6" cy="237.8" r="3.5"><title>w2u (01 Dec): 0.92x PPO</title></circle>
+<circle class="fr-pt" cx="140.2" cy="248.5" r="3.5"><title>wc (01 Dec): 0.83x PPO</title></circle>
+<circle class="fr-pt" cx="140.2" cy="243.5" r="3.5"><title>cap (01 Dec): 0.87x PPO</title></circle>
+<circle class="fr-pt" cx="142.4" cy="289.8" r="3.5"><title>w2r (01 Dec): 0.47x PPO</title></circle>
+<circle class="fr-pt" cx="142.9" cy="275.1" r="3.5"><title>cap2 (01 Dec): 0.60x PPO</title></circle>
+<circle class="fr-pt" cx="154.2" cy="255.7" r="3.5"><title>proxw2 (02 Dec): 0.77x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="154.4" cy="250.4" r="3.5"><title>lrr (02 Dec): 0.81x PPO</title></circle>
+<circle class="fr-pt" cx="154.7" cy="233.9" r="3.5"><title>mirror (02 Dec): 0.96x PPO</title></circle>
+<circle class="fr-pt" cx="157.8" cy="269.8" r="3.5"><title>proxw2b28 (02 Dec): 0.65x PPO</title></circle>
+<circle class="fr-pt" cx="158.1" cy="273.3" r="3.5"><title>proxw2b98 (02 Dec): 0.62x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="161.2" cy="247.4" r="3.5"><title>lrrnc (02 Dec): 0.84x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="170.5" cy="258.7" r="3.5"><title>lrrkl (03 Dec): 0.74x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="179.1" cy="268.1" r="3.5"><title>lrrema1e3 (03 Dec): 0.66x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="179.1" cy="245.2" r="3.5"><title>lrrema (03 Dec): 0.86x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="185.1" cy="239.7" r="3.5"><title>lrremaexec (03 Dec): 0.91x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="188.6" cy="261.5" r="3.5"><title>lrremamirror (03 Dec): 0.72x PPO</title></circle>
+<circle class="fr-pt" cx="188.6" cy="284.8" r="3.5"><title>temamirror (03 Dec): 0.52x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="188.6" cy="267.5" r="3.5"><title>lrrmirror (03 Dec): 0.67x PPO</title></circle>
+<circle class="fr-pt" cx="188.7" cy="270.5" r="3.5"><title>gatemirror (03 Dec): 0.64x PPO</title></circle>
+<circle class="fr-pt" cx="191.4" cy="237.4" r="3.5"><title>temarollgate (03 Dec): 0.93x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="195.5" cy="233.6" r="3.5"><title>lrremasc10 (04 Dec): 0.96x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="195.7" cy="254.1" r="3.5"><title>lrrlinemaprefit (04 Dec): 0.78x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="196.3" cy="242.2" r="3.5"><title>lrrlinemaprefitt01 (04 Dec): 0.89x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="196.7" cy="223.9" r="3.5"><title>lrremaprefit2 (04 Dec): 1.05x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="198.3" cy="245.5" r="3.5"><title>lrremacanon (04 Dec): 0.86x PPO</title></circle>
+<circle class="fr-pt" cx="205.5" cy="314.3" r="3.5"><title>tiltcanon (04 Dec): 0.26x PPO</title></circle>
+<circle class="fr-pt" cx="205.6" cy="283.0" r="3.5"><title>tilt03canon (04 Dec): 0.53x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="211.1" cy="222.1" r="3.5"><title>lrrfix2 (04 Dec): 1.06x PPO</title></circle>
+<circle class="fr-pt" cx="212.2" cy="300.3" r="3.5"><title>tiltgibbs (04 Dec): 0.38x PPO</title></circle>
+<circle class="fr-pt" cx="212.9" cy="281.0" r="3.5"><title>gibbsmid (04 Dec): 0.55x PPO</title></circle>
+<circle class="fr-pt" cx="213.3" cy="256.5" r="3.5"><title>gibbsmid1 (04 Dec): 0.76x PPO</title></circle>
+<circle class="fr-pt" cx="213.3" cy="243.7" r="3.5"><title>gibbsmid1alr (04 Dec): 0.87x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="214.5" cy="200.9" r="3.5"><title>lrrnocanon (04 Dec): 1.25x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="214.5" cy="189.5" r="3.5"><title>lrrprior03 (04 Dec): 1.34x PPO</title></circle>
+<circle class="fr-pt" cx="216.9" cy="255.4" r="3.5"><title>gibbsmid1grid (04 Dec): 0.77x PPO</title></circle>
+<circle class="fr-pt" cx="216.9" cy="254.8" r="3.5"><title>gibbsmid1alrgrid (04 Dec): 0.78x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="240.2" cy="224.4" r="3.5"><title>lrrfixed (05 Dec): 1.04x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="262.4" cy="260.1" r="3.5"><title>lrrlinnc (06 Dec): 0.73x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="262.4" cy="239.8" r="3.5"><title>lrrinit1 (06 Dec): 0.91x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="265.4" cy="232.5" r="3.5"><title>lrrs1self (06 Dec): 0.97x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="265.4" cy="253.9" r="3.5"><title>lrrs1sig (06 Dec): 0.78x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="266.1" cy="250.0" r="3.5"><title>lrraklself (06 Dec): 0.82x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="266.4" cy="251.5" r="3.5"><title>lrrrefold (06 Dec): 0.80x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="267.6" cy="239.6" r="3.5"><title>lrrselfk2 (06 Dec): 0.91x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="267.7" cy="307.0" r="3.5"><title>lrrselfk4 (06 Dec): 0.32x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="267.9" cy="234.7" r="3.5"><title>lrrrank (07 Dec): 0.95x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="269.2" cy="233.4" r="3.5"><title>lrrpink (07 Dec): 0.96x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="269.2" cy="274.5" r="3.5"><title>lrrelbo (07 Dec): 0.60x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="269.8" cy="247.1" r="3.5"><title>lrrconstrt (07 Dec): 0.84x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="270.1" cy="221.0" r="3.5"><title>lrrloo (07 Dec): 1.07x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="270.9" cy="257.0" r="3.5"><title>lrrtau (07 Dec): 0.76x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="271.2" cy="208.5" r="3.5"><title>lrrprior03c (07 Dec): 1.18x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="271.3" cy="263.5" r="3.5"><title>lrrtauls1 (07 Dec): 0.70x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="272.5" cy="304.0" r="3.5"><title>lrrtaukl03 (07 Dec): 0.35x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="272.5" cy="258.5" r="3.5"><title>lrrtaualr1e3 (07 Dec): 0.74x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="272.5" cy="259.0" r="3.5"><title>lrrconstkl03 (07 Dec): 0.74x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="272.6" cy="273.4" r="3.5"><title>lrrconstklnat03 (07 Dec): 0.61x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="273.7" cy="243.9" r="3.5"><title>lrrselfloo (07 Dec): 0.87x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="280.6" cy="243.4" r="3.5"><title>lrranchor05 (07 Dec): 0.88x PPO</title></circle>
+<circle class="fr-pt" cx="280.6" cy="285.3" r="3.5"><title>mirrorfmeul (07 Dec): 0.51x PPO</title></circle>
+<circle class="fr-pt" cx="280.8" cy="258.2" r="3.5"><title>mirrorfm (07 Dec): 0.75x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="282.5" cy="244.1" r="3.5"><title>lrrhinge05 (07 Dec): 0.87x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="282.5" cy="245.7" r="3.5"><title>lrrconstmid (07 Dec): 0.86x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="282.5" cy="266.7" r="3.5"><title>lrrselfmid (07 Dec): 0.67x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="283.3" cy="236.5" r="3.5"><title>lrrtreg (07 Dec): 0.94x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="283.3" cy="249.5" r="3.5"><title>lrrtregmid (07 Dec): 0.82x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="285.4" cy="259.1" r="3.5"><title>lrrselfref0 (07 Dec): 0.74x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="287.0" cy="212.0" r="3.5"><title>lrrselfbeta (07 Dec): 1.15x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="287.7" cy="227.7" r="3.5"><title>lrrselfnoclip (07 Dec): 1.01x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="287.7" cy="216.0" r="3.5"><title>lrrconstnoclip (07 Dec): 1.11x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="287.9" cy="206.3" r="3.5"><title>lrrselfpw (07 Dec): 1.20x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="288.0" cy="207.3" r="3.5"><title>lrrconstpw (07 Dec): 1.19x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="288.9" cy="221.2" r="3.5"><title>lrrselfpw2 (07 Dec): 1.07x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="288.9" cy="200.7" r="3.5"><title>lrrconstpw2 (07 Dec): 1.25x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="294.6" cy="254.2" r="3.5"><title>lrrselfref0rst (08 Dec): 0.78x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="294.6" cy="233.1" r="3.5"><title>lrrselfref0rstasc (08 Dec): 0.97x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="294.6" cy="228.8" r="3.5"><title>lrrselfref0asc (08 Dec): 1.00x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="303.6" cy="237.8" r="3.5"><title>lrrselfqm (08 Dec): 0.92x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="308.5" cy="259.9" r="3.5"><title>lrrselfpd (08 Dec): 0.73x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="308.5" cy="252.2" r="3.5"><title>lrrconstpd (08 Dec): 0.80x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="311.8" cy="209.3" r="3.5"><title>lrrselfash (08 Dec): 1.17x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="311.8" cy="227.3" r="3.5"><title>lrrselfcap (08 Dec): 1.02x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="311.8" cy="217.5" r="3.5"><title>lrrconstash (08 Dec): 1.10x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="311.8" cy="243.9" r="3.5"><title>lrrselfashcap (08 Dec): 0.87x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="315.4" cy="218.2" r="3.5"><title>lrrconstln (08 Dec): 1.09x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="318.1" cy="238.3" r="3.5"><title>lrrselfcaplnaff (09 Dec): 0.92x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="327.3" cy="267.4" r="3.5"><title>lrrselfashcapsig (09 Dec): 0.67x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="334.5" cy="243.7" r="3.5"><title>lrrselfashcapvel (09 Dec): 0.87x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="338.6" cy="219.6" r="3.5"><title>lrrselfashvelsqd (09 Dec): 1.08x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="338.6" cy="194.3" r="3.5"><title>lrrselfashvelsa (09 Dec): 1.30x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="354.9" cy="240.1" r="3.5"><title>lrrselfashvelekl (10 Dec): 0.90x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="360.0" cy="223.2" r="3.5"><title>lrrselfashvelmom (10 Dec): 1.05x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="360.0" cy="227.2" r="3.5"><title>lrrselfashvel2ep (10 Dec): 1.02x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="360.0" cy="191.5" r="3.5"><title>lrrselfashvelsqdmom (10 Dec): 1.33x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="433.3" cy="263.0" r="3.5"><title>lrr-center (13 Dec): 0.70x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="433.7" cy="243.3" r="3.5"><title>lrr-center-beta (13 Dec): 0.88x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="436.6" cy="245.7" r="3.5"><title>lrr-maxent (13 Dec): 0.86x PPO</title></circle>
+<circle class="fr-pt" cx="453.9" cy="260.5" r="3.5"><title>w2po-r1 (14 Dec): 0.73x PPO</title></circle>
+<circle class="fr-pt" cx="453.9" cy="246.9" r="3.5"><title>w2po-r4 (14 Dec): 0.84x PPO</title></circle>
+<circle class="fr-pt" cx="459.1" cy="181.2" r="3.5"><title>w2pogibbs-offcritic-r4 (14 Dec): 1.42x PPO</title></circle>
+<circle class="fr-pt" cx="459.4" cy="187.6" r="3.5"><title>w2pogibbs-offcritic-r1 (14 Dec): 1.36x PPO</title></circle>
+<circle class="fr-pt" cx="481.3" cy="107.9" r="3.5"><title>w2po-wfrdual-r1 (15 Dec): 2.05x PPO</title></circle>
+<circle class="fr-pt" cx="481.3" cy="87.2" r="3.5"><title>w2po-wfrdual-r4 (15 Dec): 2.24x PPO</title></circle>
+<circle class="fr-pt" cx="489.1" cy="76.1" r="3.5"><title>w2po-wfrdataheat-r16 (15 Dec): 2.33x PPO</title></circle>
+<circle class="fr-pt" cx="489.1" cy="71.0" r="3.5"><title>w2po-wfrdataheat-r4 (15 Dec): 2.38x PPO</title></circle>
+<circle class="fr-pt" cx="489.1" cy="132.4" r="3.5"><title>w2po-wfrdataheat-r1 (15 Dec): 1.84x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="500.5" cy="229.6" r="3.5"><title>lrr-logclip (16 Dec): 1.00x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="500.5" cy="240.8" r="3.5"><title>lrr-deadzone (16 Dec): 0.90x PPO</title></circle>
+<circle class="fr-pt" cx="502.0" cy="96.9" r="3.5"><title>w2po-wfrratio4-r4 (16 Dec): 2.15x PPO</title></circle>
+<circle class="fr-pt" cx="502.0" cy="136.5" r="3.5"><title>w2po-wfrratio4-r16 (16 Dec): 1.81x PPO</title></circle>
+<circle class="fr-pt" cx="502.0" cy="156.0" r="3.5"><title>w2po-wfrratio4-r1 (16 Dec): 1.64x PPO</title></circle>
+<circle class="fr-pt" cx="503.1" cy="77.8" r="3.5"><title>w2po-wfrdataheatredraw-r16 (16 Dec): 2.32x PPO</title></circle>
+<circle class="fr-pt" cx="503.1" cy="134.5" r="3.5"><title>w2po-wfrdataheatredraw-r1 (16 Dec): 1.82x PPO</title></circle>
+<circle class="fr-lrr-pt" cx="503.9" cy="220.8" r="3.5"><title>lrr-constbeta (16 Dec): 1.07x PPO</title></circle>
+<circle class="fr-pt" cx="528.7" cy="176.9" r="3.5"><title>w2po-wfrdataheatredraw-r80 (17 Dec): 1.45x PPO</title></circle>
+<circle class="fr-pt" cx="528.7" cy="119.9" r="3.5"><title>w2po-wfrdataheatredraw-r32 (17 Dec): 1.95x PPO</title></circle>
+<circle class="fr-pt" cx="601.6" cy="144.2" r="3.5"><title>w2po-cvf-noise-r1-qgrid (20 Dec): 1.74x PPO</title></circle>
+<circle class="fr-pt" cx="601.6" cy="85.9" r="3.5"><title>w2po-cvf-noise-r16-qgrid (20 Dec): 2.25x PPO</title></circle>
+<path class="fr-path" d="M85.2 253.7 L113.2 258.9 L453.9 244.6 L459.1 176.8 L481.3 81.9 L503.1 70.6 L601.6 49.9"/>
+<circle class="fr-rec" cx="85.2" cy="253.7" r="5"><title>pull-push tether (w2po, 29 Nov): 0.79x PPO</title></circle>
+<circle class="fr-rec fail" cx="113.2" cy="258.9" r="5"><title>gate (record 1; late runaway) (w2pogate, 30 Nov): 0.74x PPO</title></circle>
+<circle class="fr-rec" cx="453.9" cy="244.6" r="5"><title>return: twin-Q + replay (w2po-r16, 14 Dec): 0.86x PPO</title></circle>
+<circle class="fr-rec" cx="459.1" cy="176.8" r="5"><title>Gibbs + critic (w2pogibbs-offcritic-r16, 14 Dec): 1.45x PPO</title></circle>
+<circle class="fr-rec fail" cx="481.3" cy="81.9" r="5"><title>recursive WFR (cube-double 0%) (w2po-wfrdual-r16, 15 Dec): 2.28x PPO</title></circle>
+<circle class="fr-rec" cx="503.1" cy="70.6" r="5"><title>data flow + critic-first (v2) (w2po-wfrdataheatredraw-r4, 16 Dec): 2.38x PPO</title></circle>
+<polygon class="fr-star" points="601.6,41.4 603.9,46.8 609.7,47.3 605.2,51.1 606.6,56.8 601.6,53.7 596.6,56.8 598.0,51.1 593.5,47.3 599.4,46.8"><title>W2PO v3 (256k) (w2po-cvf-noise-r4-qgrid, 20 Dec): 2.56x PPO</title></polygon>
+</g>
+<line class="fr-lead" x1="85.2" y1="247.7" x2="94.0" y2="196.0"/>
+<text class="lab fr-lab" x="94.0" y="191.0" text-anchor="middle">tether</text>
+<line class="fr-lead" x1="113.2" y1="264.9" x2="122.0" y2="318.0"/>
+<text class="lab fr-lab" x="122.0" y="332.0" text-anchor="middle">gate (record 1)</text>
+<text class="lab lab-lrr fr-lab" x="320.0" y="152.0" text-anchor="middle">LRR (ratio regression)</text>
+<text class="lab fr-lab" x="443.9" y="264.6" text-anchor="end">twin-Q + replay</text>
+<text class="lab fr-lab" x="449.1" y="180.8" text-anchor="end">Gibbs + critic</text>
+<text class="lab fr-lab" x="469.3" y="91.9" text-anchor="end">recursive WFR</text>
+<line class="fr-lead" x1="509.0" y1="73.5" x2="535.0" y2="96.0"/>
+<text class="lab fr-lab" x="538.0" y="102.0" text-anchor="start">data flow (v2)</text>
+<text class="lab lab-acc fr-lab" x="589.6" y="54.9" text-anchor="end">W2PO v3</text>
+</svg>
+    </div>
+
+    <div class="fr-set fr-1m">
+<svg class="w2-svg w2-front" viewBox="0 0 640 424" role="img" aria-labelledby="fr-t-1m">
+<title id="fr-t-1m">Online MuJoCo 1M (four hard tasks, SAC-normalized) against offline-to-online OGBench antmaze-large final success across 18 paired W2PO variants, plus 16 online-only 1M MuJoCo screens in the bottom strip. From W2PO v2, single-regime fixes split off into failed bars (clean h=0.9 and clean+filter), while the unified progression climbs through Dec 19 (+noise), quadratic grid, and wider critic to W2PO v3 (star) inside the unified zone at 0.97x SAC and 100% antmaze-large.</title>
+<defs>
+<clipPath id="fr-clip-1m"><rect x="63" y="21" width="564" height="314"/></clipPath>
+<marker id="ah-acc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1.5L7 4L1 6.5" fill="none" stroke="var(--accent)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ah-fail" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M1 1.5L7 4L1 6.5" fill="none" stroke="var(--eq-push)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect class="fr-zone" x="479.0" y="28.0" width="141.0" height="99.3"/>
+<path class="fr-zone-b" d="M479.0 28.0V127.3H620.0"/>
+<text class="fr-phase fr-phase-acc" x="549.5" y="17" text-anchor="middle">unified frontier</text>
+<text class="fr-phase" x="274.5" y="17" text-anchor="middle">regime trade-off space</text>
+<line class="grid" x1="91.2" y1="28" x2="91.2" y2="362"/><text class="tick" x="91.2" y="384" text-anchor="middle">0.3</text>
+<line class="grid" x1="161.7" y1="28" x2="161.7" y2="362"/><text class="tick" x="161.7" y="384" text-anchor="middle">0.4</text>
+<line class="grid" x1="232.2" y1="28" x2="232.2" y2="362"/><text class="tick" x="232.2" y="384" text-anchor="middle">0.5</text>
+<line class="grid" x1="302.7" y1="28" x2="302.7" y2="362"/><text class="tick" x="302.7" y="384" text-anchor="middle">0.6</text>
+<line class="grid" x1="373.2" y1="28" x2="373.2" y2="362"/><text class="tick" x="373.2" y="384" text-anchor="middle">0.7</text>
+<line class="grid" x1="443.7" y1="28" x2="443.7" y2="362"/><text class="tick" x="443.7" y="384" text-anchor="middle">0.8</text>
+<line class="grid" x1="514.2" y1="28" x2="514.2" y2="362"/><text class="tick" x="514.2" y="384" text-anchor="middle">0.9</text>
+<line class="grid" x1="584.7" y1="28" x2="584.7" y2="362"/><text class="tick" x="584.7" y="384" text-anchor="middle">1.0</text>
+<line class="grid" x1="70" y1="326.0" x2="620" y2="326.0"/><text class="tick" x="60" y="330.5" text-anchor="end">60%</text>
+<line class="grid" x1="70" y1="259.8" x2="620" y2="259.8"/><text class="tick" x="60" y="264.3" text-anchor="end">70%</text>
+<line class="grid" x1="70" y1="193.6" x2="620" y2="193.6"/><text class="tick" x="60" y="198.1" text-anchor="end">80%</text>
+<line class="grid" x1="70" y1="127.3" x2="620" y2="127.3"/><text class="tick" x="60" y="131.8" text-anchor="end">90%</text>
+<line class="grid" x1="70" y1="61.1" x2="620" y2="61.1"/><text class="tick" x="60" y="65.6" text-anchor="end">100%</text>
+<line class="fr-ref fr-ref-sac" x1="584.7" y1="28" x2="584.7" y2="362"/>
+<text class="fr-ref-lab fr-ref-sac-t" x="579.7" y="318.0" text-anchor="end">SAC 1M (1.0)</text>
+<line class="fr-ref fr-ref-fql" x1="70" y1="67.7" x2="620" y2="67.7"/>
+<text class="fr-ref-lab fr-ref-fql-t" x="616.0" y="81.0" text-anchor="end">FQL (99%)</text>
+<rect class="fr-rug-bg" x="70" y="336.0" width="550" height="26.0"/>
+<line class="fr-div" x1="70" y1="336.0" x2="620" y2="336.0"/>
+<text class="fr-rug-lab" x="60.0" y="353.5" text-anchor="end">1M only</text>
+<line class="axis" x1="70" y1="362" x2="620" y2="362"/><line class="axis" x1="70" y1="28" x2="70" y2="362"/>
+<text class="ax" x="345.0" y="412" text-anchor="middle">Online MuJoCo 1M (4 hard tasks, SAC = 1), higher is better</text>
+<text class="ax" transform="translate(16 177.0) rotate(-90)" text-anchor="middle">OGBench antmaze-large final (%), higher is better</text>
+<circle class="fr-pt" cx="143.9" cy="350.0" r="3.2"><title>w2po-cvf-halfnoise-r4-1m: MuJoCo 0.37x SAC [0.25–0.51] (n=3)</title></circle>
+<circle class="fr-pt" cx="321.7" cy="350.0" r="3.2"><title>w2po-cvf-noise-r4-1m-qgrid-diag: MuJoCo 0.63x SAC [0.45–0.80] (n=3)</title></circle>
+<circle class="fr-pt" cx="341.5" cy="350.0" r="3.2"><title>wider critic, linear grid: MuJoCo 0.65x SAC [0.50–0.74] (n=3)</title></circle>
+<circle class="fr-rug-key" cx="468.0" cy="350.0" r="4.2"><title>wider critic + quad. grid (20 Dec): MuJoCo 0.83x SAC [0.72–0.99] (n=3)</title></circle>
+<circle class="fr-pt" cx="421.9" cy="350.0" r="3.2"><title>w2po-utd-qgrid-alr3e4-1m: MuJoCo 0.77x SAC [0.57–0.87] (n=3)</title></circle>
+<circle class="fr-pt" cx="474.8" cy="350.0" r="3.2"><title>wider critic + EMA, lr 3e-3: MuJoCo 0.84x SAC [0.76–1.02] (n=3)</title></circle>
+<circle class="fr-rug-key" cx="528.7" cy="350.0" r="4.2"><title>wider critic + LN + EMA (failed Ant/DMC): MuJoCo 0.92x SAC [0.81–1.06] (n=3)</title></circle>
+<circle class="fr-pt" cx="485.2" cy="350.0" r="3.2"><title>w2po-utd-qgrid-lnema-diag-1m: MuJoCo 0.86x SAC [0.75–0.92] (n=3)</title></circle>
+<circle class="fr-pt" cx="390.0" cy="350.0" r="3.2"><title>w2po-v3-ls: MuJoCo 0.72x SAC [0.72–0.72] (n=1)</title></circle>
+<circle class="fr-pt" cx="556.9" cy="350.0" r="3.2"><title>v3, no filter (offline maze 1%): MuJoCo 0.96x SAC [0.88–1.07] (n=3)</title></circle>
+<circle class="fr-pt" cx="444.8" cy="350.0" r="3.2"><title>w2po-v3-pair: MuJoCo 0.80x SAC [0.70–0.98] (n=3)</title></circle>
+<circle class="fr-pt" cx="490.7" cy="350.0" r="3.2"><title>w2po-v3-reweightonly-h18: MuJoCo 0.87x SAC [0.81–0.90] (n=3)</title></circle>
+<circle class="fr-pt" cx="582.4" cy="350.0" r="3.2"><title>v3, transport only (offline maze 18%): MuJoCo 1.00x SAC [0.88–1.07] (n=3)</title></circle>
+<circle class="fr-pt" cx="572.8" cy="350.0" r="3.2"><title>w2po-v3-transportonly-h18: MuJoCo 0.98x SAC [0.94–1.05] (n=3)</title></circle>
+<circle class="fr-pt" cx="271.0" cy="350.0" r="3.2"><title>v2 + rollout noise 0.1: MuJoCo 0.56x SAC [0.47–0.61] (n=3)</title></circle>
+<circle class="fr-pt" cx="271.5" cy="350.0" r="3.2"><title>v2 + noise, no floor: MuJoCo 0.56x SAC [0.47–0.61] (n=3)</title></circle>
+<line class="fr-div" x1="468.0" y1="345.0" x2="468.0" y2="322.0"/>
+<text class="fr-rug-note" x="462.0" y="318.0" text-anchor="end">+ wider critic (0.83)</text>
+<g clip-path="url(#fr-clip-1m)">
+<line class="fr-whisk" x1="91.5" y1="167.1" x2="189.3" y2="167.1"/>
+<line class="fr-whisk fail" x1="111.8" y1="286.3" x2="239.7" y2="286.3"/>
+<line class="fr-whisk fail" x1="70.0" y1="65.5" x2="172.5" y2="65.5"/>
+<line class="fr-whisk" x1="150.8" y1="61.1" x2="352.0" y2="61.1"/>
+<line class="fr-whisk" x1="251.0" y1="74.4" x2="448.1" y2="74.4"/>
+<line class="fr-whisk" x1="490.7" y1="61.1" x2="620.0" y2="61.1"/>
+<line class="fr-branch-fail" x1="143.8" y1="173.6" x2="185.7" y2="277.9" marker-end="url(#ah-fail)"/>
+<line class="fr-branch-fail" x1="139.3" y1="160.3" x2="114.8" y2="74.2" marker-end="url(#ah-fail)"/>
+<line class="fr-path" x1="146.3" y1="162.2" x2="245.5" y2="67.3" marker-end="url(#ah-acc)"/>
+<line class="fr-path" x1="258.9" y1="62.3" x2="321.1" y2="72.8" marker-end="url(#ah-acc)"/>
+<line class="fr-path" x1="337.0" y1="74.0" x2="550.6" y2="61.8" marker-end="url(#ah-acc)"/>
+<circle class="fr-pt" cx="197.6" cy="114.1" r="4"><title>v2, no rho gate (19 Dec): MuJoCo 0.45x SAC [0.38–0.51], antmaze-large 92%</title></circle>
+<circle class="fr-pt" cx="187.8" cy="78.8" r="4"><title>v2, transport 0.9σ (19 Dec): MuJoCo 0.44x SAC [0.35–0.57], antmaze-large 97%</title></circle>
+<circle class="fr-pt" cx="141.0" cy="286.3" r="4"><title>Dec 19, no filter (19 Dec): MuJoCo 0.37x SAC [0.33–0.43], antmaze-large 66%</title></circle>
+<circle class="fr-pt" cx="248.5" cy="100.8" r="4"><title>Dec 19, reweight only (19 Dec): MuJoCo 0.52x SAC [0.48–0.56], antmaze-large 94%</title></circle>
+<circle class="fr-pt" cx="251.0" cy="61.1" r="4"><title>Dec 19, transport only (19 Dec): MuJoCo 0.53x SAC [0.49–0.55], antmaze-large 100%</title></circle>
+<circle class="fr-pt" cx="350.9" cy="167.1" r="4"><title>Dec 19, twin-min TD (19 Dec): MuJoCo 0.67x SAC [0.64–0.71], antmaze-large 84%</title></circle>
+<circle class="fr-pt" cx="525.6" cy="215.6" r="4"><title>qgrid, no filter (20 Dec): MuJoCo 0.92x SAC [0.78–0.99], antmaze-large 77%</title></circle>
+<circle class="fr-pt" cx="339.6" cy="78.8" r="4"><title>qgrid, reweight only (20 Dec): MuJoCo 0.65x SAC [0.61–0.74], antmaze-large 97%</title></circle>
+<circle class="fr-pt" cx="323.5" cy="83.2" r="4"><title>qgrid, transport only (20 Dec): MuJoCo 0.63x SAC [0.58–0.68], antmaze-large 97%</title></circle>
+<circle class="fr-pt" cx="443.5" cy="92.0" r="4"><title>qgrid, twin-min TD (cube-double 13%) (20 Dec): MuJoCo 0.80x SAC [0.72–0.85], antmaze-large 95%</title></circle>
+<circle class="fr-pt" cx="541.3" cy="74.4" r="4"><title>v3, reweight only (21 Dec): MuJoCo 0.94x SAC [0.79–1.04], antmaze-large 98%</title></circle>
+<circle class="fr-pt" cx="480.7" cy="83.2" r="4"><title>v3, twin-min TD (cube-double 36%) (21 Dec): MuJoCo 0.85x SAC [0.68–1.02], antmaze-large 97%</title></circle>
+<circle class="fr-rec" cx="141.2" cy="167.1" r="5.5"><title>W2PO v2 (critic-first, redraw) (17 Dec): MuJoCo 0.37x SAC [0.30–0.44], antmaze-large 84%</title></circle>
+<circle class="fr-rec fail" cx="189.0" cy="286.3" r="5.5"><title>clean (h = 0.9 only) (19 Dec): MuJoCo 0.44x SAC [0.33–0.51], antmaze-large 66%</title></circle>
+<circle class="fr-rec fail" cx="112.3" cy="65.5" r="5.5"><title>clean + value filter (19 Dec): MuJoCo 0.33x SAC [0.19–0.42], antmaze-large 99%</title></circle>
+<circle class="fr-rec" cx="252.0" cy="61.1" r="5.5"><title>Dec 19 (+ rollout noise 0.1) (19 Dec): MuJoCo 0.53x SAC [0.38–0.67], antmaze-large 100%</title></circle>
+<circle class="fr-rec" cx="330.0" cy="74.4" r="5.5"><title>+ quadratic flow grid (20 Dec): MuJoCo 0.64x SAC [0.53–0.81], antmaze-large 98%</title></circle>
+<polygon class="fr-star" points="562.6,52.1 565.0,57.9 571.2,58.3 566.4,62.3 567.9,68.4 562.6,65.1 557.3,68.4 558.8,62.3 554.1,58.3 560.3,57.9"><title>W2PO v3 (+ wider critic &amp; EMA) (21 Dec): MuJoCo 0.97x SAC [0.87–1.07], antmaze-large 100%</title></polygon>
+</g>
+<text class="lab fr-lab" x="153.2" y="183.1" text-anchor="start">W2PO v2 (17 Dec)</text>
+<text class="lab lab-fail fr-lab" x="200.0" y="290.3" text-anchor="start">clean h = 0.9 (maze drops)</text>
+<text class="lab lab-fail fr-lab" x="78.0" y="114.0" text-anchor="start">clean + filter (Ant drops)</text>
+<line class="fr-lead" x1="108.0" y1="72.5" x2="96.0" y2="99.0"/>
+<text class="lab fr-lab" x="252.0" y="45.1" text-anchor="middle">Dec 19 (+ noise)</text>
+<line class="fr-lead" x1="334.0" y1="69.0" x2="344.0" y2="51.0"/>
+<text class="lab fr-lab" x="346.0" y="47.0" text-anchor="start">+ quad. grid (Humanoid 9&times;)</text>
+<text class="lab fr-lab" x="514.6" y="219.6" text-anchor="end">no filter (maze 77%)</text>
+<line class="fr-lead" x1="480.7" y1="89.2" x2="480.7" y2="113.2"/>
+<text class="lab fr-lab" x="480.7" y="127.2" text-anchor="middle">twin-min TD (cube 36%)</text>
+<text class="lab lab-acc fr-lab" x="568.0" y="46.0" text-anchor="middle">W2PO v3</text>
+</svg>
+    </div>
+
+    <div class="fr-key" aria-hidden="true">
+      <span><i class="k-pt"></i>other runs</span>
+      <span class="fr-k-256k"><i class="k-lrr"></i>LRR runs</span>
+      <span><i class="k-rec"></i>milestone</span>
+      <span><i class="k-fail"></i>failed a second check</span>
+      <span><i class="k-path"></i>progression</span>
+      <span class="fr-k-256k"><i class="k-front"></i>best so far</span>
+    </div>
+    <figcaption class="fr-cap fr-cap-256k">154 three-seed variants on 256k MuJoCo (7 tasks, PPO = 1; hover any point for its name). On-policy W2PO stalled below PPO while LRR climbed above it; returning on Dec 14 with a critic and replay lifted W2PO past SAC (2.25) to 2.56 (star).</figcaption>
+    <figcaption class="fr-cap fr-cap-1m">34 variants at 1M steps: 18 paired on MuJoCo (4 hard tasks, SAC = 1; faint bars show seed range) and OGBench <code>antmaze-large</code>, plus 16 online-only MuJoCo screens in the bottom strip. Amber branches failed one regime&rsquo;s bar; the teal spine climbs into the unified frontier at W2PO v3 (star).</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Milestone</th><th>Date</th><th>MuJoCo</th><th>OGBench</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>On-policy tether &amp; gate (v1)</td><td>29&ndash;30 Nov</td><td>0.85 IQM (runaway)</td><td>on-policy only</td></tr>
+        <tr><td>Pivot to <a href="/mirror-descent-rl-flow-policies/">LRR</a> (ratio regression)</td><td>2&ndash;13 Dec</td><td>1.08&times; PPO (stable)</td><td>on-policy only</td></tr>
+        <tr><td>Return: twin-\(Q\) + Gibbs + replay</td><td>14 Dec</td><td>1.46&times; PPO (256k)</td><td>spread collapsed</td></tr>
+        <tr><td>Recursive WFR step</td><td>15 Dec</td><td>2.28&times; PPO (256k)</td><td>97% / 0%</td></tr>
+        <tr><td>Data-flow anchor + critic-first (v2)</td><td>16&ndash;17 Dec</td><td>0.37&times; SAC (1M)</td><td>84% / 99%</td></tr>
+        <tr><td>\(h=0.9\) + filter + noise + quad. grid</td><td>19&ndash;20 Dec</td><td>0.64&times; SAC (1M)</td><td>98% / 100%</td></tr>
+        <tr class="ours"><td class="ours">Wider critic + eval EMA (W2PO v3)</td><td class="ours">21 Dec</td><td class="ours">0.97&times; SAC (1.00 IQM)</td><td class="ours">100% / 100%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Selected milestones (3-seed means; v3 uses 5 seeds on MuJoCo). OGBench shows final sampled success on <code>antmaze-large</code> / <code>cube-double</code>.</p>
+
+  <p><strong>Online and offline pull apart until the anchor separates them.</strong> Recursive WFR matched SAC at 256k but hit 0% on offline <code>cube-double</code>; \(h = 0.9\) alone lifted 1M MuJoCo while dropping <code>antmaze-large</code> (84% &rarr; 66%); and removing the value filter still reaches 0.96&times; SAC online while cutting offline maze progress near zero. Anchoring each step to a value-filtered data flow let one update serve both.</p>
+  <p><strong>256k wins can collapse at 1M.</strong> W2PO v2 matched SAC at 256k (2.38&times; vs. 2.25&times; PPO) yet fell to 0.37&times; SAC at 1M because the linear 5-step midpoint grid shrank narrow policies (Humanoid 261). Switching to a quadratic grid lifted Humanoid nearly ninefold (4,519), and a wider-replay critic with eval EMA closed the gap to SAC.</p>
+</section>
+
 <section id="notes" aria-label="Notes">
   <ol class="footnotes">
     <li id="fn1">The critic scale is \(\sigma_Q = \sigma_A + \sigma_{\mathrm{noise}}^2 / \sigma_A\), where \(\sigma_A\) is the standard deviation of the candidates&rsquo; advantages under \(Q_{\min}\) over the batch and \(\sigma_{\mathrm{noise}}^2\) is the variance of the disagreement between the two critics&rsquo; advantages. When the critics disagree, \(\sigma_Q\) grows and damps both moves. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
@@ -340,3 +751,16 @@ bibtex: |
 </section>
 
 <script src="w2po.js"></script>
+<script>
+(() => {
+  const fig = document.getElementById("w2po-front");
+  if (!fig) return;
+  const bar = document.getElementById("w2po-front-tabs");
+  bar.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    fig.dataset.set = b.dataset.set;
+    bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  });
+})();
+</script>

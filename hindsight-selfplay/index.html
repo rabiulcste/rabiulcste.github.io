@@ -83,8 +83,9 @@ bibtex: |
   /* Unified interactive SVG curves */
   .hsp-mult { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hsp-mult .curve-panel { height: 212px; }
-  .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: end; }
   .hsp-pair-curves .curve-panel { height: 232px; }
+  .hsp-pair-curves .hsp-legend { margin-bottom: 10px; gap: 3px 10px; font-size: 11.5px; }
   .hsp-single-curve { max-width: 580px; margin: 0 auto; }
   .hsp-single-curve .curve-panel { height: 224px; }
   .curve-panel .tsub { font-weight: 400; fill: var(--muted); }
@@ -196,10 +197,13 @@ bibtex: |
 
   <figure class="fig wide">
     <div class="hsp-pair-curves">
-      <div class="curve-panel" id="utd-panel" role="img" aria-label="Matched 10-MLP UTD compute scaling on FetchPush-v4 at 60k steps: Passive Twins stall near 43% while HSP scales monotonically from 59% to 93%."><svg></svg><div class="tip"></div></div>
-      <div class="curve-panel" id="fail-panel" role="img" aria-label="Equal-size 8.4k offline buffers across 10 seeds on FetchPush: 50 to 75% failed episodes match all-success buffers (90 to 92%) and 100% failures solve 80%, while dropping failures online from cold start collapses to 0 to 10%."><svg></svg><div class="tip"></div></div>
+      <div>
+        <div class="legend hsp-legend" id="utd-legend"></div>
+        <div class="curve-panel" id="utd-panel" role="img" aria-label="Matched 10-MLP UTD compute scaling on FetchPush-v4 at 60k steps: Passive Twins stall near 43% while HSP scales monotonically from 59% to 93%."><svg></svg></div>
+      </div>
+      <div class="curve-panel" id="fail-panel" role="img" aria-label="Equal-size 8.4k offline buffers across 10 seeds on FetchPush: 50 to 75% failed episodes match all-success buffers (90 to 92%) and 100% failures solve 80%, while dropping failures online from cold start collapses to 0 to 10%."><svg></svg></div>
     </div>
-    <figcaption>Left: FetchPush compute scaling with matched 10-MLP critics and resets at UTD &ge; 2 (3 seeds). Right: equal-size 8.4k offline buffers across 10 seeds versus dropping failed episodes online from cold start (red band). Hover either plot to inspect values.</figcaption>
+    <figcaption>Left: FetchPush compute scaling with matched 10-MLP critics and resets at UTD &ge; 2 (3 seeds). Right: equal-size 8.4k offline buffers across 10 seeds versus dropping failed episodes online from cold start (red band).</figcaption>
   </figure>
 
   <h4 class="tiles-head">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
@@ -224,7 +228,7 @@ bibtex: |
   <figure class="fig wide">
     <div class="legend hsp-legend" id="manip-legend"></div>
     <div class="curve-mult hsp-mult" id="manip-mult"></div>
-    <figcaption>Five-seed learning curves on sparse MuJoCo manipulation (mean &plusmn; 1 std shaded on HSP and Passive Twins). Hover any legend entry to spotlight a baseline, click to toggle, or hover the curves for exact values.</figcaption>
+    <figcaption>Five-seed learning curves on sparse MuJoCo manipulation (mean &plusmn; 1 std shaded on HSP and Passive Twins). Click any legend entry to toggle a baseline, or hover a legend entry to spotlight it.</figcaption>
   </figure>
 </section>
 
@@ -235,7 +239,8 @@ bibtex: |
 
   <figure class="fig">
     <div class="hsp-single-curve">
-      <div class="curve-panel" id="width-panel" role="img" aria-label="SAC MLP hidden width scaling from 64 to 1024 across four manipulation tasks: HSP leads at every width (87% at 1024) while both Passive Twins (79%) and Passive HER (63%) peak at 512 and drop."><svg></svg><div class="tip"></div></div>
+      <div class="legend hsp-legend" id="width-legend"></div>
+      <div class="curve-panel" id="width-panel" role="img" aria-label="SAC MLP hidden width scaling from 64 to 1024 across four manipulation tasks: HSP leads at every width (87% at 1024) while both Passive Twins (79%) and Passive HER (63%) peak at 512 and drop."><svg></svg></div>
     </div>
     <figcaption>Average zero-shot success across four manipulation tasks as SAC MLP hidden width grows from 64 to 1024 (3&ndash;5 seeds per width).</figcaption>
   </figure>

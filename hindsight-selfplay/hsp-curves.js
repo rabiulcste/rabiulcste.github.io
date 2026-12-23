@@ -71,11 +71,19 @@
   }
 
   // ---- 1. Discrete-x scaling curves: UTD (FetchPush), Failures (FetchPush), MLP Width (4 tasks)
+  function renderLegend(legEl, styles) {
+    if (!legEl) return;
+    legEl.innerHTML = Object.keys(styles).map(k => {
+      const s = styles[k];
+      return `<b${s.tier === 2 ? ' class="ours"' : ''}>${swatch(s)}${s.label}</b>`;
+    }).join('');
+  }
+
   function drawUtd(el, D) {
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 380, 280);
     const H = Math.max(el.clientHeight || 226, 190);
-    const m = { l: 50, r: 68, t: 28, b: 36 };
+    const m = { l: 50, r: 14, t: 28, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -90,7 +98,8 @@
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
       if (i > 0 && i < n - 1) svg += `<line class="grid" x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}"/>`;
-      svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="middle">${D.labels[i]}</text>`;
+      const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
+      svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
     svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Update-to-data ratio (+r = resets)</text>`;
     svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
@@ -106,7 +115,6 @@
         svg += `<path class="band" d="M${up.join('L')}L${dn.join('L')}Z" fill="${st.c}" style="opacity:${st.tier === 2 ? 0.16 : 0.08}"/>`;
       }
     }
-    const ends = [];
     for (const s of order) {
       const st = UTD_STYLE[s.key];
       const pts = s.mu.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
@@ -118,42 +126,18 @@
           svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(s.mu[i]).toFixed(1)}" r="${r}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.1 : 1.3}" opacity="${op}"/>`;
         }
       }
-      ends.push({ y: Y(s.mu[n - 1]), text: `${st.short} ${Math.round(s.mu[n - 1] * 100)}%`, c: st.c, bold: st.tier === 2, op });
-    }
-    spread(ends, 13, m.t + 6, H - m.b - 4);
-    for (const l of ends) {
-      svg += `<text class="end" x="${(W - m.r + 7).toFixed(1)}" y="${(l.y + 3.5).toFixed(1)}" style="fill:${l.c};opacity:${l.op};font-weight:${l.bold ? 600 : 400}">${l.text}</text>`;
     }
 
     const svgEl = el.querySelector('svg');
     svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svgEl.innerHTML = svg;
-
-    // Hover readout
-    const tip = el.querySelector('.tip');
-    el.onmousemove = e => {
-      const r = el.getBoundingClientRect();
-      const px = e.clientX - r.left;
-      if (px < m.l || px > W - m.r) { tip.style.display = 'none'; return; }
-      const i = Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / pw) * (n - 1))));
-      const rows = [...D.series].map(s => {
-        const st = UTD_STYLE[s.key];
-        return `<div style="color:${st.c};font-weight:${st.tier === 2 ? 600 : 400}">${st.label}: ${Math.round(s.mu[i] * 100)}%</div>`;
-      });
-      tip.innerHTML = `<div style="color:var(--muted);margin-bottom:2px">UTD ${D.labels[i]}</div>${rows.join('')}`;
-      tip.style.display = 'block';
-      const tw = tip.offsetWidth;
-      tip.style.left = (px + 12 + tw > W ? Math.max(4, px - tw - 10) : px + 10) + 'px';
-      tip.style.top = (m.t + 4) + 'px';
-    };
-    el.onmouseleave = () => { tip.style.display = 'none'; };
   }
 
   function drawFailures(el, D) {
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 380, 280);
     const H = Math.max(el.clientHeight || 226, 190);
-    const m = { l: 50, r: 18, t: 28, b: 36 };
+    const m = { l: 50, r: 14, t: 28, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -167,7 +151,8 @@
     }
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
-      svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="middle">${D.labels[i]}</text>`;
+      const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
+      svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
     svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Failed episode fraction</text>`;
     svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
@@ -192,7 +177,7 @@
       svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(D.mu[i]).toFixed(1)}" r="3.4" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.2"/>`;
     }
 
-    // Clean direct annotations
+    // Clean editorial annotations
     svg += `<text class="end" x="${(X(0.15)).toFixed(1)}" y="${(Y(0.76)).toFixed(1)}" style="fill:var(--accent);font-weight:600">Offline equal-size buffer</text>`;
     const ex = X(n - 1), ey = Y(D.mu[n - 1]);
     svg += `<text class="end" x="${(ex - 10).toFixed(1)}" y="${(ey + 24).toFixed(1)}" text-anchor="end" style="fill:var(--accent);font-weight:600">100% failures → 80% solved</text>`;
@@ -203,28 +188,13 @@
     const svgEl = el.querySelector('svg');
     svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svgEl.innerHTML = svg;
-
-    const tip = el.querySelector('.tip');
-    el.onmousemove = e => {
-      const r = el.getBoundingClientRect();
-      const px = e.clientX - r.left;
-      if (px < m.l || px > W - m.r) { tip.style.display = 'none'; return; }
-      const i = Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / pw) * (n - 1))));
-      tip.innerHTML = `<div style="color:var(--muted);margin-bottom:2px">${D.labels[i]} failed episodes</div>` +
-        `<div style="color:var(--accent);font-weight:600">Zero-shot: ${Math.round(D.mu[i] * 100)}% ± ${Math.round(D.sd[i] * 100)}%</div>`;
-      tip.style.display = 'block';
-      const tw = tip.offsetWidth;
-      tip.style.left = (px + 12 + tw > W ? Math.max(4, px - tw - 10) : px + 10) + 'px';
-      tip.style.top = (m.t + 26) + 'px';
-    };
-    el.onmouseleave = () => { tip.style.display = 'none'; };
   }
 
   function drawWidth(el, D) {
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 560, 280);
     const H = Math.max(el.clientHeight || 220, 190);
-    const m = { l: 50, r: 78, t: 28, b: 36 };
+    const m = { l: 50, r: 14, t: 28, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -239,7 +209,8 @@
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
       if (i > 0 && i < n - 1) svg += `<line class="grid" x1="${xx}" x2="${xx}" y1="${m.t}" y2="${H - m.b}"/>`;
-      svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="middle">${D.labels[i]}</text>`;
+      const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
+      svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
     svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">SAC MLP hidden width</text>`;
     svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
@@ -247,7 +218,6 @@
     svg += `<line class="axis" x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => WIDTH_STYLE[a.key].tier - WIDTH_STYLE[b.key].tier);
-    const ends = [];
     for (const s of order) {
       const st = WIDTH_STYLE[s.key];
       const op = st.tier === 2 ? 1 : st.tier === 1 ? 0.92 : 0.72;
@@ -256,34 +226,11 @@
       for (let i = 0; i < n; i++) {
         svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(s.mu[i]).toFixed(1)}" r="${st.tier === 2 ? 3.3 : 2.6}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.1 : 1.3}" opacity="${op}"/>`;
       }
-      ends.push({ y: Y(s.mu[n - 1]), text: `${st.short} ${Math.round(s.mu[n - 1] * 100)}%`, c: st.c, bold: st.tier === 2, op });
-    }
-    spread(ends, 14, m.t + 6, H - m.b - 4);
-    for (const l of ends) {
-      svg += `<text class="end" x="${(W - m.r + 8).toFixed(1)}" y="${(l.y + 3.5).toFixed(1)}" style="fill:${l.c};opacity:${l.op};font-weight:${l.bold ? 600 : 400}">${l.text}</text>`;
     }
 
     const svgEl = el.querySelector('svg');
     svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svgEl.innerHTML = svg;
-
-    const tip = el.querySelector('.tip');
-    el.onmousemove = e => {
-      const r = el.getBoundingClientRect();
-      const px = e.clientX - r.left;
-      if (px < m.l || px > W - m.r) { tip.style.display = 'none'; return; }
-      const i = Math.max(0, Math.min(n - 1, Math.round(((px - m.l) / pw) * (n - 1))));
-      const rows = D.series.map(s => {
-        const st = WIDTH_STYLE[s.key];
-        return `<div style="color:${st.c};font-weight:${st.tier === 2 ? 600 : 400}">${st.label}: ${Math.round(s.mu[i] * 100)}%</div>`;
-      });
-      tip.innerHTML = `<div style="color:var(--muted);margin-bottom:2px">Width ${D.labels[i]}</div>${rows.join('')}`;
-      tip.style.display = 'block';
-      const tw = tip.offsetWidth;
-      tip.style.left = (px + 12 + tw > W ? Math.max(4, px - tw - 10) : px + 10) + 'px';
-      tip.style.top = (m.t + 4) + 'px';
-    };
-    el.onmouseleave = () => { tip.style.display = 'none'; };
   }
 
   // ---- 2. Interactive small-multiple learning curves (#manip-mult and #jax-mult)
@@ -303,7 +250,7 @@
     }).join('');
 
     mount.innerHTML = panels.map((p, i) =>
-      `<div class="curve-panel" data-idx="${i}" role="img" aria-label="${p.title} learning curve"><svg></svg><div class="tip"></div></div>`
+      `<div class="curve-panel" data-idx="${i}" role="img" aria-label="${p.title} learning curve"><svg></svg></div>`
     ).join('');
 
     const panelEls = Array.from(mount.querySelectorAll('.curve-panel'));
@@ -323,7 +270,7 @@
                : [0, 0.25, 0.5, 0.75, 1.0];
       const xt = [0, xmax / 2, xmax];
 
-      const m = { l: showY ? 52 : 36, r: 64, t: 25, b: showX ? 34 : 22 };
+      const m = { l: showY ? 52 : 36, r: 14, t: 25, b: showX ? 34 : 22 };
       const pw = Math.max(40, W - m.l - m.r);
       const ph = Math.max(40, H - m.t - m.b);
       const X = v => m.l + (v / xmax) * pw;
@@ -372,7 +319,6 @@
           svg += `<path class="band" d="M${up.join('L')}L${dn.join('L')}Z" fill="${st.c}" style="opacity:${bop}"/>`;
         }
       }
-      const ends = [];
       for (const s of vis) {
         const st = styles[s.key];
         const lk = strokeFor(st, focusKey);
@@ -381,51 +327,16 @@
         if (s.x.length) {
           const lx = X(s.x[s.x.length - 1]);
           const ly = Y(s.mu[s.mu.length - 1]);
-          const pct = Math.round(s.mu[s.mu.length - 1] * 100);
           if (st.tier >= 1 || s.key === focusKey) {
             svg += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${st.tier === 2 ? 3.2 : 2.5}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.2 : 1.3}" opacity="${lk.op}"/>`;
           }
-          if (labelAll || st.tier >= 1 || s.key === focusKey) {
-            ends.push({ y: ly, text: `${st.short} ${pct}%`, c: lk.col, bold: st.tier === 2 || s.key === focusKey, op: Math.max(lk.op, 0.78) });
-          }
         }
       }
-      svg += `<line class="xh" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" style="display:none"/>`;
       svg += `</g>`;
-
-      // Direct right-margin end labels (collision-free)
-      spread(ends, 13, m.t + 6, H - m.b - 4);
-      for (const l of ends) {
-        svg += `<text class="end" x="${(W - m.r + 7).toFixed(1)}" y="${(l.y + 3.5).toFixed(1)}" style="fill:${l.c};opacity:${l.op};font-weight:${l.bold ? 600 : 400}">${l.text}</text>`;
-      }
 
       const svgEl = el.querySelector('svg');
       svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svgEl.innerHTML = svg;
-
-      const tip = el.querySelector('.tip');
-      const xh = svgEl.querySelector('.xh');
-      el.onmousemove = e => {
-        const r = el.getBoundingClientRect();
-        const px = e.clientX - r.left;
-        if (px < m.l || px > W - m.r) { tip.style.display = 'none'; xh.style.display = 'none'; return; }
-        const xv = ((px - m.l) / pw) * xmax;
-        xh.setAttribute('x1', px.toFixed(1));
-        xh.setAttribute('x2', px.toFixed(1));
-        xh.style.display = 'block';
-        const rows = vis.slice().reverse().map(s => {
-          const st = styles[s.key];
-          let bi = 0, bd = Infinity;
-          s.x.forEach((t, i) => { const d = Math.abs(t - xv); if (d < bd) { bd = d; bi = i; } });
-          return `<div style="color:${st.c};font-weight:${st.tier === 2 ? 600 : 400}">${st.label}: ${Math.round(s.mu[bi] * 100)}%</div>`;
-        });
-        tip.innerHTML = `<div style="color:var(--muted);margin-bottom:2px">${Math.round(xv)}${xUnit} steps</div>${rows.join('')}`;
-        tip.style.display = 'block';
-        const tw = tip.offsetWidth;
-        tip.style.left = (px + 12 + tw > W ? Math.max(4, px - tw - 10) : px + 10) + 'px';
-        tip.style.top = (m.t + 4) + 'px';
-      };
-      el.onmouseleave = () => { tip.style.display = 'none'; xh.style.display = 'none'; };
     }
 
     const redraw = () => panels.forEach((p, i) => drawOne(panelEls[i], p, i));
@@ -460,6 +371,8 @@
 
   function init() {
     if (typeof HSP_CURVES === 'undefined') return;
+    renderLegend(document.getElementById('utd-legend'), UTD_STYLE);
+    renderLegend(document.getElementById('width-legend'), WIDTH_STYLE);
     const drawAllSingle = () => {
       drawUtd(document.getElementById('utd-panel'), HSP_CURVES.utd);
       drawFailures(document.getElementById('fail-panel'), HSP_CURVES.failures);
