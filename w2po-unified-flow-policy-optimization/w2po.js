@@ -83,10 +83,15 @@
       g += ev.map(x => at(s, x)).filter(Boolean).filter(q => !(P.live && s.ours && q === s.p.at(-1))).map(q => marker(s.mk, X(q[0]), Y(q[1]), s.c, s.ours)).join("");
     });
     const ours = S.find(s => s.ours);
-    // hollow marker on our latest evaluation while a suite is still running (keyed in the legend)
+    // soft halo + hollow marker on our latest evaluation while a suite is still running (keyed in the legend)
     if (ours && P.live) {
       const q = ours.p.at(-1);
+      g += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="7.5" fill="var(--accent)" opacity="0.14"/>`;
       g += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="4" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>`;
+    } else if (ours && ours.p.length) {
+      const q = ours.p.at(-1);
+      g += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="7" fill="var(--accent)" opacity="0.16"/>`;
+      g += marker(ours.mk, X(q[0]), Y(q[1]), ours.c, 1);
     }
     // occasional editorial note
     if (P.note && W > 480) {

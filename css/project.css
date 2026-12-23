@@ -329,19 +329,24 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .fig + .tiles-head { margin-top: 32px; }
 
 /* Learning-curve small multiples drawn into SVG by a page script: horizontal-only hairlines, open left edge, clean baseline. */
-.curve-mult { display: grid; gap: 24px 28px; }
+.curve-mult { display: grid; gap: 26px 30px; }
 .curve-panel { position: relative; height: 176px; }
 .curve-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.curve-panel text { font-family: var(--font); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.curve-panel .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); letter-spacing: -0.005em; }
-.curve-panel .tsub { font-weight: 400; fill: var(--muted); }
-.curve-panel .grid { stroke: var(--grid); stroke-width: 0.75; }
+.curve-panel text { font-family: var(--font); font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.curve-panel .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); letter-spacing: -0.012em; }
+.curve-panel .tsub { font-weight: 400; fill: var(--muted); letter-spacing: 0; }
+.curve-panel .grid { stroke: var(--grid); stroke-width: 0.7; }
 .curve-panel .axis { stroke: var(--border-muted); stroke-width: 1; }
-.curve-panel .band { stroke: none; opacity: 0.15; }
+.curve-panel .band { stroke: none; opacity: 0.14; }
 .curve-panel .mu, .dv { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-.dv { stroke-width: 1.8; }
+.dv { stroke-width: 1.75; }
+/* Editorial callout cards & curved leaders */
+.curve-panel .callout-bg { fill: var(--bg); fill-opacity: 0.94; stroke: color-mix(in srgb, var(--accent) 30%, var(--border)); stroke-width: 0.9; }
+.curve-panel .callout-hd { font-size: 11px; font-weight: 600; fill: var(--accent); letter-spacing: -0.008em; }
+.curve-panel .callout-sub { font-size: 10.5px; font-weight: 400; fill: var(--muted); }
+.curve-panel .callout-ln { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; }
 .curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
-.curve-panel .note-ln { stroke: var(--accent); stroke-width: 1; fill: none; }
+.curve-panel .note-ln { stroke: var(--accent); stroke-width: 1.1; fill: none; stroke-linecap: round; }
 .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
 .legend b { font-weight: 400; display: inline-flex; align-items: center; }
 .legend [aria-pressed="false"] { opacity: 0.4; }
