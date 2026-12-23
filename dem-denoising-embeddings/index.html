@@ -650,7 +650,7 @@ bibtex: |
 <section id="speedrun">
     <h2>How we built DEM, aka Agents BTS</h2>
     <p>We built DEM through a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style speedrun on a fixed protocol: one change per run, ViT-S/8 for 20k iterations on ImageNet-100 (64&times;64), judged by linear probe and label-free FID-5k. Before each launch we wrote down a falsifiable prediction; seed 0 nominated a change, and seed 1 confirmed it when the two-seed mean cleared seed spread (1.0 probe points or 2.5 FID) without hurting the other metric.</p>
-    <p>I set the initial idea and every pivot, while AI agents implemented candidates, ran sweeps, checked outcomes against predictions, and proposed follow-ups. Because speedruns accumulate clutter fast, we ran regular deletion passes and kept every removal that left both metrics level. We also used persona agents to distill taste from great researchers and writers when simplifying ideas and editing the write-up.</p>
+    <p>I set the initial idea and every pivot, while AI agents implemented candidates, ran sweeps, checked outcomes against predictions, and proposed follow-ups. Because speedruns accumulate clutter fast, we ran regular deletion passes and kept every removal that left both metrics level. We also used persona agents (modeled on Kaiming He for simplicity and Lilian Weng for clear exposition) to distill research and writing taste when pruning ideas and editing the write-up.</p>
     <figure class="dem-fig" id="dem-front" data-set="adopted">
         <div class="tabs dem-btns" role="group" aria-label="Sampler" hidden>
             <button type="button" data-set="earlier" aria-pressed="false">Earlier sampler</button>
