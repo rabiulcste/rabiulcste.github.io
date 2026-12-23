@@ -11,7 +11,7 @@ authors:
 affiliations: "Mila"
 venue: "Work in progress"
 year: 2026
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-23
 links:
   - label: Paper
     url: paper.pdf
@@ -23,6 +23,7 @@ jump:
   - {label: How it works, id: method}
   - {label: Results, id: results}
   - {label: Scaling, id: scaling}
+  - {label: Agents BTS, id: speedrun}
 bibtex: |
   @misc{awal2026hsp,
     title  = {Hindsight Self-Play: Scaling RL from Failed Experience},
@@ -114,9 +115,51 @@ bibtex: |
     #method .scroll mjx-container { font-size: 84% !important; }
     .code-diff > div { font-size: 10.5px; }
   }
+
+  /* Agents BTS two-tab SVG figure */
+  #hsp-front[data-set="evolution"] :is(.fr-ab, .fr-cap-ab),
+  #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev, .fr-k-ev) { display: none; }
+  .hsp-svg { display: block; width: 100%; height: auto; }
+  .hsp-svg text { font-family: var(--font); font-size: 12.5px; fill: var(--text); font-variant-numeric: tabular-nums; }
+  .hsp-svg .tick { font-size: 12px; fill: var(--muted); }
+  .hsp-svg .tick-main { font-size: 12.5px; font-weight: 600; fill: var(--text); }
+  .hsp-svg .tick-main.ours { fill: var(--accent); }
+  .hsp-svg .tick-sub { font-size: 10.5px; fill: var(--muted); }
+  .hsp-svg .ax { font-size: 12px; fill: var(--text); }
+  .hsp-svg .grid { stroke: var(--grid); stroke-width: 0.7; }
+  .hsp-svg .axis { stroke: var(--border-muted); stroke-width: 1; }
+  .hsp-front .fr-band { fill: var(--accent); opacity: 0.045; }
+  .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+  .hsp-front .fr-phase { font-size: 11.5px; font-weight: 500; fill: var(--muted); }
+  .hsp-front .fr-phase-acc { fill: var(--accent); }
+  .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
+  .hsp-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
+  .hsp-front .callout-bg { fill: var(--bg); fill-opacity: 0.94; stroke: color-mix(in srgb, var(--accent) 30%, var(--border)); stroke-width: 0.9; }
+  .hsp-front .callout-hd { font-size: 11px; font-weight: 600; fill: var(--accent); letter-spacing: -0.008em; }
+  .hsp-front .callout-sub { font-size: 10.5px; font-weight: 400; fill: var(--muted); }
+  .hsp-front .callout-ln { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; }
+  .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
+  .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
+  .hsp-front .ab-row { font-size: 12px; fill: var(--text); }
+  .hsp-front .ab-ours { fill: var(--accent); font-weight: 600; }
+  .hsp-front .ab-dot-ours { fill: var(--accent); stroke: var(--bg); stroke-width: 1.2; }
+  .hsp-front .ab-stem { stroke: var(--muted); stroke-width: 1.8; opacity: 0.55; }
+  .hsp-front .ab-stem.drop { stroke: var(--mc-amber); opacity: 0.82; }
+  .hsp-front .ab-dot { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
+  .hsp-front .ab-dot.drop { stroke: var(--mc-amber); }
+  .hsp-front .ab-note { font-size: 11px; fill: var(--mc-amber); font-weight: 500; }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .fr-key i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--muted); }
+  .fr-key .k-kd { border-top-color: var(--accent); border-top-width: 2.4px; }
+  .fr-key .k-m8 { border-top-color: var(--c-sky); }
+  .fr-key .k-m20 { border-top-color: var(--c-violet); border-top-style: dashed; }
+  .fr-key .k-pb { border-top-color: var(--c-twins); border-top-style: dotted; }
+  #speedrun table :is(th, td):first-child { white-space: nowrap; }
+  #speedrun table :is(th, td):nth-child(2) { width: 30%; }
 </style>
 
-<p class="notice">Work in progress. Last updated December 22, 2026.</p>
+<p class="notice">Work in progress. Last updated December 23, 2026.</p>
 
 <section id="overview" aria-label="Overview">
   <figure class="fig wide" id="hsp-hero">
@@ -316,6 +359,222 @@ bibtex: |
     <li><strong>Already covered by random motion.</strong> Single-axis Shadow Hand rotations (<code>BlockRotateZ</code>) need no frontier search, though HSP still helps on 3D <code>Egg</code> rotations.</li>
     <li><strong>Fixed-goal mazes.</strong> On fixed-goal OGBench mazes, the 50/50 task anchor matches passive performance while purely active baselines drift.</li>
     <li><strong>No initial frontier.</strong> When early rollouts make no forward progress at all, there is no frontier to expand, so every method stalls on AntMaze-UMaze, <code>arm_binpick</code>, and out-of-reach tasks.</li>
+  </ul>
+</section>
+
+<section id="speedrun">
+  <h2>How we built HSP, aka Agents BTS</h2>
+  <p>HSP started as <code>CRSP</code> (Critic-Regret Self-Play): a separate SAC goal proposer (&ldquo;Alice&rdquo;) trained with a geodesic potential reward, a continuous stopping action <code>a_stop</code>, regret-weighted PER, and negative goal perturbations. Our first diagnostic pilot falsified almost all of it. Inside the agent&rsquo;s solved bubble, geodesic rewards cancelled to zero, <code>a_stop</code> saturated at full horizon, and Alice burned half the step budget re-learning navigation the policy already knew (45.6% on FourRooms vs. 90.3% passive HER). Two signals survived the wreckage: off-policy HER beat on-policy self-play by 3&ndash;10&times;, and shared-target ensemble spread collapsed on Key&ndash;Door, dragging VDS down.</p>
+  <p>Killing Alice and scoring replay with the agent&rsquo;s own critics got us off the ground, but early shared-target variants still stalled on Key&ndash;Door (49%) and thin manifolds (~45%). Decoupling each critic into an independent twin pair and adding online frontier chaining broke both open (Key&ndash;Door jumped to 99%, PushBlock to 51%). From there, the biggest win was deletion: collapsing three heuristics and a desired-goal archive into one parameter-free equation over a 50/50 replay prior.</p>
+  <p>We built and stress-tested HSP over nine days across six SLURM clusters with clear roles:</p>
+  <ul>
+    <li><strong>Direction and simplification (me).</strong> Set the experience-scaling thesis, pushed back whenever heuristics accumulated (&ldquo;this reads like three ideas&mdash;make it one&rdquo;), and insisted on honest scope tests.</li>
+    <li><strong>Lead coding and experiments agent.</strong> Built backbones and proposers, ran sweeps across clusters, audited every table cell against raw logs, and pruned dead code.</li>
+    <li><strong>Zero-history blind reviewers and code auditor.</strong> Seventeen fresh PDF-only review passes plus an independent code-vs-paper auditor caught a real clipping subtlety in Lemma B.1, enforced matched 10-MLP Passive Twins and equal-size failure controls, and motivated the 64&times;64 RGB pixel suite.</li>
+  </ul>
+
+  <figure class="fig" id="hsp-front" data-set="evolution">
+    <div class="tabs" id="hsp-front-tabs" role="tablist" aria-label="Development view">
+      <button type="button" role="tab" data-set="evolution" aria-selected="true">Method evolution</button>
+      <button type="button" role="tab" data-set="ablations" aria-selected="false">Ablations</button>
+    </div>
+
+    <div class="fr-set fr-ev">
+<svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-ev">
+<title id="hsp-fr-ev">Zero-shot success across four HSP development generations (50k steps): from CRSP with a separate Alice proposer (Key-Door 42%, PushBlock 0%) and early replay-critic HSP v2 (49% / 5%), through decoupled independent twins with frontier chaining in v3 (99% / 51%), to the single-equation Bayes prior Algorithm 1 (Key-Door 96%, ManifoldMaze-8D 74%, ManifoldMaze-20D 74%, PushBlock 50%).</title>
+<defs><marker id="hsp-bts-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1.5 1.5L6.5 4L1.5 6.5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="fr-band" x="337.0" y="38" width="277.0" height="304"/>
+<line class="fr-div" x1="337.0" y1="38" x2="337.0" y2="342"/>
+<text class="fr-phase" x="198.5" y="18" text-anchor="middle">separate proposer &amp; shared targets</text>
+<text class="fr-phase fr-phase-acc" x="475.5" y="18" text-anchor="middle">decoupled twins + chaining &rarr; 1-eq &pi;&#8320;</text>
+<line class="grid" x1="60" y1="342.0" x2="614" y2="342.0"/>
+<text class="tick" x="52" y="346.0" text-anchor="end">0%</text>
+<line class="grid" x1="60" y1="266.0" x2="614" y2="266.0"/>
+<text class="tick" x="52" y="270.0" text-anchor="end">25%</text>
+<line class="grid" x1="60" y1="190.0" x2="614" y2="190.0"/>
+<text class="tick" x="52" y="194.0" text-anchor="end">50%</text>
+<line class="grid" x1="60" y1="114.0" x2="614" y2="114.0"/>
+<text class="tick" x="52" y="118.0" text-anchor="end">75%</text>
+<line class="grid" x1="60" y1="38.0" x2="614" y2="38.0"/>
+<text class="tick" x="52" y="42.0" text-anchor="end">100%</text>
+<line class="axis" x1="60" y1="342" x2="614" y2="342"/>
+<text class="tick-main" x="94.0" y="362" text-anchor="middle">CRSP</text>
+<text class="tick-sub" x="94.0" y="377" text-anchor="middle">14 Dec &middot; Alice SAC</text>
+<text class="tick-main" x="256.0" y="362" text-anchor="middle">HSP v2</text>
+<text class="tick-sub" x="256.0" y="377" text-anchor="middle">17 Dec &middot; replay critics</text>
+<text class="tick-main" x="418.0" y="362" text-anchor="middle">HSP v3</text>
+<text class="tick-sub" x="418.0" y="377" text-anchor="middle">18 Dec &middot; twins + chain</text>
+<text class="tick-main ours" x="580.0" y="362" text-anchor="middle">Alg. 1</text>
+<text class="tick-sub" x="580.0" y="377" text-anchor="middle">20 Dec &middot; 1-eq &pi;&#8320;</text>
+<text class="ax" transform="translate(15 190.0) rotate(-90)" text-anchor="middle">Zero-shot success (50k steps)</text>
+<path fill="none" stroke="var(--c-twins)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2.5" d="M94.0 342.0 L256.0 325.9 L418.0 187.6 L580.0 189.1"/>
+<circle cx="94.0" cy="342.0" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (CRSP): 0.0%</title></circle>
+<circle cx="256.0" cy="325.9" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (HSP v2): 5.3%</title></circle>
+<circle cx="418.0" cy="187.6" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (HSP v3): 50.8%</title></circle>
+<circle cx="580.0" cy="189.1" r="7" fill="var(--c-twins)" opacity="0.14"/>
+<circle cx="580.0" cy="189.1" r="3.8" fill="var(--c-twins)" stroke="var(--bg)" stroke-width="1.3"><title>PushBlock (Alg. 1): 50.3%</title></circle>
+<path fill="none" stroke="var(--c-violet)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" d="M256.0 207.3 L418.0 115.8 L580.0 118.3"/>
+<circle cx="256.0" cy="207.3" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (HSP v2): 44.3%</title></circle>
+<circle cx="418.0" cy="115.8" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (HSP v3): 74.4%</title></circle>
+<circle cx="580.0" cy="118.3" r="7" fill="var(--c-violet)" opacity="0.14"/>
+<circle cx="580.0" cy="118.3" r="3.8" fill="var(--c-violet)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-20D (Alg. 1): 73.6%</title></circle>
+<path fill="none" stroke="var(--c-sky)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M256.0 203.4 L418.0 153.8 L580.0 117.0"/>
+<circle cx="256.0" cy="203.4" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (HSP v2): 45.6%</title></circle>
+<circle cx="418.0" cy="153.8" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (HSP v3): 61.9%</title></circle>
+<circle cx="580.0" cy="117.0" r="7" fill="var(--c-sky)" opacity="0.14"/>
+<circle cx="580.0" cy="117.0" r="3.8" fill="var(--c-sky)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-8D (Alg. 1): 74.0%</title></circle>
+<path fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M94.0 215.2 L256.0 192.7 L418.0 42.6 L580.0 49.9"/>
+<circle cx="94.0" cy="215.2" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (CRSP): 41.7%</title></circle>
+<circle cx="256.0" cy="192.7" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (HSP v2): 49.1%</title></circle>
+<circle cx="418.0" cy="42.6" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (HSP v3): 98.5%</title></circle>
+<circle cx="580.0" cy="49.9" r="10.5" fill="var(--accent)" opacity="0.15"/>
+<polygon class="fr-star" points="580.0,43.7 581.6,47.6 585.9,47.9 582.7,50.7 583.6,54.9 580.0,52.7 576.4,54.9 577.3,50.7 574.1,47.9 578.4,47.6"><title>Key–Door (Alg. 1): 96.1%</title></polygon>
+<path class="callout-ln" d="M96.0 92.0 Q84.0 146.0 93.0 205.2" marker-end="url(#hsp-bts-ah)"/>
+<rect class="callout-bg" x="76" y="56" width="168" height="36" rx="5"/>
+<text class="callout-hd" x="86" y="71">Separate Alice falsified</text>
+<text class="callout-sub" x="86" y="85">geodesic reward &rarr; 0</text>
+<path class="callout-ln" d="M442.0 250.0 Q422.0 226.0 424.0 195.6" marker-end="url(#hsp-bts-ah)"/>
+<rect class="callout-bg" x="398" y="250" width="188" height="36" rx="5"/>
+<text class="callout-hd" x="408" y="265">Twins + chaining leap</text>
+<text class="callout-sub" x="408" y="279">PushBlock 5% &rarr; 51% &middot; KD 99%</text>
+</svg>
+    </div>
+
+    <div class="fr-set fr-ab">
+<svg class="hsp-svg hsp-front" viewBox="0 0 640 326" role="img" aria-labelledby="hsp-fr-ab">
+<title id="hsp-fr-ab">Single-factor knockouts of HSP Algorithm 1 across the 6-domain mean (85.2%), Key-Door (96.1%), and ManifoldMaze-20D (73.6%). Removing frontier chaining causes the largest drop (74.5% mean, 59.3% Key-Door, 48.0% Manifold-20D); disagreement-only VDS score drops Key-Door to 68.9%; shared REDQ targets drop Manifold-20D to 64.7%.</title>
+<text class="ab-hd" x="203.0" y="16" text-anchor="middle">6-domain mean</text>
+<text class="ab-sub" x="203.0" y="31" text-anchor="middle">3&ndash;5 seeds</text>
+<line class="grid" x1="148.0" y1="44" x2="148.0" y2="288"/>
+<text class="tick" x="148.0" y="304" text-anchor="start">70%</text>
+<line class="grid" x1="203.0" y1="44" x2="203.0" y2="288"/>
+<text class="tick" x="203.0" y="304" text-anchor="middle">80%</text>
+<line class="grid" x1="258.0" y1="44" x2="258.0" y2="288"/>
+<text class="tick" x="258.0" y="304" text-anchor="end">90%</text>
+<line class="fr-ref-acc" x1="231.6" y1="40" x2="231.6" y2="290"/>
+<line class="axis" x1="148.0" y1="288" x2="258.0" y2="288"/>
+<text class="ab-hd" x="333.0" y="16" text-anchor="middle">Key&ndash;Door</text>
+<text class="ab-sub" x="333.0" y="31" text-anchor="middle">50k steps</text>
+<line class="grid" x1="278.0" y1="44" x2="278.0" y2="288"/>
+<text class="tick" x="278.0" y="304" text-anchor="start">50%</text>
+<line class="grid" x1="333.0" y1="44" x2="333.0" y2="288"/>
+<text class="tick" x="333.0" y="304" text-anchor="middle">75%</text>
+<line class="grid" x1="388.0" y1="44" x2="388.0" y2="288"/>
+<text class="tick" x="388.0" y="304" text-anchor="end">100%</text>
+<line class="fr-ref-acc" x1="379.4" y1="40" x2="379.4" y2="290"/>
+<line class="axis" x1="278.0" y1="288" x2="388.0" y2="288"/>
+<text class="ab-hd" x="463.0" y="16" text-anchor="middle">Manifold-20D</text>
+<text class="ab-sub" x="463.0" y="31" text-anchor="middle">50k steps</text>
+<line class="grid" x1="408.0" y1="44" x2="408.0" y2="288"/>
+<text class="tick" x="408.0" y="304" text-anchor="start">40%</text>
+<line class="grid" x1="463.0" y1="44" x2="463.0" y2="288"/>
+<text class="tick" x="463.0" y="304" text-anchor="middle">65%</text>
+<line class="grid" x1="518.0" y1="44" x2="518.0" y2="288"/>
+<text class="tick" x="518.0" y="304" text-anchor="end">90%</text>
+<line class="fr-ref-acc" x1="481.9" y1="40" x2="481.9" y2="290"/>
+<line class="axis" x1="408.0" y1="288" x2="518.0" y2="288"/>
+<text class="ab-row ab-ours" x="138" y="63.2" text-anchor="end">Full HSP (Alg. 1)</text>
+<circle cx="231.6" cy="59.2" r="9" fill="var(--accent)" opacity="0.15"/>
+<circle class="ab-dot-ours" cx="231.6" cy="59.2" r="4.8"><title>Full HSP (Alg. 1) — 6-domain mean: 85.2%</title></circle>
+<circle cx="379.4" cy="59.2" r="9" fill="var(--accent)" opacity="0.15"/>
+<circle class="ab-dot-ours" cx="379.4" cy="59.2" r="4.8"><title>Full HSP (Alg. 1) — Key-Door: 96.1%</title></circle>
+<circle cx="481.9" cy="59.2" r="9" fill="var(--accent)" opacity="0.15"/>
+<circle class="ab-dot-ours" cx="481.9" cy="59.2" r="4.8"><title>Full HSP (Alg. 1) — Manifold-20D: 73.6%</title></circle>
+<line class="grid" x1="148" y1="74.5" x2="518" y2="74.5" opacity="0.45"/>
+<text class="ab-row" x="138" y="93.8" text-anchor="end">No prior (&beta;<tspan dy="2.5" font-size="9">p</tspan><tspan dy="-2.5"> = 0)</tspan></text>
+<line class="ab-stem" x1="231.6" y1="89.8" x2="231.0" y2="89.8"/>
+<circle class="ab-dot" cx="231.0" cy="89.8" r="4.0"><title>No prior — 6-domain mean: 85.1%</title></circle>
+<line class="ab-stem drop" x1="379.4" y1="89.8" x2="366.0" y2="89.8"/>
+<circle class="ab-dot drop" cx="366.0" cy="89.8" r="4.0"><title>No prior — Key-Door: 90.0%</title></circle>
+<line class="ab-stem" x1="481.9" y1="89.8" x2="478.4" y2="89.8"/>
+<circle class="ab-dot" cx="478.4" cy="89.8" r="4.0"><title>No prior — Manifold-20D: 72.0%</title></circle>
+<text class="ab-note" x="528" y="93.2" text-anchor="start">Key&ndash;Door &minus;6%</text>
+<line class="grid" x1="148" y1="105.0" x2="518" y2="105.0" opacity="0.45"/>
+<text class="ab-row" x="138" y="124.2" text-anchor="end">Greedy argmax</text>
+<line class="ab-stem" x1="231.6" y1="120.2" x2="228.3" y2="120.2"/>
+<circle class="ab-dot" cx="228.3" cy="120.2" r="4.0"><title>Greedy argmax — 6-domain mean: 84.6%</title></circle>
+<line class="ab-stem" x1="379.4" y1="120.2" x2="387.6" y2="120.2"/>
+<circle class="ab-dot" cx="387.6" cy="120.2" r="4.0"><title>Greedy argmax — Key-Door: 99.8%</title></circle>
+<line class="ab-stem" x1="481.9" y1="120.2" x2="498.2" y2="120.2"/>
+<circle class="ab-dot" cx="498.2" cy="120.2" r="4.0"><title>Greedy argmax — Manifold-20D: 81.0%</title></circle>
+<text class="ab-note" x="528" y="123.8" text-anchor="start">loses diversity</text>
+<line class="grid" x1="148" y1="135.5" x2="518" y2="135.5" opacity="0.45"/>
+<text class="ab-row" x="138" y="154.8" text-anchor="end">Difficulty only &tau;(1&minus;&tau;)</text>
+<line class="ab-stem" x1="231.6" y1="150.8" x2="222.2" y2="150.8"/>
+<circle class="ab-dot" cx="222.2" cy="150.8" r="4.0"><title>Difficulty only — 6-domain mean: 83.5%</title></circle>
+<line class="ab-stem drop" x1="379.4" y1="150.8" x2="363.1" y2="150.8"/>
+<circle class="ab-dot drop" cx="363.1" cy="150.8" r="4.0"><title>Difficulty only — Key-Door: 88.7%</title></circle>
+<line class="ab-stem drop" x1="481.9" y1="150.8" x2="471.6" y2="150.8"/>
+<circle class="ab-dot drop" cx="471.6" cy="150.8" r="4.0"><title>Difficulty only — Manifold-20D: 68.9%</title></circle>
+<text class="ab-note" x="528" y="154.2" text-anchor="start">Key&ndash;Door &minus;7%</text>
+<line class="grid" x1="148" y1="166.0" x2="518" y2="166.0" opacity="0.45"/>
+<text class="ab-row" x="138" y="185.2" text-anchor="end">Drop &tau;: (1&minus;&tau;)&sigma;<tspan dy="2.5" font-size="9">V</tspan></text>
+<line class="ab-stem drop" x1="231.6" y1="181.2" x2="211.8" y2="181.2"/>
+<circle class="ab-dot drop" cx="211.8" cy="181.2" r="4.0"><title>Drop tau — 6-domain mean: 81.6%</title></circle>
+<line class="ab-stem drop" x1="379.4" y1="181.2" x2="333.0" y2="181.2"/>
+<circle class="ab-dot drop" cx="333.0" cy="181.2" r="4.0"><title>Drop tau — Key-Door: 75.0%</title></circle>
+<line class="ab-stem" x1="481.9" y1="181.2" x2="481.0" y2="181.2"/>
+<circle class="ab-dot" cx="481.0" cy="181.2" r="4.0"><title>Drop tau — Manifold-20D: 73.2%</title></circle>
+<text class="ab-note" x="528" y="184.8" text-anchor="start">Key&ndash;Door &minus;21%</text>
+<line class="grid" x1="148" y1="196.5" x2="518" y2="196.5" opacity="0.45"/>
+<text class="ab-row" x="138" y="215.8" text-anchor="end">Shared REDQ targets</text>
+<line class="ab-stem drop" x1="231.6" y1="211.8" x2="203.0" y2="211.8"/>
+<circle class="ab-dot drop" cx="203.0" cy="211.8" r="4.0"><title>Shared REDQ targets — 6-domain mean: 80.0%</title></circle>
+<line class="ab-stem" x1="379.4" y1="211.8" x2="372.6" y2="211.8"/>
+<circle class="ab-dot" cx="372.6" cy="211.8" r="4.0"><title>Shared REDQ targets — Key-Door: 93.0%</title></circle>
+<line class="ab-stem drop" x1="481.9" y1="211.8" x2="462.3" y2="211.8"/>
+<circle class="ab-dot drop" cx="462.3" cy="211.8" r="4.0"><title>Shared REDQ targets — Manifold-20D: 64.7%</title></circle>
+<text class="ab-note" x="528" y="215.2" text-anchor="start">spread collapses</text>
+<line class="grid" x1="148" y1="227.0" x2="518" y2="227.0" opacity="0.45"/>
+<text class="ab-row" x="138" y="246.2" text-anchor="end">&sigma;<tspan dy="2.5" font-size="9">V</tspan><tspan dy="-2.5"> only (VDS score)</tspan></text>
+<line class="ab-stem drop" x1="231.6" y1="242.2" x2="199.2" y2="242.2"/>
+<circle class="ab-dot drop" cx="199.2" cy="242.2" r="4.0"><title>VDS score — 6-domain mean: 79.3%</title></circle>
+<line class="ab-stem drop" x1="379.4" y1="242.2" x2="319.6" y2="242.2"/>
+<circle class="ab-dot drop" cx="319.6" cy="242.2" r="4.0"><title>VDS score — Key-Door: 68.9%</title></circle>
+<line class="ab-stem" x1="481.9" y1="242.2" x2="474.7" y2="242.2"/>
+<circle class="ab-dot" cx="474.7" cy="242.2" r="4.0"><title>VDS score — Manifold-20D: 70.3%</title></circle>
+<text class="ab-note" x="528" y="245.8" text-anchor="start">Key&ndash;Door &minus;27%</text>
+<line class="grid" x1="148" y1="257.5" x2="518" y2="257.5" opacity="0.45"/>
+<text class="ab-row" x="138" y="276.8" text-anchor="end">No frontier chaining</text>
+<line class="ab-stem drop" x1="231.6" y1="272.8" x2="172.8" y2="272.8"/>
+<circle class="ab-dot drop" cx="172.8" cy="272.8" r="4.0"><title>No frontier chaining — 6-domain mean: 74.5%</title></circle>
+<line class="ab-stem drop" x1="379.4" y1="272.8" x2="298.5" y2="272.8"/>
+<circle class="ab-dot drop" cx="298.5" cy="272.8" r="4.0"><title>No frontier chaining — Key-Door: 59.3%</title></circle>
+<line class="ab-stem drop" x1="481.9" y1="272.8" x2="425.6" y2="272.8"/>
+<circle class="ab-dot drop" cx="425.6" cy="272.8" r="4.0"><title>No frontier chaining — Manifold-20D: 48.0%</title></circle>
+<text class="ab-note" x="528" y="276.2" text-anchor="start">largest drop</text>
+</svg>
+    </div>
+
+    <div class="fr-key fr-k-ev" aria-hidden="true">
+      <span><i class="k-kd"></i>Key&ndash;Door</span>
+      <span><i class="k-m8"></i>ManifoldMaze-8D</span>
+      <span><i class="k-m20"></i>ManifoldMaze-20D</span>
+      <span><i class="k-pb"></i>PushBlock</span>
+    </div>
+    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four development generations (5 seeds for v3 and Alg. 1; hover any point for exact score). Decoupled twins + chaining broke open every bottleneck; collapsing into the single-equation prior \(\pi_0\) lifted ManifoldMaze-8D further while cutting complexity.</figcaption>
+    <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against full Algorithm 1 (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points; removing chaining, disagreement, or decoupled twin targets each degrades performance sharply.</figcaption>
+  </figure>
+
+  <div class="table-wrap">
+    <table class="text">
+      <thead>
+        <tr><th>Date</th><th>Milestone</th><th>What changed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>14 Dec</td><td><code>CRSP</code> (Alice SAC)</td><td>Separate proposer + geodesic reward; falsified on day 1 (Key&ndash;Door 42%, PushBlock 0%)</td></tr>
+        <tr><td>15&ndash;17 Dec</td><td>HSP v2 (replay critics)</td><td>Dropped Alice and scored replay with Bob&rsquo;s critics, but shared targets stalled on Key&ndash;Door (49%)</td></tr>
+        <tr><td>18 Dec</td><td>HSP v3 (twins + chaining)</td><td>Independent twin targets + online chaining lifted Key&ndash;Door to 99% and PushBlock to 51%</td></tr>
+        <tr><td>19&ndash;20 Dec</td><td>Algorithm 1 (1-eq \(\pi_0\))</td><td>Collapsed heuristics into one parameter-free equation; ManifoldMaze-8D climbed 62% &rarr; 74%</td></tr>
+        <tr><td>20 Dec</td><td>Codebase pruning</td><td>Deleted PER, negative perturbations, Go-Explore steps, and separate goal archives</td></tr>
+        <tr class="ours"><td class="ours">20&ndash;22 Dec</td><td class="ours">17 blind reviews + controls</td><td class="ours">Repaired Lemma B.1, matched 10-MLP twins, 50M JaxGCRL, and 64&times;64 RGB pixels (96% Key&ndash;Door)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul>
+    <li><strong>Simplification beat complexity.</strong> Deleting the separate Alice actor, PER, negative perturbations, Go-Explore steps, and goal archives&mdash;leaving one parameter-free equation over decoupled twins and chaining&mdash;shrank the method to ~15 lines and delivered the largest jumps (Key&ndash;Door 42% &rarr; 96%, ManifoldMaze-8D 46% &rarr; 74%).</li>
+    <li><strong>Adversarial blind loops caught real science.</strong> Treating zero-history blind reviewer agents and an independent code auditor as continuous CI caught Lemma B.1&rsquo;s clipping subtlety, enforced matched 10-MLP Passive Twins controls, and drove the causal coverage and pixel-embedding tests.</li>
   </ul>
 </section>
 
