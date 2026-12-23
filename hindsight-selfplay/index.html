@@ -134,10 +134,6 @@ bibtex: |
   .hsp-front .fr-phase-acc { fill: var(--accent); }
   .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
   .hsp-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
-  .hsp-front .callout-bg { fill: var(--bg); fill-opacity: 0.94; stroke: color-mix(in srgb, var(--accent) 30%, var(--border)); stroke-width: 0.9; }
-  .hsp-front .callout-hd { font-size: 11px; font-weight: 600; fill: var(--accent); letter-spacing: -0.008em; }
-  .hsp-front .callout-sub { font-size: 10.5px; font-weight: 400; fill: var(--muted); }
-  .hsp-front .callout-ln { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; }
   .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
   .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
   .hsp-front .ab-row { font-size: 12px; fill: var(--text); }
@@ -364,29 +360,29 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built HSP, aka Agents BTS</h2>
-  <p>HSP started as <code>CRSP</code> (Critic-Regret Self-Play): a separate SAC goal proposer (&ldquo;Alice&rdquo;) trained with a geodesic potential reward, a continuous stopping action <code>a_stop</code>, regret-weighted PER, and negative goal perturbations. Our first diagnostic pilot falsified almost all of it. Inside the agent&rsquo;s solved bubble, geodesic rewards cancelled to zero, <code>a_stop</code> saturated at full horizon, and Alice burned half the step budget re-learning navigation the policy already knew (45.6% on FourRooms vs. 90.3% passive HER). Two signals survived the wreckage: off-policy HER beat on-policy self-play by 3&ndash;10&times;, and shared-target ensemble spread collapsed on Key&ndash;Door, dragging VDS down.</p>
-  <p>Killing Alice and scoring replay with the agent&rsquo;s own critics got us off the ground, but early shared-target variants still stalled on Key&ndash;Door (49%) and thin manifolds (~45%). Decoupling each critic into an independent twin pair and adding online frontier chaining broke both open (Key&ndash;Door jumped to 99%, PushBlock to 51%). From there, the biggest win was deletion: collapsing three heuristics and a desired-goal archive into one parameter-free equation over a 50/50 replay prior.</p>
-  <p>We built and stress-tested HSP over nine days across six SLURM clusters with clear roles:</p>
+  <p>The goal from the start was experience scaling in off-policy RL: making extra gradient steps and wider networks actually pay off under sparse rewards. Our first attempt followed the classic self-play playbook&mdash;train a separate actor to propose harder practice goals for the main policy. The very first diagnostic run killed it. The proposer burned half our environment steps re-learning navigation the main policy already knew, and its reward went flat inside the region the policy could already solve. Still, two signals survived: off-policy hindsight beat on-policy self-play by a wide margin, and standard shared-target ensembles lost the disagreement signal needed to spot unexplored areas.</p>
+  <p>Dropping the separate proposer and letting the agent score its own replay buffer got things moving, though early versions still felt cobbled together from separate heuristics. Two ideas made it click: giving each critic pair its own target so disagreement stayed alive, and chaining straight to a new frontier goal mid-episode. Once that worked, the real breakthrough was deletion&mdash;cutting prioritized replay, perturbed goals, and separate archives until the whole rule collapsed into one parameter-free equation.</p>
+  <p>We built and stress-tested HSP over nine days across six SLURM clusters by separating roles clearly:</p>
   <ul>
-    <li><strong>Direction and simplification (me).</strong> Set the experience-scaling thesis, pushed back whenever heuristics accumulated (&ldquo;this reads like three ideas&mdash;make it one&rdquo;), and insisted on honest scope tests.</li>
-    <li><strong>Lead coding and experiments agent.</strong> Built backbones and proposers, ran sweeps across clusters, audited every table cell against raw logs, and pruned dead code.</li>
-    <li><strong>Zero-history blind reviewers and code auditor.</strong> Seventeen fresh PDF-only review passes plus an independent code-vs-paper auditor caught a real clipping subtlety in Lemma B.1, enforced matched 10-MLP Passive Twins and equal-size failure controls, and motivated the 64&times;64 RGB pixel suite.</li>
+    <li><strong>Direction and taste (me).</strong> Set the experience-scaling thesis, pushed back whenever the method grew multi-part heuristics (&ldquo;this reads like three ideas&mdash;make it one&rdquo;), and insisted on testing where the method fails.</li>
+    <li><strong>Coding and experiments agent.</strong> Built the backbones and sweeps, verified every result against raw run logs, and ran pruning passes to keep the code minimal.</li>
+    <li><strong>Blind reviewers and code auditor.</strong> Fresh zero-history review agents critiqued each draft like a conference referee while a separate auditor checked the code against the paper&mdash;catching a real proof subtlety, demanding fairer matched-critic baselines, and pushing us to test raw pixel observations.</li>
   </ul>
 
   <figure class="fig" id="hsp-front" data-set="evolution">
     <div class="tabs" id="hsp-front-tabs" role="tablist" aria-label="Development view">
-      <button type="button" role="tab" data-set="evolution" aria-selected="true">Method evolution</button>
+      <button type="button" role="tab" data-set="evolution" aria-selected="true">Idea progression</button>
       <button type="button" role="tab" data-set="ablations" aria-selected="false">Ablations</button>
     </div>
 
     <div class="fr-set fr-ev">
 <svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-ev">
-<title id="hsp-fr-ev">Zero-shot success across four HSP development generations (50k steps): from CRSP with a separate Alice proposer (Key-Door 42%, PushBlock 0%) and early replay-critic HSP v2 (49% / 5%), through decoupled independent twins with frontier chaining in v3 (99% / 51%), to the single-equation Bayes prior Algorithm 1 (Key-Door 96%, ManifoldMaze-8D 74%, ManifoldMaze-20D 74%, PushBlock 50%).</title>
-<defs><marker id="hsp-bts-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M1.5 1.5L6.5 4L1.5 6.5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<title id="hsp-fr-ev">Zero-shot success across four HSP development stages (50k steps): from a separate proposer actor (Key-Door 42%, PushBlock 0%) and early shared-target replay scoring (49% / 5%), through independent twins with frontier chaining (99% / 51%), to the simplified single-equation prior (Key-Door 96%, ManifoldMaze-8D 74%, ManifoldMaze-20D 74%, PushBlock 50%).</title>
+<defs><marker id="hsp-bts-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect class="fr-band" x="337.0" y="38" width="277.0" height="304"/>
 <line class="fr-div" x1="337.0" y1="38" x2="337.0" y2="342"/>
 <text class="fr-phase" x="198.5" y="18" text-anchor="middle">separate proposer &amp; shared targets</text>
-<text class="fr-phase fr-phase-acc" x="475.5" y="18" text-anchor="middle">decoupled twins + chaining &rarr; 1-eq &pi;&#8320;</text>
+<text class="fr-phase fr-phase-acc" x="475.5" y="18" text-anchor="middle">independent twins + chaining &rarr; one equation</text>
 <line class="grid" x1="60" y1="342.0" x2="614" y2="342.0"/>
 <text class="tick" x="52" y="346.0" text-anchor="end">0%</text>
 <line class="grid" x1="60" y1="266.0" x2="614" y2="266.0"/>
@@ -398,45 +394,43 @@ bibtex: |
 <line class="grid" x1="60" y1="38.0" x2="614" y2="38.0"/>
 <text class="tick" x="52" y="42.0" text-anchor="end">100%</text>
 <line class="axis" x1="60" y1="342" x2="614" y2="342"/>
-<text class="tick-main" x="94.0" y="362" text-anchor="middle">CRSP</text>
-<text class="tick-sub" x="94.0" y="377" text-anchor="middle">14 Dec &middot; Alice SAC</text>
-<text class="tick-main" x="256.0" y="362" text-anchor="middle">HSP v2</text>
-<text class="tick-sub" x="256.0" y="377" text-anchor="middle">17 Dec &middot; replay critics</text>
-<text class="tick-main" x="418.0" y="362" text-anchor="middle">HSP v3</text>
-<text class="tick-sub" x="418.0" y="377" text-anchor="middle">18 Dec &middot; twins + chain</text>
-<text class="tick-main ours" x="580.0" y="362" text-anchor="middle">Alg. 1</text>
-<text class="tick-sub" x="580.0" y="377" text-anchor="middle">20 Dec &middot; 1-eq &pi;&#8320;</text>
+<text class="tick-main" x="94.0" y="362" text-anchor="middle">v0</text>
+<text class="tick-sub" x="94.0" y="377" text-anchor="middle">separate proposer</text>
+<text class="tick-main" x="256.0" y="362" text-anchor="middle">v1</text>
+<text class="tick-sub" x="256.0" y="377" text-anchor="middle">replay critics</text>
+<text class="tick-main" x="418.0" y="362" text-anchor="middle">v2</text>
+<text class="tick-sub" x="418.0" y="377" text-anchor="middle">twins + chaining</text>
+<text class="tick-main ours" x="580.0" y="362" text-anchor="middle">Final HSP</text>
+<text class="tick-sub" x="580.0" y="377" text-anchor="middle">single equation</text>
 <text class="ax" transform="translate(15 190.0) rotate(-90)" text-anchor="middle">Zero-shot success (50k steps)</text>
 <path fill="none" stroke="var(--c-twins)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2.5" d="M94.0 342.0 L256.0 325.9 L418.0 187.6 L580.0 189.1"/>
-<circle cx="94.0" cy="342.0" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (CRSP): 0.0%</title></circle>
-<circle cx="256.0" cy="325.9" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (HSP v2): 5.3%</title></circle>
-<circle cx="418.0" cy="187.6" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (HSP v3): 50.8%</title></circle>
+<circle cx="94.0" cy="342.0" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (v0 separate proposer): 0.0%</title></circle>
+<circle cx="256.0" cy="325.9" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (v1 replay critics): 5.3%</title></circle>
+<circle cx="418.0" cy="187.6" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (v2 twins + chaining): 50.8%</title></circle>
 <circle cx="580.0" cy="189.1" r="7" fill="var(--c-twins)" opacity="0.14"/>
-<circle cx="580.0" cy="189.1" r="3.8" fill="var(--c-twins)" stroke="var(--bg)" stroke-width="1.3"><title>PushBlock (Alg. 1): 50.3%</title></circle>
+<circle cx="580.0" cy="189.1" r="3.8" fill="var(--c-twins)" stroke="var(--bg)" stroke-width="1.3"><title>PushBlock (Final HSP): 50.3%</title></circle>
 <path fill="none" stroke="var(--c-violet)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" d="M256.0 207.3 L418.0 115.8 L580.0 118.3"/>
-<circle cx="256.0" cy="207.3" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (HSP v2): 44.3%</title></circle>
-<circle cx="418.0" cy="115.8" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (HSP v3): 74.4%</title></circle>
+<circle cx="256.0" cy="207.3" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (v1 replay critics): 44.3%</title></circle>
+<circle cx="418.0" cy="115.8" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (v2 twins + chaining): 74.4%</title></circle>
 <circle cx="580.0" cy="118.3" r="7" fill="var(--c-violet)" opacity="0.14"/>
-<circle cx="580.0" cy="118.3" r="3.8" fill="var(--c-violet)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-20D (Alg. 1): 73.6%</title></circle>
+<circle cx="580.0" cy="118.3" r="3.8" fill="var(--c-violet)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-20D (Final HSP): 73.6%</title></circle>
 <path fill="none" stroke="var(--c-sky)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M256.0 203.4 L418.0 153.8 L580.0 117.0"/>
-<circle cx="256.0" cy="203.4" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (HSP v2): 45.6%</title></circle>
-<circle cx="418.0" cy="153.8" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (HSP v3): 61.9%</title></circle>
+<circle cx="256.0" cy="203.4" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (v1 replay critics): 45.6%</title></circle>
+<circle cx="418.0" cy="153.8" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (v2 twins + chaining): 61.9%</title></circle>
 <circle cx="580.0" cy="117.0" r="7" fill="var(--c-sky)" opacity="0.14"/>
-<circle cx="580.0" cy="117.0" r="3.8" fill="var(--c-sky)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-8D (Alg. 1): 74.0%</title></circle>
+<circle cx="580.0" cy="117.0" r="3.8" fill="var(--c-sky)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-8D (Final HSP): 74.0%</title></circle>
 <path fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M94.0 215.2 L256.0 192.7 L418.0 42.6 L580.0 49.9"/>
-<circle cx="94.0" cy="215.2" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (CRSP): 41.7%</title></circle>
-<circle cx="256.0" cy="192.7" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (HSP v2): 49.1%</title></circle>
-<circle cx="418.0" cy="42.6" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (HSP v3): 98.5%</title></circle>
+<circle cx="94.0" cy="215.2" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (v0 separate proposer): 41.7%</title></circle>
+<circle cx="256.0" cy="192.7" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (v1 replay critics): 49.1%</title></circle>
+<circle cx="418.0" cy="42.6" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (v2 twins + chaining): 98.5%</title></circle>
 <circle cx="580.0" cy="49.9" r="10.5" fill="var(--accent)" opacity="0.15"/>
-<polygon class="fr-star" points="580.0,43.7 581.6,47.6 585.9,47.9 582.7,50.7 583.6,54.9 580.0,52.7 576.4,54.9 577.3,50.7 574.1,47.9 578.4,47.6"><title>Key–Door (Alg. 1): 96.1%</title></polygon>
-<path class="callout-ln" d="M96.0 92.0 Q84.0 146.0 93.0 205.2" marker-end="url(#hsp-bts-ah)"/>
-<rect class="callout-bg" x="76" y="56" width="168" height="36" rx="5"/>
-<text class="callout-hd" x="86" y="71">Separate Alice falsified</text>
-<text class="callout-sub" x="86" y="85">geodesic reward &rarr; 0</text>
-<path class="callout-ln" d="M442.0 250.0 Q422.0 226.0 424.0 195.6" marker-end="url(#hsp-bts-ah)"/>
-<rect class="callout-bg" x="398" y="250" width="188" height="36" rx="5"/>
-<text class="callout-hd" x="408" y="265">Twins + chaining leap</text>
-<text class="callout-sub" x="408" y="279">PushBlock 5% &rarr; 51% &middot; KD 99%</text>
+<polygon class="fr-star" points="580.0,43.7 581.6,47.6 585.9,47.9 582.7,50.7 583.6,54.9 580.0,52.7 576.4,54.9 577.3,50.7 574.1,47.9 578.4,47.6"><title>Key–Door (Final HSP): 96.1%</title></polygon>
+<path class="callout-ln" d="M97.0 162.0 Q91.0 183.0 93.5 204.5" marker-end="url(#hsp-bts-ah)"/>
+<text class="callout-hd" x="80" y="139" style="stroke:none">Separate proposer failed</text>
+<text class="callout-sub" x="80" y="153" style="stroke:none">burned half the step budget</text>
+<path class="callout-ln" d="M438.0 264.0 Q422.0 236.0 421.5 197.5" marker-end="url(#hsp-bts-ah)"/>
+<text class="callout-hd" x="414" y="282" style="stroke:none">Twins + chaining leap</text>
+<text class="callout-sub" x="414" y="296" style="stroke:none">PushBlock 5% &rarr; 51% &middot; Key&ndash;Door 99%</text>
 </svg>
     </div>
 
@@ -552,8 +546,8 @@ bibtex: |
       <span><i class="k-m20"></i>ManifoldMaze-20D</span>
       <span><i class="k-pb"></i>PushBlock</span>
     </div>
-    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four development generations (5 seeds for v3 and Alg. 1; hover any point for exact score). Decoupled twins + chaining broke open every bottleneck; collapsing into the single-equation prior \(\pi_0\) lifted ManifoldMaze-8D further while cutting complexity.</figcaption>
-    <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against full Algorithm 1 (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points; removing chaining, disagreement, or decoupled twin targets each degrades performance sharply.</figcaption>
+    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four stages (5 seeds for v2 and Final HSP; hover any point for exact score). Independent twins + chaining broke open every bottleneck; collapsing into one equation lifted ManifoldMaze-8D further while simplifying the rule.</figcaption>
+    <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against Final HSP (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points; removing chaining, disagreement, or independent twin targets each degrades performance sharply.</figcaption>
   </figure>
 
   <div class="table-wrap">
@@ -562,19 +556,19 @@ bibtex: |
         <tr><th>Date</th><th>Milestone</th><th>What changed</th></tr>
       </thead>
       <tbody>
-        <tr><td>14 Dec</td><td><code>CRSP</code> (Alice SAC)</td><td>Separate proposer + geodesic reward; falsified on day 1 (Key&ndash;Door 42%, PushBlock 0%)</td></tr>
-        <tr><td>15&ndash;17 Dec</td><td>HSP v2 (replay critics)</td><td>Dropped Alice and scored replay with Bob&rsquo;s critics, but shared targets stalled on Key&ndash;Door (49%)</td></tr>
-        <tr><td>18 Dec</td><td>HSP v3 (twins + chaining)</td><td>Independent twin targets + online chaining lifted Key&ndash;Door to 99% and PushBlock to 51%</td></tr>
-        <tr><td>19&ndash;20 Dec</td><td>Algorithm 1 (1-eq \(\pi_0\))</td><td>Collapsed heuristics into one parameter-free equation; ManifoldMaze-8D climbed 62% &rarr; 74%</td></tr>
-        <tr><td>20 Dec</td><td>Codebase pruning</td><td>Deleted PER, negative perturbations, Go-Explore steps, and separate goal archives</td></tr>
-        <tr class="ours"><td class="ours">20&ndash;22 Dec</td><td class="ours">17 blind reviews + controls</td><td class="ours">Repaired Lemma B.1, matched 10-MLP twins, 50M JaxGCRL, and 64&times;64 RGB pixels (96% Key&ndash;Door)</td></tr>
+        <tr><td>14 Dec</td><td>Separate proposer (v0)</td><td>Trained a second actor to propose goals; falsified on day 1 (Key&ndash;Door 42%, PushBlock 0%)</td></tr>
+        <tr><td>15&ndash;17 Dec</td><td>Replay critics (v1)</td><td>Dropped the second actor and scored replay directly, but shared targets stalled on Key&ndash;Door (49%)</td></tr>
+        <tr><td>18 Dec</td><td>Twins + chaining (v2)</td><td>Independent twin targets + mid-episode chaining lifted Key&ndash;Door to 99% and PushBlock to 51%</td></tr>
+        <tr><td>19&ndash;20 Dec</td><td>One-equation prior</td><td>Collapsed three heuristics into one parameter-free equation; ManifoldMaze-8D climbed 62% &rarr; 74%</td></tr>
+        <tr><td>20 Dec</td><td>Simplification pass</td><td>Deleted prioritized replay, perturbed goals, random rollouts, and separate archives</td></tr>
+        <tr class="ours"><td class="ours">20&ndash;22 Dec</td><td class="ours">Blind reviews &amp; controls</td><td class="ours">17 zero-history reviews + code audit fixed a proof bug, matched critic controls, and drove pixel tests</td></tr>
       </tbody>
     </table>
   </div>
 
   <ul>
-    <li><strong>Simplification beat complexity.</strong> Deleting the separate Alice actor, PER, negative perturbations, Go-Explore steps, and goal archives&mdash;leaving one parameter-free equation over decoupled twins and chaining&mdash;shrank the method to ~15 lines and delivered the largest jumps (Key&ndash;Door 42% &rarr; 96%, ManifoldMaze-8D 46% &rarr; 74%).</li>
-    <li><strong>Adversarial blind loops caught real science.</strong> Treating zero-history blind reviewer agents and an independent code auditor as continuous CI caught Lemma B.1&rsquo;s clipping subtlety, enforced matched 10-MLP Passive Twins controls, and drove the causal coverage and pixel-embedding tests.</li>
+    <li><strong>Simplification beat complexity.</strong> Deleting the separate proposer, prioritized replay, perturbed goals, and separate archives&mdash;leaving one equation over independent twins and chaining&mdash;cut the method to ~15 lines and produced the largest gains.</li>
+    <li><strong>Adversarial blind loops caught real science.</strong> Treating zero-history review agents and a code auditor as continuous checks uncovered a proof subtlety, enforced fair matched-critic controls, and pushed us to test raw pixels.</li>
   </ul>
 </section>
 
