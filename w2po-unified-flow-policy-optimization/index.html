@@ -156,7 +156,7 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> W2PO replaces separate online, offline, and fine-tuning flow-RL recipes with one action-space update. A value-filtered data flow models better replay actions. From that anchor, a policy flow nudges sampled actions uphill within a fixed bound, reweights them by value, and fits the targets by weighted flow matching, using one step size across every task and regime.</p>
+  <p class="tldr"><strong>TL;DR:</strong> W2PO uses one action-space update for online, offline, and offline-to-online flow-policy RL. A data flow models the better actions in the replay buffer. From there, the policy flow moves sampled actions a bounded step up the critic, reweights them by value, and fits the result by weighted flow matching, with one step size across all tasks.</p>
 </section>
 
 <section id="idea">
@@ -177,9 +177,9 @@ bibtex: |
 
   <p>Even in action space, neither pure update is enough on its own. Starting from the data flow (dotted):</p>
   <ul>
-    <li><strong>Gradient only</strong> climbs smoothly in any dimension, yet gets trapped on the nearest hill and can drift out of distribution without a restraining penalty.</li>
-    <li><strong>Reweight only</strong> jumps across valleys within sampled support, yet stops short of the peak on finite samples and slows down on narrow manifolds.</li>
-    <li><strong>W2PO</strong> pairs both into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step: a local uphill nudge (Wasserstein) followed by cross-mode reweighting (Fisher&ndash;Rao), crossing the valley to settle on the higher peak.</li>
+    <li><strong>Gradient only</strong> moves smoothly in high dimensions, but gets stuck on the nearest hill and can drift out of distribution without a penalty.</li>
+    <li><strong>Reweight only</strong> can jump between modes inside the sampled support, but stops short of the peak on finite samples and is slow on narrow manifolds.</li>
+    <li><strong>W2PO</strong> combines both in one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step: a bounded critic step (Wasserstein) followed by value reweighting (Fisher&ndash;Rao), so samples can move across the valley to the higher peak.</li>
   </ul>
 
   <div class="table-wrap">
@@ -198,11 +198,11 @@ bibtex: |
 
 <section id="method">
   <h2>How W2PO works</h2>
-  <p>Updating a flow policy recursively onto its own improved outputs compounds small out-of-distribution errors offline and narrows exploration online. W2PO breaks that feedback loop by splitting each phase into three pieces:</p>
+  <p>Repeatedly fitting a flow policy to its own updated samples compounds small errors offline and narrows exploration online. To avoid this, each phase has three parts:</p>
   <ul>
-    <li><strong>Twin critics \(Q\).</strong> Trained by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> on the target twin mean, while the lower estimate \(Q_{\min}\) guards policy updates.</li>
-    <li><strong>Data flow \(\mu_\phi\).</strong> Tracks the replay buffer strictly on <em>replayed</em> actions, never on generated samples.</li>
-    <li><strong>Policy flow \(\pi_\theta\).</strong> Fits one bounded improvement step anchored to \(\mu_\phi\).</li>
+    <li><strong>Twin critics \(Q\).</strong> Trained by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> on the target twin mean, with the lower estimate \(Q_{\min}\) used for policy updates.</li>
+    <li><strong>Data flow \(\mu_\phi\).</strong> Fits only <em>replayed</em> actions from the buffer, never generated ones.</li>
+    <li><strong>Policy flow \(\pi_\theta\).</strong> Fits one bounded improvement step from \(\mu_\phi\).</li>
   </ul>
 
   <figure class="fig wide" aria-label="W2PO phase diagram">
@@ -375,18 +375,18 @@ bibtex: |
 
 <section id="results">
   <h2>One step size across data regimes</h2>
-  <p>Keeping a multi-step flow without per-task tuning only matters if the same rule holds up across regimes. We run one setting (\(h = 0.9\)) online, offline, and offline to online (shading shows standard error over seeds; solid lines stop at the latest step reached by at least two seeds of every task).</p>
+  <p>We test the same setting (\(h = 0.9\)) online, offline, and offline to online (shading shows standard error over seeds; solid lines stop at the latest step reached by at least two seeds of every task).</p>
   <p><strong>Online.</strong> Across 22 <a href="https://arxiv.org/abs/1801.00690">DM Control</a> tasks, W2PO climbs much faster than <a href="https://arxiv.org/abs/1801.01290">SAC</a> early on, reaching a mean return of 414 by 307k steps where SAC is at 175 (and 373 at 1M). On <a href="https://mujoco.org/">MuJoCo</a>, where a Gaussian policy is already strong, W2PO keeps its multi-step flow and matches SAC (1.00 each, with <a href="https://arxiv.org/abs/1802.09477">TD3</a> at 0.97 and <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a> at 1.02 counting two diverged Pendulum seeds).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> The same update also runs purely on-policy from fresh rollouts, though reusing replay nearly doubles return on Hopper, Walker2d, and Ant.</p>
   <figure class="fig wide">
     <div class="legend" id="online-legend"></div>
     <div class="curve-mult" id="online-mult"></div>
   </figure>
 
-  <p><strong>Offline and offline to online.</strong> From a 50k-step BC warm start, W2PO runs 1M offline steps followed by 1M steps on a 50/50 mix, with no per-task BC weights (FQL tunes its BC weight per task; <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only; DPPO fine-tunes its released checkpoint from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup> Results split cleanly by task structure:</p>
+  <p><strong>Offline and offline to online.</strong> From a 50k-step BC warm start, W2PO runs 1M offline steps followed by 1M steps on a 50/50 mix, with no per-task BC weights (FQL tunes its BC weight per task; <a href="https://arxiv.org/abs/2302.02948">RLPD</a> trains online only; DPPO fine-tunes its released checkpoint from 1M on <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>).<sup class="fn" id="fnref3"><a href="#fn3" aria-label="Note 3">3</a></sup></p>
   <ul>
-    <li><strong>On par on OGBench and D4RL AntMaze.</strong> Across nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks, W2PO matches FQL offline (~40% vs. 41%) and after online training (74.4% vs. 75.1%), and tracks FQL on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze (early finished runs reach 96.2% vs. 97.3%).</li>
-    <li><strong>Ahead on high-dimensional control and Kitchen.</strong> It pulls far ahead on <code>humanoidmaze</code> (88% vs. 23%) and leads early on D4RL Kitchen.</li>
-    <li><strong>Behind on giant mazes and Adroit.</strong> It trails on long-horizon <code>antmaze-giant</code> (7% vs. 92%), on Adroit door and <code>relocate-cloned</code>, and slightly over all 45 OGBench tasks offline (39.4% vs. 42.4%).</li>
+    <li><strong>OGBench and D4RL AntMaze.</strong> Across nine <a href="https://arxiv.org/abs/2410.20092">OGBench</a> tasks, W2PO is close to FQL offline (~40% vs. 41%) and after online training (74.4% vs. 75.1%), and close to FQL on <a href="https://arxiv.org/abs/2004.07219">D4RL</a> AntMaze (early finished runs reach 96.2% vs. 97.3%).</li>
+    <li><strong>High-dimensional control and Kitchen.</strong> It is well ahead on <code>humanoidmaze</code> (88% vs. 23%) and leads early on D4RL Kitchen.</li>
+    <li><strong>Giant mazes and Adroit.</strong> It trails on long-horizon <code>antmaze-giant</code> (7% vs. 92%), on Adroit door and <code>relocate-cloned</code>, and slightly across all 45 OGBench tasks offline (39.4% vs. 42.4%).</li>
   </ul>
   <figure class="fig wide">
     <div class="legend" id="offline-legend"></div>
@@ -396,9 +396,9 @@ bibtex: |
 
 <section id="limitations">
   <h2>Where one bounded step falls short</h2>
-  <p>We suspect the current gaps come from three trade-offs inside W2PO&rsquo;s update:</p>
+  <p>The remaining gaps point to three limits of the current update:</p>
   <ul>
-    <li><strong>Long-horizon navigation.</strong> W2PO reaches only 7% on <code>antmaze-giant</code> after online training, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay likely reaches too little on mazes this large.</li>
+    <li><strong>Long-horizon navigation.</strong> W2PO reaches only 7% on <code>antmaze-giant</code> after online training, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay may simply not move far enough on mazes this large.</li>
     <li><strong>Uneven action spreads.</strong> Normalizing by a single scalar spread \(\sigma\) per state works when modes are compact, but overestimates intra-mode width when modes sit far apart or joints act on different scales, weakening scale invariance. Per-mode or per-dimension scaling is a natural next step.</li>
     <li><strong>Wide replay and sampled evaluation.</strong> Anchoring to older online replay (windows of 32 and 80 rollouts) lets the buffer lag the policy unless critic training scales up, and sampled MuJoCo evaluation still trails deterministic evaluation.</li>
   </ul>
@@ -406,8 +406,8 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built W2PO, aka Agents BTS</h2>
-  <p>W2PO started inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled or collapsed. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q.\)</p>
-  <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that requirement into an <em>advantage</em>: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
+  <p>W2PO started in the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled or collapsed. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q.\)</p>
+  <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and a replay buffer turned that into an <em>advantage</em>: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
   <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style loop on a shared research board with three roles:</p>
   <ul>
     <li><strong>Direction and pruning (me).</strong> Set hypotheses, called pivots, and ran regular cleanup passes to delete anything the core update did not need.</li>
@@ -754,7 +754,7 @@ bibtex: |
   <p class="caption">Selected milestones (3-seed means; v3 uses 5 seeds on MuJoCo). OGBench shows final sampled success on <code>antmaze-large</code> / <code>cube-double</code>.</p>
 
   <ul>
-    <li><strong>Online and offline pull apart without the anchor.</strong> Recursive WFR matched SAC at 256k yet hit 0% on offline <code>cube-double</code>; removing the value filter stayed near SAC online while cutting offline maze progress near zero. Anchoring each step to a value-filtered data flow let one update serve both.</li>
+    <li><strong>Online and offline disagree without the data flow.</strong> Recursive WFR matched SAC at 256k yet hit 0% on offline <code>cube-double</code>; removing the value filter stayed near SAC online while cutting offline maze progress near zero. Anchoring each step to a value-filtered data flow let one update serve both.</li>
     <li><strong>256k wins can fail at 1M.</strong> W2PO v2 matched SAC at 256k yet dropped to 0.37&times; SAC at 1M because its uniform 5-step grid shrank narrow policies (Humanoid 261). A quadratic grid lifted Humanoid from 530 to 4,519. It first missed the bar we had set in advance on the other three tasks, and we adopted it after switching from single final scores, which proved too noisy, to the mean of the last five evaluations. Wider replay with eval EMA then closed the gap to SAC.</li>
   </ul>
 </section>
