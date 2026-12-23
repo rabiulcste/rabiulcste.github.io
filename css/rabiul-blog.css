@@ -490,6 +490,9 @@ main {
 }
 
 /* Publications: plain flowing paragraphs, one per entry */
+.about-content > h2 + p:not(.publication-list-note) {
+    margin-top: var(--space-3);
+}
 .about-content .publication-list {
     margin-top: var(--space-2);
 }
