@@ -173,7 +173,12 @@ bibtex: |
     <figcaption id="idea-cap">One-dimensional simulation on a two-hill critic (shaded). Use the tabs to highlight one curve.</figcaption>
   </figure>
 
-  <p>Even in action space, neither pure update is enough on its own. Starting from the data flow (dotted), gradient steps climb smoothly in any dimension, yet get trapped on the nearest hill and can drift out of distribution without a restraining penalty. Value reweighting jumps across valleys within sampled support, yet stops short of the peak on finite samples and slows down on narrow manifolds. W2PO pairs both moves into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step: a local uphill nudge (Wasserstein) followed by cross-mode reweighting (Fisher&ndash;Rao), crossing the valley to settle on the higher peak.</p>
+  <p>Even in action space, neither pure update is enough on its own. Starting from the data flow (dotted):</p>
+  <ul>
+    <li><strong>Gradient only</strong> climbs smoothly in any dimension, yet gets trapped on the nearest hill and can drift out of distribution without a restraining penalty.</li>
+    <li><strong>Reweight only</strong> jumps across valleys within sampled support, yet stops short of the peak on finite samples and slows down on narrow manifolds.</li>
+    <li><strong>W2PO</strong> pairs both into one bounded <a href="https://arxiv.org/abs/1508.05216">Wasserstein&ndash;Fisher&ndash;Rao</a> step: a local uphill nudge (Wasserstein) followed by cross-mode reweighting (Fisher&ndash;Rao), crossing the valley to settle on the higher peak.</li>
+  </ul>
 
   <div class="table-wrap">
     <table class="text">
@@ -380,10 +385,12 @@ bibtex: |
 
 <section id="limitations">
   <h2>Where one bounded step falls short</h2>
-  <p>We suspect the current gaps come from trade-offs inside W2PO&rsquo;s update.</p>
-  <p><strong>Long-horizon navigation.</strong> W2PO reaches only 7% on <code>antmaze-giant</code> after online training, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay likely reaches too little on mazes this large.</p>
-  <p><strong>Uneven action spreads.</strong> Normalizing by a single scalar spread \(\sigma\) per state works when modes are compact, but overestimates intra-mode width when modes sit far apart or joints act on different scales, weakening scale invariance. Per-mode or per-dimension scaling is a natural next step.</p>
-  <p><strong>Wide replay and sampled evaluation.</strong> Anchoring to older online replay (windows of 32 and 80 rollouts) lets the buffer lag the policy unless critic training scales up, and sampled MuJoCo evaluation still trails deterministic evaluation.</p>
+  <p>We suspect the current gaps come from three trade-offs inside W2PO&rsquo;s update:</p>
+  <ul>
+    <li><strong>Long-horizon navigation.</strong> W2PO reaches only 7% on <code>antmaze-giant</code> after online training, whereas FQL and <a href="https://arxiv.org/abs/2305.09836">ReBRAC</a> (whose actors maximize the critic directly) solve most episodes online. Staying within one bounded step of the replay likely reaches too little on mazes this large.</li>
+    <li><strong>Uneven action spreads.</strong> Normalizing by a single scalar spread \(\sigma\) per state works when modes are compact, but overestimates intra-mode width when modes sit far apart or joints act on different scales, weakening scale invariance. Per-mode or per-dimension scaling is a natural next step.</li>
+    <li><strong>Wide replay and sampled evaluation.</strong> Anchoring to older online replay (windows of 32 and 80 rollouts) lets the buffer lag the policy unless critic training scales up, and sampled MuJoCo evaluation still trails deterministic evaluation.</li>
+  </ul>
 </section>
 
 <section id="speedrun">
@@ -729,8 +736,10 @@ bibtex: |
   </div>
   <p class="caption">Selected milestones (3-seed means; v3 uses 5 seeds on MuJoCo). OGBench shows final sampled success on <code>antmaze-large</code> / <code>cube-double</code>.</p>
 
-  <p><strong>Online and offline pull apart without the anchor.</strong> Recursive WFR matched SAC at 256k yet hit 0% on offline <code>cube-double</code>; removing the value filter stayed near SAC online while cutting offline maze progress near zero. Anchoring each step to a value-filtered data flow let one update serve both.</p>
-  <p><strong>256k wins can fail at 1M.</strong> W2PO v2 matched SAC at 256k yet dropped to 0.37&times; SAC at 1M because its uniform 5-step grid shrank narrow policies (Humanoid 261). A quadratic grid lifted Humanoid nearly ninefold (4,519), and wider replay with eval EMA closed the gap to SAC.</p>
+  <ul>
+    <li><strong>Online and offline pull apart without the anchor.</strong> Recursive WFR matched SAC at 256k yet hit 0% on offline <code>cube-double</code>; removing the value filter stayed near SAC online while cutting offline maze progress near zero. Anchoring each step to a value-filtered data flow let one update serve both.</li>
+    <li><strong>256k wins can fail at 1M.</strong> W2PO v2 matched SAC at 256k yet dropped to 0.37&times; SAC at 1M because its uniform 5-step grid shrank narrow policies (Humanoid 261). A quadratic grid lifted Humanoid nearly ninefold (4,519), and wider replay with eval EMA closed the gap to SAC.</li>
+  </ul>
 </section>
 
 <section id="notes" aria-label="Notes">
