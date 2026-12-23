@@ -361,7 +361,7 @@ bibtex: |
   <h2>How we built HSP, aka Agents BTS</h2>
   <p>We started by asking why extra gradient steps and wider networks stop helping under sparse rewards, and how failed off-policy rollouts can be put to use. Our first attempt trained a separate actor to propose harder goals, but it failed on day one because it spent half the step budget re-learning navigation.</p>
   <p>That failure pointed to a simpler idea: the agent already has a replay buffer of visited states and critics estimating reachability. Keeping each critic pair on its own target preserved disagreement, mid-episode chaining made bottleneck tasks tractable, and removing the remaining heuristics reduced goal selection to one equation.</p>
-  <p>We ran the project over nine days across six clusters with three roles:</p>
+  <p>We split the workflow into three roles:</p>
   <ul>
     <li><strong>Me (problem &amp; scope).</strong> Framed the scaling question, pushed to simplify (&ldquo;this reads like three ideas; make it one&rdquo;), and insisted on testing where HSP fails.</li>
     <li><strong>Coding &amp; experiments agent.</strong> Built the backbones, ran sweeps, checked every table against raw logs, and pruned dead code.</li>
