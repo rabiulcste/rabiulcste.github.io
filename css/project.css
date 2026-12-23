@@ -90,6 +90,17 @@ h2 {
     letter-spacing: var(--track-title);
 }
 p { margin-block: 0 16px; }
+/* Editorial prose lists: subtle muted marker, clean optical indent, generous item rhythm. */
+main section ul:not(.links), main section ol:not(.footnotes) { margin-block: 0 20px; padding-left: 1.25em; }
+main section p + :is(ul:not(.links), ol:not(.footnotes)) { margin-top: -6px; }
+main section ul:not(.links) { list-style-type: disc; }
+main section ul:not(.links) li::marker { color: var(--line); font-size: 0.72em; }
+main section ol:not(.footnotes) li::marker { color: var(--muted); font-size: 0.92em; font-variant-numeric: tabular-nums; }
+main section :is(ul:not(.links), ol:not(.footnotes)) li { padding-left: 0.25em; }
+main section :is(ul:not(.links), ol:not(.footnotes)) li + li { margin-top: 8px; }
+main section :is(ul:not(.links), ol:not(.footnotes)) li > strong:first-child { font-weight: 600; color: var(--text); }
+main :is(ul:not(.links), ol:not(.footnotes)) + :is(figure, .table-wrap) { margin-top: 24px; }
+.table-wrap + :is(ul:not(.links), ol:not(.footnotes)) { margin-top: 20px; }
 .lede { font-size: var(--text-body-lg); }
 .muted { color: var(--muted); }
 .note { color: var(--muted); font-size: var(--text-secondary); }

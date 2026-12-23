@@ -158,7 +158,13 @@ bibtex: |
     w(s, g) &\;=\; \class{eq-dist}{\underbrace{\bar{\tau}(s, g)}_{\text{cost}}} \cdot \class{eq-marg}{\underbrace{\bigl(1 - \bar{\tau}(s, g)\bigr)}_{\text{reachability margin}}} \cdot \class{eq-unc}{\underbrace{\hat{\sigma}_V(s, g)}_{\text{disagreement}}}, \\[6pt]
     P(g^* = g \mid s) &\;\propto\; \pi_0(g)\, w(s, g).
   \end{aligned}\]</div>
-  <p>The <span class="eq-dist">cost \(\bar{\tau}\)</span> skips easy goals; the <span class="eq-marg">margin \((1-\bar{\tau})\)</span> filters out unreachable targets; and <span class="eq-unc">disagreement \(\hat{\sigma}_V\)</span> picks under-explored goals while ignoring noisy distractors where critics converge to the same expected cost. Keeping half of \(\pi_0\) on \(g_{\mathrm{env}}\) anchors the task. When the agent reaches a practice goal mid-episode, HSP immediately chains to a new goal from that frontier state and stores the full trajectory so hindsight stitches across subgoals.</p>
+  <p>Each term shapes the frontier:</p>
+  <ul>
+    <li><span class="eq-dist"><strong>Cost \(\bar{\tau}\)</strong></span> skips easy goals the agent can already reach.</li>
+    <li><span class="eq-marg"><strong>Reachability margin \((1-\bar{\tau})\)</strong></span> filters out targets that are still unreachable.</li>
+    <li><span class="eq-unc"><strong>Disagreement \(\hat{\sigma}_V\)</strong></span> picks under-explored goals while ignoring noisy distractors where critics converge to the same expected cost.</li>
+  </ul>
+  <p>Keeping half of \(\pi_0\) on \(g_{\mathrm{env}}\) anchors the task. When the agent reaches a practice goal mid-episode, HSP immediately chains to a new goal from that frontier state and stores the full trajectory so hindsight stitches across subgoals.</p>
 
   <p>Here is the full loop. The sketch is hand-drawn, while the plot on the right uses real data: across 400 on-manifold goals on ManifoldMaze-8D, the score peaks on the frontier and drops near zero at both ends.</p>
   <figure class="fig">{% include svg.html src="loop.svg" phone="loop-phone.svg" phone_width="380" phone_height="668" alt="Hand-drawn sketch titled practice at the edge. A robot&rsquo;s critics sort goals into too easy, just right and too hard. It tries a just-right goal, puts the attempt in replay whether it worked or failed, and picks again. Next to it, the measured score of 400 candidate goals against the time to reach them: near zero for easy goals, highest for goals in the middle, near zero again for goals out of reach." width="720" height="346" %}</figure>
@@ -296,7 +302,12 @@ bibtex: |
 
 <section id="limits">
   <h2>Where it does not help</h2>
-  <p>HSP fixes a coverage bottleneck, so it does not help when something else is the limit. Random motion already covers single-axis Shadow Hand rotations (<code>BlockRotateZ</code>), though HSP still helps on 3D <code>Egg</code> rotations; on fixed-goal OGBench mazes, its 50/50 task anchor matches passive while active baselines drift. And when early rollouts make no forward progress at all, there is no frontier to expand, so every method stalls on AntMaze-UMaze, <code>arm_binpick</code>, and out-of-reach tasks.</p>
+  <p>HSP fixes a coverage bottleneck, so it does not help when something else is the limit:</p>
+  <ul>
+    <li><strong>Already covered by random motion.</strong> Single-axis Shadow Hand rotations (<code>BlockRotateZ</code>) need no frontier search, though HSP still helps on 3D <code>Egg</code> rotations.</li>
+    <li><strong>Fixed-goal mazes.</strong> On fixed-goal OGBench mazes, the 50/50 task anchor matches passive performance while purely active baselines drift.</li>
+    <li><strong>No initial frontier.</strong> When early rollouts make no forward progress at all, there is no frontier to expand, so every method stalls on AntMaze-UMaze, <code>arm_binpick</code>, and out-of-reach tasks.</li>
+  </ul>
 </section>
 
 <section id="notes" aria-label="Notes">

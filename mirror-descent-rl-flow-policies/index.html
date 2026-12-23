@@ -130,9 +130,12 @@ bibtex: |
   <p>against an exponential moving average \(\class{mc-ref}{\pi_{\mathrm{ref}}}\) of actor weights. Squared error penalizes overshoot on both sides, so the gradient vanishes at \(\class{mc-adv}{\kappa\tilde A}\) and reverses past it. Nothing is exponentiated or clipped, no noise network is added, and training never backpropagates through sampling. Near \(\pi_{\mathrm{ref}}\), one LRR step recovers a natural policy gradient step.</p>
   <p>To estimate \(\class{mc-new}{\hat\ell_\theta}\) without ODE likelihoods, LRR compares how well the <span class="mc-new">current</span> and <span class="mc-ref">reference</span> velocity fields denoise each action under shared draws,</p>
   <div class="scroll">\[\class{mc-new}{\hat\ell_\theta(s,a)} \;=\; -\frac{1}{N}\sum_{n=1}^{N}\sum_{j=1}^{D}\frac{(\class{mc-new}{v_{\theta,j}}-u_{n,j})^2-(\class{mc-ref}{v_{\mathrm{ref},j}}-u_{n,j})^2}{\class{mc-scale}{c_j}},\]</div>
-  <p>where \(\bar c_j = \mathbb{E}[(v_{\mathrm{old},j}-u_j)^2]\) is the rollout network&rsquo;s mean squared flow-matching error in dimension \(j\) over the minibatch.</p>
-  <p>The scale \(\class{mc-scale}{c_j}\) sets how strongly each action dimension is updated. Where the policy is already precise, dividing by \(\bar c_j\) makes the loss too steep, and dividing by a constant \(c_0=\frac{\pi}{2}\) makes it almost flat. LRR takes a middle point, <strong>output-space normalization</strong> \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), and the cap keeps poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></p>
-  <p>From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias. Runs use \(N=16\) paired draws per action,<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> and pairing \(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\) keeps the estimate unbiased while cutting its variance by over \(20\times\).</p>
+  <p>where \(\bar c_j = \mathbb{E}[(v_{\mathrm{old},j}-u_j)^2]\) is the rollout network&rsquo;s mean squared flow-matching error in dimension \(j\) over the minibatch. Three choices keep this estimator well scaled and low variance across suites:</p>
+  <ul>
+    <li><strong>Output-space normalization.</strong> Dividing by \(\bar c_j\) makes the loss too steep where the policy is already precise, while a constant \(c_0=\frac{\pi}{2}\) makes it almost flat. LRR takes the geometric midpoint \(c_j=\sqrt{\min(\bar c_j, c_0)\,c_0}\), with the cap preventing poorly fit dimensions from enlarging updates.<sup class="fn" id="fnref1"><a href="#fn1" aria-label="Note 1">1</a></sup></li>
+    <li><strong>Gaussian-centered start.</strong> From scratch, centering the velocity field on the exact marginal field of \(\mathcal{N}(0, I_D)\) removes initial reference bias without pre-fitting.</li>
+    <li><strong>Paired draws.</strong> Using \(N=16\) paired draws per action<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> (\(N/2\) stratified times with antithetic noise \(\pm\varepsilon_k\)) keeps the estimate unbiased while cutting its variance by over \(20\times\).</li>
+  </ul>
 
   <p>LRR only changes the actor update in FPO.</p>
   <figure>
@@ -543,8 +546,10 @@ bibtex: |
     </table>
   </div>
 
-  <p><strong>No single suite is enough.</strong> Per-dimension scaling worked on DM Control yet blew up DPPO fine-tuning; constant scaling topped MuJoCo yet lost ManiSkill3. Output-space normalization stayed because it handled both.</p>
-  <p><strong>Saying no was the real work.</strong> Prior pull, unclipped advantages, and momentum all beat the record on 256k MuJoCo and failed elsewhere. A strict deletion bar kept the final actor loss to ten lines.</p>
+  <ul>
+    <li><strong>No single suite is enough.</strong> Per-dimension scaling worked on DM Control yet blew up DPPO fine-tuning; constant scaling topped MuJoCo yet lost ManiSkill3. Output-space normalization stayed because it handled both.</li>
+    <li><strong>Saying no was the real work.</strong> Prior pull, unclipped advantages, and momentum all beat the record on 256k MuJoCo and failed elsewhere. A strict deletion bar kept the final actor loss to ten lines.</li>
+  </ul>
 </section>
 
 <section id="notes" aria-label="Notes">
