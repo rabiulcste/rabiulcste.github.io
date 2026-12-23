@@ -101,7 +101,6 @@ main section :is(ul:not(.links), ol:not(.footnotes)) li + li { margin-top: 8px; 
 main section :is(ul:not(.links), ol:not(.footnotes)) li > strong:first-child { font-weight: 600; color: var(--text); }
 main :is(ul:not(.links), ol:not(.footnotes)) + :is(figure, .table-wrap) { margin-top: 24px; }
 .table-wrap + :is(ul:not(.links), ol:not(.footnotes)) { margin-top: 20px; }
-.lede { font-size: var(--text-body-lg); }
 .muted { color: var(--muted); }
 .note { color: var(--muted); font-size: var(--text-secondary); }
 .intro { margin-bottom: 48px; }
@@ -260,14 +259,6 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .tiles .is-ours { color: var(--accent); }
 .panels .chart-head { margin-bottom: 8px; }
 :is(.panels, .stack, .split) .chart { max-width: none; margin: 0; }
-/* Tab bar for a long results block: labelled rows of text tabs, pinned to the top of the screen while the block is in view. */
-.tabbar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; align-items: baseline; margin-block: 0 20px; padding-block: 10px; background: var(--bg); border-bottom: 1px solid var(--border-hairline); font-size: var(--text-small); }
-.tabbar > span { color: var(--muted); }
-.tabbar > div { display: flex; flex-wrap: wrap; gap: 2px 16px; }
-.tabbar button { all: unset; cursor: pointer; padding: 2px 0; color: var(--muted); border-bottom: 1.5px solid transparent; }
-.tabbar button:hover, .tabbar [aria-selected="true"] { color: var(--text); }
-.tabbar [aria-selected="true"] { border-bottom-color: var(--text); }   /* selection is plain ink, like every other control */
-.tabbar button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* Tabs and toggles above a figure */
 .tabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-block: 0 12px; }
 .tabs[hidden] { display: none; }
@@ -292,9 +283,6 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
     td:first-child, th:first-child { padding-left: 0; }
     .summary :is(th, td):not(:first-child) { padding-left: 6px; }
     #bibtex pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-    .tabbar { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .tabbar > div { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; }
-    .tabbar button { white-space: nowrap; }
 }
 
 /* Videos: no card, the clip blends with the page */
@@ -356,8 +344,6 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .curve-panel .callout-hd { font-size: 11px; font-weight: 600; fill: var(--accent); letter-spacing: -0.008em; }
 .curve-panel .callout-sub { font-size: 10.5px; font-weight: 400; fill: var(--muted); }
 .curve-panel .callout-ln { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; }
-.curve-panel .note { font-size: 11px; font-weight: 600; fill: var(--accent); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
-.curve-panel .note-ln { stroke: var(--accent); stroke-width: 1.1; fill: none; stroke-linecap: round; }
 .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
 .legend b { font-weight: 400; display: inline-flex; align-items: center; }
 .legend [aria-pressed="false"] { opacity: 0.4; }
@@ -398,7 +384,6 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
 .drift-diagram .hero { fill: var(--drift); }
 .drift-diagram .hero-t { fill: #fff; font-size: 20px; font-weight: 600; }
 .drift-diagram .hero-s { fill: #fff; font-size: 16px; font-weight: 600; }
-.drift-diagram .hero-l { fill: #fff; font-size: 13px; }
 .drift-diagram .mod { fill: var(--surface); stroke: var(--muted); stroke-width: 1.2; }
 .drift-diagram .mod-stc { fill: var(--bg); stroke: var(--muted); stroke-width: 1.2; }
 .drift-diagram .ema { fill: var(--surface); stroke: var(--border); stroke-width: 1.2; }

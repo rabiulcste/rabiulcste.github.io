@@ -92,14 +92,14 @@ bibtex: |
 
 <section id="rollouts" aria-label="Rollouts">
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_H1Rough.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab H1 humanoid on rough terrain"></video><figcaption>H1 rough terrain</figcaption></figure>
-    <figure><video data-src="vid/lrr_ShadowHand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Shadow hand cube reorientation"></video><figcaption>Shadow hand</figcaption></figure>
-    <figure><video data-src="vid/lrr_Box.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Box Cleanup, fine-tuned"></video><figcaption>Box Cleanup</figcaption></figure>
-    <figure><video data-src="vid/lrr_Threading.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen Threading, fine-tuned"></video><figcaption>Threading</figcaption></figure>
-    <figure><video data-src="vid/lrr_Square.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Robomimic Square, fine-tuned"></video><figcaption>Square</figcaption></figure>
-    <figure><video data-src="vid/lrr_StackCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill StackCube"></video><figcaption>StackCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_H1.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab H1 humanoid locomotion"></video><figcaption>H1</figcaption></figure>
-    <figure><video data-src="vid/lrr_Spot.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Spot quadruped locomotion"></video><figcaption>Spot</figcaption></figure>
+    <figure><video data-src="vid/h1-rough.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab H1 humanoid on rough terrain"></video><figcaption>H1 rough terrain</figcaption></figure>
+    <figure><video data-src="vid/shadow-hand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Shadow hand cube reorientation"></video><figcaption>Shadow hand</figcaption></figure>
+    <figure><video data-src="vid/box.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Box Cleanup, fine-tuned"></video><figcaption>Box Cleanup</figcaption></figure>
+    <figure><video data-src="vid/threading.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen Threading, fine-tuned"></video><figcaption>Threading</figcaption></figure>
+    <figure><video data-src="vid/square.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Robomimic Square, fine-tuned"></video><figcaption>Square</figcaption></figure>
+    <figure><video data-src="vid/stack-cube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill StackCube"></video><figcaption>StackCube</figcaption></figure>
+    <figure><video data-src="vid/h1.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab H1 humanoid locomotion"></video><figcaption>H1</figcaption></figure>
+    <figure><video data-src="vid/spot.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Spot quadruped locomotion"></video><figcaption>Spot</figcaption></figure>
   </div>
   <p class="caption">Rollouts of trained LRR policies with the deterministic ODE sampler; Box Cleanup, Threading and Square are fine-tuned, the rest trained from scratch.</p>
 </section>
@@ -205,8 +205,8 @@ bibtex: |
     <div class="split">
       <p>Symmetric StackCube can be solved by stacking either cube on the other. Gaussian PPO scores 0% and FPO++ diverges, while LRR solves it and executes both stacking orders from random starts. Symmetric Push-T remains unsolved by every method (at most 14% success).</p>
       <div class="tiles tiles--sq" style="--cols: 2">
-        <figure><video data-src="vid/lrr_StackCubeSym_blue-on-red.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, blue cube stacked on red"></video><figcaption>Blue on red</figcaption></figure>
-        <figure><video data-src="vid/lrr_StackCubeSym_red-on-blue.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, red cube stacked on blue"></video><figcaption>Red on blue</figcaption></figure>
+        <figure><video data-src="vid/stack-cube-sym-blue-on-red.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, blue cube stacked on red"></video><figcaption>Blue on red</figcaption></figure>
+        <figure><video data-src="vid/stack-cube-sym-red-on-blue.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout on Symmetric StackCube, red cube stacked on blue"></video><figcaption>Red on blue</figcaption></figure>
       </div>
     </div>
 </section>
@@ -216,43 +216,43 @@ bibtex: |
   <div id="rollouts-more">
     <h4 class="tiles-head wide">Picking, stacking and pushing <span class="muted"><a href="https://arxiv.org/abs/2410.00425">ManiSkill3</a>, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_PickCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PickSingleYCB.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
-    <figure><video data-src="vid/lrr_LiftPegUpright.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill LiftPegUpright"></video><figcaption>LiftPegUpright</figcaption></figure>
-    <figure><video data-src="vid/lrr_StackCubeSym.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Symmetric StackCube, both stacking orders"></video><figcaption>Symmetric StackCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PokeCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_PullCube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PullCube"></video><figcaption>PullCube</figcaption></figure>
-    <figure><video data-src="vid/lrr_RollBall.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
-    <figure><video data-src="vid/lrr_PushT.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PushT"></video><figcaption>PushT</figcaption></figure>
+    <figure><video data-src="vid/pick-cube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickCube"></video><figcaption>PickCube</figcaption></figure>
+    <figure><video data-src="vid/pick-single-ycb.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PickSingleYCB"></video><figcaption>PickSingleYCB</figcaption></figure>
+    <figure><video data-src="vid/lift-peg-upright.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill LiftPegUpright"></video><figcaption>LiftPegUpright</figcaption></figure>
+    <figure><video data-src="vid/stack-cube-sym.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Symmetric StackCube, both stacking orders"></video><figcaption>Symmetric StackCube</figcaption></figure>
+    <figure><video data-src="vid/poke-cube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PokeCube"></video><figcaption>PokeCube</figcaption></figure>
+    <figure><video data-src="vid/pull-cube.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PullCube"></video><figcaption>PullCube</figcaption></figure>
+    <figure><video data-src="vid/roll-ball.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill RollBall"></video><figcaption>RollBall</figcaption></figure>
+    <figure><video data-src="vid/push-t.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, ManiSkill PushT"></video><figcaption>PushT</figcaption></figure>
   </div>
     <h4 class="tiles-head wide">Assembly, lifting and fine-tuning <span class="muted">Isaac Lab <a href="https://arxiv.org/abs/2205.03532">Factory</a> and Franka lift from scratch; <a href="https://arxiv.org/abs/2108.03298">Robomimic</a>, <a href="https://arxiv.org/abs/2410.24185">DexMimicGen</a> and <a href="https://arxiv.org/abs/1910.11956">Franka Kitchen</a> fine-tuned</span></h4>
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_PegInsert.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory peg insertion into an 8 mm hole"></video><figcaption>Peg insertion</figcaption></figure>
-    <figure><video data-src="vid/lrr_GearMesh.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory gear meshing onto a shaft"></video><figcaption>Gear meshing</figcaption></figure>
-    <figure><video data-src="vid/lrr_FrankaLift.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Franka lifting a cube"></video><figcaption>Franka lift</figcaption></figure>
-    <figure><video data-src="vid/lrr_Can.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Robomimic Can, fine-tuned"></video><figcaption>Can</figcaption></figure>
-    <figure><video data-src="vid/lrr_Tray.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Lift Tray, fine-tuned"></video><figcaption>Lift Tray</figcaption></figure>
-    <figure><video data-src="vid/lrr_KitchenComplete.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen complete, fine-tuned"></video><figcaption>Kitchen complete</figcaption></figure>
-    <figure><video data-src="vid/lrr_KitchenMixed.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen mixed, fine-tuned"></video><figcaption>Kitchen mixed</figcaption></figure>
-    <figure><video data-src="vid/lrr_KitchenPartial.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen partial, fine-tuned"></video><figcaption>Kitchen partial</figcaption></figure>
+    <figure><video data-src="vid/peg-insert.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory peg insertion into an 8 mm hole"></video><figcaption>Peg insertion</figcaption></figure>
+    <figure><video data-src="vid/gear-mesh.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Factory gear meshing onto a shaft"></video><figcaption>Gear meshing</figcaption></figure>
+    <figure><video data-src="vid/franka-lift.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Franka lifting a cube"></video><figcaption>Franka lift</figcaption></figure>
+    <figure><video data-src="vid/can.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Robomimic Can, fine-tuned"></video><figcaption>Can</figcaption></figure>
+    <figure><video data-src="vid/tray.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DexMimicGen bimanual Lift Tray, fine-tuned"></video><figcaption>Lift Tray</figcaption></figure>
+    <figure><video data-src="vid/kitchen-complete.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen complete, fine-tuned"></video><figcaption>Kitchen complete</figcaption></figure>
+    <figure><video data-src="vid/kitchen-mixed.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen mixed, fine-tuned"></video><figcaption>Kitchen mixed</figcaption></figure>
+    <figure><video data-src="vid/kitchen-partial.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Franka Kitchen partial, fine-tuned"></video><figcaption>Kitchen partial</figcaption></figure>
   </div>
     <h4 class="tiles-head wide">Legged locomotion <span class="muted">Isaac Lab, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_Go2.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Unitree Go2 quadruped locomotion"></video><figcaption>Go2</figcaption></figure>
-    <figure><video data-src="vid/lrr_G1.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Unitree G1 humanoid locomotion"></video><figcaption>G1</figcaption></figure>
-    <figure><video data-src="vid/lrr_Humanoid.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Humanoid running"></video><figcaption>Humanoid</figcaption></figure>
-    <figure><video data-src="vid/lrr_Ant.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Ant running"></video><figcaption>Ant</figcaption></figure>
+    <figure><video data-src="vid/go2.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Unitree Go2 quadruped locomotion"></video><figcaption>Go2</figcaption></figure>
+    <figure><video data-src="vid/g1.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Unitree G1 humanoid locomotion"></video><figcaption>G1</figcaption></figure>
+    <figure><video data-src="vid/humanoid.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Humanoid running"></video><figcaption>Humanoid</figcaption></figure>
+    <figure><video data-src="vid/ant.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, Isaac Lab Ant running"></video><figcaption>Ant</figcaption></figure>
   </div>
     <h4 class="tiles-head wide">Control from proprioception <span class="muted"><a href="https://arxiv.org/abs/1801.00690">DM Control</a>, trained from scratch</span></h4>
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/lrr_WalkerRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerRun"></video><figcaption>WalkerRun</figcaption></figure>
-    <figure><video data-src="vid/lrr_WalkerWalk.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerWalk"></video><figcaption>WalkerWalk</figcaption></figure>
-    <figure><video data-src="vid/lrr_WalkerStand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerStand"></video><figcaption>WalkerStand</figcaption></figure>
-    <figure><video data-src="vid/lrr_CheetahRun.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CheetahRun"></video><figcaption>CheetahRun</figcaption></figure>
-    <figure><video data-src="vid/lrr_CartpoleSwingupSparse.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleSwingupSparse"></video><figcaption>CartpoleSwingup (sparse)</figcaption></figure>
-    <figure><video data-src="vid/lrr_ReacherHard.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherHard"></video><figcaption>ReacherHard</figcaption></figure>
-    <figure><video data-src="vid/lrr_FingerSpin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
-    <figure><video data-src="vid/lrr_BallInCup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
+    <figure><video data-src="vid/walker-run.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerRun"></video><figcaption>WalkerRun</figcaption></figure>
+    <figure><video data-src="vid/walker-walk.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerWalk"></video><figcaption>WalkerWalk</figcaption></figure>
+    <figure><video data-src="vid/walker-stand.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control WalkerStand"></video><figcaption>WalkerStand</figcaption></figure>
+    <figure><video data-src="vid/cheetah-run.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CheetahRun"></video><figcaption>CheetahRun</figcaption></figure>
+    <figure><video data-src="vid/cartpole-swingup-sparse.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control CartpoleSwingupSparse"></video><figcaption>CartpoleSwingup (sparse)</figcaption></figure>
+    <figure><video data-src="vid/reacher-hard.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control ReacherHard"></video><figcaption>ReacherHard</figcaption></figure>
+    <figure><video data-src="vid/finger-spin.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control FingerSpin"></video><figcaption>FingerSpin</figcaption></figure>
+    <figure><video data-src="vid/ball-in-cup.mp4" preload="none" width="256" height="256" muted loop playsinline aria-label="LRR rollout, DM Control BallInCup"></video><figcaption>BallInCup</figcaption></figure>
   </div>
     <p>We did not pick the best clips. Each one shows the first episodes from a fixed seed, sampled with the deterministic ODE, so you will see a few failures too, like the second PickSingleYCB episode and the first Lift Tray one. The Kitchen episodes complete 4, 3 and 2 of their 4 subtasks, and Symmetric StackCube shows both stacking orders. Long episodes are sped up.</p>
   </div>
@@ -559,18 +559,5 @@ bibtex: |
   </ol>
 </section>
 
-<script src="results.js"></script>
-<script src="lrr.js"></script>
-<script>
-(() => {
-  const fig = document.getElementById("lrr-front");
-  if (!fig) return;
-  const bar = document.getElementById("lrr-front-tabs");
-  bar.addEventListener("click", e => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    fig.dataset.set = b.dataset.set;
-    bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-  });
-})();
-</script>
+<script src="results.js" defer></script>
+<script src="curves.js" defer></script>

@@ -219,7 +219,6 @@
     }
     const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + '';
     const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
-    const G = P.grid || GRID;
     const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 10, t: P.title ? 26 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v * (W - m.l - m.r);
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
@@ -377,18 +376,6 @@
     plot(box.querySelector('.curve-panel'), { y: 'runs still stable (%)', x: 'training budget (%)', grid: STAB, note }, stab, { xn: 1, yn: 1 });
     box.setAttribute('aria-label', 'Share of from-scratch runs still stable across the training budget, averaged over suites. ' +
       stab.map(s => `${s.label}: ${Math.round(100 * s.mu[s.mu.length - 1][1])}% stable at the end over ${s.n} suites (diverged/finished: ${s.info.join(', ')})`).join('; '));
-  }
-
-  // Lazy-load and auto-play clips as they scroll into view.
-  {
-    const vs = document.querySelectorAll('video[data-src]');
-    const go = v => { if (!v.src) { v.src = v.dataset.src; v.play().catch(() => {}); } };
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => {
-        if (e.isIntersecting) { go(e.target); io.unobserve(e.target); }
-      }), { rootMargin: '200px' });
-      vs.forEach(v => io.observe(v));
-    } else vs.forEach(go);
   }
 
   drawStable();
