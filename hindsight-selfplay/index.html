@@ -360,13 +360,13 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built HSP, aka Agents BTS</h2>
-  <p>The goal from the start was experience scaling in off-policy RL: making extra gradient steps and wider networks actually pay off under sparse rewards. Our first attempt followed the classic self-play playbook&mdash;train a separate actor to propose harder practice goals for the main policy. The very first diagnostic run killed it. The proposer burned half our environment steps re-learning navigation the main policy already knew, and its reward went flat inside the region the policy could already solve. Still, two signals survived: off-policy hindsight beat on-policy self-play by a wide margin, and standard shared-target ensembles lost the disagreement signal needed to spot unexplored areas.</p>
-  <p>Dropping the separate proposer and letting the agent score its own replay buffer got things moving, though early versions still felt cobbled together from separate heuristics. Two ideas made it click: giving each critic pair its own target so disagreement stayed alive, and chaining straight to a new frontier goal mid-episode. Once that worked, the real breakthrough was deletion&mdash;cutting prioritized replay, perturbed goals, and separate archives until the whole rule collapsed into one parameter-free equation.</p>
-  <p>We built and stress-tested HSP over nine days across six SLURM clusters by separating roles clearly:</p>
+  <p>We started with an understanding question: why do extra gradient steps and wider networks stop helping under sparse rewards, and can failed off-policy rollouts become fuel instead of waste? Our first bet&mdash;training a separate actor to propose harder goals&mdash;died on day one, burning half the step budget re-learning navigation.</p>
+  <p>That failure reframed the problem: the agent already has a replay buffer of visited states and critics estimating reachability. Keeping each critic pair on its own target preserved disagreement, mid-episode chaining broke open bottleneck tasks, and deleting every extra heuristic collapsed the loop into one equation.</p>
+  <p>Over nine days across six clusters, the value came from separating judgment from throughput:</p>
   <ul>
-    <li><strong>Direction and taste (me).</strong> Set the experience-scaling thesis, pushed back whenever the method grew multi-part heuristics (&ldquo;this reads like three ideas&mdash;make it one&rdquo;), and insisted on testing where the method fails.</li>
-    <li><strong>Coding and experiments agent.</strong> Built the backbones and sweeps, verified every result against raw run logs, and ran pruning passes to keep the code minimal.</li>
-    <li><strong>Blind reviewers and code auditor.</strong> Fresh zero-history review agents critiqued each draft like a conference referee while a separate auditor checked the code against the paper&mdash;catching a real proof subtlety, demanding fairer matched-critic baselines, and pushing us to test raw pixel observations.</li>
+    <li><strong>Me (problem &amp; taste).</strong> Framed the scaling question, kept pushing to simplify (&ldquo;this reads like three ideas&mdash;make it one&rdquo;), and insisted on testing where HSP fails.</li>
+    <li><strong>Coding &amp; experiments agent.</strong> Built the backbones, ran sweeps, checked every table against raw logs, and pruned dead code.</li>
+    <li><strong>Blind reviewers &amp; code auditor.</strong> Zero-history agents critiqued each draft and audited code against paper&mdash;catching a proof bug, enforcing matched-critic controls, and motivating pixel tests.</li>
   </ul>
 
   <figure class="fig" id="hsp-front" data-set="evolution">
@@ -546,8 +546,8 @@ bibtex: |
       <span><i class="k-m20"></i>ManifoldMaze-20D</span>
       <span><i class="k-pb"></i>PushBlock</span>
     </div>
-    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four stages (5 seeds for v2 and Final HSP; hover any point for exact score). Independent twins + chaining broke open every bottleneck; collapsing into one equation lifted ManifoldMaze-8D further while simplifying the rule.</figcaption>
-    <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against Final HSP (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points; removing chaining, disagreement, or independent twin targets each degrades performance sharply.</figcaption>
+    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four stages (5 seeds for v2 and Final HSP; hover any point for exact score).</figcaption>
+    <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against Final HSP (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points.</figcaption>
   </figure>
 
   <div class="table-wrap">
@@ -556,19 +556,19 @@ bibtex: |
         <tr><th>Date</th><th>Milestone</th><th>What changed</th></tr>
       </thead>
       <tbody>
-        <tr><td>14 Dec</td><td>Separate proposer (v0)</td><td>Trained a second actor to propose goals; falsified on day 1 (Key&ndash;Door 42%, PushBlock 0%)</td></tr>
-        <tr><td>15&ndash;17 Dec</td><td>Replay critics (v1)</td><td>Dropped the second actor and scored replay directly, but shared targets stalled on Key&ndash;Door (49%)</td></tr>
-        <tr><td>18 Dec</td><td>Twins + chaining (v2)</td><td>Independent twin targets + mid-episode chaining lifted Key&ndash;Door to 99% and PushBlock to 51%</td></tr>
-        <tr><td>19&ndash;20 Dec</td><td>One-equation prior</td><td>Collapsed three heuristics into one parameter-free equation; ManifoldMaze-8D climbed 62% &rarr; 74%</td></tr>
-        <tr><td>20 Dec</td><td>Simplification pass</td><td>Deleted prioritized replay, perturbed goals, random rollouts, and separate archives</td></tr>
-        <tr class="ours"><td class="ours">20&ndash;22 Dec</td><td class="ours">Blind reviews &amp; controls</td><td class="ours">17 zero-history reviews + code audit fixed a proof bug, matched critic controls, and drove pixel tests</td></tr>
+        <tr><td>14 Dec</td><td>Separate proposer (v0)</td><td>Second actor burned half the budget; falsified on day 1</td></tr>
+        <tr><td>15&ndash;17 Dec</td><td>Replay critics (v1)</td><td>Scored replay directly, but shared targets stalled on Key&ndash;Door (49%)</td></tr>
+        <tr><td>18 Dec</td><td>Twins + chaining (v2)</td><td>Independent targets + chaining lifted Key&ndash;Door to 99%, PushBlock to 51%</td></tr>
+        <tr><td>19&ndash;20 Dec</td><td>One-equation prior</td><td>Collapsed heuristics into one rule; ManifoldMaze-8D rose 62% &rarr; 74%</td></tr>
+        <tr><td>20 Dec</td><td>Pruning pass</td><td>Deleted prioritized replay, perturbed goals, random rollouts, and archives</td></tr>
+        <tr class="ours"><td class="ours">20&ndash;22 Dec</td><td class="ours">Blind reviews &amp; controls</td><td class="ours">17 zero-history reviews + code audit fixed a proof bug, matched twins, and added pixels</td></tr>
       </tbody>
     </table>
   </div>
 
   <ul>
-    <li><strong>Simplification beat complexity.</strong> Deleting the separate proposer, prioritized replay, perturbed goals, and separate archives&mdash;leaving one equation over independent twins and chaining&mdash;cut the method to ~15 lines and produced the largest gains.</li>
-    <li><strong>Adversarial blind loops caught real science.</strong> Treating zero-history review agents and a code auditor as continuous checks uncovered a proof subtlety, enforced fair matched-critic controls, and pushed us to test raw pixels.</li>
+    <li><strong>Deletion drove the gains.</strong> Stripping the proposer, prioritized replay, and archives down to ~15 lines over independent twins and chaining beat every heavier variant.</li>
+    <li><strong>Blind loops caught real flaws.</strong> Fresh reviewer and code-auditor agents surfaced a proof subtlety, forced fair matched-critic baselines, and pushed us beyond state-based tasks.</li>
   </ul>
 </section>
 
