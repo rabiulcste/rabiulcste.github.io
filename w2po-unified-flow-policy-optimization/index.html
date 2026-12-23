@@ -126,9 +126,11 @@ bibtex: |
     .w2-front .fr-rec { r: 7.5px; stroke-width: 2.8; }
     .w2-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.6); }
     .w2-front :is(.fr-path, .fr-front, .fr-lrr-path) { stroke-width: 2.2; }
-    .w2-front .lab { font-size: 16px; }
+    .w2-front .fr-more { display: none; }
+    .w2-front .lab { font-size: 19px; }
+    .w2-front :is(.ax, .fr-phase) { font-size: 16px; }
     .w2-front .tick { font-size: 15px; }
-    .w2-front .ax { font-size: 15px; }
+    .w2-front :is(.fr-ref-lab, .fr-rug-lab) { font-size: 16px; }
   }
   @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
@@ -404,7 +406,7 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built W2PO, aka Agents BTS</h2>
-  <p>W2PO started inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q\).</p>
+  <p>W2PO started inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled or collapsed. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q.\)</p>
   <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that requirement into an advantage: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
   <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style loop on a shared research board with three roles:</p>
   <ul>
@@ -447,7 +449,7 @@ bibtex: |
 <text class="fr-ref-lab fr-ref-sac-t" x="76.0" y="80.5" text-anchor="start">SAC 256k (2.25)</text>
 <line class="axis" x1="70" y1="344" x2="620" y2="344"/>
 <text class="ax" x="345.0" y="396" text-anchor="middle">Date (2026)</text>
-<text class="ax" transform="translate(16 186.0) rotate(-90)" text-anchor="middle">7-task MuJoCo return (PPO = 1), higher is better</text>
+<text class="ax" transform="translate(16 186.0) rotate(-90)" text-anchor="middle">7-task MuJoCo return (PPO = 1)<tspan class="fr-more">, higher is better</tspan></text>
 <g clip-path="url(#fr-clip-256k)">
 <path class="fr-front" d="M85.2 253.7 L130.6 253.7 L130.6 250.8 L133.2 250.8 L133.2 243.0 L136.6 243.0 L136.6 237.8 L154.7 237.8 L154.7 233.9 L459.1 233.9 L459.1 176.8 L481.3 176.8 L481.3 81.9 L489.1 81.9 L489.1 76.1 L489.1 71.0 L503.1 71.0 L503.1 70.6 L601.6 70.6 L601.6 49.9"/>
 <path class="fr-lrr-path" d="M154.4 250.4 L161.2 247.4 L179.1 245.2 L185.1 239.7 L195.5 233.6 L196.7 223.9 L211.1 222.1 L214.5 200.9 L214.5 189.5 L436.6 189.5"/>
@@ -616,7 +618,7 @@ bibtex: |
 <text class="lab fr-lab" x="449.1" y="180.8" text-anchor="end">Gibbs + critic</text>
 <text class="lab fr-lab" x="469.3" y="91.9" text-anchor="end">recursive WFR</text>
 <line class="fr-lead" x1="509.0" y1="73.5" x2="535.0" y2="96.0"/>
-<text class="lab fr-lab" x="538.0" y="102.0" text-anchor="start">data flow (v2)</text>
+<text class="lab fr-lab" x="632.0" y="112.0" text-anchor="end">data flow (v2)</text>
 <text class="lab lab-acc fr-lab" x="589.6" y="54.9" text-anchor="end">W2PO v3</text>
 </svg>
     </div>
@@ -631,8 +633,8 @@ bibtex: |
 </defs>
 <rect class="fr-zone" x="479.0" y="28.0" width="141.0" height="99.3"/>
 <path class="fr-zone-b" d="M479.0 28.0V127.3H620.0"/>
-<text class="fr-phase fr-phase-acc" x="549.5" y="17" text-anchor="middle">unified frontier</text>
-<text class="fr-phase" x="274.5" y="17" text-anchor="middle">regime trade-off space</text>
+<text class="fr-phase fr-phase-acc" x="549.5" y="17" text-anchor="middle">strong on both</text>
+<text class="fr-phase fr-more" x="274.5" y="17" text-anchor="middle">regime trade-off space</text>
 <line class="grid" x1="91.2" y1="28" x2="91.2" y2="362"/><text class="tick" x="91.2" y="384" text-anchor="middle">0.3</text>
 <line class="grid" x1="161.7" y1="28" x2="161.7" y2="362"/><text class="tick" x="161.7" y="384" text-anchor="middle">0.4</text>
 <line class="grid" x1="232.2" y1="28" x2="232.2" y2="362"/><text class="tick" x="232.2" y="384" text-anchor="middle">0.5</text>
@@ -649,13 +651,13 @@ bibtex: |
 <line class="fr-ref fr-ref-sac" x1="584.7" y1="28" x2="584.7" y2="362"/>
 <text class="fr-ref-lab fr-ref-sac-t" x="579.7" y="318.0" text-anchor="end">SAC 1M (1.0)</text>
 <line class="fr-ref fr-ref-fql" x1="70" y1="67.7" x2="620" y2="67.7"/>
-<text class="fr-ref-lab fr-ref-fql-t" x="616.0" y="81.0" text-anchor="end">FQL (99%)</text>
+<text class="fr-ref-lab fr-ref-fql-t" x="616.0" y="94.0" text-anchor="end">FQL (99%)</text>
 <rect class="fr-rug-bg" x="70" y="336.0" width="550" height="26.0"/>
 <line class="fr-div" x1="70" y1="336.0" x2="620" y2="336.0"/>
 <text class="fr-rug-lab" x="60.0" y="353.5" text-anchor="end">1M only</text>
 <line class="axis" x1="70" y1="362" x2="620" y2="362"/><line class="axis" x1="70" y1="28" x2="70" y2="362"/>
-<text class="ax" x="345.0" y="412" text-anchor="middle">Online MuJoCo 1M (4 hard tasks, SAC = 1), higher is better</text>
-<text class="ax" transform="translate(16 177.0) rotate(-90)" text-anchor="middle">OGBench antmaze-large final (%), higher is better</text>
+<text class="ax" x="345.0" y="412" text-anchor="middle">Online MuJoCo 1M (4 hard tasks, SAC = 1)<tspan class="fr-more">, higher is better</tspan></text>
+<text class="ax" transform="translate(16 177.0) rotate(-90)" text-anchor="middle">OGBench antmaze-large final (%)<tspan class="fr-more">, higher is better</tspan></text>
 <circle class="fr-pt" cx="143.9" cy="350.0" r="3.2"><title>w2po-cvf-halfnoise-r4-1m: MuJoCo 0.37x SAC [0.25–0.51] (n=3)</title></circle>
 <circle class="fr-pt" cx="321.7" cy="350.0" r="3.2"><title>w2po-cvf-noise-r4-1m-qgrid-diag: MuJoCo 0.63x SAC [0.45–0.80] (n=3)</title></circle>
 <circle class="fr-pt" cx="341.5" cy="350.0" r="3.2"><title>wider critic, linear grid: MuJoCo 0.65x SAC [0.50–0.74] (n=3)</title></circle>
@@ -673,7 +675,7 @@ bibtex: |
 <circle class="fr-pt" cx="271.0" cy="350.0" r="3.2"><title>v2 + rollout noise 0.1: MuJoCo 0.56x SAC [0.47–0.61] (n=3)</title></circle>
 <circle class="fr-pt" cx="271.5" cy="350.0" r="3.2"><title>v2 + noise, no floor: MuJoCo 0.56x SAC [0.47–0.61] (n=3)</title></circle>
 <line class="fr-div" x1="468.0" y1="345.0" x2="468.0" y2="322.0"/>
-<text class="fr-rug-note" x="462.0" y="318.0" text-anchor="end">+ wider critic (0.83)</text>
+<text class="fr-rug-note fr-more" x="462.0" y="318.0" text-anchor="end">+ wider critic (0.83)</text>
 <g clip-path="url(#fr-clip-1m)">
 <line class="fr-whisk" x1="91.5" y1="167.1" x2="189.3" y2="167.1"/>
 <line class="fr-whisk fail" x1="111.8" y1="286.3" x2="239.7" y2="286.3"/>
@@ -706,16 +708,16 @@ bibtex: |
 <circle cx="562.6" cy="61.1" r="12" fill="var(--accent)" opacity="0.14"/>
 <polygon class="fr-star" points="562.6,52.1 565.0,57.9 571.2,58.3 566.4,62.3 567.9,68.4 562.6,65.1 557.3,68.4 558.8,62.3 554.1,58.3 560.3,57.9"><title>W2PO v3 (+ wider critic &amp; EMA) (21 Dec): MuJoCo 0.97x SAC [0.87–1.07], antmaze-large 100%</title></polygon>
 </g>
-<text class="lab fr-lab" x="153.2" y="183.1" text-anchor="start">W2PO v2 (17 Dec)</text>
-<text class="lab lab-fail fr-lab" x="200.0" y="290.3" text-anchor="start">clean h = 0.9 (maze drops)</text>
-<text class="lab lab-fail fr-lab" x="78.0" y="114.0" text-anchor="start">clean + filter (Ant drops)</text>
+<text class="lab fr-lab" x="153.2" y="183.1" text-anchor="start">W2PO v2<tspan class="fr-more"> (17 Dec)</tspan></text>
+<text class="lab lab-fail fr-lab" x="200.0" y="290.3" text-anchor="start">clean h = 0.9<tspan class="fr-more"> (maze drops)</tspan></text>
+<text class="lab lab-fail fr-lab" x="78.0" y="114.0" text-anchor="start">clean + filter<tspan class="fr-more"> (Ant drops)</tspan></text>
 <line class="fr-lead" x1="108.0" y1="72.5" x2="96.0" y2="99.0"/>
 <text class="lab fr-lab" x="252.0" y="45.1" text-anchor="middle">Dec 19 (+ noise)</text>
 <line class="fr-lead" x1="334.0" y1="69.0" x2="344.0" y2="51.0"/>
-<text class="lab fr-lab" x="346.0" y="47.0" text-anchor="start">+ quad. grid (Humanoid 9&times;)</text>
-<text class="lab fr-lab" x="514.6" y="219.6" text-anchor="end">no filter (maze 77%)</text>
-<line class="fr-lead" x1="480.7" y1="89.2" x2="480.7" y2="113.2"/>
-<text class="lab fr-lab" x="480.7" y="127.2" text-anchor="middle">twin-min TD (cube 36%)</text>
+<text class="lab fr-lab" x="346.0" y="47.0" text-anchor="start">+ quad. grid<tspan class="fr-more"> (Humanoid 9&times;)</tspan></text>
+<text class="lab fr-lab fr-more" x="514.6" y="219.6" text-anchor="end">no filter (maze 77%)</text>
+<line class="fr-lead fr-more" x1="480.7" y1="89.2" x2="480.7" y2="113.2"/>
+<text class="lab fr-lab fr-more" x="480.7" y="127.2" text-anchor="middle">twin-min TD (cube 36%)</text>
 <text class="lab lab-acc fr-lab" x="568.0" y="46.0" text-anchor="middle">W2PO v3</text>
 </svg>
     </div>
@@ -729,7 +731,7 @@ bibtex: |
       <span class="fr-k-256k"><i class="k-front"></i>best so far</span>
     </div>
     <figcaption class="fr-cap fr-cap-256k">154 three-seed variants on 256k MuJoCo (7 tasks, PPO = 1; hover any point for its name). On-policy W2PO stalled below PPO while LRR climbed above it; returning on Dec 14 with a critic and replay lifted W2PO past SAC (2.25) to 2.56 (star).</figcaption>
-    <figcaption class="fr-cap fr-cap-1m">34 variants at 1M steps: 18 paired on MuJoCo (4 hard tasks, SAC = 1; faint bars show seed range) and OGBench <code>antmaze-large</code>, plus 16 online-only MuJoCo screens in the bottom strip. Amber branches failed one regime&rsquo;s bar; the teal spine climbs into the unified frontier at W2PO v3 (star).</figcaption>
+    <figcaption class="fr-cap fr-cap-1m">34 variants at 1M steps: 18 paired on MuJoCo (4 hard tasks, SAC = 1; faint bars show seed range) and OGBench <code>antmaze-large</code>, plus 16 online-only MuJoCo screens in the bottom strip. Amber branches failed one regime&rsquo;s bar; the teal path reaches the shaded region, strong on both axes, at W2PO v3 (star). The largest maze (<code>antmaze-giant</code>) and the Adroit door tasks remain open.</figcaption>
   </figure>
 
   <div class="table-wrap">
@@ -752,7 +754,7 @@ bibtex: |
 
   <ul>
     <li><strong>Online and offline pull apart without the anchor.</strong> Recursive WFR matched SAC at 256k yet hit 0% on offline <code>cube-double</code>; removing the value filter stayed near SAC online while cutting offline maze progress near zero. Anchoring each step to a value-filtered data flow let one update serve both.</li>
-    <li><strong>256k wins can fail at 1M.</strong> W2PO v2 matched SAC at 256k yet dropped to 0.37&times; SAC at 1M because its uniform 5-step grid shrank narrow policies (Humanoid 261). A quadratic grid lifted Humanoid nearly ninefold (4,519), and wider replay with eval EMA closed the gap to SAC.</li>
+    <li><strong>256k wins can fail at 1M.</strong> W2PO v2 matched SAC at 256k yet dropped to 0.37&times; SAC at 1M because its uniform 5-step grid shrank narrow policies (Humanoid 261). A quadratic grid lifted Humanoid from 530 to 4,519. It first missed the bar we had set in advance on the other three tasks, and we adopted it after switching from single final scores, which proved too noisy, to the mean of the last five evaluations. Wider replay with eval EMA then closed the gap to SAC.</li>
   </ul>
 </section>
 
