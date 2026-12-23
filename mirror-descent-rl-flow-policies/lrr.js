@@ -268,22 +268,12 @@
       const x = X(s.cross[0]), y = Y(s.cross[1]);
       g += `<path class="dv" d="M${(x - 3.5).toFixed(1)} ${(y - 3.5).toFixed(1)}L${(x + 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}M${(x - 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}L${(x + 3.5).toFixed(1)} ${(y - 3.5).toFixed(1)}" stroke="${s.c}"/>`;
     });
-    // end markers (LRR on top) and labels. A line ending at the right edge is labelled right-aligned just left of its end
-    // marker, one that stops early (or only a cross) beside its last point; labels sit above their line's end and
-    // are spread apart vertically inside the plot, keeping the order of the line ends.
+    // end markers (LRR on top); series are keyed by the legend above each figure
     [...live].reverse().forEach(s => { const q = s.mu[s.mu.length - 1]; if (!s.cross) g += marker(s.mk, X(q[0]), Y(q[1]), s.c, s.cur); });
     const pts = live.flatMap(s => s.mu.flatMap((p, i) => i ? [0.25, 0.5, 0.75, 1].map(f => [X(s.mu[i - 1][0] + f * (p[0] - s.mu[i - 1][0])), Y(s.mu[i - 1][1] + f * (p[1] - s.mu[i - 1][1]))]) : [[X(p[0]), Y(p[1])]]));
     const covered = (x, y, w, h) => pts.filter(([a, b]) => a > x - 2 && a < x + w + 2 && b > y - 2 && b < y + h + 2).length;
-    const lo = m.t + fs - 2, hi = H - m.b - 4;
-    const labs = series.map(s => {
-      const q = s.cross || s.mu[s.mu.length - 1], x = X(q[0]), y = Y(q[1]), w = textW(s.label, fs, s.cur);
-      const right = x + 7 + w > W - m.r, x0 = right ? x - 7 - w : x + 7;
-      return { s, w, x0, y: y - 5, right };
-    });
-    // right-edge labels form one column; a label beside an early end stays at its point
-    spread(labs.filter(l => l.right).sort((a, b) => a.y - b.y || (a.s.cur ? -1 : 1)), fs + 1, lo, hi);
-    // the callout: the first layout of its text that fits a spot free of labels and nearly free of curves (else the
-    // best spot of the last layout), with an arrow from it to LRR's last point
+    // occasional editorial callout: the first layout of its text that fits a spot nearly free of curves,
+    // with an arrow from it to LRR's last point
     const lrr = live.find(s => s.cur);
     if (P.note && lrr) {
       const q = lrr.mu[lrr.mu.length - 1], tx = X(q[0]), ty = Y(q[1]);
@@ -294,14 +284,11 @@
         const L = m.l + 6, R = Math.max(L, W - m.r - 4 - bw), T = m.t + 2, B = Math.max(T, H - m.b - 6 - bh);
         const cost = ([x, y]) => {
           const hit = covered(x - 2, y - 2, bw + 4, bh + 4);
-          const lab = labs.filter(l => l.x0 < x + bw + 6 && l.x0 + l.w > x - 6 && l.y > y - 5 && l.y - fs < y + bh + 5).length;
           const ex = Math.max(x, Math.min(tx, x + bw)), ey = Math.max(y, Math.min(ty, y + bh)), d = Math.hypot(tx - ex, ty - ey);
-          // what the arrow crosses: curve points and labels along it, short of its tip
           const n = Math.max(1, Math.floor((d - 10) / 4)), along = Array.from({ length: n }, (_, i) => [ex + (tx - ex) * i / n * (d - 10) / (d || 1), ey + (ty - ey) * i / n * (d - 10) / (d || 1)]);
           const cross = along.filter(([a, b]) => pts.some(([u, v]) => Math.abs(u - a) < 3 && Math.abs(v - b) < 3)).length +
-            5 * labs.filter(l => along.some(([a, b]) => a > l.x0 - 2 && a < l.x0 + l.w + 2 && b > l.y - fs && b < l.y + 2)).length +
             20 * marks.filter(([u, v]) => along.some(([a, b]) => Math.hypot(u - a, v - b) < 8) || (u > x - 6 && u < x + bw + 6 && v > y - 6 && v < y + bh + 6)).length;
-          return hit * 10 + lab * 100 + cross * 5 + (x + bw > W - m.r ? 100 : 0) + (d < 18 ? 50 : 0) + d / 8;
+          return hit * 10 + cross * 5 + (x + bw > W - m.r ? 100 : 0) + (d < 18 ? 50 : 0) + d / 8;
         };
         const cands = [];
         for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) cands.push([L + (R - L) * i / 8, T + (B - T) * j / 8]);
@@ -315,24 +302,7 @@
       g += `<path class="note-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#${id}a)"/>`;
       g += `<text class="note" x="${bx.toFixed(1)}" y="${(by + fs - 1).toFixed(1)}">${lines.map((t, i) => `<tspan x="${bx.toFixed(1)}" dy="${i ? 13 : 0}"${i ? ' style="font-weight:400"' : ''}>${t}</tspan>`).join('')}</text>`;
     }
-    labs.forEach(({ s, y, x0 }) => { y = Math.max(lo, Math.min(hi, y)); g += `<text class="end" x="${x0.toFixed(1)}" y="${y.toFixed(1)}" style="fill:${s.c}${s.cur ? ';font-weight:600' : ''}">${s.label}</text>`; });
-    g += `<line class="xh" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/><rect x="${m.l}" y="0" width="${Math.max(0, W - m.l - m.r)}" height="${H}" fill="transparent"/>`;
     el.querySelector('svg').innerHTML = g;
-
-    const tip = el.querySelector('.tip'), xh = el.querySelector('.xh');
-    el.onpointermove = e => {
-      if (!live.length) return;
-      const r = el.getBoundingClientRect();
-      const x = Math.max(0, Math.min(1, (e.clientX - r.left - m.l) / (W - m.l - m.r)));
-      const k = G.reduce((b, v, i) => Math.abs(v - x) < Math.abs(G[b] - x) ? i : b, 0), sx = G[k];
-      const rows = live.filter(s => s.mu[k]);
-      xh.setAttribute('x1', X(sx)); xh.setAttribute('x2', X(sx)); xh.setAttribute('visibility', 'visible');
-      tip.innerHTML = `<div style="font-weight:600;margin-bottom:2px">${Math.round(sx * 100)}% of budget</div>` + rows.map(s => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${swatch(s)}${s.label}</span><b>${fv(s.mu[k][1])}</b></div>`).join('');
-      tip.style.display = 'block';
-      tip.style.left = (X(sx) + 10 + tip.offsetWidth > W - 4 ? Math.max(4, X(sx) - 10 - tip.offsetWidth) : X(sx) + 10) + 'px';
-      tip.style.top = m.t + 'px';
-    };
-    el.onpointerleave = () => { tip.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); };
   }
 
   const cache = {};
@@ -345,7 +315,7 @@
       return s.map(x => ({ ...x, ...look(x.key) }));
     });
     box.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
-    box.innerHTML = P.map((_, i) => `<div class="curve-panel" id="${name}${i}"><svg></svg><div class="tip"></div></div>`).join('');
+    box.innerHTML = P.map((_, i) => `<div class="curve-panel" id="${name}${i}"><svg></svg></div>`).join('');
     P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: i >= 2, yn: i % 2 == 0 || p.y != P[i - 1].y }, `(${'abcd'[i]})`));
     const keys = ORDER.filter(k => data.some(s => s.some(x => x.key == k && x.mu.length)));
     const crossed = data.some(s => s.some(x => x.cross));
@@ -400,8 +370,10 @@
     const box = document.getElementById('stabchart');
     if (!box) return;
     stab ||= stableShare();
+    const leg = stab.map(s => `<b${s.cur ? ' class="ours"' : ''}>${swatch(s)}${s.label}</b>`).join('');
     box.innerHTML = `<div class="chart-head"><strong>Runs still stable (%)</strong><span class="chart-sub">share of finished from-scratch runs not yet diverged, averaged over suites</span></div>` +
-      `<div class="curve-panel"><svg></svg><div class="tip"></div></div>`;
+      `<div class="legend" style="margin-bottom:8px">${leg}</div>` +
+      `<div class="curve-panel"><svg></svg></div>`;
     const note = (S, f) => { const o = S.filter(s => !s.cur).map(s => `${s.label} ${f(last(S, s.key))}`);
       return [[`${f(last(S, 'lrr'))} of LRR runs stay stable`, o.join(', ')], [`LRR ${f(last(S, 'lrr'))} stable`, ...o]]; };
     plot(box.querySelector('.curve-panel'), { y: 'runs still stable (%)', x: 'training budget (%)', grid: STAB, note }, stab, { xn: 1, yn: 1 });
