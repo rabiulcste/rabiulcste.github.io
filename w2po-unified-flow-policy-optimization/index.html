@@ -162,7 +162,7 @@ bibtex: |
 <section id="idea">
   <h2>Why flow-policy RL splits by data regime</h2>
   <p>Flow-matching policies model multimodal actions (like passing an obstacle left or right) by integrating a velocity field from noise, yet RL for flows splits by data regime. On-policy methods like <a href="https://arxiv.org/abs/2409.00588">DPPO</a> differentiate stochastic sampling chains, tying them to fresh rollouts. Offline and offline-to-online methods like <a href="https://arxiv.org/abs/2502.02538">FQL</a> distill the flow into a one-step actor held near the dataset by a per-task behavior-cloning weight.</p>
-  <p>Both optimize through the generator. W2PO instead improves the action distribution directly on the critic and fits the result by weighted <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. Since that needs only weighted action samples (no log-densities, no ODE gradients), the exact same update runs on fresh rollouts, replay buffers, fixed datasets, or an offline-to-online mix.</p>
+  <p>Both optimize <em>through</em> the generator. W2PO instead improves the action distribution directly on the critic and fits the result by weighted <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. Since that needs only weighted action samples (no log-densities, no ODE gradients), the exact same update runs on fresh rollouts, replay buffers, fixed datasets, or an offline-to-online mix.</p>
 
   <figure class="fig">
     <div class="tabs" id="idea-tabs" role="tablist" aria-label="Highlight one update">
@@ -201,7 +201,7 @@ bibtex: |
   <p>Updating a flow policy recursively onto its own improved outputs compounds small out-of-distribution errors offline and narrows exploration online. W2PO breaks that feedback loop by splitting each phase into three pieces:</p>
   <ul>
     <li><strong>Twin critics \(Q\).</strong> Trained by <a href="https://doi.org/10.1109/ADPRL.2009.4927542">expected SARSA</a> on the target twin mean, while the lower estimate \(Q_{\min}\) guards policy updates.</li>
-    <li><strong>Data flow \(\mu_\phi\).</strong> Tracks the replay buffer strictly on replayed actions, never on generated samples.</li>
+    <li><strong>Data flow \(\mu_\phi\).</strong> Tracks the replay buffer strictly on <em>replayed</em> actions, never on generated samples.</li>
     <li><strong>Policy flow \(\pi_\theta\).</strong> Fits one bounded improvement step anchored to \(\mu_\phi\).</li>
   </ul>
 
@@ -325,7 +325,7 @@ bibtex: |
     \tilde{a}_m &\;=\; \operatorname{clip}\!\left(a_m + \class{eq-push}{\underbrace{\operatorname{cap}_{h\sigma}\!\left(\frac{h\,\sigma^2}{\class{eq-scale}{\sigma_Q}}\,\nabla_a \bar{Q}(s, a_m)\right)}_{\text{bounded uphill step}}}\right), \\[6pt]
     w_m &\;=\; \class{eq-rew}{\underbrace{8\,\operatorname{softmax}_m\!\left(h\,\min\!\left(\frac{Q_{\min}(s, \tilde{a}_m) - \frac{1}{8}\sum_j Q_{\min}(s, \tilde{a}_j)}{\class{eq-scale}{\sigma_Q}},\, 4\right)\right)}_{\text{value reweighting}}}.
   \end{aligned}\]</div>
-  <p>The policy flow fits \(\{(\tilde{a}_m, w_m)\}\) by weighted flow matching. Anchoring every target to \(\mu_\phi\) rather than the previous policy stops offline errors from compounding across phases. Measuring both stages in units of action spread \(\sigma\) and critic spread \(\sigma_Q\) removes task scales and automatically damps updates when twin critics disagree, letting one step size (\(h = 0.9\)) replace per-task behavior-cloning weights.</p>
+  <p>The policy flow fits \(\{(\tilde{a}_m, w_m)\}\) by weighted flow matching. Anchoring every target to \(\mu_\phi\) rather than the previous policy stops offline errors from compounding across phases. Measuring both stages in units of action spread \(\sigma\) and critic spread \(\sigma_Q\) removes task scales and automatically damps updates when twin critics disagree, letting <em>one</em> step size (\(h = 0.9\)) replace per-task behavior-cloning weights.</p>
 
   <figure class="fig">
   <div class="code-diff" role="region" aria-label="Pseudocode of one W2PO training phase">
@@ -407,13 +407,14 @@ bibtex: |
 <section id="speedrun">
   <h2>How we built W2PO, aka Agents BTS</h2>
   <p>W2PO started inside the same speedrun as <a href="/mirror-descent-rl-flow-policies/">LRR</a>: mirror descent for flow policies without PPO&rsquo;s fragile exponentiated ratios. Wasserstein-2 updates looked attractive because they act directly on flow velocities, but online they stalled or collapsed. With one rollout action per state, estimates were noisy, restoring forces slowed learning, and real transport needed a critic&rsquo;s action gradients \(\nabla_a Q.\)</p>
-  <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that requirement into an advantage: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
+  <p>On Dec 5 we paused W2PO to push <a href="/mirror-descent-rl-flow-policies/">LRR</a> on its own. Coming back on Dec 14 with a twin-\(Q\) critic and replay turned that requirement into an <em>advantage</em>: because behavior-policy likelihoods never appear, one Wasserstein update could cover online, offline, and offline-to-online RL.</p>
   <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we ran a <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a>-style loop on a shared research board with three roles:</p>
   <ul>
     <li><strong>Direction and pruning (me).</strong> Set hypotheses, called pivots, and ran regular cleanup passes to delete anything the core update did not need.</li>
     <li><strong>Theory agent.</strong> Derived candidate updates with explicit falsifiable predictions before launch.</li>
     <li><strong>Experiments agent.</strong> Ran pre-registered sweeps through a cheap filter (log checks, a local toy gate, then 3-seed MuJoCo and OGBench screens).</li>
   </ul>
+  <p>When an update felt cluttered or the framing drifted, we also consulted persona agents to distill research and writing taste from great minds, using them as a quick check on whether an idea was genuinely simple.</p>
 
   <figure class="fig" id="w2po-front" data-set="1m">
     <div class="tabs" id="w2po-front-tabs" role="tablist" aria-label="Development view">
