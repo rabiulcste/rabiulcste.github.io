@@ -88,7 +88,6 @@ bibtex: |
   .hsp-pair-curves .hsp-legend { margin-bottom: 10px; gap: 3px 10px; font-size: 11.5px; }
   .hsp-single-curve { max-width: 580px; margin: 0 auto; }
   .hsp-single-curve .curve-panel { height: 224px; }
-  .curve-panel .end { font-size: 11px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .hsp-legend { justify-content: flex-start; gap: 6px 18px; margin-bottom: 14px; }
   @media (max-width: 767px) {
     .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 18px; }
@@ -142,7 +141,7 @@ bibtex: |
     </div>
   </figure>
   <p>These are two real training runs in the same maze, ManifoldMaze-8D, for 50k steps each. The passive agent never reaches the top corridor. HSP keeps choosing goals at the edge of what it can do, so even its failed episodes get it a little further across the maze.</p>
-  <script src="hsp-hero.js" defer></script>
+  <script src="hero.js" defer></script>
 </section>
 
 <section id="tldr">
@@ -212,8 +211,8 @@ bibtex: |
 
   <h4 class="tiles-head">Side-by-side: Passive vs. HSP <span class="muted">FetchPush-v4, deterministic evaluation</span></h4>
   <div class="tiles tiles--sq tiles-2">
-    <figure><video data-src="vid/v2_FetchPush_passive_512.mp4" poster="vid/v2_FetchPush_passive_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Passive SAC+HER policy stalled on FetchPush-v4"></video><figcaption>Passive SAC+HER (stalls)</figcaption></figure>
-    <figure><video data-src="vid/v2_FetchPush_hsp_512.mp4" poster="vid/v2_FetchPush_hsp_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption>HSP (solves)</figcaption></figure>
+    <figure><video data-src="vid/fetch-push-passive.mp4" poster="vid/fetch-push-passive.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Passive SAC+HER policy stalled on FetchPush-v4"></video><figcaption>Passive SAC+HER (stalls)</figcaption></figure>
+    <figure><video data-src="vid/fetch-push-hsp.mp4" poster="vid/fetch-push-hsp.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy solving FetchPush-v4"></video><figcaption>HSP (solves)</figcaption></figure>
   </div>
 </section>
 
@@ -221,10 +220,10 @@ bibtex: |
   <h2>Manipulation, dexterous hands, and navigation</h2>
   <h4 class="tiles-head wide">Trained HSP policies <span class="muted">Deterministic rollouts across manipulation, dexterous hands, and navigation</span></h4>
   <div class="tiles tiles--sq tiles-4 wide">
-    <figure><video data-src="vid/v2_FetchPickAndPlace_512.mp4" poster="vid/v2_FetchPickAndPlace_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
-    <figure><video data-src="vid/v2_FetchSlide_512.mp4" poster="vid/v2_FetchSlide_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>
-    <figure><video data-src="vid/v2_HandReach_512.mp4" poster="vid/v2_HandReach_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF Shadow Hand HandReach-v3"></video><figcaption>HandReach (20-DoF)</figcaption></figure>
-    <figure><video data-src="vid/v2_PointMazeLarge_512.mp4" poster="vid/v2_PointMazeLarge_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
+    <figure><video data-src="vid/fetch-pick-place.mp4" poster="vid/fetch-pick-place.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchPickAndPlace-v4"></video><figcaption>FetchPickAndPlace</figcaption></figure>
+    <figure><video data-src="vid/fetch-slide.mp4" poster="vid/fetch-slide.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on FetchSlide-v4"></video><figcaption>FetchSlide</figcaption></figure>
+    <figure><video data-src="vid/hand-reach.mp4" poster="vid/hand-reach.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on 20-DoF Shadow Hand HandReach-v3"></video><figcaption>HandReach (20-DoF)</figcaption></figure>
+    <figure><video data-src="vid/pointmaze-large.mp4" poster="vid/pointmaze-large.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained HSP policy rollout on PointMaze_Large-v3"></video><figcaption>PointMaze-Large</figcaption></figure>
   </div>
 
   <p>Two pieces separate the gains on sparse MuJoCo manipulation. Independent twin critics alone lift interquartile mean (IQM) success from 0.62 to 0.78<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> by keeping value estimates calibrated on the 20-DoF Shadow Hand. HSP&rsquo;s frontier selection and chaining then solve the contact and bottleneck tasks, reaching 0.89 IQM across five seeds ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER&mdash;even when baselines get the same twin critics&mdash;and transfer unchanged to Key&ndash;Door, thin manifolds, and PointMaze-Large.</p>
@@ -256,10 +255,10 @@ bibtex: |
 
   <h4 class="tiles-head wide">Reward-free Contrastive RL + HSP <span class="muted">Deterministic MJX rollouts across legged, manipulation, and bipedal control</span></h4>
   <div class="tiles tiles--sq tiles-4 wide">
-    <figure><video data-src="vid/v2_ant_push_512.mp4" poster="vid/v2_ant_push_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing past the block to reach the goal in AntPush"></video><figcaption>AntPush</figcaption></figure>
-    <figure><video data-src="vid/v2_arm_grasp_512.mp4" poster="vid/v2_arm_grasp_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy grasping the cube on ArmGrasp"></video><figcaption>ArmGrasp</figcaption></figure>
-    <figure><video data-src="vid/v2_arm_push_hard_512.mp4" poster="vid/v2_arm_push_hard_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing the cube into the target zone on ArmPushHard"></video><figcaption>ArmPushHard</figcaption></figure>
-    <figure><video data-src="vid/v2_humanoid_u_maze_512.mp4" poster="vid/v2_humanoid_u_maze_512.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP bipedal Humanoid navigating U-maze"></video><figcaption>Humanoid U-Maze</figcaption></figure>
+    <figure><video data-src="vid/ant-push.mp4" poster="vid/ant-push.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing past the block to reach the goal in AntPush"></video><figcaption>AntPush</figcaption></figure>
+    <figure><video data-src="vid/arm-grasp.mp4" poster="vid/arm-grasp.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy grasping the cube on ArmGrasp"></video><figcaption>ArmGrasp</figcaption></figure>
+    <figure><video data-src="vid/arm-push-hard.mp4" poster="vid/arm-push-hard.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP policy pushing the cube into the target zone on ArmPushHard"></video><figcaption>ArmPushHard</figcaption></figure>
+    <figure><video data-src="vid/humanoid-u-maze.mp4" poster="vid/humanoid-u-maze.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP bipedal Humanoid navigating U-maze"></video><figcaption>Humanoid U-Maze</figcaption></figure>
   </div>
 
   <figure class="fig wide">
@@ -317,5 +316,5 @@ bibtex: |
   </ol>
 </section>
 
-<script src="hsp-data.js" defer></script>
-<script src="hsp-curves.js" defer></script>
+<script src="data.js" defer></script>
+<script src="curves.js" defer></script>

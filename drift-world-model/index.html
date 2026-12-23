@@ -375,17 +375,3 @@ main h2 + h3 { margin-top: 0; }
     <li id="fn1">The <a href="https://arxiv.org/abs/2108.13264">interquartile mean</a> of human-normalized scores: 0 is random play, 1 is a human player, and the best and worst quarter of the runs are dropped before averaging. <a href="#fnref1" aria-label="Back to text">&#8617;</a></li>
   </ol>
 </section>
-
-<script>
-// Clips load and play near the viewport and pause away from it; with reduced motion they wait for the viewer.
-(function () {
-    var clips = document.querySelectorAll("video[data-src]"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function show(v) { if (!v.src) v.src = v.dataset.src; if (!still) v.play().catch(function (e) { if (e.name === "NotAllowedError") v.controls = true; }); }
-    if (still) clips.forEach(function (v) { v.controls = true; });
-    if (!("IntersectionObserver" in window)) { clips.forEach(show); return; }
-    var io = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) show(e.target); else if (e.target.src) e.target.pause(); });
-    }, { rootMargin: "200px" });
-    clips.forEach(function (v) { io.observe(v); });
-})();
-</script>

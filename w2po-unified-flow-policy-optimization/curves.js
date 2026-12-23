@@ -10,14 +10,12 @@
     td3: { label: "TD3", c: "var(--td3)", w: 1.4, dash: "6 2.5 1.5 2.5", mk: "t" },
     fql: { label: "FQL", c: "var(--fql)", w: 1.4, dash: "6 3", mk: "d" },
     rlpd: { label: "RLPD", c: "var(--rlpd)", w: 1.4, dash: "6 2.5 1.5 2.5", mk: "t" },
-    dppo: { label: "DPPO", c: "var(--dppo)", w: 1.4, dash: "4 1.5 1.5 1.5", mk: "s" },
-    fql_reported: { label: "FQL (reported)", c: "var(--fql)", sq: 1 }
+    dppo: { label: "DPPO", c: "var(--dppo)", w: 1.4, dash: "4 1.5 1.5 1.5", mk: "s" }
   };
   const ENV = { max: 1, ticks: [[0, "0"], [0.25, ""], [0.5, "0.5M"], [0.75, ""], [1, "1M"]], unit: "env steps", mk: 0.2 };
   const GRAD = { max: 2, ticks: [[0, "0"], [0.5, ""], [1, "1M"], [1.5, ""], [2, "2M"]], unit: "gradient steps", phase: 1, mk: 0.4 };
   const PCT = { lo: 0, hi: 100, ticks: [0, 25, 50, 75, 100], f: v => v.toFixed(1) + "%", name: "success (%)" };
   const SCORE = { ...PCT, f: v => v.toFixed(1), name: "normalized score" };
-  const pctNote = (D, x) => { const q = D.fql.find(p => Math.abs(p[0] - x) < 1e-6); return q ? q[1].toFixed(1) : null; };
   const FIGS = {
     online: [
       { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "return" }, s: ["w2po", "sac"], live: 1 },
@@ -39,8 +37,7 @@
     if (k == "t") return `<path d="M${x.toFixed(1)} ${(y - r - 0.6).toFixed(1)}l${r + 0.3} ${2 * r}h${-2 * r - 0.6}z" ${st}/>`;
     return `<path d="M${x.toFixed(1)} ${(y - r - 0.4).toFixed(1)}l${r + 0.4} ${r + 0.4}l${-r - 0.4} ${r + 0.4}l${-r - 0.4} ${-r - 0.4}z" ${st}/>`;
   };
-  const swatch = s => s.sq ? `<svg class="sw" width="12" height="10" aria-hidden="true"><rect x="2" y="1" width="8" height="8" fill="none" stroke="${s.c}" stroke-width="1.4"/></svg>`
-    : `<svg class="sw" width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>${marker(s.mk, 11, 5, s.c, s.ours, 2.6)}</svg>`;
+  const swatch = s => `<svg class="sw" width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>${marker(s.mk, 11, 5, s.c, s.ours, 2.6)}</svg>`;
   const dot = `<svg class="sw" width="12" height="10" aria-hidden="true"><circle cx="6" cy="5" r="3.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/></svg>`;
   const early = `<svg class="sw" width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="var(--accent)" stroke-width="1.7" stroke-dasharray="2 3"/><path d="M11 1.6L14.4 5L11 8.4L7.6 5z" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.4"/></svg>`;
   const steps = (v, x) => v == 0 ? "0" : +(v.toFixed(2)) + "M " + x.unit;
@@ -66,7 +63,7 @@
     const S = P.s.map(k => ({ k, ...LOOK[k], p: D[k] || [] })).filter(s => s.p.length);
     // bands, then lines, then markers, ours on top
     [...S].reverse().forEach(s => {
-      if (s.sq || !s.p.some(q => q[2] > 0)) return;
+      if (!s.p.some(q => q[2] > 0)) return;
       const up = s.p.map(q => [q[0], Math.min(q[1] + q[2], P.y.hi)]), dn = s.p.map(q => [q[0], Math.max(q[1] - q[2], P.y.lo)]).reverse();
       g += `<path class="band" d="${path(up)}L${path(dn).slice(1)}Z" fill="${s.c}" style="opacity:${s.ours ? 0.16 : 0.09}"/>`;
     });
@@ -77,7 +74,6 @@
     }
     const at = (s, x) => s.p.find(q => Math.abs(q[0] - x) < 1e-6);
     [...S].reverse().forEach(s => {
-      if (s.sq) { g += s.p.map(q => `<rect x="${(X(q[0]) - 4).toFixed(1)}" y="${(Y(q[1]) - 4).toFixed(1)}" width="8" height="8" fill="var(--bg)" stroke="${s.c}" stroke-width="1.5"/>`).join(""); return; }
       g += `<path class="mu" d="${path(s.p)}" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""}/>`;
       const ev = s.ours && DATA.evals[P.key].length <= 8 ? DATA.evals[P.key] : Array.from({ length: Math.round(P.x.max / P.x.mk / (roomy ? 1 : 2)) + 1 }, (_, i) => +(i * P.x.mk * (roomy ? 1 : 2)).toFixed(4));
       g += ev.map(x => at(s, x)).filter(Boolean).filter(q => !(P.live && s.ours && q === s.p.at(-1))).map(q => marker(s.mk, X(q[0]), Y(q[1]), s.c, s.ours)).join("");
@@ -92,14 +88,6 @@
       const q = ours.p.at(-1);
       g += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="7" fill="var(--accent)" opacity="0.16"/>`;
       g += marker(ours.mk, X(q[0]), Y(q[1]), ours.c, 1);
-    }
-    // occasional editorial note
-    if (P.note && W > 480) {
-      const t = P.note(D);
-      if (P.arrow && ours) {
-        const q = ours.p.at(-1), tx = Math.max(m.l + 4, Math.min(X(q[0]) + 18, X(0.95) - textW(t, 11, 1))), ty = Y(q[1]) + 28;
-        g += `<path class="note-ln" d="M${(tx + 8).toFixed(1)} ${(ty - 12).toFixed(1)}L${(X(q[0]) + 4).toFixed(1)} ${(Y(q[1]) + 5).toFixed(1)}"/><text class="note" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}">${t}</text>`;
-      } else g += `<text class="note" x="${W - m.r - 4}" y="${(H - m.b - 8).toFixed(1)}" text-anchor="end">${t}</text>`;
     }
     el.querySelector("svg").innerHTML = g;
     el.setAttribute("aria-label", `${P.title} (${P.n}), ${P.y.name}, over ${P.x.max}M ${P.x.unit}. Latest values: ` +
@@ -166,12 +154,4 @@
   draw();
   let w = document.getElementById("main").clientWidth;
   new ResizeObserver(() => { const n = document.getElementById("main").clientWidth; if (n != w) { w = n; draw(); } }).observe(document.getElementById("main"));
-
-  // Lazy-load and auto-play clips as they scroll into view.
-  const vs = document.querySelectorAll("video[data-src]");
-  const go = v => { if (!v.src) { v.src = v.dataset.src; v.play().catch(() => {}); } };
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { go(e.target); io.unobserve(e.target); } }), { rootMargin: "200px" });
-    vs.forEach(v => io.observe(v));
-  } else vs.forEach(go);
 })();

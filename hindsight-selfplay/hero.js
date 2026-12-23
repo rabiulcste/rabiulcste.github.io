@@ -284,27 +284,4 @@
       render();
       requestAnimationFrame(tick);
     });
-
-  // Lazy-load and auto-play trained policy rollout tiles as they scroll into view.
-  const vids = document.querySelectorAll("video[data-src]");
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (vids.length) {
-    const startVid = (v) => {
-      if (!v.src) {
-        v.src = v.dataset.src;
-        if (still) v.preload = "auto";   // show the first frame, without motion
-        else v.play().catch(() => {});
-      }
-    };
-    if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => {
-        es.forEach((e) => {
-          if (e.isIntersecting) { startVid(e.target); io.unobserve(e.target); }
-        });
-      }, { rootMargin: "200px" });
-      vids.forEach((v) => io.observe(v));
-    } else {
-      vids.forEach(startVid);
-    }
-  }
 })();

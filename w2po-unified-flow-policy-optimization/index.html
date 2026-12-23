@@ -138,17 +138,17 @@ bibtex: |
 <section id="rollouts" aria-label="Rollouts">
   <h4 class="tiles-head wide first">OGBench <span class="muted">offline to online</span></h4>
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/w2po_AntMazeLarge.mp4" poster="vid/w2po_AntMazeLarge.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench antmaze-large, offline to online"></video><figcaption>antmaze-large</figcaption></figure>
-    <figure><video data-src="vid/w2po_CubeDouble.mp4" poster="vid/w2po_CubeDouble.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench cube-double, offline to online"></video><figcaption>cube-double</figcaption></figure>
-    <figure><video data-src="vid/w2po_Puzzle4x4.mp4" poster="vid/w2po_Puzzle4x4.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench puzzle-4x4, offline to online"></video><figcaption>puzzle-4&times;4</figcaption></figure>
-    <figure><video data-src="vid/w2po_Scene.mp4" poster="vid/w2po_Scene.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench scene, offline to online"></video><figcaption>scene</figcaption></figure>
+    <figure><video data-src="vid/antmaze-large.mp4" poster="vid/antmaze-large.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench antmaze-large, offline to online"></video><figcaption>antmaze-large</figcaption></figure>
+    <figure><video data-src="vid/cube-double.mp4" poster="vid/cube-double.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench cube-double, offline to online"></video><figcaption>cube-double</figcaption></figure>
+    <figure><video data-src="vid/puzzle-4x4.mp4" poster="vid/puzzle-4x4.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench puzzle-4x4, offline to online"></video><figcaption>puzzle-4&times;4</figcaption></figure>
+    <figure><video data-src="vid/scene.mp4" poster="vid/scene.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, OGBench scene, offline to online"></video><figcaption>scene</figcaption></figure>
   </div>
   <h4 class="tiles-head wide">MuJoCo <span class="muted">online</span></h4>
   <div class="tiles tiles--sq wide">
-    <figure><video data-src="vid/w2po_Hopper.mp4" poster="vid/w2po_Hopper.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Hopper"></video><figcaption>Hopper</figcaption></figure>
-    <figure><video data-src="vid/w2po_Walker2d.mp4" poster="vid/w2po_Walker2d.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Walker2d"></video><figcaption>Walker2d</figcaption></figure>
-    <figure><video data-src="vid/w2po_Ant.mp4" poster="vid/w2po_Ant.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Ant"></video><figcaption>Ant</figcaption></figure>
-    <figure><video data-src="vid/w2po_Humanoid.mp4" poster="vid/w2po_Humanoid.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Humanoid"></video><figcaption>Humanoid</figcaption></figure>
+    <figure><video data-src="vid/hopper.mp4" poster="vid/hopper.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Hopper"></video><figcaption>Hopper</figcaption></figure>
+    <figure><video data-src="vid/walker2d.mp4" poster="vid/walker2d.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Walker2d"></video><figcaption>Walker2d</figcaption></figure>
+    <figure><video data-src="vid/ant.mp4" poster="vid/ant.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Ant"></video><figcaption>Ant</figcaption></figure>
+    <figure><video data-src="vid/humanoid.mp4" poster="vid/humanoid.webp" preload="none" width="256" height="256" muted loop playsinline aria-label="W2PO rollout, MuJoCo Humanoid"></video><figcaption>Humanoid</figcaption></figure>
   </div>
   <p class="caption">Each clip is the first evaluation episode of one run, whatever its outcome, and OGBench episodes are sped up. MuJoCo clips show final 1M-step policies, and Hopper&rsquo;s is the best of its five seeds. OGBench clips come from an earlier version of W2PO (December 18) while final runs finish.</p>
 </section>
@@ -750,17 +750,4 @@ bibtex: |
   </ol>
 </section>
 
-<script src="w2po.js"></script>
-<script>
-(() => {
-  const fig = document.getElementById("w2po-front");
-  if (!fig) return;
-  const bar = document.getElementById("w2po-front-tabs");
-  bar.addEventListener("click", e => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    fig.dataset.set = b.dataset.set;
-    bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
-  });
-})();
-</script>
+<script src="curves.js" defer></script>
