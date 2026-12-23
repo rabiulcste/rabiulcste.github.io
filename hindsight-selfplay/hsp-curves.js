@@ -100,8 +100,10 @@
       svg += `<path class="mu" d="${pts}" stroke="${st.c}" stroke-width="${st.w}" opacity="${op}"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}/>`;
       for (let i = 0; i < n; i++) {
         if (st.tier >= 1 || i === n - 1) {
-          const r = st.tier === 2 ? 3.2 : 2.5;
-          svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(s.mu[i]).toFixed(1)}" r="${r}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.1 : 1.3}" opacity="${op}"/>`;
+          const cx = X(i).toFixed(1), cy = Y(s.mu[i]).toFixed(1);
+          if (st.tier === 2 && i === n - 1) svg += `<circle cx="${cx}" cy="${cy}" r="7" fill="${st.c}" opacity="0.16"/>`;
+          const r = st.tier === 2 ? 3.3 : 2.5;
+          svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.2 : 1.3}" opacity="${op}"/>`;
         }
       }
     }
@@ -137,28 +139,37 @@
 
     // Online cold-start collapse band (0-10%)
     const y10 = Y(0.10), y0 = Y(0);
-    svg += `<rect x="${m.l}" y="${y10.toFixed(1)}" width="${pw}" height="${(y0 - y10).toFixed(1)}" fill="var(--c-rose)" opacity="0.13"/>`;
-    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y10.toFixed(1)}" y2="${y10.toFixed(1)}" stroke="var(--c-rose)" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.85"/>`;
-    svg += `<text class="end" x="${(m.l + pw * 0.5).toFixed(1)}" y="${(y10 - 6).toFixed(1)}" text-anchor="middle" style="fill:var(--c-rose);font-weight:600">Drop failures online (cold start): 0–10%</text>`;
+    svg += `<defs><marker id="hsp-fail-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M1.5 1.5L6.5 4L1.5 6.5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
+    svg += `<rect x="${m.l}" y="${y10.toFixed(1)}" width="${pw}" height="${(y0 - y10).toFixed(1)}" fill="var(--c-rose)" opacity="0.11"/>`;
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y10.toFixed(1)}" y2="${y10.toFixed(1)}" stroke="var(--c-rose)" stroke-width="1" stroke-dasharray="3 3" opacity="0.78"/>`;
+    svg += `<text x="${(m.l + 6).toFixed(1)}" y="${(y10 - 7).toFixed(1)}" style="fill:var(--c-rose);font-weight:500;font-size:10.5px">Drop failures online (cold start): 0&ndash;10%</text>`;
 
     // All-success reference line
     const yRef = Y(D.mu[0]);
-    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${yRef.toFixed(1)}" y2="${yRef.toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/>`;
+    svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${yRef.toFixed(1)}" y2="${yRef.toFixed(1)}" stroke="var(--muted)" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.5"/>`;
 
     // Main offline equal-size curve
     const up = D.mu.map((v, i) => `${X(i).toFixed(1)} ${Y(v + D.sd[i]).toFixed(1)}`);
     const dn = D.mu.map((v, i) => `${X(i).toFixed(1)} ${Y(v - D.sd[i]).toFixed(1)}`).reverse();
-    svg += `<path class="band" d="M${up.join('L')}L${dn.join('L')}Z" fill="var(--accent)" style="opacity:0.16"/>`;
+    svg += `<path class="band" d="M${up.join('L')}L${dn.join('L')}Z" fill="var(--accent)" style="opacity:0.14"/>`;
     const pts = D.mu.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
-    svg += `<path class="mu" d="${pts}" stroke="var(--accent)" stroke-width="2.5"/>`;
+    svg += `<path class="mu" d="${pts}" stroke="var(--accent)" stroke-width="2.25"/>`;
+    const ex = X(n - 1), ey = Y(D.mu[n - 1]);
+    svg += `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="7" fill="var(--accent)" opacity="0.16"/>`;
     for (let i = 0; i < n; i++) {
       svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(D.mu[i]).toFixed(1)}" r="3.4" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.2"/>`;
     }
 
-    // Clean editorial annotations
-    svg += `<text class="end" x="${(X(0.15)).toFixed(1)}" y="${(Y(0.76)).toFixed(1)}" style="fill:var(--accent);font-weight:600">Offline equal-size buffer</text>`;
-    const ex = X(n - 1), ey = Y(D.mu[n - 1]);
-    svg += `<text class="end" x="${(ex - 10).toFixed(1)}" y="${(ey + 24).toFixed(1)}" text-anchor="end" style="fill:var(--accent);font-weight:600">100% failures → 80% solved</text>`;
+    // Figma-grade editorial callout badge + graceful curved leader to 100%-failure endpoint
+    svg += `<text x="${(X(0.08)).toFixed(1)}" y="${(Y(0.74)).toFixed(1)}" style="fill:var(--accent);font-weight:600;font-size:10.5px">Offline equal-size buffer</text>`;
+    const bw = 172, bh = 33, bx = Math.max(m.l + 8, ex - bw - 14), by = Math.min(y10 - bh - 20, ey + 26);
+    const sx = bx + bw * 0.82, sy = by;
+    const hx = ex - 5, hy = ey + 8;
+    const cx = ex - 1, cy = by - 2;
+    svg += `<path class="callout-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#hsp-fail-ah)"/>`;
+    svg += `<rect class="callout-bg" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh}" rx="5"/>`;
+    svg += `<text class="callout-hd" x="${(bx + 9).toFixed(1)}" y="${(by + 14).toFixed(1)}">100% failures &rarr; 80% solved</text>`;
+    svg += `<text class="callout-sub" x="${(bx + 9).toFixed(1)}" y="${(by + 26.5).toFixed(1)}">hindsight relabels failures</text>`;
 
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
@@ -199,7 +210,9 @@
       const pts = s.mu.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
       svg += `<path class="mu" d="${pts}" stroke="${st.c}" stroke-width="${st.w}" opacity="${op}"${st.dash ? ` stroke-dasharray="${st.dash}"` : ''}/>`;
       for (let i = 0; i < n; i++) {
-        svg += `<circle cx="${X(i).toFixed(1)}" cy="${Y(s.mu[i]).toFixed(1)}" r="${st.tier === 2 ? 3.3 : 2.6}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.1 : 1.3}" opacity="${op}"/>`;
+        const cx = X(i).toFixed(1), cy = Y(s.mu[i]).toFixed(1);
+        if (st.tier === 2 && i === n - 1) svg += `<circle cx="${cx}" cy="${cy}" r="7" fill="${st.c}" opacity="0.16"/>`;
+        svg += `<circle cx="${cx}" cy="${cy}" r="${st.tier === 2 ? 3.3 : 2.6}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.2 : 1.3}" opacity="${op}"/>`;
       }
     }
 
@@ -301,7 +314,8 @@
           const lx = X(s.x[s.x.length - 1]);
           const ly = Y(s.mu[s.mu.length - 1]);
           if (st.tier >= 1 || s.key === focusKey) {
-            svg += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${st.tier === 2 ? 3.2 : 2.5}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.2 : 1.3}" opacity="${lk.op}"/>`;
+            if (st.tier === 2) svg += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="7" fill="${st.c}" opacity="${(lk.op * 0.16).toFixed(2)}"/>`;
+            svg += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${st.tier === 2 ? 3.3 : 2.5}" fill="${st.tier === 2 ? st.c : 'var(--bg)'}" stroke="${st.tier === 2 ? 'var(--bg)' : st.c}" stroke-width="${st.tier === 2 ? 1.2 : 1.3}" opacity="${lk.op}"/>`;
           }
         }
       }

@@ -169,13 +169,13 @@
       { title: 'ManiSkill3', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('ManiSkill', 'Standard benchmark'), msN), { final: 100 })) },
       { title: 'DM Control', y: 'return / 1000', raw: 1, curves: () => suiteCurves(suite(each(flat('DM Control'), dmcN), { unit: 1000, final: 1000 })),
         note: (S, f) => { const o = ['fpo', 'fpopp'].filter(k => last(S, k) != null).map(k => `${METHOD[k].label} ${f(last(S, k))}`);
-          return [[`LRR ${f(last(S, 'lrr'))} at the end`, o.join(', ')], [`LRR ${f(last(S, 'lrr'))}`, ...o]]; } },
+          return [[`LRR ${f(last(S, 'lrr'))}`, o.join(' \u00b7 ')]]; } },
       { title: 'Locomotion', y: '% of best return', curves: () => { const R = isaacRuns(); return bestRelative(R, t => done(R.gaussian[t] || []).length); } },
       { title: 'Assembly', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('Isaac Lab', 'Factory assembly'), facN), { final: 100 }), true) }
     ],
     finetune: [
       { title: 'Robomimic + DexMG', y: 'success (%)', curves: () => suiteCurves(suite(each(flat('Robomimic + DexMimicGen'), fppN), { ft: 1 }), true),
-        note: (S, f) => { const s = S.find(x => x.key == 'lrr'); const t = `LRR ${f(s.mu[0][1])} \u2192 ${f(last(S, 'lrr'))}`; return [[t, 'over fine-tuning'], [t, 'over', 'fine-tuning']]; } },
+        note: (S, f) => { const s = S.find(x => x.key == 'lrr'); return [[`LRR ${f(s.mu[0][1])} \u2192 ${f(last(S, 'lrr'))}`, 'over fine-tuning']]; } },
       { title: 'Robomimic, state', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('DPPO benchmark', 'Robomimic (state)'), dppoN), { ft: 1 }), true) },
       { title: 'Kitchen + Robomimic', y: 'success (%)', curves: () => suiteCurves(suite(each([...tier('ReinFlow benchmark', 'Franka Kitchen'), ...tier('ReinFlow benchmark', 'Robomimic')], rfN), { ft: 1 }), true) },
       { title: 'Gym locomotion', y: '% of best return', curves: () => bestRelative(suite(each(tier('ReinFlow benchmark', 'Gym locomotion'), rfN), { ft: 1 })) }
@@ -225,7 +225,7 @@
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const id = 'clip' + (++clipN);
     let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 3}" width="${Math.max(0, W - m.l - m.r + 3)}" height="${H - m.t - m.b + 6}"/></clipPath>` +
-      `<marker id="${id}a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0.5L8 4L0 7.5z" fill="var(--accent)"/></marker></defs>`;
+      `<marker id="${id}a" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1.5 1.5L6.5 4L1.5 6.5" fill="none" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     if (P.title) {
       const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r);
       g += `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
@@ -251,27 +251,34 @@
       const x = X(s.cross[0]), y = Y(s.cross[1]);
       g += `<path class="dv" d="M${(x - 3.5).toFixed(1)} ${(y - 3.5).toFixed(1)}L${(x + 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}M${(x - 3.5).toFixed(1)} ${(y + 3.5).toFixed(1)}L${(x + 3.5).toFixed(1)} ${(y - 3.5).toFixed(1)}" stroke="${s.c}"/>`;
     });
-    // end markers (LRR on top); series are keyed by the legend above each figure
-    [...live].reverse().forEach(s => { const q = s.mu[s.mu.length - 1]; if (!s.cross) g += marker(s.mk, X(q[0]), Y(q[1]), s.c, s.cur); });
+    // end markers (LRR on top with soft outer halo); series are keyed by the legend above each figure
+    [...live].reverse().forEach(s => {
+      const q = s.mu[s.mu.length - 1];
+      if (!s.cross) {
+        if (s.cur) g += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="7" fill="${s.c}" opacity="0.16"/>`;
+        g += marker(s.mk, X(q[0]), Y(q[1]), s.c, s.cur);
+      }
+    });
     const pts = live.flatMap(s => s.mu.flatMap((p, i) => i ? [0.25, 0.5, 0.75, 1].map(f => [X(s.mu[i - 1][0] + f * (p[0] - s.mu[i - 1][0])), Y(s.mu[i - 1][1] + f * (p[1] - s.mu[i - 1][1]))]) : [[X(p[0]), Y(p[1])]]));
     const covered = (x, y, w, h) => pts.filter(([a, b]) => a > x - 2 && a < x + w + 2 && b > y - 2 && b < y + h + 2).length;
-    // occasional editorial callout: the first layout of its text that fits a spot nearly free of curves,
-    // with an arrow from it to LRR's last point
+    // Figma-grade editorial callout card + curved Bezier leader with open chevron to LRR's endpoint
     const lrr = live.find(s => s.cur);
     if (P.note && lrr) {
       const q = lrr.mu[lrr.mu.length - 1], tx = X(q[0]), ty = Y(q[1]);
       const marks = series.filter(s => !s.cur).map(s => { const p = s.cross || s.mu[s.mu.length - 1]; return [X(p[0]), Y(p[1])]; });
+      const px = 8, py = 5, lh = 13.5;
       let best;
       for (const lines of P.note(series, fv)) {
-        const bw = Math.max(...lines.map((t, i) => textW(t, fs, i == 0))), bh = 13 * lines.length;
-        const L = m.l + 6, R = Math.max(L, W - m.r - 4 - bw), T = m.t + 2, B = Math.max(T, H - m.b - 6 - bh);
+        const tw = Math.max(...lines.map((t, i) => textW(t, i ? 10.5 : 11, i == 0)));
+        const bw = tw + px * 2, bh = lh * lines.length + py * 2 - 2;
+        const L = m.l + 6, R = Math.max(L, W - m.r - 12 - bw), T = m.t + 2, B = Math.max(T, H - m.b - 6 - bh);
         const cost = ([x, y]) => {
-          const hit = covered(x - 2, y - 2, bw + 4, bh + 4);
+          const hit = covered(x - 3, y - 3, bw + 6, bh + 6);
           const ex = Math.max(x, Math.min(tx, x + bw)), ey = Math.max(y, Math.min(ty, y + bh)), d = Math.hypot(tx - ex, ty - ey);
           const n = Math.max(1, Math.floor((d - 10) / 4)), along = Array.from({ length: n }, (_, i) => [ex + (tx - ex) * i / n * (d - 10) / (d || 1), ey + (ty - ey) * i / n * (d - 10) / (d || 1)]);
           const cross = along.filter(([a, b]) => pts.some(([u, v]) => Math.abs(u - a) < 3 && Math.abs(v - b) < 3)).length +
-            20 * marks.filter(([u, v]) => along.some(([a, b]) => Math.hypot(u - a, v - b) < 8) || (u > x - 6 && u < x + bw + 6 && v > y - 6 && v < y + bh + 6)).length;
-          return hit * 10 + cross * 5 + (x + bw > W - m.r ? 100 : 0) + (d < 18 ? 50 : 0) + d / 8;
+            20 * marks.filter(([u, v]) => along.some(([a, b]) => Math.hypot(u - a, v - b) < 9) || (u > x - 6 && u < x + bw + 6 && v > y - 6 && v < y + bh + 6)).length;
+          return hit * 12 + cross * 5 + (x + bw > W - m.r ? 100 : 0) + (d < 22 ? 60 : 0) + d / 7;
         };
         const cands = [];
         for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) cands.push([L + (R - L) * i / 8, T + (B - T) * j / 8]);
@@ -280,10 +287,18 @@
         if (best.c < 60) break;
       }
       const { lines, bw, bh, at: [bx, by] } = best;
-      const ex = Math.max(bx, Math.min(tx, bx + bw)), ey = Math.max(by, Math.min(ty, by + bh)), dl = Math.hypot(tx - ex, ty - ey) || 1;
-      const sx = ex + (tx - ex) * 3 / dl, sy = ey + (ty - ey) * 3 / dl, hx = tx - (tx - ex) * 6 / dl, hy = ty - (ty - ey) * 6 / dl;
-      g += `<path class="note-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)}L${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#${id}a)"/>`;
-      g += `<text class="note" x="${bx.toFixed(1)}" y="${(by + fs - 1).toFixed(1)}">${lines.map((t, i) => `<tspan x="${bx.toFixed(1)}" dy="${i ? 13 : 0}"${i ? ' style="font-weight:400"' : ''}>${t}</tspan>`).join('')}</text>`;
+      const ex = Math.max(bx, Math.min(tx, bx + bw)), ey = Math.max(by, Math.min(ty, by + bh));
+      const dx = tx - ex, dy = ty - ey, dl = Math.hypot(dx, dy) || 1;
+      const sx = ex + dx * 2 / dl, sy = ey + dy * 2 / dl;
+      const hx = tx - dx * 8.5 / dl, hy = ty - dy * 8.5 / dl;
+      const mx = (sx + hx) / 2, my = (sy + hy) / 2;
+      const bend = Math.min(16, dl * 0.2) * (dy >= 0 ? -1 : 1);
+      const cx = mx - dy / dl * bend, cy = my + dx / dl * bend;
+      g += `<path class="callout-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#${id}a)"/>`;
+      g += `<rect class="callout-bg" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="5"/>`;
+      lines.forEach((t, i) => {
+        g += `<text class="${i ? 'callout-sub' : 'callout-hd'}" x="${(bx + px).toFixed(1)}" y="${(by + py + 10 + i * lh).toFixed(1)}">${t}</text>`;
+      });
     }
     el.querySelector('svg').innerHTML = g;
   }
@@ -358,7 +373,7 @@
       `<div class="legend" style="margin-bottom:8px">${leg}</div>` +
       `<div class="curve-panel"><svg></svg></div>`;
     const note = (S, f) => { const o = S.filter(s => !s.cur).map(s => `${s.label} ${f(last(S, s.key))}`);
-      return [[`${f(last(S, 'lrr'))} of LRR runs stay stable`, o.join(', ')], [`LRR ${f(last(S, 'lrr'))} stable`, ...o]]; };
+      return [[`${f(last(S, 'lrr'))} of LRR runs stay stable`, o.join(' \u00b7 ')]]; };
     plot(box.querySelector('.curve-panel'), { y: 'runs still stable (%)', x: 'training budget (%)', grid: STAB, note }, stab, { xn: 1, yn: 1 });
     box.setAttribute('aria-label', 'Share of from-scratch runs still stable across the training budget, averaged over suites. ' +
       stab.map(s => `${s.label}: ${Math.round(100 * s.mu[s.mu.length - 1][1])}% stable at the end over ${s.n} suites (diverged/finished: ${s.info.join(', ')})`).join('; '));
