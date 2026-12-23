@@ -198,7 +198,7 @@ bibtex: |
 
 <section id="stability">
   <h2>Stable across suites</h2>
-  <p>With one setting per suite, LRR stays finite across every from-scratch benchmark except long G1 motion tracking (10,000 iterations, where nearly half of its runs hit the loss guard), whereas ratio-based flow methods diverge once moved off their home suites. Below, a run counts as diverged when its loss or weights become non-finite, its mean \(|a|\) exceeds 10 on a \([-1, 1]\) task, or its policy loss passes \(10^3\) in Isaac Lab.</p>
+  <p>With one setting per suite, LRR trains without diverging across every from-scratch benchmark except long G1 motion tracking (10,000 iterations, where nearly half of its runs hit the loss guard), whereas ratio-based flow methods diverge once moved off their home suites. Below, a run counts as diverged when its loss or weights become non-finite, its mean \(|a|\) exceeds 10 on a \([-1, 1]\) task, or its policy loss passes \(10^3\) in Isaac Lab.</p>
   <figure class="fig">
     <div id="stabchart" role="img"></div>
   </figure>
@@ -267,7 +267,7 @@ bibtex: |
   <p>I spent much of the past year on diffusion and flow world models, frustrated by how slow progress felt until <a href="/dem-denoising-embeddings/">DEM</a> finally clicked in the second half of the year. My Predoc 2 plan was to build world models first and move to experience scaling second, so RL for flow policies was already on my mind. After giving a talk on flow policies, the intractable log-density problem stuck with me.</p>
   <p>One night I went down a rabbit hole in AI search looking for alternatives to exact log-densities. Regressing log-ratios directly onto advantages fell out of the thread, and seeing <a href="https://arxiv.org/abs/2501.12599">Kimi k1.5</a> use the same mirror-descent regression at LLM scale made me think: <em>if it works for flows, it should scale.</em> I had an agent build a toy prototype in the same thread and watched it work, then wrote a proposal and launched a speedrun&mdash;Claude on code and sweeps, Gemini on math, and me wading through mirror-descent derivations to clear the fog.</p>
   <p>Agents surpass me in many ways, especially in math and theory. I kept a working draft, printed it out, and worked through new math I would probably never have done otherwise. I enjoyed that a lot&mdash;it built my own understanding and made it easier to steer the work and direct agent swarms.</p>
-  <p>The Dec 2 prototype was stable right away (solving Go2 where ratio and transport methods collapsed) but slow. Over two weeks of pre-registered screens across MuJoCo, ManiSkill3, DM Control, and external fine-tuning trainers, five simple pieces survived and dozens of tempting extras (KL controllers, momentum, Huber, centering) did not.</p>
+  <p>The Dec 2 prototype was stable right away (solving Go2 where ratio and transport methods collapsed) but slow. Over two weeks of sweeps across MuJoCo, ManiSkill3, DM Control, and external fine-tuning trainers, five small choices stuck and most extras we tried (KL controllers, momentum, Huber loss, centering) did not.</p>
 
   <figure class="fig" id="lrr-front" data-set="timeline">
     <div class="tabs" id="lrr-front-tabs" role="tablist" aria-label="Development view">
@@ -553,7 +553,7 @@ bibtex: |
 
   <ul>
     <li><strong>No single suite is enough.</strong> Per-dimension scaling worked on DM Control yet blew up DPPO fine-tuning; constant scaling topped MuJoCo yet lost ManiSkill3. Output-space normalization stayed because it handled both.</li>
-    <li><strong>Most single-suite wins had to be cut.</strong> Prior pull, unclipped advantages, and momentum all beat the record on 256k MuJoCo and failed elsewhere. A strict deletion bar kept the final actor loss to ten lines.</li>
+    <li><strong>Most single-suite wins had to be cut.</strong> Prior pull, unclipped advantages, and momentum all beat the record on 256k MuJoCo and failed elsewhere. Cutting anything that did not transfer kept the final actor loss to ten lines.</li>
   </ul>
 </section>
 
