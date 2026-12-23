@@ -123,7 +123,6 @@ bibtex: |
     .dem-btnfig[data-task="emb"] .u:not(.on-emb), .dem-btnfig[data-task="pix"] .u:not(.on-pix), .dem-btnfig[data-task="rep"] .u:not(.on-rep),
     .dem-btnfig[data-task="gen"] .u:not(.on-gen), .dem-btnfig[data-task="cmp"] .u:not(.on-cmp) { opacity: var(--dim); }
     .dem-btnfig[data-task="rep"] .v:not(.in-rep), .dem-btnfig[data-task="gen"] .v:not(.in-gen), .dem-btnfig[data-task="cmp"] .v:not(.in-cmp) { display: none; }
-    .dem-btns { margin-block: 0 12px; }
     /* Connection sketches: small, centred, the column width on phones. */
     .dem-svg.dem-sketch { min-width: 0; max-width: 400px; margin: 0 auto; }
     .dem-flow .ah-rep { fill: var(--rep); } .dem-flow .ah-emb { fill: var(--emb); } .dem-flow .ah-pix { fill: var(--pix); } .dem-flow .ah-sl { fill: var(--sl); }
@@ -140,7 +139,6 @@ bibtex: |
     .dem-svg--phone.dem-flow:not(.dem-copy) :is(.bt, .steplab, .mth) { font-size: 13px; } .dem-svg--phone.dem-flow:not(.dem-copy) .msub { font-size: 11px; }
     @media (max-width: 767px) {
         .dem-long { display: none; }
-        .dem-btns { flex-wrap: nowrap; }
         #dem-train .pv-emb, #dem-train .pv-pix, #dem-train[data-task="emb"] .pv-all, #dem-train[data-task="pix"] .pv-all { display: none; }
         #dem-train[data-task="emb"] .pv-emb, #dem-train[data-task="pix"] .pv-pix { display: block; }
     }
@@ -266,9 +264,9 @@ bibtex: |
     <p>A training step looks at one image in three forms, a clean view, a noised view and a noised image. The teacher, an <a href="https://arxiv.org/abs/2104.14294">exponential moving average (EMA)</a> of the network, turns the clean view into the target embedding. The student reads the noised view, and the embedding denoiser uses it to clean up a noisy copy of the target (loss 1). The same backbone then reads the noised image, conditioned on the target, and the pixel head recovers the original (loss 2).</p>
     <figure class="dem-fig dem-btnfig" id="dem-train">
         <div class="tabs dem-btns" role="group" aria-label="Training levels" hidden>
-            <button type="button" class="btn" data-task="" aria-pressed="true">Both<span class="dem-long"> levels</span></button>
-            <button type="button" class="btn" data-task="emb" aria-pressed="false">Embedding<span class="dem-long"> level</span></button>
-            <button type="button" class="btn" data-task="pix" aria-pressed="false">Pixel<span class="dem-long"> level</span></button>
+            <button type="button" data-task="" aria-pressed="true">Both<span class="dem-long"> levels</span></button>
+            <button type="button" data-task="emb" aria-pressed="false">Embedding<span class="dem-long"> level</span></button>
+            <button type="button" data-task="pix" aria-pressed="false">Pixel<span class="dem-long"> level</span></button>
         </div>
         <div class="dem-media wide only-desk"><svg class="dem-svg dem-flow" viewBox="0 0 736 440" role="img" aria-labelledby="tr-t">
 <title id="tr-t">One training step. One shared backbone carries two modules, the embedding denoiser and the pixel head. The teacher, an EMA copy of the network, embeds the clean view into the target. Embedding level: the backbone reads the noised view, and the embedding denoiser predicts the target from a noisy copy of it (loss 1). Pixel level: the backbone reads the noised image with the target as its condition, and the pixel head predicts the image (loss 2).</title>
@@ -391,9 +389,9 @@ bibtex: |
     <p>After training, the teacher is no longer needed. To encode an image, we take the <a href="https://arxiv.org/abs/2010.11929">Vision Transformer</a>'s output as it is. To generate one, the embedding denoiser first samples an embedding from pure noise, and the pixel head then draws an image from it. Give it a crop instead, and it samples several embeddings that fit the crop, each drawn as a different image.</p>
     <figure class="dem-fig dem-btnfig" id="dem-infer" data-task="gen">
         <div class="tabs dem-btns" role="group" aria-label="Uses of the trained model" hidden>
-            <button type="button" class="btn" data-task="rep" aria-pressed="false">Encode</button>
-            <button type="button" class="btn" data-task="gen" aria-pressed="true">Generate</button>
-            <button type="button" class="btn" data-task="cmp" aria-pressed="false">Complete a crop</button>
+            <button type="button" data-task="rep" aria-pressed="false">Encode</button>
+            <button type="button" data-task="gen" aria-pressed="true">Generate</button>
+            <button type="button" data-task="cmp" aria-pressed="false">Complete a crop</button>
         </div>
         <div class="dem-media wide only-desk"><svg class="dem-svg dem-flow" viewBox="0 0 736 448" role="img" aria-labelledby="in-t">
 <title id="in-t">Three uses of the trained model, on the training figure's layout. Encode: the Vision Transformer turns an image into its representation, with no head. Generate: with no view, the embedding denoiser samples an embedding from noise, then the Vision Transformer and pixel head draw an image given it. Complete a crop: given the crop, the embedding denoiser samples several embeddings, and each becomes an image.</title>
@@ -651,8 +649,8 @@ bibtex: |
     <p>We set the initial idea and every change of direction. AI agents implemented candidate changes, launched the runs, checked each outcome against the prediction written down before launch and proposed the next experiments. This process adds components quickly, so we paused periodically to simplify the model by removing the components the central claim did not need. We kept a removal when both metrics stayed level.</p>
     <figure class="dem-fig" id="dem-front" data-set="adopted">
         <div class="tabs dem-btns" role="group" aria-label="Sampler" hidden>
-            <button type="button" class="btn" data-set="earlier" aria-pressed="false">Earlier sampler</button>
-            <button type="button" class="btn" data-set="adopted" aria-pressed="true">Adopted sampler</button>
+            <button type="button" data-set="earlier" aria-pressed="false">Earlier sampler</button>
+            <button type="button" data-set="adopted" aria-pressed="true">Adopted sampler</button>
         </div>
 <div class="dem-media fr-set fr-earlier"><svg class="dem-svg dem-plane dem-front" viewBox="0 0 640 402" role="img" aria-labelledby="fr-t-earlier">
 <title id="fr-t-earlier">Linear probe against FID-5k without labels for the 253 20k-iteration runs with the earlier sampler, plus later records. The dotted path follows successive records; the star marks DEM, 20 Oct.</title>

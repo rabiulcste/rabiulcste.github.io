@@ -259,14 +259,57 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .tiles .is-ours { color: var(--accent); }
 .panels .chart-head { margin-bottom: 8px; }
 :is(.panels, .stack, .split) .chart { max-width: none; margin: 0; }
-/* Tabs and toggles above a figure */
-.tabs { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-block: 0 12px; }
+/* Unified figure view selector: tactile warm-paper segmented control across all project pages. */
+.tabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    padding: 3px;
+    background: var(--well);
+    border: 1px solid color-mix(in srgb, var(--border-muted) 65%, transparent);
+    border-radius: 9px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
 .tabs[hidden] { display: none; }
-.inline-tabs { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 14px; border-bottom: 1px solid var(--border-hairline); font-size: var(--text-small); }
-.inline-tabs button { all: unset; cursor: pointer; padding: 3px 0 6px; color: var(--muted); border-bottom: 1.5px solid transparent; transition: color var(--duration) var(--ease-standard); }
-.inline-tabs button:hover { color: var(--text); }
-.inline-tabs [aria-selected="true"] { color: var(--text); font-weight: 500; border-bottom-color: var(--text); }
-.inline-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.tabs button {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-block;
+    padding: 6px 13px;
+    margin: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 13px/1.2 var(--font);
+    letter-spacing: -0.008em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.16s var(--ease-standard), background-color 0.16s var(--ease-standard), box-shadow 0.16s var(--ease-standard);
+}
+.tabs button:hover { color: var(--text); }
+.tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.tabs button:is([aria-selected="true"], [aria-pressed="true"]) {
+    background: #ffffff;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 0 0 0.5px rgba(20, 20, 19, 0.06);
+}
+@media (prefers-color-scheme: dark) {
+    .tabs { border-color: rgba(255, 255, 255, 0.08); }
+    .tabs button:is([aria-selected="true"], [aria-pressed="true"]) {
+        background: #27272b;
+        color: #f4f4f5;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+    }
+}
+@media (max-width: 640px) {
+    .tabs button { padding: 5px 10px; font-size: 12.5px; }
+}
 /* Phones: tables and BibTeX wrap instead of scrolling sideways. */
 @media (max-width: 767px) {
     .split, .split--sm, .panels { grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -344,7 +387,9 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .curve-panel .callout-hd { font-size: 11px; font-weight: 600; fill: var(--accent); letter-spacing: -0.008em; }
 .curve-panel .callout-sub { font-size: 10.5px; font-weight: 400; fill: var(--muted); }
 .curve-panel .callout-ln { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: 0.82; }
-.legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; }
+.legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 2px 7px; margin: -2px -4px; border-radius: 6px; transition: background-color 0.14s var(--ease-standard), opacity 0.14s var(--ease-standard); }
+.legend button:hover { background: var(--well); }
+.legend button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .legend b { font-weight: 400; display: inline-flex; align-items: center; }
 .legend [aria-pressed="false"] { opacity: 0.4; }
 .legend .ours { font-weight: 600; color: var(--text); }

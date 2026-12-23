@@ -163,7 +163,7 @@ bibtex: |
   <p>Both optimize through the generator. W2PO instead improves the action distribution directly on the critic and fits the result by weighted <a href="https://arxiv.org/abs/2210.02747">flow matching</a>. Since that needs only weighted action samples (no log-densities, no ODE gradients), the exact same update runs on fresh rollouts, replay buffers, fixed datasets, or an offline-to-online mix.</p>
 
   <figure class="fig">
-    <div class="inline-tabs" id="idea-tabs" role="tablist" aria-label="Highlight one update">
+    <div class="tabs" id="idea-tabs" role="tablist" aria-label="Highlight one update">
       <button type="button" role="tab" data-mode="all" aria-selected="true">All</button>
       <button type="button" role="tab" data-mode="w2" aria-selected="false">Gradient only</button>
       <button type="button" role="tab" data-mode="fr" aria-selected="false">Reweight only</button>
@@ -400,9 +400,9 @@ bibtex: |
   <p>As in <a href="/dem-denoising-embeddings/#speedrun">DEM</a>, we worked <a href="https://github.com/KellerJordan/modded-nanogpt">modded-nanogpt</a> style on a shared research board: I set direction and made pivot or cleanup calls, a theory agent derived updates with falsifiable predictions, and an experiments agent ran pre-registered sweeps. Every idea had to clear a cheap funnel (log checks, a local toy gate, then 3-seed MuJoCo and OGBench screens), with regular passes to cut anything the core update did not need.</p>
 
   <figure class="fig" id="w2po-front" data-set="1m">
-    <div class="inline-tabs" id="w2po-front-tabs" role="tablist" aria-label="Development view">
-      <button type="button" role="tab" data-set="256k" aria-selected="false">On-policy to unified (256k)</button>
-      <button type="button" role="tab" data-set="1m" aria-selected="true">Online vs. offline frontier (1M)</button>
+    <div class="tabs" id="w2po-front-tabs" role="tablist" aria-label="Development view">
+      <button type="button" role="tab" data-set="256k" aria-selected="false">256k timeline</button>
+      <button type="button" role="tab" data-set="1m" aria-selected="true">1M frontier</button>
     </div>
 
     <div class="fr-set fr-256k">
