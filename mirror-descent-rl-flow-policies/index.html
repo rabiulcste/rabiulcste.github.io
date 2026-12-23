@@ -108,7 +108,7 @@ bibtex: |
 </section>
 
 <section id="tldr">
-  <p class="tldr"><strong>TL;DR:</strong> Log-Ratio Regression (LRR) trains flow-matching policies with on-policy RL by regressing normalized flow-matching differences onto scaled advantages with a least-squares loss. The quadratic loss gives every action a finite target without clipping and leaves the policy and its sampler unchanged. Swapping in only this actor loss, LRR trains stably from scratch across manipulation, assembly, locomotion and continuous control, and it improves every pretrained flow and diffusion policy we fine-tune in three external trainers, from states and pixels.</p>
+  <p class="tldr"><strong>TL;DR:</strong> Log-Ratio Regression (LRR) trains flow-matching policies with on-policy RL by fitting normalized flow-matching differences directly to scaled advantages by least squares. The quadratic loss needs no clipping and leaves the policy and sampler untouched, training stably from scratch across control suites and improving every pretrained flow or diffusion policy we fine-tune across three external trainers.</p>
 </section>
 
 <section id="background">
@@ -260,9 +260,9 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built LRR, aka Agents BTS</h2>
-  <p>Over the past year I spent a lot of time on diffusion and flow models, trying several world-modeling ideas and growing frustrated with how slowly progress came. Things finally clicked in the second half of the year with <a href="/dem-denoising-embeddings/">DEM</a>. My broader plan (written into the second pillar of my Predoc 2) was to build world models first and then move to experience scaling. Along the way I stayed curious about RL for diffusion and flow policies; after giving a presentation on flow policies, the intractable log-density problem stuck with me because it looked clean and fun.</p>
-  <p>One night I started searching in AI mode for alternatives to exact log-densities. Working through the thread, regressing log-ratios directly onto advantages looked surprisingly simple, and I noticed that <a href="https://arxiv.org/abs/2501.12599">Kimi k1.5</a> uses the same mirror-descent regression at LLM scale, which meant that if it worked for flows it could scale too. I kept going in the same thread, had an agent code up a toy version, and watched it actually work. From there I wrote a proposal and moved into a full speedrun, pairing Claude on implementation and experiments with Gemini as a dedicated math agent. Even with agents moving fast, I had to work through a mountain of mirror-descent and flow-matching math myself to cut through the fog and verify each piece.</p>
-  <p>The first prototype on Dec 2 was immediately stable where ratio and transport updates collapsed (solving Isaac Go2 on the first try), but it learned slowly. Over the next two weeks, every candidate went through a strict pre-registered gate across CPU diagnostics, ManiSkill3, DM Control, and external fine-tuning trainers. Adding an EMA reference, Gaussian-centered initialization, <code>arsinh</code> advantages, output-space normalization \(\sqrt{\min(\bar c_j, c_0)\,c_0}\), and stratified-antithetic draws turned a slow curiosity into a single rule that holds across domains, while the gate quietly discarded dozens of tempting extras (KL controllers, momentum, Huber losses, centering, and dead-zone variants).</p>
+  <p>I spent much of the past year on diffusion and flow world models, frustrated by how slow progress felt until <a href="/dem-denoising-embeddings/">DEM</a> finally clicked in the second half of the year. My Predoc 2 plan was to build world models first and move to experience scaling second, so RL for flow policies was already on my mind. After giving a talk on flow policies, the intractable log-density problem stuck with me.</p>
+  <p>One night I went down a rabbit hole in AI search looking for alternatives to exact log-densities. Regressing log-ratios directly onto advantages fell out of the thread, and seeing <a href="https://arxiv.org/abs/2501.12599">Kimi k1.5</a> use the same mirror-descent regression at LLM scale made me think: if it works for flows, it should scale. I stayed in the same thread, had an agent code a toy version, and watched it work. From there I wrote a proposal and started a speedrun, pairing Claude on code and experiments with Gemini as a math agent, while digging through a lot of mirror-descent math myself to cut through the fog.</p>
+  <p>The Dec 2 prototype was stable right away (solving Go2 where ratio and transport methods collapsed) but slow. Over two weeks of pre-registered screens across MuJoCo, ManiSkill3, DM Control, and external fine-tuning trainers, five simple pieces survived and dozens of tempting extras (KL controllers, momentum, Huber, centering) did not.</p>
 
   <figure class="fig" id="lrr-front" data-set="timeline">
     <div class="inline-tabs" id="lrr-front-tabs" role="tablist" aria-label="Development view">
@@ -549,8 +549,8 @@ bibtex: |
     </table>
   </div>
 
-  <p><strong>No single benchmark tells the whole story.</strong> Direct per-dimension scaling worked on DM Control yet blew up on sharp pretrained DPPO policies; constant scaling scored highest on MuJoCo yet lost ManiSkill3 and destabilized Pendulum. Output-space normalization stayed only because it resolved both regimes at once.</p>
-  <p><strong>The hard part was saying no.</strong> Most ideas that beat the current best on a 256k MuJoCo screen (prior pull, unclipped advantages, momentum) either hurt DM Control or failed a multi-suite ablation. Keeping a strict deletion bar left an actor loss that fits in ten lines of code.</p>
+  <p><strong>No single suite is enough.</strong> Per-dimension scaling worked on DM Control yet blew up DPPO fine-tuning; constant scaling topped MuJoCo yet lost ManiSkill3. Output-space normalization stayed because it handled both.</p>
+  <p><strong>Saying no was the real work.</strong> Prior pull, unclipped advantages, and momentum all beat the record on 256k MuJoCo and failed elsewhere. A strict deletion bar kept the final actor loss to ten lines.</p>
 </section>
 
 <section id="notes" aria-label="Notes">
