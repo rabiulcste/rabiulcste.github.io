@@ -84,19 +84,23 @@ bibtex: |
 
   /* Unified interactive SVG curves (contained inside the 640px reading column) */
   .hsp-mult { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hsp-mult .curve-panel { height: 180px; }
+  .hsp-mult .curve-panel { height: 210px; }
   .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding-inline: 8px; align-items: end; }
-  .hsp-pair-curves .curve-panel { height: 200px; }
-  .hsp-pair-curves .hsp-legend { margin-bottom: 8px; gap: 2px 10px; font-size: 11px; }
+  .hsp-pair-curves .curve-panel { height: 216px; }
+  .hsp-pair-curves .hsp-legend { margin-bottom: 8px; gap: 3px 12px; font-size: 11px; }
   .hsp-single-curve { max-width: 460px; margin: 0 auto; }
-  .hsp-single-curve .curve-panel { height: 200px; }
+  .hsp-single-curve .curve-panel { height: 210px; }
+  #width-legend { padding-left: 40px; }
   .hsp-legend { justify-content: flex-start; gap: 6px 16px; margin-bottom: 12px; }
+  #manip-legend { gap: 4px 10px; font-size: 11.2px; }
+  #manip-legend .sw { margin-right: 4px; }
   @media (max-width: 767px) {
     .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-inline: 10px; }
     .hsp-single-curve { padding-inline: 10px; }
-    .hsp-mult .curve-panel { height: 172px; }
-    .hsp-pair-curves .curve-panel { height: 188px; }
-    .hsp-single-curve .curve-panel { height: 180px; }
+    .hsp-mult .curve-panel { height: 206px; }
+    .hsp-pair-curves .curve-panel { height: 210px; }
+    .hsp-single-curve .curve-panel { height: 204px; }
+    #manip-legend { gap: 5px 12px; }
   }
 
   /* Four-backbone dumbbell pair: neutral row labels, blue strictly for HSP */
@@ -414,7 +418,7 @@ bibtex: |
     </div>
 
     <div class="fr-set fr-ev">
-<svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-tl">
+<svg class="hsp-svg hsp-front" viewBox="-6 -6 646 402" role="img" aria-labelledby="hsp-fr-tl">
 <title id="hsp-fr-tl">FetchPush-v4 zero-shot success at 100k steps across 97 HSP variants (344 runs) from December 14 to December 22, 2026. Success climbs from early replay scoring (65%) through unified replay (84%) and independent twins with chaining (99%) to the simplified single-equation Final HSP (93% SAC, 98% TD3 and HL-Gauss), while amber branches show falsified designs and failure knockouts.</title>
 <defs>
 <clipPath id="hsp-clip-tl"><rect x="58" y="24" width="566" height="324"/></clipPath>
@@ -574,7 +578,7 @@ bibtex: |
 <circle cx="439.4" cy="68.2" r="14.5" fill="var(--accent)" opacity="0.09"/>
 <circle cx="439.4" cy="68.2" r="9.2" fill="var(--accent)" opacity="0.16"/>
 <polygon class="fr-star" points="439.4,60.4 441.4,65.4 446.8,65.8 442.7,69.3 444.0,74.5 439.4,71.7 434.8,74.5 436.1,69.3 432.0,65.8 437.3,65.4"><title>Final HSP 1-eq. SAC (19 Dec, n=5): 92.5% (88–98%)</title></polygon>
-<text class="lab lab-acc fr-lab" x="450.4" y="84.2" text-anchor="start">Final HSP (1 eq.)</text>
+<text class="lab lab-acc fr-lab" x="434.0" y="96.0" text-anchor="middle">Final HSP (1 eq.)</text>
 </g>
 </svg>
     </div>

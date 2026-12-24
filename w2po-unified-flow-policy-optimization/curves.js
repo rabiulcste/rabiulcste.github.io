@@ -19,7 +19,7 @@
   const FIGS = {
     online: [
       { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", n2: DATA.dmc_tasks.length + " tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "Return" }, s: ["w2po", "sac"], live: 1 },
-      { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1], f: v => v.toFixed(2), t: v => String(v), name: "Normalized return" }, s: ["w2po", "sac", "td3"] }
+      { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1, 1.25], f: v => v.toFixed(2), t: v => String(v), name: "Normalized return" }, s: ["w2po", "sac", "td3"] }
     ],
     offline: [
       { key: "ogbench", title: "OGBench", n: "9 tasks", x: GRAD, y: PCT, s: ["w2po", "fql", "rlpd"], live: 1, full: 1 },
@@ -46,20 +46,23 @@
   const textW = (s, fs, b) => { ctx.font = (b ? "600 " : "") + fs + "px " + FONT; return ctx.measureText(s).width; };
 
   function panel(el, P, show, letter) {
-    const W = el.clientWidth, H = el.clientHeight, D = DATA[P.key], fs = 10.5, roomy = W > 260;
+    const W = el.clientWidth, D = DATA[P.key], fs = 10.5, roomy = W > 260;
     const lab = v => P.y.t ? P.y.t(v) : P.y.f(v).replace(/\.0%?$|%$/, "");
-    const m = { l: 10 + Math.ceil(Math.max(...P.y.ticks.map(v => textW(lab(v), fs)))), r: 14, t: 38, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
-    const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
+    const m = { l: 15 + Math.ceil(Math.max(...P.y.ticks.map(v => textW(lab(v), fs)))), r: 16, t: P.x.phase ? 44 : 38, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const ph = show.ph || 148;
+    const H = Math.round(m.t + ph + m.b);
+    el.style.height = H + "px";
+    const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => m.t + ph - (v - P.y.lo) / (P.y.hi - P.y.lo) * ph;
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
     const ttl = `${letter} ${P.title}`, sub = [` (${P.n})`, P.n2 ? ` (${P.n2})` : "", ""].find(t => textW(ttl, 13, 1) + textW(t, 11.5) < W - m.l - m.r) ?? "";
     const yLab = P.x.phase && W < 330 && P.y.short ? P.y.short : P.y.name;
     let g = `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub" dx="2">${sub}</tspan></text>`;
     g += `<text class="yunit" x="${m.l}" y="26.5">${yLab}</text>`;
-    g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
+    g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 9}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
     g += P.x.ticks.map(([v, l], i) => `<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
     if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 4.5}" text-anchor="middle">${P.x.unit}</text>`;
-    if (P.x.phase) g += `<line class="phase" x1="${X(1)}" x2="${X(1)}" y1="21" y2="${H - m.b}"/><text class="yunit" x="${X(1) - 6}" y="26.5" text-anchor="end">offline</text><text class="yunit" x="${X(1) + 6}" y="26.5">online</text>`;
-    g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
+    if (P.x.phase) g += `<line class="phase" x1="${X(1)}" x2="${X(1)}" y1="30" y2="${m.t + ph}"/><text class="yunit" x="${X(1) - 7}" y="35.5" text-anchor="end" opacity="0.82">offline</text><text class="yunit" x="${X(1) + 7}" y="35.5" opacity="0.82">online</text>`;
+    g += `<line class="axis" x1="${m.l}" y1="${m.t + ph}" x2="${W - m.r}" y2="${m.t + ph}"/>`;
     const S = P.s.map(k => ({ k, ...LOOK[k], p: D[k] || [] })).filter(s => s.p.length);
     // bands, then lines, then markers, ours on top
     [...S].reverse().forEach(s => {
@@ -104,10 +107,16 @@
     box.innerHTML = P.map(p => `<div class="curve-panel${p.full ? " full" : ""}" role="img"><svg></svg></div>`).join("");
     let col = 0;
     const pos = P.map(p => { const c = p.full ? 0 : col; col = p.full ? 0 : (col + 1) % 2; return c; });
-    P.forEach((p, i) => panel(box.children[i], p, { xn: narrow || i >= P.length - 2, yn: narrow || pos[i] == 0 || p.y.name != P[i - 1].y.name }, `(${"abcdefgh"[i]})`));
+    P.forEach((p, i) => panel(box.children[i], p, {
+      xn: narrow || i >= P.length - 2,
+      yn: narrow || pos[i] == 0 || p.y.name != P[i - 1].y.name,
+      ph: name == "online" ? (narrow ? 142 : 152) : (p.full ? (narrow ? 142 : 154) : (narrow ? 140 : 148))
+    }, `(${"abcdefgh"[i]})`));
     const keys = [...new Set(P.flatMap(p => p.s))];
+    const hasEarly = P.some(p => DATA[p.key].early);
     document.getElementById(name + "-legend").innerHTML = keys.map(k => `<b${LOOK[k].ours ? ' class="ours"' : ""}>${swatch(LOOK[k])}${LOOK[k].label}</b>`).join("") +
-      (P.some(p => p.live) ? `<b>${dot}latest evaluation, two seeds or more</b>` : "") + (P.some(p => DATA[p.key].early) ? `<b>${early}early reading, fewer seeds</b>` : "");
+      (hasEarly ? `<span class="legend-br" aria-hidden="true"></span>` : "") +
+      (P.some(p => p.live) ? `<b>${dot}latest evaluation, two seeds or more</b>` : "") + (hasEarly ? `<b>${early}early reading, fewer seeds</b>` : "");
   }
 
   // Concept figure: the paper's one-dimensional simulation (Figure 1), drawn on the page; the tabs highlight one curve.
