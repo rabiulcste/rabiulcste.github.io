@@ -135,16 +135,31 @@ bibtex: |
   .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
   .hsp-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
   .hsp-front .fr-ref-her-t { fill: var(--mc-amber); }
-  .hsp-front .fr-pt { fill: var(--sl); opacity: 0.34; }
-  .hsp-front .fr-front { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0.28; }
+  .hsp-front .fr-pt { fill: var(--sl); opacity: 0.34; transition: opacity 0.15s, fill 0.15s; }
+  .hsp-front .fr-pt:hover { opacity: 0.92; fill: var(--accent); }
+  .hsp-front .fr-front { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.38; }
+  .hsp-front .fr-whisk { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; opacity: 0.24; }
+  .hsp-front .fr-whisk.fail { stroke: var(--mc-amber); opacity: 0.24; }
+  .hsp-front .fr-branch-fail { fill: none; stroke: var(--mc-amber); stroke-width: 1.3; stroke-dasharray: 2.5 2.5; opacity: 0.78; }
+  .hsp-front .fr-lead { stroke: var(--muted); stroke-width: 1; opacity: 0.75; }
   .hsp-front .fr-path { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 2.5 2.5; }
+  .hsp-front .fr-path-sub { fill: none; stroke: var(--accent); stroke-width: 1.35; stroke-dasharray: 2 2.5; opacity: 0.72; }
   .hsp-front .fr-rec { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
   .hsp-front .fr-rec.fail { stroke: var(--mc-amber); }
+  .hsp-front .fr-rec-sm { fill: var(--bg); stroke: var(--accent); stroke-width: 1.7; }
   .hsp-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
   .hsp-front .fr-lab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
   .hsp-front .lab { font-size: 12.5px; fill: var(--muted); }
   .hsp-front .lab-acc { fill: var(--accent); font-weight: 600; }
+  .hsp-front .lab-sub { font-size: 11.5px; fill: var(--accent); font-weight: 500; }
   .hsp-front .lab-fail { fill: var(--mc-amber); }
+  @media (max-width: 640px) {
+    .hsp-front .fr-pt { r: 4.4px; }
+    .hsp-front .fr-rec { r: 6.2px; stroke-width: 2.4; }
+    .hsp-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.35); }
+    .hsp-front .lab { font-size: 15px; }
+    .hsp-front :is(.ax, .fr-phase, .tick, .fr-ref-lab) { font-size: 13.5px; }
+  }
   .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
   .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
   .hsp-front .ab-row { font-size: 12.5px; fill: var(--text); }
@@ -387,14 +402,19 @@ bibtex: |
 
     <div class="fr-set fr-ev">
 <svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-tl">
-<title id="hsp-fr-tl">FetchPush-v4 zero-shot success at 100k steps across 102 HSP variants (358 runs) from December 14 to December 22, 2026. Success climbs from early replay scoring (65%) through unified replay (84%) and independent twins with chaining (99%) to the simplified single-equation Final HSP (93% SAC, 98% TD3 and HL-Gauss), while dropping failed episodes or using shared targets fails controls.</title>
-<defs><clipPath id="hsp-clip-tl"><rect x="58" y="22" width="566" height="326"/></clipPath></defs>
+<title id="hsp-fr-tl">FetchPush-v4 zero-shot success at 100k steps across 97 HSP variants (344 runs) from December 14 to December 22, 2026. Success climbs from early replay scoring (65%) through unified replay (84%) and independent twins with chaining (99%) to the simplified single-equation Final HSP (93% SAC, 98% TD3 and HL-Gauss), while amber branches show falsified designs and failure knockouts.</title>
+<defs>
+<clipPath id="hsp-clip-tl"><rect x="58" y="24" width="566" height="324"/></clipPath>
+<linearGradient id="hsp-front-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.10"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0.0"/></linearGradient>
+<marker id="hsp-arr-acc" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="6.2" markerHeight="6.2" orient="auto"><path d="M1.2 1.2 L6.8 4 L1.2 6.8" fill="none" stroke="var(--accent)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="hsp-arr-fail" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="5.8" markerHeight="5.8" orient="auto"><path d="M1.2 1.2 L6.8 4 L1.2 6.8" fill="none" stroke="var(--mc-amber)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
 <rect class="fr-band" x="240.9" y="28.0" width="166.9" height="314.0"/>
 <line class="fr-div" x1="240.9" y1="28.0" x2="240.9" y2="342.0"/>
 <line class="fr-div" x1="407.8" y1="28.0" x2="407.8" y2="342.0"/>
 <text class="fr-phase" x="152.4" y="16" text-anchor="middle">replay &amp; scoring</text>
 <text class="fr-phase fr-phase-acc" x="324.3" y="16" text-anchor="middle">frontier search</text>
-<text class="fr-phase" x="512.9" y="16" text-anchor="middle">simplification &amp; audits</text>
+<text class="fr-phase" x="512.9" y="16" text-anchor="middle">1 equation &amp; backbones</text>
 <text class="tick" x="74.0" y="361" text-anchor="middle">14 Dec</text>
 <text class="tick" x="207.5" y="361" text-anchor="middle">16 Dec</text>
 <text class="tick" x="341.0" y="361" text-anchor="middle">18 Dec</text>
@@ -402,135 +422,146 @@ bibtex: |
 <text class="tick" x="608.0" y="361" text-anchor="middle">22 Dec</text>
 <line class="grid" x1="64" y1="342.0" x2="618" y2="342.0"/>
 <text class="tick" x="56" y="346.0" text-anchor="end">0%</text>
-<line class="grid" x1="64" y1="267.5" x2="618" y2="267.5"/>
-<text class="tick" x="56" y="271.5" text-anchor="end">25%</text>
-<line class="grid" x1="64" y1="193.0" x2="618" y2="193.0"/>
-<text class="tick" x="56" y="197.0" text-anchor="end">50%</text>
-<line class="grid" x1="64" y1="118.5" x2="618" y2="118.5"/>
-<text class="tick" x="56" y="122.5" text-anchor="end">75%</text>
-<line class="grid" x1="64" y1="44.0" x2="618" y2="44.0"/>
-<text class="tick" x="56" y="48.0" text-anchor="end">100%</text>
-<line class="fr-ref" x1="64" y1="149.8" x2="618" y2="149.8"/>
-<text class="fr-ref-lab fr-lab" x="614" y="144.8" text-anchor="end">Passive Twins (65%)</text>
-<line class="fr-ref fr-ref-her" x1="64" y1="246.6" x2="618" y2="246.6"/>
-<text class="fr-ref-lab fr-ref-her-t fr-lab" x="614" y="241.6" text-anchor="end">Passive HER (32%)</text>
+<line class="grid" x1="64" y1="268.0" x2="618" y2="268.0"/>
+<text class="tick" x="56" y="272.0" text-anchor="end">25%</text>
+<line class="grid" x1="64" y1="194.0" x2="618" y2="194.0"/>
+<text class="tick" x="56" y="198.0" text-anchor="end">50%</text>
+<line class="grid" x1="64" y1="120.0" x2="618" y2="120.0"/>
+<text class="tick" x="56" y="124.0" text-anchor="end">75%</text>
+<line class="grid" x1="64" y1="46.0" x2="618" y2="46.0"/>
+<text class="tick" x="56" y="50.0" text-anchor="end">100%</text>
+<line class="fr-ref" x1="64" y1="151.1" x2="618" y2="151.1"/>
+<text class="fr-ref-lab fr-lab" x="614" y="146.1" text-anchor="end">Passive Twins (65%)</text>
+<line class="fr-ref fr-ref-her" x1="64" y1="247.3" x2="618" y2="247.3"/>
+<text class="fr-ref-lab fr-ref-her-t fr-lab" x="614" y="242.3" text-anchor="end">Passive HER (32%)</text>
 <line class="axis" x1="64" y1="342" x2="618" y2="342"/>
 <text class="ax" x="341.0" y="388" text-anchor="middle">Date (December 2026)</text>
 <text class="ax" transform="translate(15 190.0) rotate(-90)" text-anchor="middle">FetchPush success at 100k</text>
 <g clip-path="url(#hsp-clip-tl)">
-<path class="fr-front" d="M99.5 140.8 L116.0 140.8 L116.0 83.7 L298.7 83.7 L298.7 63.4 L299.7 63.4 L299.7 58.9 L299.8 58.9 L299.8 53.9 L300.1 53.9 L300.1 48.5 L367.3 48.5 L367.3 46.5 L413.0 46.5 L413.0 44.0 L576.2 44.0"/>
-<circle class="fr-pt" cx="99.5" cy="140.8" r="3.4"><title>hsp_no_ext (14 Dec, n=1): 67.5%</title></circle>
-<circle class="fr-pt" cx="115.5" cy="175.6" r="3.4"><title>hsp_noisy (15 Dec, n=3): 55.8%</title></circle>
-<circle class="fr-pt" cx="116.0" cy="83.7" r="3.4"><title>hsp_fvar_noisy (15 Dec, n=3): 86.7%</title></circle>
-<circle class="fr-pt" cx="169.6" cy="128.4" r="3.4"><title>hsp_unified (15 Dec, n=3): 71.7%</title></circle>
-<circle class="fr-pt" cx="180.4" cy="307.2" r="3.4"><title>hsp_fail_0p25 (16 Dec, n=3): 11.7%</title></circle>
-<circle class="fr-pt" cx="180.7" cy="274.9" r="3.4"><title>hsp_fail_0p5 (16 Dec, n=3): 22.5%</title></circle>
-<circle class="fr-pt" cx="198.1" cy="143.3" r="3.4"><title>hsp_no_ext (16 Dec, n=3): 66.7%</title></circle>
-<circle class="fr-pt" cx="202.2" cy="250.1" r="3.4"><title>dist_hsp (16 Dec, n=3): 30.8%</title></circle>
-<circle class="fr-pt" cx="203.7" cy="284.9" r="3.4"><title>dist_hsp_fm (16 Dec, n=3): 19.2%</title></circle>
-<circle class="fr-pt" cx="209.9" cy="91.7" r="3.4"><title>td3_hsp_unified (16 Dec, n=5): 84.0%</title></circle>
-<circle class="fr-pt" cx="212.3" cy="265.0" r="3.4"><title>dist_hsp_p015 (16 Dec, n=3): 25.8%</title></circle>
-<circle class="fr-pt" cx="213.0" cy="262.5" r="3.4"><title>dist_hsp_p005 (16 Dec, n=3): 26.7%</title></circle>
-<circle class="fr-pt" cx="274.2" cy="284.9" r="3.4"><title>dist_hsp_nofm_lr3e4 (17 Dec, n=3): 19.2%</title></circle>
-<circle class="fr-pt" cx="274.3" cy="307.2" r="3.4"><title>dist_hsp_nofm_p005 (17 Dec, n=3): 11.7%</title></circle>
-<circle class="fr-pt" cx="275.6" cy="85.7" r="3.4"><title>dist_hsp_nofm_redq (17 Dec, n=5): 86.0%</title></circle>
-<circle class="fr-pt" cx="275.6" cy="319.6" r="3.4"><title>dist_hsp_nofm_p025 (17 Dec, n=3): 7.5%</title></circle>
-<circle class="fr-pt" cx="284.0" cy="136.4" r="3.4"><title>score_diff_only (17 Dec, n=5): 69.0%</title></circle>
-<circle class="fr-pt" cx="284.9" cy="178.1" r="3.4"><title>score_disagr_only (17 Dec, n=5): 55.0%</title></circle>
-<circle class="fr-pt" cx="286.4" cy="315.2" r="3.4"><title>hsp_no_her_on_fail (17 Dec, n=5): 9.0%</title></circle>
-<circle class="fr-pt" cx="287.2" cy="315.2" r="3.4"><title>hsp_no_orig_on_fail (17 Dec, n=5): 9.0%</title></circle>
-<circle class="fr-pt" cx="292.8" cy="197.5" r="3.4"><title>dist_diff_only_redq (17 Dec, n=5): 48.5%</title></circle>
-<circle class="fr-pt" cx="299.7" cy="58.9" r="3.4"><title>hsp_shared_diff_only (17 Dec, n=3): 95.0%</title></circle>
-<circle class="fr-pt" cx="299.8" cy="53.9" r="3.4"><title>hsp_shared_noprior (17 Dec, n=3): 96.7%</title></circle>
-<circle class="fr-pt" cx="300.1" cy="48.5" r="3.4"><title>hsp_shared_k0 (17 Dec, n=5): 98.5%</title></circle>
-<circle class="fr-pt" cx="301.7" cy="204.9" r="3.4"><title>hsp_shared_unif_k0 (17 Dec, n=5): 46.0%</title></circle>
-<circle class="fr-pt" cx="301.7" cy="66.4" r="3.4"><title>hsp_shared_pure_k0 (17 Dec, n=5): 92.5%</title></circle>
-<circle class="fr-pt" cx="306.4" cy="313.7" r="3.4"><title>hsp_v2_no_her_on_fail (17 Dec, n=5): 9.5%</title></circle>
-<circle class="fr-pt" cx="306.7" cy="312.2" r="3.4"><title>hsp_v2_no_orig_on_fail (17 Dec, n=5): 10.0%</title></circle>
-<circle class="fr-pt" cx="307.0" cy="317.2" r="3.4"><title>hsp_v2_pfail_0 (17 Dec, n=3): 8.3%</title></circle>
-<circle class="fr-pt" cx="307.0" cy="178.1" r="3.4"><title>hsp_v2_pfail_25 (17 Dec, n=3): 55.0%</title></circle>
-<circle class="fr-pt" cx="307.3" cy="145.8" r="3.4"><title>hsp_v2_pfail_50 (17 Dec, n=3): 65.8%</title></circle>
-<circle class="fr-pt" cx="307.3" cy="54.4" r="3.4"><title>td3_hsp_v2 (17 Dec, n=5): 96.5%</title></circle>
-<circle class="fr-pt" cx="309.2" cy="97.6" r="3.4"><title>hsp_v2_h128 (18 Dec, n=5): 82.0%</title></circle>
-<circle class="fr-pt" cx="309.4" cy="63.4" r="3.4"><title>hsp_v2_h512 (18 Dec, n=5): 93.5%</title></circle>
-<circle class="fr-pt" cx="309.6" cy="54.4" r="3.4"><title>hsp_v2_h1024 (18 Dec, n=5): 96.5%</title></circle>
-<circle class="fr-pt" cx="313.6" cy="240.2" r="3.4"><title>hsp_v2_h64 (18 Dec, n=3): 34.2%</title></circle>
-<circle class="fr-pt" cx="348.5" cy="81.2" r="3.4"><title>hsp_shared_disagr_k0 (18 Dec, n=5): 87.5%</title></circle>
-<circle class="fr-pt" cx="348.8" cy="64.9" r="3.4"><title>hsp_shared_noprior_k0 (18 Dec, n=5): 93.0%</title></circle>
-<circle class="fr-pt" cx="353.9" cy="50.0" r="3.4"><title>hsp_itwin_k0 (18 Dec, n=5): 98.0%</title></circle>
-<circle class="fr-pt" cx="367.1" cy="53.9" r="3.4"><title>chain_l05_fvar (18 Dec, n=3): 96.7%</title></circle>
-<circle class="fr-pt" cx="367.2" cy="113.5" r="3.4"><title>hsp_itwin_unif_k0 (18 Dec, n=3): 76.7%</title></circle>
-<circle class="fr-pt" cx="367.2" cy="51.4" r="3.4"><title>hsp_itwin_diff_k0 (18 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="367.3" cy="46.5" r="3.4"><title>chain_l05_feas (18 Dec, n=3): 99.2%</title></circle>
-<circle class="fr-pt" cx="367.3" cy="56.4" r="3.4"><title>chain_l05_std (18 Dec, n=3): 95.8%</title></circle>
-<circle class="fr-pt" cx="368.5" cy="63.9" r="3.4"><title>u3_chain_l05_unif (18 Dec, n=3): 93.3%</title></circle>
-<circle class="fr-pt" cx="368.5" cy="56.4" r="3.4"><title>u3_chain_l05_diff (18 Dec, n=3): 95.8%</title></circle>
-<circle class="fr-pt" cx="369.1" cy="60.4" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=5): 94.5%</title></circle>
-<circle class="fr-pt" cx="371.3" cy="71.3" r="3.4"><title>p3_l1_chain_unif (18 Dec, n=3): 90.8%</title></circle>
-<circle class="fr-pt" cx="371.3" cy="143.3" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 66.7%</title></circle>
-<circle class="fr-pt" cx="371.3" cy="56.4" r="3.4"><title>p3_l1_nochain_fe (18 Dec, n=3): 95.8%</title></circle>
-<circle class="fr-pt" cx="371.3" cy="49.0" r="3.4"><title>p3_l1_chain_diff (18 Dec, n=3): 98.3%</title></circle>
-<circle class="fr-pt" cx="371.8" cy="56.4" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 95.8%</title></circle>
-<circle class="fr-pt" cx="372.3" cy="49.0" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 98.3%</title></circle>
-<circle class="fr-pt" cx="372.9" cy="46.5" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 99.2%</title></circle>
-<circle class="fr-pt" cx="373.5" cy="81.3" r="3.4"><title>p3_l1_chain_fvar (18 Dec, n=3): 87.5%</title></circle>
-<circle class="fr-pt" cx="373.7" cy="53.9" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 96.7%</title></circle>
-<circle class="fr-pt" cx="373.7" cy="61.4" r="3.4"><title>dist_v3_fvar (18 Dec, n=3): 94.2%</title></circle>
-<circle class="fr-pt" cx="373.7" cy="51.4" r="3.4"><title>td3_v3_fvar (18 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="373.8" cy="312.2" r="3.4"><title>v3_no_her_fail (18 Dec, n=3): 10.0%</title></circle>
-<circle class="fr-pt" cx="373.8" cy="317.2" r="3.4"><title>v3_pfail_0 (18 Dec, n=3): 8.3%</title></circle>
-<circle class="fr-pt" cx="374.0" cy="68.8" r="3.4"><title>p3_l1_chain_fvar (18 Dec, n=3): 91.7%</title></circle>
-<circle class="fr-pt" cx="374.0" cy="319.6" r="3.4"><title>v3_no_orig_fail (18 Dec, n=3): 7.5%</title></circle>
-<circle class="fr-pt" cx="374.5" cy="51.4" r="3.4"><title>p3_l1_chain_fvar (19 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="375.1" cy="58.9" r="3.4"><title>p3_l1_chain_fvar (19 Dec, n=3): 95.0%</title></circle>
-<circle class="fr-pt" cx="375.9" cy="51.4" r="3.4"><title>p3_l1_chain_fvar (19 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="413.0" cy="44.0" r="3.4"><title>hsp_act_prior (19 Dec, n=3): 100.0%</title></circle>
-<circle class="fr-pt" cx="413.0" cy="81.2" r="3.4"><title>hsp_argmax (19 Dec, n=3): 87.5%</title></circle>
-<circle class="fr-pt" cx="413.0" cy="53.9" r="3.4"><title>hsp_no_prior (19 Dec, n=3): 96.7%</title></circle>
-<circle class="fr-pt" cx="428.6" cy="58.9" r="3.4"><title>f0.00 (19 Dec, n=3): 95.0%</title></circle>
-<circle class="fr-pt" cx="428.6" cy="51.4" r="3.4"><title>FetchPush-v4 (19 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="428.8" cy="125.9" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 72.5%</title></circle>
-<circle class="fr-pt" cx="428.8" cy="58.9" r="3.4"><title>f1.00 (19 Dec, n=3): 95.0%</title></circle>
-<circle class="fr-pt" cx="428.8" cy="53.9" r="3.4"><title>f0.75 (19 Dec, n=3): 96.7%</title></circle>
-<circle class="fr-pt" cx="428.8" cy="46.5" r="3.4"><title>f0.25 (19 Dec, n=3): 99.2%</title></circle>
-<circle class="fr-pt" cx="428.8" cy="49.0" r="3.4"><title>f0.50 (19 Dec, n=3): 98.3%</title></circle>
-<circle class="fr-pt" cx="429.0" cy="71.3" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 90.8%</title></circle>
-<circle class="fr-pt" cx="429.0" cy="58.9" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 95.0%</title></circle>
-<circle class="fr-pt" cx="429.0" cy="49.0" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 98.3%</title></circle>
-<circle class="fr-pt" cx="429.4" cy="44.0" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 100.0%</title></circle>
-<circle class="fr-pt" cx="485.2" cy="51.4" r="3.4"><title>FetchPush-v4_td3 (20 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="485.4" cy="51.4" r="3.4"><title>FetchPush-v4_dist (20 Dec, n=3): 97.5%</title></circle>
-<circle class="fr-pt" cx="502.4" cy="103.6" r="3.4"><title>h64 (20 Dec, n=3): 80.0%</title></circle>
-<circle class="fr-pt" cx="502.4" cy="66.4" r="3.4"><title>h128 (20 Dec, n=3): 92.5%</title></circle>
-<circle class="fr-pt" cx="502.5" cy="49.0" r="3.4"><title>h512 (20 Dec, n=3): 98.3%</title></circle>
-<circle class="fr-pt" cx="502.8" cy="56.4" r="3.4"><title>h1024 (20 Dec, n=3): 95.8%</title></circle>
-<circle class="fr-pt" cx="507.1" cy="88.7" r="3.4"><title>FetchPush-v4 (20 Dec, n=2): 85.0%</title></circle>
-<circle class="fr-pt" cx="527.5" cy="314.7" r="3.4"><title>h64 (21 Dec, n=3): 9.2%</title></circle>
-<circle class="fr-pt" cx="527.7" cy="275.0" r="3.4"><title>h128 (21 Dec, n=3): 22.5%</title></circle>
-<circle class="fr-pt" cx="535.5" cy="66.4" r="3.4"><title>h512 (21 Dec, n=3): 92.5%</title></circle>
-<circle class="fr-pt" cx="535.8" cy="140.8" r="3.4"><title>h1024 (21 Dec, n=3): 67.5%</title></circle>
-<circle class="fr-pt" cx="536.4" cy="66.3" r="3.4"><title>FetchPush-v4 (21 Dec, n=2): 92.5%</title></circle>
-<circle class="fr-pt" cx="553.4" cy="285.4" r="3.4"><title>no_her_fail_pi0 (21 Dec, n=5): 19.0%</title></circle>
-<circle class="fr-pt" cx="553.4" cy="52.9" r="3.4"><title>full_pi0 (21 Dec, n=5): 97.0%</title></circle>
-<circle class="fr-pt" cx="576.2" cy="72.3" r="3.4"><title>hsp_pi0 (22 Dec, n=5): 90.5%</title></circle>
-<path class="fr-path" d="M99.7 148.3 L171.4 91.7 L371.3 48.5 L439.4 66.3"/>
-<circle class="fr-rec fail" cx="180.4" cy="312.2" r="4.5"><title>hsp_fail_0p0 (16 Dec, n=3): 10.0%</title></circle>
-<text class="lab lab-fail fr-lab" x="190.4" y="316.2" text-anchor="start">drop failures</text>
-<circle class="fr-rec fail" cx="283.4" cy="203.4" r="4.5"><title>score_uniform (17 Dec, n=5): 46.5%</title></circle>
-<text class="lab lab-fail fr-lab" x="273.4" y="207.4" text-anchor="end">uniform goals</text>
-<circle class="fr-rec fail" cx="298.7" cy="63.4" r="4.5"><title>hsp_shared_redq (17 Dec, n=5): 93.5%</title></circle>
-<text class="lab lab-fail fr-lab" x="288.7" y="56.4" text-anchor="end">shared targets (fails maze)</text>
-<circle class="fr-rec fail" cx="553.4" cy="313.7" r="4.5"><title>no_orig_fail_pi0 (21 Dec, n=5): 9.5%</title></circle>
-<text class="lab lab-fail fr-lab" x="543.4" y="317.7" text-anchor="end">no fail calibration</text>
-<circle class="fr-rec" cx="99.7" cy="148.3" r="4.8"><title>hsp_gradual (14 Dec, n=1): 65.0%</title></circle>
-<text class="lab fr-lab" x="107.7" y="165.3" text-anchor="start">early HSP</text>
-<circle class="fr-rec" cx="171.4" cy="91.7" r="4.8"><title>hsp_prop_unified (15 Dec, n=5): 84.0%</title></circle>
-<text class="lab fr-lab" x="161.4" y="103.7" text-anchor="end">unified replay</text>
-<circle class="fr-rec" cx="371.3" cy="48.5" r="4.8"><title>p3_l1_chain_fvar (18 Dec, n=5): 98.5%</title></circle>
-<text class="lab fr-lab" x="371.3" y="38.5" text-anchor="middle">twins + chaining</text>
-<circle cx="439.4" cy="66.3" r="12" fill="var(--accent)" opacity="0.14"/>
-<polygon class="fr-star" points="439.4,58.7 441.4,63.6 446.6,64.0 442.6,67.4 443.9,72.5 439.4,69.7 434.9,72.5 436.2,67.4 432.2,64.0 437.4,63.6"><title>Final HSP 1-eq. (19 Dec, n=5): 92.5%</title></polygon>
-<text class="lab lab-acc fr-lab" x="452.4" y="82.3" text-anchor="start">Final HSP (1 eq.)</text>
+<path d="M99.5 142.2 L116.0 142.2 L116.0 85.5 L298.7 85.5 L298.7 65.2 L299.7 65.2 L299.7 60.8 L299.8 60.8 L299.8 55.9 L300.1 55.9 L300.1 50.4 L367.3 50.4 L367.3 48.5 L413.0 48.5 L413.0 46.0 L576.2 46.0 L576.2 342.0 L99.5 342.0 Z" fill="url(#hsp-front-grad)"/>
+<path class="fr-front" d="M99.5 142.2 L116.0 142.2 L116.0 85.5 L298.7 85.5 L298.7 65.2 L299.7 65.2 L299.7 60.8 L299.8 60.8 L299.8 55.9 L300.1 55.9 L300.1 50.4 L367.3 50.4 L367.3 48.5 L413.0 48.5 L413.0 46.0 L576.2 46.0"/>
+<circle class="fr-pt" cx="99.5" cy="142.2" r="3.3"><title>hsp_no_ext (14 Dec, n=1): 67.5%</title></circle>
+<circle class="fr-pt" cx="115.5" cy="176.7" r="3.3"><title>hsp_noisy (15 Dec, n=3): 55.8%</title></circle>
+<circle class="fr-pt" cx="116.0" cy="85.5" r="3.3"><title>hsp_fvar_noisy (15 Dec, n=3): 86.7%</title></circle>
+<circle class="fr-pt" cx="169.6" cy="129.9" r="3.3"><title>hsp_unified (15 Dec, n=3): 71.7%</title></circle>
+<circle class="fr-pt" cx="180.4" cy="307.5" r="3.3"><title>hsp_fail_0p25 (16 Dec, n=3): 11.7%</title></circle>
+<circle class="fr-pt" cx="180.7" cy="275.4" r="3.3"><title>hsp_fail_0p5 (16 Dec, n=3): 22.5%</title></circle>
+<circle class="fr-pt" cx="198.1" cy="144.7" r="3.3"><title>hsp_no_ext (16 Dec, n=3): 66.7%</title></circle>
+<circle class="fr-pt" cx="202.2" cy="250.7" r="3.3"><title>dist_hsp (16 Dec, n=3): 30.8%</title></circle>
+<circle class="fr-pt" cx="203.7" cy="285.3" r="3.3"><title>dist_hsp_fm (16 Dec, n=3): 19.2%</title></circle>
+<circle class="fr-pt" cx="209.9" cy="93.4" r="3.3"><title>td3_hsp_unified (16 Dec, n=5): 84.0%</title></circle>
+<circle class="fr-pt" cx="212.3" cy="265.5" r="3.3"><title>dist_hsp_p015 (16 Dec, n=3): 25.8%</title></circle>
+<circle class="fr-pt" cx="213.0" cy="263.1" r="3.3"><title>dist_hsp_p005 (16 Dec, n=3): 26.7%</title></circle>
+<circle class="fr-pt" cx="274.2" cy="285.3" r="3.3"><title>dist_hsp_nofm_lr3e4 (17 Dec, n=3): 19.2%</title></circle>
+<circle class="fr-pt" cx="274.3" cy="307.5" r="3.3"><title>dist_hsp_nofm_p005 (17 Dec, n=3): 11.7%</title></circle>
+<circle class="fr-pt" cx="275.6" cy="87.4" r="3.3"><title>dist_hsp_nofm_redq (17 Dec, n=5): 86.0%</title></circle>
+<circle class="fr-pt" cx="275.6" cy="319.8" r="3.3"><title>dist_hsp_nofm_p025 (17 Dec, n=3): 7.5%</title></circle>
+<circle class="fr-pt" cx="284.0" cy="137.8" r="3.3"><title>score_diff_only (17 Dec, n=5): 69.0%</title></circle>
+<circle class="fr-pt" cx="284.9" cy="179.2" r="3.3"><title>score_disagr_only (17 Dec, n=5): 55.0%</title></circle>
+<circle class="fr-pt" cx="286.4" cy="315.4" r="3.3"><title>hsp_no_her_on_fail (17 Dec, n=5): 9.0%</title></circle>
+<circle class="fr-pt" cx="287.2" cy="315.4" r="3.3"><title>hsp_no_orig_on_fail (17 Dec, n=5): 9.0%</title></circle>
+<circle class="fr-pt" cx="292.8" cy="198.4" r="3.3"><title>dist_diff_only_redq (17 Dec, n=5): 48.5%</title></circle>
+<circle class="fr-pt" cx="299.7" cy="60.8" r="3.3"><title>hsp_shared_diff_only (17 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="299.8" cy="55.9" r="3.3"><title>hsp_shared_noprior (17 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="300.1" cy="50.4" r="3.3"><title>hsp_shared_k0 (17 Dec, n=5): 98.5%</title></circle>
+<circle class="fr-pt" cx="301.7" cy="205.8" r="3.3"><title>hsp_shared_unif_k0 (17 Dec, n=5): 46.0%</title></circle>
+<circle class="fr-pt" cx="301.7" cy="68.2" r="3.3"><title>hsp_shared_pure_k0 (17 Dec, n=5): 92.5%</title></circle>
+<circle class="fr-pt" cx="306.4" cy="313.9" r="3.3"><title>hsp_v2_no_her_on_fail (17 Dec, n=5): 9.5%</title></circle>
+<circle class="fr-pt" cx="306.7" cy="312.4" r="3.3"><title>hsp_v2_no_orig_on_fail (17 Dec, n=5): 10.0%</title></circle>
+<circle class="fr-pt" cx="307.0" cy="317.3" r="3.3"><title>hsp_v2_pfail_0 (17 Dec, n=3): 8.3%</title></circle>
+<circle class="fr-pt" cx="307.0" cy="179.2" r="3.3"><title>hsp_v2_pfail_25 (17 Dec, n=3): 55.0%</title></circle>
+<circle class="fr-pt" cx="307.3" cy="147.1" r="3.3"><title>hsp_v2_pfail_50 (17 Dec, n=3): 65.8%</title></circle>
+<circle class="fr-pt" cx="307.3" cy="56.4" r="3.3"><title>td3_hsp_v2 (17 Dec, n=5): 96.5%</title></circle>
+<circle class="fr-pt" cx="309.2" cy="99.3" r="3.3"><title>hsp_v2_h128 (18 Dec, n=5): 82.0%</title></circle>
+<circle class="fr-pt" cx="309.4" cy="65.2" r="3.3"><title>hsp_v2_h512 (18 Dec, n=5): 93.5%</title></circle>
+<circle class="fr-pt" cx="309.6" cy="56.4" r="3.3"><title>hsp_v2_h1024 (18 Dec, n=5): 96.5%</title></circle>
+<circle class="fr-pt" cx="313.6" cy="240.9" r="3.3"><title>hsp_v2_h64 (18 Dec, n=3): 34.2%</title></circle>
+<circle class="fr-pt" cx="348.5" cy="83.0" r="3.3"><title>hsp_shared_disagr_k0 (18 Dec, n=5): 87.5%</title></circle>
+<circle class="fr-pt" cx="348.8" cy="66.7" r="3.3"><title>hsp_shared_noprior_k0 (18 Dec, n=5): 93.0%</title></circle>
+<circle class="fr-pt" cx="353.9" cy="51.9" r="3.3"><title>hsp_itwin_k0 (18 Dec, n=5): 98.0%</title></circle>
+<circle class="fr-pt" cx="367.1" cy="55.9" r="3.3"><title>chain_l05_fvar (18 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="367.2" cy="115.1" r="3.3"><title>hsp_itwin_unif_k0 (18 Dec, n=3): 76.7%</title></circle>
+<circle class="fr-pt" cx="367.2" cy="53.4" r="3.3"><title>hsp_itwin_diff_k0 (18 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="367.3" cy="48.5" r="3.3"><title>chain_l05_feas (18 Dec, n=3): 99.2%</title></circle>
+<circle class="fr-pt" cx="367.3" cy="58.3" r="3.3"><title>chain_l05_std (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="368.5" cy="65.7" r="3.3"><title>u3_chain_l05_unif (18 Dec, n=3): 93.3%</title></circle>
+<circle class="fr-pt" cx="368.5" cy="58.3" r="3.3"><title>u3_chain_l05_diff (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="369.1" cy="62.3" r="3.3"><title>p3_l1_chain_feas (18 Dec, n=5): 94.5%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="73.1" r="3.3"><title>p3_l1_chain_unif (18 Dec, n=3): 90.8%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="144.7" r="3.3"><title>p3_l1_chain_feas (18 Dec, n=3): 66.7%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="58.3" r="3.3"><title>p3_l1_nochain_fe (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="50.9" r="3.3"><title>p3_l1_chain_diff (18 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="371.8" cy="58.3" r="3.3"><title>p3_l1_chain_feas (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="372.3" cy="50.9" r="3.3"><title>p3_l1_chain_feas (18 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="372.9" cy="48.5" r="3.3"><title>p3_l1_chain_feas (18 Dec, n=3): 99.2%</title></circle>
+<circle class="fr-pt" cx="373.5" cy="83.0" r="3.3"><title>p3_l1_chain_fvar (18 Dec, n=3): 87.5%</title></circle>
+<circle class="fr-pt" cx="373.7" cy="55.9" r="3.3"><title>p3_l1_chain_feas (18 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="373.7" cy="63.3" r="3.3"><title>dist_v3_fvar (18 Dec, n=3): 94.2%</title></circle>
+<circle class="fr-pt" cx="373.7" cy="53.4" r="3.3"><title>td3_v3_fvar (18 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="373.8" cy="312.4" r="3.3"><title>v3_no_her_fail (18 Dec, n=3): 10.0%</title></circle>
+<circle class="fr-pt" cx="373.8" cy="317.3" r="3.3"><title>v3_pfail_0 (18 Dec, n=3): 8.3%</title></circle>
+<circle class="fr-pt" cx="374.0" cy="70.7" r="3.3"><title>p3_l1_chain_fvar (18 Dec, n=3): 91.7%</title></circle>
+<circle class="fr-pt" cx="374.0" cy="319.8" r="3.3"><title>v3_no_orig_fail (18 Dec, n=3): 7.5%</title></circle>
+<circle class="fr-pt" cx="374.5" cy="53.4" r="3.3"><title>p3_l1_chain_fvar (19 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="375.1" cy="60.8" r="3.3"><title>p3_l1_chain_fvar (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="375.9" cy="53.4" r="3.3"><title>p3_l1_chain_fvar (19 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="413.0" cy="46.0" r="3.3"><title>hsp_act_prior (19 Dec, n=3): 100.0%</title></circle>
+<circle class="fr-pt" cx="413.0" cy="83.0" r="3.3"><title>hsp_argmax (19 Dec, n=3): 87.5%</title></circle>
+<circle class="fr-pt" cx="413.0" cy="55.9" r="3.3"><title>hsp_no_prior (19 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="428.6" cy="60.8" r="3.3"><title>f0.00 (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="428.6" cy="53.4" r="3.3"><title>FetchPush-v4 (19 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="127.4" r="3.3"><title>diff_itwin_chain (19 Dec, n=3): 72.5%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="60.8" r="3.3"><title>f1.00 (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="55.9" r="3.3"><title>f0.75 (19 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="48.5" r="3.3"><title>f0.25 (19 Dec, n=3): 99.2%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="50.9" r="3.3"><title>f0.50 (19 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="429.0" cy="73.1" r="3.3"><title>diff_itwin_chain (19 Dec, n=3): 90.8%</title></circle>
+<circle class="fr-pt" cx="429.0" cy="60.8" r="3.3"><title>diff_itwin_chain (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="429.0" cy="50.9" r="3.3"><title>diff_itwin_chain (19 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="429.4" cy="46.0" r="3.3"><title>diff_itwin_chain (19 Dec, n=3): 100.0%</title></circle>
+<circle class="fr-pt" cx="485.4" cy="53.4" r="3.3"><title>FetchPush-v4_dist (20 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="502.4" cy="105.2" r="3.3"><title>h64 (20 Dec, n=3): 80.0%</title></circle>
+<circle class="fr-pt" cx="502.4" cy="68.2" r="3.3"><title>h128 (20 Dec, n=3): 92.5%</title></circle>
+<circle class="fr-pt" cx="502.5" cy="50.9" r="3.3"><title>h512 (20 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="502.8" cy="58.3" r="3.3"><title>h1024 (20 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="536.4" cy="68.2" r="3.3"><title>FetchPush-v4 (21 Dec, n=2): 92.5%</title></circle>
+<circle class="fr-pt" cx="553.4" cy="285.8" r="3.3"><title>no_her_fail_pi0 (21 Dec, n=5): 19.0%</title></circle>
+<circle class="fr-pt" cx="576.2" cy="74.1" r="3.3"><title>hsp_pi0 (22 Dec, n=5): 90.5%</title></circle>
+<line class="fr-whisk" x1="171.4" y1="53.4" x2="171.4" y2="157.0"/>
+<line class="fr-whisk" x1="371.3" y1="46.0" x2="371.3" y2="68.2"/>
+<line class="fr-whisk" x1="439.4" y1="53.4" x2="439.4" y2="83.0"/>
+<line class="fr-whisk" x1="485.2" y1="46.0" x2="485.2" y2="60.8"/>
+<line class="fr-whisk fail" x1="283.4" y1="142.2" x2="283.4" y2="297.6"/>
+<line class="fr-whisk fail" x1="298.7" y1="53.4" x2="298.7" y2="90.4"/>
+<line class="fr-branch-fail" x1="171.7" y1="99.9" x2="180.1" y2="304.4" marker-end="url(#hsp-arr-fail)"/>
+<line class="fr-branch-fail" x1="176.0" y1="97.9" x2="277.7" y2="198.7" marker-end="url(#hsp-arr-fail)"/>
+<path class="fr-branch-fail" d="M177.7 92.0 Q234.1 61.5 290.4 67.1" marker-end="url(#hsp-arr-fail)"/>
+<line class="fr-branch-fail" x1="553.4" y1="60.4" x2="553.4" y2="305.9" marker-end="url(#hsp-arr-fail)"/>
+<line class="fr-path" x1="105.0" y1="145.4" x2="164.7" y2="98.6" marker-end="url(#hsp-arr-acc)"/>
+<path class="fr-path" d="M178.0 91.9 Q270.5 86.1 363.0 52.2" marker-end="url(#hsp-arr-acc)"/>
+<line class="fr-path" x1="377.9" y1="52.2" x2="429.2" y2="65.5" marker-end="url(#hsp-arr-acc)"/>
+<line class="fr-path-sub" x1="449.4" y1="65.0" x2="478.0" y2="55.7" marker-end="url(#hsp-arr-acc)"/>
+<circle class="fr-rec-sm" cx="553.4" cy="54.9" r="3.8"><title>full_pi0 control (21 Dec, n=5): 97.0%</title></circle>
+<circle class="fr-rec fail" cx="180.4" cy="312.4" r="4.5"><title>hsp_fail_0p0 (16 Dec, n=3): 10.0% (10–10%)</title></circle>
+<text class="lab lab-fail fr-lab" x="190.4" y="316.4" text-anchor="start">drop failures</text>
+<circle class="fr-rec fail" cx="283.4" cy="204.4" r="4.5"><title>score_uniform (17 Dec, n=5): 46.5% (15–68%)</title></circle>
+<text class="lab lab-fail fr-lab" x="272.4" y="208.4" text-anchor="end">uniform goals</text>
+<circle class="fr-rec fail" cx="298.7" cy="65.2" r="4.5"><title>hsp_shared_redq (17 Dec, n=5): 93.5% (85–98%)</title></circle>
+<text class="lab lab-fail fr-lab" x="288.7" y="55.2" text-anchor="end">shared targets (fails maze)</text>
+<circle class="fr-rec fail" cx="553.4" cy="313.9" r="4.5"><title>no_orig_fail_pi0 (21 Dec, n=5): 9.5% (8–10%)</title></circle>
+<text class="lab lab-fail fr-lab" x="543.4" y="317.9" text-anchor="end">no fail calibration</text>
+<circle class="fr-rec" cx="99.7" cy="149.6" r="4.8"><title>hsp_gradual (14 Dec, n=1): 65.0% (65–65%)</title></circle>
+<text class="lab fr-lab" x="107.7" y="166.6" text-anchor="start">early HSP</text>
+<circle class="fr-rec" cx="171.4" cy="93.4" r="4.8"><title>hsp_prop_unified (15 Dec, n=5): 84.0% (62–98%)</title></circle>
+<text class="lab fr-lab" x="161.4" y="98.4" text-anchor="end">unified replay</text>
+<circle class="fr-rec" cx="371.3" cy="50.4" r="4.8"><title>p3_l1_chain_fvar (18 Dec, n=5): 98.5% (93–100%)</title></circle>
+<text class="lab fr-lab" x="363.3" y="39.4" text-anchor="middle">twins + chaining</text>
+<circle class="fr-rec" cx="485.2" cy="53.4" r="4.5"><title>Final HSP on TD3 &amp; HL-Gauss (20 Dec, n=3): 97.5%</title></circle>
+<text class="lab lab-sub fr-lab" x="499.2" y="42.4" text-anchor="middle">TD3 &amp; HL-Gauss (98%)</text>
+<circle cx="439.4" cy="68.2" r="14.5" fill="var(--accent)" opacity="0.09"/>
+<circle cx="439.4" cy="68.2" r="9.2" fill="var(--accent)" opacity="0.16"/>
+<polygon class="fr-star" points="439.4,60.4 441.4,65.4 446.8,65.8 442.7,69.3 444.0,74.5 439.4,71.7 434.8,74.5 436.1,69.3 432.0,65.8 437.3,65.4"><title>Final HSP 1-eq. SAC (19 Dec, n=5): 92.5% (88–98%)</title></polygon>
+<text class="lab lab-acc fr-lab" x="450.4" y="84.2" text-anchor="start">Final HSP (1 eq.)</text>
 </g>
 </svg>
     </div>
@@ -647,7 +678,7 @@ bibtex: |
       <span><i class="k-fail"></i>rejected / knockout</span>
       <span><i class="k-path"></i>adopted progression</span>
     </div>
-    <figcaption class="fr-cap fr-cap-ev">102 HSP variants (358 runs) on FetchPush-v4 at 100k steps (Dec 14&ndash;22; hover any point for run name and score). Amber circles mark failure knockouts and variants that scored well on Push yet failed multi-domain controls.</figcaption>
+    <figcaption class="fr-cap fr-cap-ev">97 HSP variants (344 runs) on FetchPush-v4 at 100k steps (Dec 14&ndash;22; faint bars show seed range, hover any point for details). Amber branches mark failure knockouts and variants that failed multi-domain controls.</figcaption>
     <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against Final HSP (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points.</figcaption>
   </figure>
 
