@@ -341,21 +341,24 @@ main {
    TOP-OF-ARTICLE CATALOG
    ====================================== */
 .top-catalog {
-    margin: var(--space-5) 0;
-    padding: var(--space-4);
-    border: 1px solid var(--border-hairline);
-    border-radius: var(--radius-soft);
+    margin: var(--space-4) 0 var(--space-6);
+    padding: 14px 18px;
+    background: var(--well);
+    border: 1px solid color-mix(in srgb, var(--border-muted) 55%, transparent);
+    border-radius: var(--well-radius);
     font-size: var(--text-small);
     line-height: var(--leading-snug);
 }
 .top-catalog.fold { display: none; }
 
 .top-catalog h5 {
-    margin: 0 0 var(--space-2);
-    font-size: var(--text-caption);
-    font-weight: 500;
+    margin: 0 0 8px;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
     line-height: var(--leading-snug);
-    letter-spacing: var(--track-label);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--text-muted);
 }
 
@@ -365,37 +368,38 @@ main {
     padding: 0;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.1em 1.5rem;
+    gap: 2px 1.5rem;
 }
 
 @media (min-width: 640px) {
-    .top-catalog .catalog-body:not([data-main-sections-only]) { grid-template-columns: 1fr 1fr; }
+    .top-catalog .catalog-body { grid-template-columns: 1fr 1fr; }
 }
 
 .top-catalog .catalog-body li { list-style: none; margin: 0; }
 .top-catalog .catalog-body li a {
     display: block;
-    padding: var(--space-1) 0;
+    padding: 3px 0;
     line-height: 1.4;
     color: var(--text-muted);
+    text-decoration: none;
+}
+.top-catalog .catalog-body li a:hover {
+    color: var(--text);
     text-decoration: underline;
     text-decoration-color: var(--line);
-    text-underline-offset: 0.14em;
-    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
 }
-.top-catalog .catalog-body li a:hover { color: var(--text); text-decoration-color: var(--text); }
 
 .top-catalog .catalog-body .h1_nav,
 .top-catalog .catalog-body .h2_nav {
     margin-left: 0;
     font-size: var(--text-small);
-    font-weight: 500;
+    font-weight: 450;
     letter-spacing: var(--track-ui);
 }
 .top-catalog .catalog-body .h1_nav > a,
 .top-catalog .catalog-body .h2_nav > a {
     color: var(--text);
-    text-decoration-color: var(--line);
 }
 .top-catalog .catalog-body .h3_nav {
     margin-left: var(--space-3);
@@ -422,9 +426,19 @@ main {
    ====================================== */
 
 /* Tags */
-.tags { margin: 0 0 var(--space-4); line-height: 1.5; }
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 var(--space-5);
+}
 
-.tags .btn { margin: 0 var(--space-1) var(--space-1) 0; }
+.tags .btn { margin: 0; }
+
+@media (max-width: 640px) {
+    .tags { gap: 5px; margin-bottom: var(--space-4); }
+    .tags .btn { min-height: 28px; padding: 4px 10px; font-size: 12px; }
+}
 
 /* Social links */
 .social-links {
@@ -706,14 +720,23 @@ main {
    TABLES
    ====================================== */
 table { margin-top: 0.625rem; }
-table.table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }   /* digits line up in columns */
+table.table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; font-variant-numeric: tabular-nums;
+    border-top: 1.5px solid var(--text); border-bottom: 1.5px solid var(--text); }
+table.table > thead > tr > th {
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-muted);
+}
 table.table > tbody > tr > th,
-table.table > tbody > tr > td,
-table.table > thead > tr > th,
-table.table > thead > tr > td {
-    font-size: 90%;
-    border-top: 1px solid var(--border-hairline);
+table.table > tbody > tr > td {
+    padding: 7px 10px;
     border-bottom: 1px solid var(--border-hairline);
+}
+table.table > tbody > tr:last-child > th,
+table.table > tbody > tr:last-child > td {
+    border-bottom: 0;
 }
 
 /* ======================================
@@ -775,7 +798,6 @@ footer .copyright {
    RESPONSIVE
    ====================================== */
 @media (min-width: 768px) {
-    .post-container { padding-right: 2.5%; }
     .intro-header .post-heading h1 {
         font-size: var(--text-headline);
         line-height: var(--leading-display);
@@ -810,9 +832,9 @@ footer .copyright {
         height: 160px;
     }
     .profile .social-links {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.95rem;
     }
-    .profile .social-links .git-ic { display: none; }
     .profile-bio > p:first-child { margin-top: 0; }
 
     .not-found .ascii-art { font-size: 0.5rem; }

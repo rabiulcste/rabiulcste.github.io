@@ -19,8 +19,12 @@
 
   function enhanceTablesAndEmbeds() {
     $$('table').forEach(function (table) {
-      wrap(table, 'table-responsive');
-      table.classList.add('table');
+      if (!table.closest('.table-wrap, .post-table-wrap, .table-responsive')) {
+        wrap(table, 'table-responsive');
+      }
+      if (!table.classList.contains('res') && !table.classList.contains('post-table')) {
+        table.classList.add('table');
+      }
     });
     $$('iframe[src*="youtube.com"], iframe[src*="vimeo.com"]').forEach(function (iframe) {
       wrap(iframe, 'embed-responsive');

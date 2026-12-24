@@ -52,50 +52,107 @@ tag: [flow-matching, diffusion, one-step-generation]
   }
 }
 .fig-card {
-  margin: 1.4rem 0 0.4rem;
+  margin: 1.6rem 0 1.4rem;
   position: relative;
 }
 .fig-card-title {
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: var(--fig-ink-soft);
+  color: var(--text);
   text-align: center;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.008em;
   margin: 0 0 10px;
 }
 .fig-card-inner:has(button, input) {   /* a demo with controls sits in a well; plain figures sit on the page */
   background: var(--fig-panel);
+  border: 1px solid color-mix(in srgb, var(--border-muted) 55%, transparent);
   border-radius: var(--well-radius);
-  padding: 14px;
+  padding: 14px 16px;
 }
 .fig-card-inner .tabs {
-  background: color-mix(in srgb, var(--text) 5%, transparent);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   margin: 0;
+}
+.fig-card-inner input[type="range"] {
+  accent-color: var(--fig-blue-ink);
+  cursor: pointer;
+}
+.fig-ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.fig-ctrl-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.fig-ctrl-slider input[type="range"] {
+  flex: 1;
+  min-width: 72px;
+}
+.fig-ctrl-label {
+  font-size: 12.5px;
+  color: var(--fig-ink-mute);
+  white-space: nowrap;
+}
+.fig-ctrl-val {
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fig-ink-soft);
+  white-space: nowrap;
+  min-width: 38px;
+  text-align: right;
+}
+.fig-demo-note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fig-ink-soft);
+  margin: 10px 0 0;
 }
 .fig-card svg, .fig-card canvas {
   display: block;
   width: 100%;
   height: auto;
 }
+.cskip-svg {
+  max-width: 560px;
+  margin-inline: auto;
+}
+.cskip-svg .ck-tick { font-size: 12px; fill: var(--fig-ink-mute); }
+.cskip-svg .ck-axis-lbl { font-size: 12px; fill: var(--fig-ink-soft); }
+.cskip-svg .ck-series { font-size: 13px; font-weight: 500; }
+@media (max-width: 640px) {
+  .fig-card-inner:has(button, input) { padding: 12px; }
+  .cskip-svg .ck-tick { font-size: 14.5px; }
+  .cskip-svg .ck-axis-lbl { font-size: 14px; }
+  .cskip-svg .ck-series { font-size: 15px; }
+}
 .fig-card figcaption,
 figure.fig-card > figcaption {
-  font-size: 13px;
-  color: var(--fig-ink-soft);
-  line-height: 1.6;
-  margin: 10px 4px 0;
-  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  letter-spacing: -0.004em;
+  margin: 10px 0 0;
+  font-style: normal;
 }
 .fig-paper {
-  margin: 1.4rem 0 0.4rem;
+  margin: 1.6rem 0 1.4rem;
 }
 .fig-paper-title {
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--fig-ink-mute);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
   text-align: center;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   margin: 0 0 8px;
 }
@@ -103,11 +160,12 @@ figure.fig-card > figcaption {
 @media (prefers-color-scheme: light) { .fig-paper img { mix-blend-mode: multiply; } }   /* white sheets blend into the page */
 .fig-paper > figcaption,
 figure.fig-paper > figcaption {
-  font-size: 13px;
-  color: var(--fig-ink-soft);
-  line-height: 1.6;
-  margin: 10px 4px 0;
-  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  letter-spacing: -0.004em;
+  margin: 10px 0 0;
+  font-style: normal;
 }
 .eq {
   margin: 1.2rem 0 0.3rem;
@@ -116,31 +174,21 @@ figure.fig-paper > figcaption {
 }
 .eq .MathJax_Display { margin: 0 !important; }
 .eq-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   margin: 0 0 1.4rem;
-  font-style: italic;
-  padding-left: 4px;
+  font-style: normal;
   line-height: 1.5;
 }
 .callout {
-  background: var(--bg-muted);
+  background: var(--well);
   border-left: 2.5px solid var(--border-muted);
   padding: 12px 18px;
   margin: 1.4rem 0;
   border-radius: 0 6px 6px 0;
   font-size: 15px;
-  color: #555;
-  line-height: 1.7;
-}
-.interactive-box {
-  border: 0.5px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 16px 16px 10px;
-  margin: 0;
-}
-@media (max-width: 540px) {
-  #unifiedGrid { grid-template-columns: repeat(2, 1fr) !important; }
+  color: var(--text-muted);
+  line-height: 1.65;
 }
 .trajectory-sketch {   /* a well, like code blocks */
   background: var(--well);
@@ -165,16 +213,16 @@ figure.fig-paper > figcaption {
   color: inherit;
 }
 @media (prefers-color-scheme: dark) {
-  .eq .MathJax, .eq .MathJax_Display, .eq .MathJax svg { color: #e0e0e0 !important; fill: #e0e0e0 !important; }
+  .eq .MathJax, .eq .MathJax_Display, .eq .MathJax svg { color: var(--text) !important; fill: var(--text) !important; }
   .eq-label { color: var(--text-muted); }
-  .callout { background: #222; border-color: #444; color: #aaa; }
-  .interactive-box { border-color: #333; }
-  #unifiedDetail { background: #252525 !important; color: #b0b0b0 !important; }
-  .trajectory-sketch { color: #c8c8c8; }
+  .fig-card-inner:has(button, input) { border-color: rgba(255, 255, 255, 0.08); }
+  .fig-card-inner .tabs { background: rgba(255, 255, 255, 0.05); }
 }
-.ref-list { font-size: 13px; color: var(--text-muted); padding-left: 1.4rem; }
-.ref-list li { margin-bottom: 0.35rem; line-height: 1.5; }
-sup.cite a { color: var(--fig-blue-ink); text-decoration: none; font-size: 11px; vertical-align: super; }
+.ref-list { font-size: 0.875rem; color: var(--text-muted); padding-left: 1.4rem; }
+.ref-list li { margin-bottom: 0.4rem; line-height: 1.55; }
+sup.cite { line-height: 0; vertical-align: baseline; position: relative; top: -0.32em; font-size: 0.72em; }
+sup[role="doc-noteref"] { line-height: 0; }
+sup.cite a { color: var(--fig-blue-ink); text-decoration: none; font-size: inherit; vertical-align: baseline; margin-left: 1px; }
 sup.cite a:hover { text-decoration: underline; }
 /* Footnotes: visually distinct from citations — smaller, muted, italic numeral */
 sup[role="doc-noteref"] a.footnote {
@@ -187,64 +235,86 @@ sup[role="doc-noteref"] a.footnote {
 }
 sup[role="doc-noteref"] a.footnote::before { content: "†"; margin-right: 0.1em; }
 sup[role="doc-noteref"] a.footnote:hover { color: var(--fig-ink); text-decoration: underline; }
-.footnotes { font-size: 13px; color: var(--fig-ink-soft); border-top: 1px solid var(--fig-frame); margin-top: 2.4rem; padding-top: 0.8rem; }
+.footnotes { font-size: 0.875rem; color: var(--text-muted); border-top: 1px solid var(--border-muted); margin-top: 2.4rem; padding-top: 0.9rem; }
 .footnotes ol { padding-left: 1.2rem; }
-.footnotes li { margin-bottom: 0.4rem; line-height: 1.55; }
-.footnotes a.reversefootnote { color: var(--fig-ink-mute); text-decoration: none; margin-left: 0.3em; }
-.footnotes a.reversefootnote:hover { color: var(--fig-ink); }
+.footnotes li { margin-bottom: 0.45rem; line-height: 1.55; }
+.footnotes a.reversefootnote { color: var(--text-muted); text-decoration: none; margin-left: 0.3em; }
+.footnotes a.reversefootnote:hover { color: var(--text); }
 .post-table-wrap { overflow-x: auto; margin: 1.4rem 0 1.6rem; }
 .post-table {
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
   width: 100%;
-  min-width: 480px;
-  line-height: 1.55;
-  border-top: 1.5px solid #1d1d1f;
-  border-bottom: 1.5px solid #1d1d1f;
+  min-width: 0;
+  line-height: 1.48;
+  border-top: 1.5px solid var(--text);
+  border-bottom: 1.5px solid var(--text);
 }
 .post-table th {
   text-align: left;
-  padding: 10px 14px 8px;
+  padding: 8px 12px;
   font-weight: 600;
-  color: #1d1d1f !important;
-  border-bottom: 1px solid #1d1d1f;
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-muted);
+  font-size: 12px;
+  letter-spacing: 0.01em;
 }
+.post-table th:first-child:not(.center), .post-table td:first-child:not(.center) { padding-left: 0; }
+.post-table th:last-child:not(.center), .post-table td:last-child:not(.center) { padding-right: 0; }
 .post-table th.center, .post-table td.center { text-align: center; }
 .post-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid #d8d4cc;
-  color: #1d1d1f !important;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--text);
   vertical-align: top;
 }
-.post-table td.muted, .post-table .muted { color: #6a6660; }
-.post-table td.good { color: #1d1d1f; font-weight: 500; }
-.post-table td.label { color: #1d1d1f; font-weight: 600; }
-.post-table tr:last-child td { border-bottom: none; }
-.post-table-note { font-size: 12px; color: #6a6660; margin: 8px 2px 0; font-style: italic; }
+.post-table td.muted, .post-table .muted { color: var(--text-muted); }
+.post-table td.good { color: var(--text); font-weight: 600; }
+.post-table td.label { color: var(--text); font-weight: 600; }
+.post-table tbody tr:last-child td,
+.post-table tbody td[rowspan] { border-bottom: 0; }
+.post-table-note {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  letter-spacing: -0.004em;
+  margin: 10px 0 0;
+  font-style: normal;
+}
 .post-table code {
   background: transparent;
   padding: 0;
   border: 0;
   font-size: 13px;
-  color: #1d1d1f;
+  color: var(--text);
   font-family: var(--font-mono);
   white-space: nowrap;
 }
-.post-table .MathJax, .post-table .MathJax svg { color: #1d1d1f !important; fill: #1d1d1f !important; }
-.post-table td.muted .MathJax, .post-table td.muted .MathJax svg { color: #6a6660 !important; fill: #6a6660 !important; }
-@media (prefers-color-scheme: dark) {
-  .post-table { border-top-color: #f0ece4; border-bottom-color: #f0ece4; }
-  .post-table th { color: #f0ece4 !important; border-bottom-color: #f0ece4; }
-  .post-table td { color: #f0ece4 !important; border-bottom-color: #4a4a50; }
-  .post-table td.muted, .post-table .muted { color: #989288; }
-  .post-table td.good, .post-table td.label { color: #f0ece4; }
-  .post-table-note { color: #989288; }
-  .post-table code { color: #f0ece4; }
-  .post-table .MathJax, .post-table .MathJax svg { color: #f0ece4 !important; fill: #f0ece4 !important; }
-  .post-table td.muted .MathJax, .post-table td.muted .MathJax svg { color: #989288 !important; fill: #989288 !important; }
+.post-table--sym td:first-child { white-space: nowrap; padding-right: 16px; }
+@media (max-width: 640px) {
+  .post-table { font-size: 13px; }
+  .post-table--sym th, .post-table--sym td { padding: 8px 0; }
+  .post-table--sym td:first-child { padding-right: 14px; }
+  /* Prose comparison tables stack into clean labeled cards on phones — zero horizontal clipping. */
+  .post-table--stack thead { display: none; }
+  .post-table--stack, .post-table--stack tbody, .post-table--stack tr, .post-table--stack td { display: block; width: 100%; }
+  .post-table--stack tr { padding: 12px 0; border-bottom: 1px solid var(--border-hairline); }
+  .post-table--stack tr:last-child { border-bottom: 0; }
+  .post-table--stack td { padding: 3px 0; border-bottom: 0; }
+  .post-table--stack td:first-child { font-size: 14px; font-weight: 600; color: var(--text); padding-bottom: 5px; }
+  .post-table--stack td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  /* Benchmark table compresses cleanly to fit 5 columns in 390px without clipping. */
+  .post-table--bench { font-size: 11.5px; line-height: 1.48; }
+  .post-table--bench th { font-size: 11px; padding: 7px 4px; }
+  .post-table--bench td { padding: 8px 4px; }
+  .post-table--bench th:first-child:not(.center), .post-table--bench td:first-child:not(.center) { padding-left: 0; }
+  .post-table--bench th:last-child:not(.center), .post-table--bench td:last-child:not(.center) { padding-right: 0; }
 }
 </style>
 
@@ -253,7 +323,7 @@ Diffusion and flow models denoise step by step, usually 50 or more steps. Each s
 The post leans on a small set of symbols, collected here for reference. Each is also defined where it first appears, so you can skip this and refer back.
 
 <div class="post-table-wrap">
-<table class="post-table">
+<table class="post-table post-table--sym">
 <thead>
 <tr><th>Symbol</th><th>Meaning</th></tr>
 </thead>
@@ -304,21 +374,18 @@ Inference is still slow, though. Each individual path $x_0 \leftrightarrow x_1$ 
 
 Scrub the demo below to watch this happen: at $t=1$ the field points toward the average of the candidates (none has been chosen), and as $t$ decreases the weights concentrate and particles fan out toward different ones. Try the *candidates* buttons (1, 3, 5): with a single candidate every path is straight and one step is exact, while several candidates force curvature.
 
-<style>
-.mv-label { font-size: 11px; color: var(--fig-ink-mute); letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
-</style>
 <figure class="fig-card">
 <div class="fig-card-title">The field averages over every image it could become</div>
 <div class="fig-card-inner">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+  <div class="fig-ctrl-row">
     <button id="mvPlay" class="btn">&#9654; play</button>
-    <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:160px;">
-      <span style="font-size:12px;color:var(--fig-ink-mute);white-space:nowrap;">t =</span>
-      <input type="range" min="0" max="100" value="100" step="1" id="mvScrub" style="flex:1;">
-      <span id="mvTout" style="font-size:12px;font-weight:500;color:var(--fig-ink-soft);min-width:28px;">1.00</span>
+    <div class="fig-ctrl-slider">
+      <span class="fig-ctrl-label">t =</span>
+      <input type="range" min="0" max="100" value="100" step="1" id="mvScrub">
+      <span id="mvTout" class="fig-ctrl-val">1.00</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <span style="font-size:12px;color:var(--fig-ink-mute);">candidates</span>
+      <span class="fig-ctrl-label">candidates</span>
       <div class="tabs" role="group" aria-label="Candidates">
         <button id="mvN1" type="button" class="mv-nbtn" aria-pressed="false">1</button>
         <button id="mvN3" type="button" class="mv-nbtn" aria-pressed="false">3</button>
@@ -327,9 +394,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     </div>
   </div>
   <canvas id="cvMarginal" style="width:100%;display:block;border-radius:4px;"></canvas>
-  <div style="display:flex;justify-content:space-between;margin-top:8px;gap:8px;">
-    <p id="mvCapL" style="font-size:12px;color:var(--fig-ink-soft);margin:0;flex:1;">One candidate: every arrow points straight at it, so a single step from any noise point lands exactly on the data.</p>
-  </div>
+  <p id="mvCapL" class="fig-demo-note">One candidate: every arrow points straight at it, so a single step from any noise point lands exactly on the data.</p>
 </div>
 <figcaption>Amber arrows are the marginal velocity field $v(z,t)$ for a one-dimensional toy; time runs across. The bars show each candidate's weight, $w_i \propto \exp(-(z - z_t^{(i)})^2 / 2t^2\sigma^2)$, where $z_t^{(i)}$ is the average position at time $t$ on the way to candidate $i$ and $\sigma$ is the spread of the noise.</figcaption>
 </figure>
@@ -338,7 +403,8 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
 (function(){
   var cv  = document.getElementById('cvMarginal');
   var ctx = cv.getContext('2d');
-  var LW = 640, LH = 400, MAIN_H = LH - 118;
+  var LW = 608, LH = 408, MAIN_H = 282, isPhone = false;
+  var X0 = 76, X1 = 516, CY = MAIN_H / 2, NSD = 54;
   var TRAJ_STEPS = 400, N_CLOUD = 26, ANIM_DUR = 4200;
   function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
   function palette(){
@@ -347,18 +413,27 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
   var scenarios, nActive = 1, tVal = 1.0;
   var animating = false, rafId = null, animStart = null;
 
-  function setupCanvas(){
-    var dpr  = window.devicePixelRatio || 1;
-    var cssW = cv.clientWidth || LW;
-    var cssH = Math.round(cssW * LH / LW);
-    cv.width  = cssW * dpr; cv.height = cssH * dpr;
-    cv.style.height = cssH + 'px';
-    ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
+  function updateMetrics(){
+    var cssW = Math.max(280, Math.round(cv.clientWidth || 608));
+    isPhone = cssW < 460;
+    LW = cssW;
+    MAIN_H = isPhone ? 242 : 284;
+    LH = isPhone ? (nActive > 1 ? 378 : 276) : (nActive > 1 ? 412 : 316);
+    X0 = isPhone ? 46 : 74;
+    X1 = LW - (isPhone ? 58 : 88);
+    CY = MAIN_H / 2;
+    NSD = isPhone ? 44 : 55;
   }
 
-  // Horizontal position is time; the vertical axis is the one data dimension. Noise is N(CY, NSD^2) and each candidate is a
-  // single clean sample m, so z_t given m is N((1-t) m + t CY, (t NSD)^2), and the field is exact: v = sum_i w_i (m_i - z) / t.
-  var X0 = 82, X1 = 530, CY = MAIN_H / 2, NSD = 58;
+  function setupCanvas(){
+    updateMetrics();
+    var dpr  = window.devicePixelRatio || 1;
+    cv.width  = Math.round(LW * dpr);
+    cv.height = Math.round(LH * dpr);
+    cv.style.height = LH + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
   function xAt(t){ return X0 + (1 - t) * (X1 - X0); }
 
   function weights(y, t, modes){
@@ -391,18 +466,21 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
   }
 
-  // Candidates are unevenly spaced, so their average (where one big step lands) falls in a gap between them.
-  var FRAC = {1: [0.5], 3: [0.06, 0.34, 0.94], 5: [0.04, 0.22, 0.38, 0.76, 0.96]};
-  // Highlighted particles start at evenly spaced quantiles of the noise.
+  var FRAC = {1: [0.5], 3: [0.08, 0.36, 0.92], 5: [0.06, 0.24, 0.42, 0.76, 0.94]};
   var Z = {1: [0.9], 3: [-0.97, 0, 0.97], 5: [-1.28, -0.52, 0, 0.52, 1.28]};
 
   function makeScenario(n){
-    var modes = FRAC[n].map(function(f){ return 20 + f * (MAIN_H - 40); });
+    var padY = isPhone ? 24 : 22;
+    var modes = FRAC[n].map(function(f){ return padY + f * (MAIN_H - 2 * padY); });
     var cloud = [], i, mean = modes.reduce(function(a, b){ return a + b; }, 0) / n;
-    for(i = 0; i < N_CLOUD; i++) cloud.push(tracePath(CY + (i / (N_CLOUD - 1) - 0.5) * 4.2 * NSD, modes));
+    for(i = 0; i < N_CLOUD; i++) cloud.push(tracePath(CY + (i / (N_CLOUD - 1) - 0.5) * 4.0 * NSD, modes));
     return {n: n, modes: modes, cloudPaths: cloud,
             exactPaths: Z[n].map(function(z){ return tracePath(CY + z * NSD, modes); }),
             ghost: {x: X1, y: mean}};
+  }
+
+  function rebuildScenarios(){
+    scenarios = {1: makeScenario(1), 3: makeScenario(3), 5: makeScenario(5)};
   }
 
   function drawScene(sc, t){
@@ -411,34 +489,35 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     var AMBER  = cssVar('--fig-amber');
     var ROSE   = cssVar('--fig-rose');
     var BG     = cssVar('--fig-panel');
-    var INK    = cssVar('--fig-ink');
     var INK_S  = cssVar('--fig-ink-soft');
     var INK_M  = cssVar('--fig-ink-mute');
     var FRAME  = cssVar('--fig-frame');
     var n    = sc.n;
     var stepIdx = Math.min(Math.round((1-t) * TRAJ_STEPS), TRAJ_STEPS - 1);
-    var gi, gj, px, py, v, vl, ex, ey, alpha, i, j, path, cp, col, prev, by, ws, wsSum, wNorm, maxW, note, bx, blw, bw, bh, w;
+    var gi, gj, px, py, v, vl, ex, ey, i, j, path, cp, col, prev, by, wNorm, maxW, note, bx, blw, bw, bh, w;
+    var nCols = isPhone ? 9 : 12, nRows = isPhone ? 7 : 8;
+    var arrowL = isPhone ? 15 : 19;
 
     ctx.clearRect(0, 0, LW, LH);
     ctx.fillStyle = BG; ctx.fillRect(0, 0, LW, LH);
 
     // divider
     ctx.beginPath(); ctx.moveTo(0, MAIN_H); ctx.lineTo(LW, MAIN_H);
-    ctx.strokeStyle = FRAME; ctx.lineWidth = 0.5; ctx.stroke();
+    ctx.strokeStyle = FRAME; ctx.lineWidth = 0.6; ctx.stroke();
 
     // velocity field
-    for(gi = 0; gi < 12; gi++){
-      var ta = 1 - gi / 12;
+    for(gi = 0; gi < nCols; gi++){
+      var ta = 1 - gi / nCols;
       px = xAt(ta);
-      for(gj = 0; gj < 8; gj++){
-        py = 14 + gj * (MAIN_H - 28) / 7;
+      for(gj = 0; gj < nRows; gj++){
+        py = 22 + gj * (MAIN_H - 36) / (nRows - 1);
         v  = {x: X1 - X0, y: velocity(py, ta, sc.modes)};
         vl = Math.sqrt(v.x*v.x + v.y*v.y);
-        ex = px + v.x / vl * 20; ey = py + v.y / vl * 20;
-        ctx.globalAlpha = Math.abs(ta - t) < 0.05 ? 0.95 : 0.34;   // the column at the current time stands out
+        ex = px + v.x / vl * arrowL; ey = py + v.y / vl * arrowL;
+        ctx.globalAlpha = Math.abs(ta - t) < 0.06 ? 0.95 : 0.34;
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ex, ey);
         ctx.strokeStyle = AMBER; ctx.lineWidth = 1.1; ctx.stroke();
-        arrowHead(ex, ey, Math.atan2(v.y, v.x), 5, AMBER);
+        arrowHead(ex, ey, Math.atan2(v.y, v.x), 4.5, AMBER);
         ctx.globalAlpha = 1;
       }
     }
@@ -455,7 +534,7 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
       ctx.strokeStyle = dark ? 'rgba(216,212,204,0.06)' : 'rgba(58,56,51,0.07)';
       ctx.lineWidth = 1; ctx.stroke();
       cp = path[Math.min(stepIdx, path.length - 1)];
-      ctx.beginPath(); ctx.arc(cp.x, cp.y, 2, 0, Math.PI*2);
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, 1.8, 0, Math.PI*2);
       ctx.fillStyle = dark ? 'rgba(216,212,204,0.20)' : 'rgba(58,56,51,0.18)'; ctx.fill();
     }
 
@@ -469,113 +548,128 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
           if(j === 0) ctx.moveTo(path[j].x, path[j].y);
           else        ctx.lineTo(path[j].x, path[j].y);
         }
-        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.88; ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.9; ctx.stroke();
         ctx.globalAlpha = 1;
       }
       cp = path[Math.min(stepIdx, path.length - 1)];
-      ctx.beginPath(); ctx.arc(cp.x, cp.y, 5.5, 0, Math.PI*2);
-      ctx.fillStyle = col; ctx.globalAlpha = 0.92; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(cp.x, cp.y, isPhone ? 4.8 : 5.5, 0, Math.PI*2);
+      ctx.fillStyle = col; ctx.globalAlpha = 0.94; ctx.fill(); ctx.globalAlpha = 1;
       if(stepIdx > 5 && stepIdx < path.length - 1){
         prev = path[Math.max(0, stepIdx - 5)];
-        arrowHead(cp.x, cp.y, Math.atan2(cp.y - prev.y, cp.x - prev.x), 8, col);
+        arrowHead(cp.x, cp.y, Math.atan2(cp.y - prev.y, cp.x - prev.x), 7.5, col);
       }
     }
 
     // 1-step ghost
     if(n > 1){
-      ctx.beginPath(); ctx.arc(sc.ghost.x, sc.ghost.y, 6, 0, Math.PI*2);
+      ctx.beginPath(); ctx.arc(sc.ghost.x, sc.ghost.y, 5.5, 0, Math.PI*2);
       ctx.strokeStyle = ROSE; ctx.lineWidth = 1.5;
       ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 0.4; ctx.fillStyle = ROSE; ctx.fill(); ctx.globalAlpha = 1;
-      ctx.font = '9px Inter,system-ui,sans-serif'; ctx.textAlign = 'center';
-      ctx.fillStyle = ROSE; ctx.globalAlpha = 0.75;
-      ctx.fillText('1-step lands here', sc.ghost.x, sc.ghost.y + 18);
+      ctx.globalAlpha = 0.38; ctx.fillStyle = ROSE; ctx.fill(); ctx.globalAlpha = 1;
+      var gLbl = '1-step lands here';
+      ctx.font = '10.5px Inter,system-ui,sans-serif';
+      var gW = ctx.measureText(gLbl).width;
+      var gX = Math.min(LW - 4, sc.ghost.x + 12), gY = sc.ghost.y + 19;
+      ctx.fillStyle = BG; ctx.globalAlpha = 0.88;
+      ctx.fillRect(gX - gW - 3, gY - 10, gW + 6, 13);
+      ctx.globalAlpha = 0.92; ctx.textAlign = 'right';
+      ctx.fillStyle = ROSE;
+      ctx.fillText(gLbl, gX, gY);
       ctx.globalAlpha = 1;
     }
 
-    // candidates: single clean samples on the data side
+    // candidates
     var CLUSTER_NAMES = ['cat','dog','car','bird','boat'];
     for(i = 0; i < sc.modes.length; i++){
       col = PAL[i % PAL.length];
-      ctx.beginPath(); ctx.arc(X1, sc.modes[i], 5, 0, Math.PI*2);
+      ctx.beginPath(); ctx.arc(X1, sc.modes[i], 4.8, 0, Math.PI*2);
       ctx.fillStyle = col; ctx.fill();
-      ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(n === 1 ? 'data (x₀)' : CLUSTER_NAMES[i], X1 + 11, sc.modes[i] + 4);
+      ctx.font = '11.5px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText(n === 1 ? (isPhone ? 'data' : 'data (x₀)') : CLUSTER_NAMES[i], X1 + 9, sc.modes[i] + 4);
     }
-    // noise side: single wide Gaussian bell extending rightward; unstructured, no clusters
-    var noiseSig = NSD, noiseBMaxW = 22, noiseX2 = X0, noiseCY = MAIN_H / 2;
+
+    // noise Gaussian bell
+    var noiseSig = NSD, noiseBMaxW = isPhone ? 16 : 22, noiseX2 = X0, noiseCY = MAIN_H / 2;
     ctx.beginPath();
-    ctx.moveTo(noiseX2, noiseCY - noiseSig * 2.2);
+    ctx.moveTo(noiseX2, noiseCY - noiseSig * 2.1);
     for(var ns = 0; ns <= 32; ns++){
-      var ndy = -noiseSig * 2.2 + ns * (noiseSig * 4.4 / 32);
+      var ndy = -noiseSig * 2.1 + ns * (noiseSig * 4.2 / 32);
       ctx.lineTo(noiseX2 + noiseBMaxW * Math.exp(-(ndy*ndy)/(2*noiseSig*noiseSig)), noiseCY + ndy);
     }
-    ctx.lineTo(noiseX2, noiseCY + noiseSig * 2.2);
+    ctx.lineTo(noiseX2, noiseCY + noiseSig * 2.1);
     ctx.closePath();
     ctx.fillStyle = dark ? 'rgba(216,212,204,0.07)' : 'rgba(58,56,51,0.06)'; ctx.fill();
     ctx.strokeStyle = FRAME; ctx.lineWidth = 1; ctx.stroke();
-    ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'right';
+    ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'right';
     ctx.fillStyle = INK_M;
-    ctx.fillText('noise', noiseX2 - 3, noiseCY - 4);
-    ctx.fillText('(x₁)', noiseX2 - 3, noiseCY + 8);
+    ctx.fillText('noise', noiseX2 - 5, noiseCY - 3);
+    ctx.fillText('(x₁)', noiseX2 - 5, noiseCY + 10);
 
     // corner labels
-    ctx.font = '10px Inter,system-ui,sans-serif';
+    ctx.font = '11px Inter,system-ui,sans-serif';
     ctx.fillStyle = INK_M; ctx.textAlign = 'left';
-    ctx.fillText('t = ' + t.toFixed(2), 8, 13);
-    ctx.fillStyle = AMBER; ctx.globalAlpha = 0.7; ctx.textAlign = 'right';
-    ctx.fillText('velocity field', LW - 8, 13);
+    ctx.fillText('t = ' + t.toFixed(2), 4, 13);
+    ctx.fillStyle = AMBER; ctx.globalAlpha = 0.85; ctx.textAlign = 'right';
+    ctx.fillText('velocity field', LW - 4, 13);
     ctx.globalAlpha = 1;
 
-    // weight bars (n>1 only): aggregate the 40 pair weights into n cluster buckets
-    var PY = MAIN_H + 7;
+    // weight bars (n > 1 only)
+    var PY = MAIN_H + 8;
     if(n > 1){
-      // Track the middle particle, the same one the ghost is computed from.
       var midI = Math.floor(sc.exactPaths.length / 2);
       cp = sc.exactPaths[midI][Math.min(stepIdx, sc.exactPaths[midI].length - 1)];
       wNorm = weights(cp.y, Math.max(1 - stepIdx / TRAJ_STEPS, 0), sc.modes);
 
-      ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
+      ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'left';
       ctx.fillStyle = INK_S;
-      ctx.fillText('middle particle: how much does each candidate pull?', 8, PY + 10);
+      ctx.fillText('middle particle: pull from each candidate', 4, PY + 11);
 
-      bx = 8; blw = 78; bw = 190; bh = 10;
+      bx = 4; blw = isPhone ? 88 : 94;
+      bw = isPhone ? (LW - bx - blw - 6) : 196;
+      bh = 10;
+      var rowStep = isPhone ? 15 : 16;
       maxW = 0;
       for(i = 0; i < n; i++){
         w = wNorm[i];
         if(w > maxW) maxW = w;
         col = PAL[i % PAL.length];
-        by = PY + 18 + i * 14;
+        by = PY + 20 + i * rowStep;
         ctx.fillStyle = FRAME;
         ctx.fillRect(bx + blw, by, bw, bh);
-        ctx.fillStyle = col; ctx.globalAlpha = 0.75;
+        ctx.fillStyle = col; ctx.globalAlpha = 0.8;
         ctx.fillRect(bx + blw, by, Math.max(0, bw * w), bh);
         ctx.globalAlpha = 1;
-        ctx.font = '10px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
-        var cname = CLUSTER_NAMES[i] || ('cluster ' + (i+1));
+        ctx.font = '11px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.fillStyle = col;
+        var cname = CLUSTER_NAMES[i] || ('c' + (i+1));
         ctx.fillText('w' + (i+1) + ' (' + cname + ')', bx, by + bh - 1);
         ctx.textAlign = 'right'; ctx.fillStyle = INK_M;
-        ctx.fillText((w * 100).toFixed(0) + '%', bx + blw - 3, by + bh - 1);
+        ctx.fillText((w * 100).toFixed(0) + '%', bx + blw - 6, by + bh - 1);
       }
 
       note = maxW > 0.9 ? 'committed to one candidate'
            : maxW > 0.45 ? 'concentrating: ambiguity resolving'
            :               'near-equal: destination unknown';
-      ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fontStyle = 'italic'; ctx.textAlign = 'left';
+      ctx.font = 'italic 11px Inter,system-ui,sans-serif';
       ctx.fillStyle = INK_M;
-      ctx.fillText(note, bx + blw + bw + 10, PY + 22);
+      if(isPhone){
+        ctx.textAlign = 'left';
+        ctx.fillText(note, 4, PY + 20 + n * rowStep + 10);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillText(note, bx + blw + bw + 14, PY + 29);
+      }
     }
 
     // progress bar
-    var pbarX = 8, pbarW = LW - 16, pbarY = LH - 13;
+    var pbarX = 4, pbarW = LW - 8, pbarY = LH - 17;
     ctx.fillStyle = FRAME;
-    ctx.fillRect(pbarX, pbarY, pbarW, 2);
-    ctx.fillStyle = PAL[0]; ctx.globalAlpha = 0.7;
-    ctx.fillRect(pbarX, pbarY, (1 - t) * pbarW, 2);
+    ctx.fillRect(pbarX, pbarY, pbarW, 2.5);
+    ctx.fillStyle = PAL[0]; ctx.globalAlpha = 0.78;
+    ctx.fillRect(pbarX, pbarY, (1 - t) * pbarW, 2.5);
     ctx.globalAlpha = 1;
-    ctx.font = '10px Inter,system-ui,sans-serif'; ctx.fillStyle = INK_M;
-    ctx.textAlign = 'left';  ctx.fillText('noise t=1', pbarX, pbarY + 11);
-    ctx.textAlign = 'right'; ctx.fillText('data t=0',  pbarX + pbarW, pbarY + 11);
+    ctx.font = '11px Inter,system-ui,sans-serif'; ctx.fillStyle = INK_M;
+    ctx.textAlign = 'left';  ctx.fillText('noise t = 1', pbarX, pbarY + 14);
+    ctx.textAlign = 'right'; ctx.fillText('data t = 0',  pbarX + pbarW, pbarY + 14);
   }
 
   function redraw(){ drawScene(scenarios[nActive], tVal); updateCap(); }
@@ -638,20 +732,20 @@ Scrub the demo below to watch this happen: at $t=1$ the field points toward the 
     for(var b = 0; b < btns.length; b++) btns[b].setAttribute('aria-pressed', 'false');
     var ids = {1:'mvN1', 3:'mvN3', 5:'mvN5'};
     if(ids[n]) document.getElementById(ids[n]).setAttribute('aria-pressed', 'true');
+    setupCanvas();
+    rebuildScenarios();
     redraw();
   }
   document.getElementById('mvN1').addEventListener('click', function(){ setN(1); });
   document.getElementById('mvN3').addEventListener('click', function(){ setN(3); });
   document.getElementById('mvN5').addEventListener('click', function(){ setN(5); });
 
-  window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', function(){ setupCanvas(); redraw(); });
-  window.addEventListener('resize', function(){ setupCanvas(); redraw(); });
-  // Redraw once Inter has loaded, so canvas labels use the site font.
-  if (document.fonts) document.fonts.ready.then(function(){ setupCanvas(); redraw(); });
+  function onLayout(){ setupCanvas(); rebuildScenarios(); redraw(); }
+  window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', onLayout);
+  window.addEventListener('resize', onLayout);
+  if (document.fonts) document.fonts.ready.then(onLayout);
 
-  // build scenarios, then set up canvas and draw
-  scenarios = {1: makeScenario(1), 3: makeScenario(3), 5: makeScenario(5)};
-  requestAnimationFrame(function(){ setupCanvas(); setN(1); });
+  requestAnimationFrame(function(){ setN(1); });
 })();
 </script>
 
@@ -708,25 +802,25 @@ Far out in the noise the skip weight is near zero, so the network writes almost 
 <figure class="fig-card">
 <div class="fig-card-title">How much of the input passes straight through</div>
 <div class="fig-card-inner">
-<svg viewBox="0 0 760 240" role="img" style="font-family:var(--font-sans);">
+<svg class="cskip-svg" viewBox="0 0 520 224" role="img" style="font-family:var(--font-sans);">
 <title>Schedule weights c_skip and c_out against noise level</title>
 <desc>At high noise c_skip is near 0 and c_out is near one half. As the noise level falls to epsilon, c_skip rises to exactly 1 and c_out falls to exactly 0.</desc>
-<line x1="92" y1="186" x2="708" y2="186" stroke="var(--fig-ink-mute)" stroke-width="1"/>
-<line x1="92" y1="186" x2="92" y2="50" stroke="var(--fig-ink-mute)" stroke-width="1"/>
-<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="60" text-anchor="end">1</text>
-<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="125" text-anchor="end">½</text>
-<text font-size="11" fill="var(--fig-ink-mute)" x="84" y="190" text-anchor="end">0</text>
-<line x1="92" y1="121" x2="708" y2="121" stroke="var(--fig-frame)" stroke-width="0.5" stroke-dasharray="2 4"/>
-<path d="M92.0 186.0 L102.3 186.0 L112.5 186.0 L122.8 186.0 L133.1 186.0 L143.3 186.0 L153.6 186.0 L163.9 185.9 L174.1 185.9 L184.4 185.9 L194.7 185.8 L204.9 185.8 L215.2 185.6 L225.5 185.5 L235.7 185.3 L246.0 185.0 L256.3 184.6 L266.5 184.0 L276.8 183.1 L287.1 182.0 L297.3 180.3 L307.6 178.0 L317.9 175.0 L328.1 170.8 L338.4 165.4 L348.7 158.5 L358.9 150.0 L369.2 140.2 L379.5 129.2 L389.7 117.7 L400.0 106.4 L410.3 96.0 L420.5 86.9 L430.8 79.3 L441.1 73.2 L451.3 68.5 L461.6 65.0 L471.9 62.4 L482.1 60.6 L492.4 59.2 L502.7 58.3 L512.9 57.6 L523.2 57.1 L533.5 56.8 L543.7 56.5 L554.0 56.4 L564.3 56.2 L574.5 56.2 L584.8 56.1 L595.1 56.1 L605.3 56.0 L615.6 56.0 L625.9 56.0 L636.1 56.0 L646.4 56.0 L656.7 56.0 L666.9 56.0 L677.2 56.0 L687.5 56.0 L697.7 56.0 L708.0 56.0" fill="none" stroke="var(--fig-blue)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M92.0 121.0 L102.3 121.0 L112.5 121.0 L122.8 121.0 L133.1 121.0 L143.3 121.0 L153.6 121.0 L163.9 121.0 L174.1 121.0 L184.4 121.0 L194.7 121.1 L204.9 121.1 L215.2 121.1 L225.5 121.1 L235.7 121.2 L246.0 121.3 L256.3 121.4 L266.5 121.5 L276.8 121.8 L287.1 122.1 L297.3 122.5 L307.6 123.1 L317.9 123.9 L328.1 125.0 L338.4 126.5 L348.7 128.4 L358.9 130.8 L369.2 133.8 L379.5 137.3 L389.7 141.3 L400.0 145.6 L410.3 150.0 L420.5 154.4 L430.8 158.5 L441.1 162.4 L451.3 165.8 L461.6 168.9 L471.9 171.5 L482.1 173.8 L492.4 175.8 L502.7 177.4 L512.9 178.9 L523.2 180.0 L533.5 181.0 L543.7 181.9 L554.0 182.6 L564.3 183.2 L574.5 183.7 L584.8 184.1 L595.1 184.4 L605.3 184.7 L615.6 185.0 L625.9 185.2 L636.1 185.4 L646.4 185.5 L656.7 185.6 L666.9 185.7 L677.2 185.8 L687.5 185.9 L697.7 185.9 L708.0 186.0" fill="none" stroke="var(--fig-amber)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-size="11" fill="var(--fig-ink-mute)" x="92" y="203" text-anchor="middle">80</text>
-<text font-size="11" fill="var(--fig-ink-mute)" x="387" y="203" text-anchor="middle">0.5</text>
-<text font-size="11" fill="var(--fig-ink-mute)" x="708" y="203" text-anchor="end">ε = 0.002</text>
-<text font-size="12" fill="var(--fig-ink-soft)" x="92" y="226">noisy</text>
-<text font-size="12" fill="var(--fig-ink-mute)" x="400" y="226" text-anchor="middle">noise level t, log scale</text>
-<text font-size="12" fill="var(--fig-ink-soft)" x="708" y="226" text-anchor="end">clean</text>
-<text font-size="13" fill="var(--fig-blue-ink)" x="640" y="46" text-anchor="end">skip weight</text>
-<text font-size="13" fill="var(--fig-amber-ink)" x="200" y="110">output weight</text>
+<line x1="44" y1="30" x2="496" y2="30" stroke="var(--grid)" stroke-width="1"/>
+<line x1="44" y1="99" x2="496" y2="99" stroke="var(--grid)" stroke-width="1"/>
+<line x1="44" y1="168" x2="496" y2="168" stroke="var(--fig-frame)" stroke-width="1.2"/>
+<text class="ck-tick" x="36" y="34" text-anchor="end">1</text>
+<text class="ck-tick" x="36" y="103" text-anchor="end">½</text>
+<text class="ck-tick" x="36" y="172" text-anchor="end">0</text>
+<path d="M44.0 168.0 L51.1 168.0 L58.1 168.0 L65.2 168.0 L72.2 168.0 L79.3 168.0 L86.4 168.0 L93.4 167.9 L100.5 167.9 L107.6 167.9 L114.6 167.9 L121.7 167.8 L128.8 167.7 L135.8 167.6 L142.9 167.4 L149.9 167.2 L157.0 166.9 L164.1 166.5 L171.1 165.9 L178.2 165.1 L185.2 164.1 L192.3 162.6 L199.4 160.5 L206.4 157.8 L213.5 154.2 L220.6 149.5 L227.6 143.6 L234.7 136.2 L241.8 127.3 L248.8 117.2 L255.9 106.2 L262.9 94.7 L270.0 83.5 L277.1 73.1 L284.1 63.9 L291.2 56.1 L298.2 49.7 L305.3 44.7 L312.4 40.9 L319.4 37.9 L326.5 35.8 L333.6 34.2 L340.6 33.0 L347.7 32.1 L354.8 31.5 L361.8 31.1 L368.9 30.8 L375.9 30.5 L383.0 30.4 L390.1 30.3 L397.1 30.2 L404.2 30.1 L411.2 30.1 L418.3 30.1 L425.4 30.0 L432.4 30.0 L439.5 30.0 L446.6 30.0 L453.6 30.0 L460.7 30.0 L467.8 30.0 L474.8 30.0 L481.9 30.0 L488.9 30.0 L496.0 30.0" fill="none" stroke="var(--fig-blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M44.0 99.0 L51.1 99.0 L58.1 99.0 L65.2 99.0 L72.2 99.0 L79.3 99.0 L86.4 99.0 L93.4 99.0 L100.5 99.0 L107.6 99.0 L114.6 99.0 L121.7 99.1 L128.8 99.1 L135.8 99.1 L142.9 99.2 L149.9 99.2 L157.0 99.3 L164.1 99.4 L171.1 99.6 L178.2 99.8 L185.2 100.0 L192.3 100.4 L199.4 100.9 L206.4 101.7 L213.5 102.6 L220.6 103.9 L227.6 105.5 L234.7 107.6 L241.8 110.2 L248.8 113.2 L255.9 116.8 L262.9 120.8 L270.0 125.1 L277.1 129.5 L284.1 133.9 L291.2 138.0 L298.2 141.9 L305.3 145.5 L312.4 148.7 L319.4 151.5 L326.5 153.9 L333.6 156.0 L340.6 157.9 L347.7 159.4 L354.8 160.8 L361.8 161.9 L368.9 162.9 L375.9 163.7 L383.0 164.4 L390.1 165.0 L397.1 165.5 L404.2 165.9 L411.2 166.3 L418.3 166.6 L425.4 166.8 L432.4 167.1 L439.5 167.2 L446.6 167.4 L453.6 167.5 L460.7 167.6 L467.8 167.7 L474.8 167.8 L481.9 167.9 L488.9 168.0 L496.0 168.0" fill="none" stroke="var(--fig-amber)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="ck-tick" x="44" y="187" text-anchor="start">80</text>
+<text class="ck-tick" x="260.5" y="187" text-anchor="middle">0.5</text>
+<text class="ck-tick" x="496" y="187" text-anchor="end">ε = 0.002</text>
+<text class="ck-axis-lbl" x="44" y="211" text-anchor="start">noisy</text>
+<text class="ck-tick" x="270" y="211" text-anchor="middle">noise level t (log scale)</text>
+<text class="ck-axis-lbl" x="496" y="211" text-anchor="end">clean</text>
+<text class="ck-series" fill="var(--fig-blue-ink)" x="430" y="20" text-anchor="end">skip weight</text>
+<text class="ck-series" fill="var(--fig-amber-ink)" x="128" y="88" text-anchor="middle">output weight</text>
 </svg>
 </div>
 </figure>
@@ -759,14 +853,16 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
 <figure class="fig-card">
 <div class="fig-card-title">Discretisation tradeoff: signal vs target accuracy</div>
 <div class="fig-card-inner">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+<div class="fig-ctrl-row">
   <button id="playDisc" class="btn">&#9654; play</button>
-  <label style="font-size:13px;color:var(--fig-ink-soft);min-width:80px;">steps N</label>
-  <input type="range" min="1" max="8" value="1" step="1" id="nSteps" oninput="drawDisc()" style="flex:1;">
-  <span id="nStepsOut" style="font-size:13px;font-weight:500;color:var(--fig-ink-soft);min-width:46px;text-align:right;">N = 1</span>
+  <div class="fig-ctrl-slider">
+    <label for="nSteps" class="fig-ctrl-label">steps N</label>
+    <input type="range" min="1" max="8" value="1" step="1" id="nSteps" oninput="drawDisc()">
+    <span id="nStepsOut" class="fig-ctrl-val">N = 1</span>
+  </div>
 </div>
 <canvas id="cvDisc" style="width:100%;display:block;border-radius:4px;"></canvas>
-<p id="discCap" style="font-size:12px;color:var(--fig-ink-soft);margin:6px 0 0;text-align:center;">N = 1: one step covers the whole trajectory. Following the starting velocity all the way misses the data by a lot. Strong training signal, wrong target.</p>
+<p id="discCap" class="fig-demo-note">N = 1: one step covers the whole trajectory. Following the starting velocity all the way misses the data by a lot. Strong training signal, wrong target.</p>
 </div>
 <figcaption>Arrows show the local velocity at each time step. The red gap is the error of a single Euler step along that tangent.</figcaption>
 </figure>
@@ -774,35 +870,40 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
 <script>
 (function(){
   const cv = document.getElementById('cvDisc');
-  const LW = 640, LH = 240;
+  let LW = 608, LH = 216, isPhone = false;
   const ctx = cv.getContext('2d');
   function setupDisc(){
     const dpr = window.devicePixelRatio || 1;
-    const cssW = cv.clientWidth || LW;
-    const cssH = Math.round(cssW * LH / LW);
-    cv.width = cssW * dpr; cv.height = cssH * dpr;
-    cv.style.height = cssH + 'px';
-    ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
+    LW = Math.max(280, Math.round(cv.clientWidth || 608));
+    isPhone = LW < 460;
+    LH = isPhone ? 186 : 216;
+    cv.width = Math.round(LW * dpr); cv.height = Math.round(LH * dpr);
+    cv.style.height = LH + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   requestAnimationFrame(()=>{ setupDisc(); draw(); });
   window.addEventListener('resize', ()=>{ setupDisc(); draw(); });
-  // Redraw once Inter has loaded, so canvas labels use the site font.
   if (document.fonts) document.fonts.ready.then(()=>{ setupDisc(); draw(); });
 
-  // True marginal path: a quadratic bezier in canvas space
-  // t=1 (noise) at left, t=0 (data) at right, curving downward in middle
-  const P0={x:60,  y:56};   // t=1, noise end
-  const P1={x:320, y:130};  // control point (curve bends down then up)
-  const P2={x:580, y:56};   // t=0, data end
-
-  function truePt(s){ // s in [0,1], 0=noise side (t=1), 1=data side (t=0)
-    const t=s;
+  function pts(){
+    const padX = isPhone ? 24 : 48;
+    const topY = isPhone ? 46 : 52;
+    const midY = isPhone ? 124 : 132;
     return {
-      x:(1-t)*(1-t)*P0.x + 2*(1-t)*t*P1.x + t*t*P2.x,
-      y:(1-t)*(1-t)*P0.y + 2*(1-t)*t*P1.y + t*t*P2.y
+      P0: {x: padX, y: topY},
+      P1: {x: LW / 2, y: midY},
+      P2: {x: LW - padX, y: topY}
+    };
+  }
+  function truePt(s){
+    const {P0, P1, P2} = pts();
+    return {
+      x:(1-s)*(1-s)*P0.x + 2*(1-s)*s*P1.x + s*s*P2.x,
+      y:(1-s)*(1-s)*P0.y + 2*(1-s)*s*P1.y + s*s*P2.y
     };
   }
   function trueTangent(s){
+    const {P0, P1, P2} = pts();
     return { x: 2*(1-s)*(P1.x-P0.x) + 2*s*(P2.x-P1.x), y: 2*(1-s)*(P1.y-P0.y) + 2*s*(P2.y-P1.y) };
   }
 
@@ -819,7 +920,6 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
     document.getElementById('nStepsOut').textContent='N = '+N;
     const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const bg=css('--fig-panel');
-    const fg=css('--fig-ink');
     const trueCurveColor=css('--fig-frame');
     const muted=css('--fig-ink-mute');
     const blue=css('--fig-blue'), red=css('--fig-rose'), teal=css('--fig-sage'), amber=css('--fig-amber');
@@ -827,7 +927,6 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
     ctx.clearRect(0,0,LW,LH);
     ctx.fillStyle=bg; ctx.fillRect(0,0,LW,LH);
 
-    // True trajectory
     const trueRes=120;
     ctx.beginPath();
     for(let i=0;i<=trueRes;i++){
@@ -836,11 +935,6 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
     }
     ctx.strokeStyle=trueCurveColor; ctx.lineWidth=2.5; ctx.setLineDash([]); ctx.stroke();
 
-    // For each of N steps: mark the start of the interval on the true curve,
-    // draw the tangent Euler step, and show where it lands vs true next point
-    // Intervals in s-space (generation direction: s=0 is noise, s=1 is data)
-    // Step i goes from s_i to s_{i+1}
-    let totalErr=0;
     for(let i=0;i<N;i++){
       const s0=i/N, s1=(i+1)/N;
       const start=truePt(s0);
@@ -848,63 +942,53 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
       const tang=trueTangent(s0);
       const tl=Math.sqrt(tang.x**2+tang.y**2);
 
-      // Euler step: velocity at the start times the step size
       const ds=s1-s0;
       const eulerEnd={x:start.x+tang.x*ds, y:start.y+tang.y*ds};
 
-      // Draw tangent velocity arrow (short, amber)
-      const arrowLen=Math.min(40,30/N+15);
+      const arrowLen=Math.min(isPhone?28:38, (isPhone?22:30)/N+14);
       const vtx=start.x+tang.x/tl*arrowLen, vty=start.y+tang.y/tl*arrowLen;
       ctx.beginPath(); ctx.moveTo(start.x,start.y); ctx.lineTo(vtx,vty);
-      ctx.strokeStyle=amber; ctx.lineWidth=1.5; ctx.setLineDash([]); ctx.stroke();
-      arrowHead(vtx,vty,Math.atan2(tang.y,tang.x),7,amber);
+      ctx.strokeStyle=amber; ctx.lineWidth=1.6; ctx.setLineDash([]); ctx.stroke();
+      arrowHead(vtx,vty,Math.atan2(tang.y,tang.x),6.5,amber);
 
-      // Euler step line (blue dashed)
       ctx.beginPath(); ctx.moveTo(start.x,start.y); ctx.lineTo(eulerEnd.x,eulerEnd.y);
       ctx.strokeStyle=blue; ctx.lineWidth=1.8; ctx.setLineDash([4,3]); ctx.stroke();
       ctx.setLineDash([]);
 
-      // Error gap (red)
       const err=Math.sqrt((eulerEnd.x-trueNext.x)**2+(eulerEnd.y-trueNext.y)**2);
-      totalErr+=err;
       if(err>1){
         ctx.beginPath(); ctx.moveTo(trueNext.x,trueNext.y); ctx.lineTo(eulerEnd.x,eulerEnd.y);
-        ctx.strokeStyle=red; ctx.lineWidth=1.5; ctx.setLineDash([2,2]); ctx.stroke();
+        ctx.strokeStyle=red; ctx.lineWidth=1.6; ctx.setLineDash([2,2]); ctx.stroke();
         ctx.setLineDash([]);
-        // error endpoint dot
-        ctx.beginPath(); ctx.arc(eulerEnd.x,eulerEnd.y,4,0,Math.PI*2);
+        ctx.beginPath(); ctx.arc(eulerEnd.x,eulerEnd.y,3.8,0,Math.PI*2);
         ctx.fillStyle=blue; ctx.fill();
       }
 
-      // step node on true curve
-      ctx.beginPath(); ctx.arc(start.x,start.y,5,0,Math.PI*2);
+      ctx.beginPath(); ctx.arc(start.x,start.y,4.8,0,Math.PI*2);
       ctx.fillStyle=i===0?muted:trueCurveColor;
       ctx.strokeStyle=muted; ctx.lineWidth=1; ctx.fill(); ctx.stroke();
     }
 
-    // Endpoints
     const noiseEnd=truePt(0), dataEnd=truePt(1);
-    ctx.beginPath(); ctx.arc(noiseEnd.x,noiseEnd.y,7,0,Math.PI*2);
+    ctx.beginPath(); ctx.arc(noiseEnd.x,noiseEnd.y,6.5,0,Math.PI*2);
     ctx.fillStyle=muted; ctx.fill();
-    ctx.beginPath(); ctx.arc(dataEnd.x,dataEnd.y,7,0,Math.PI*2);
+    ctx.beginPath(); ctx.arc(dataEnd.x,dataEnd.y,6.5,0,Math.PI*2);
     ctx.fillStyle=teal; ctx.fill();
 
-    // Labels
-    ctx.font='11px Inter,system-ui,sans-serif'; ctx.setLineDash([]);
+    ctx.font='11.5px Inter,system-ui,sans-serif'; ctx.setLineDash([]);
     ctx.fillStyle=muted; ctx.textAlign='left';
-    ctx.fillText('x₁  noise  t=1',noiseEnd.x-10,noiseEnd.y-16);
-    ctx.fillStyle=teal;
-    ctx.fillText('x₀  data  t=0',dataEnd.x-66,dataEnd.y-16);
-    ctx.fillStyle=muted;
-    ctx.fillText('true PF-ODE trajectory',truePt(0.5).x-62,truePt(0.5).y-10);
-    ctx.fillStyle=amber;
-    ctx.fillText('local velocity',noiseEnd.x-10,noiseEnd.y+44);
+    ctx.fillText('x₁  noise (t = 1)', Math.max(4, noiseEnd.x-10), noiseEnd.y-16);
+    ctx.fillStyle=teal; ctx.textAlign='right';
+    ctx.fillText('x₀  data (t = 0)', Math.min(LW-4, dataEnd.x+10), dataEnd.y-16);
+    ctx.fillStyle=muted; ctx.textAlign='center';
+    ctx.fillText('true PF-ODE trajectory', LW/2, truePt(0.5).y - 18);
+    ctx.fillStyle=amber; ctx.textAlign='left';
+    ctx.fillText('local velocity', Math.max(4, noiseEnd.x-4), noiseEnd.y + (isPhone ? 46 : 48));
     if(N<5){
       ctx.fillStyle=red;
       const gap=truePt(1/N), end=truePt(0), v=trueTangent(0);
       ctx.textAlign=N===1?'right':'left';
-      ctx.fillText('error',gap.x+(N===1?-10:8),(gap.y+end.y+v.y/N)/2+6);
-      ctx.textAlign='left';
+      ctx.fillText('error',gap.x+(N===1?-10:8),(gap.y+end.y+v.y/N)/2+4);
     }
 
     const caps=[
@@ -938,7 +1022,6 @@ Neither extreme works. The remedy is a curriculum: start small (strong signal, r
   });
 
   draw();
-  // Redraw once Inter has loaded, so canvas labels use the site font.
   if (document.fonts) document.fonts.ready.then(draw);
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
 })();
@@ -983,35 +1066,36 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
 <figure class="fig-card">
 <div class="fig-card-title">Semigroup property: one jump = two composed jumps</div>
 <div class="fig-card-inner">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+<div class="fig-ctrl-row">
   <button id="playSemi" class="btn">&#9654; play</button>
-  <label style="font-size:13px;color:var(--fig-ink-soft);min-width:80px;">split point</label>
-  <input type="range" min="15" max="85" value="40" step="1" id="splitPct" oninput="drawSemi()" style="flex:1;">
-  <span id="splitOut" style="font-size:13px;font-weight:500;color:var(--fig-ink-soft);min-width:46px;text-align:right;">u = 0.40</span>
+  <div class="fig-ctrl-slider">
+    <label for="splitPct" class="fig-ctrl-label">split u</label>
+    <input type="range" min="15" max="85" value="40" step="1" id="splitPct" oninput="drawSemi()">
+    <span id="splitOut" class="fig-ctrl-val">u = 0.40</span>
+  </div>
 </div>
 <canvas id="cvSemi" style="width:100%;display:block;border-radius:4px;"></canvas>
-<p style="font-size:12px;color:var(--fig-ink-soft);margin:6px 0 0;text-align:center;">Drag the split point. Both routes (direct and two-step) always land at the same destination.</p>
+<p class="fig-demo-note">Drag the split point. Both routes (direct and two-step) always land at the same destination.</p>
 </div>
 </figure>
 
 <script>
 (function(){
   const cv = document.getElementById('cvSemi');
-  const LW = 640, LH = 210;
+  let LW = 608, LH = 212, isPhone = false;
   const ctx = cv.getContext('2d');
   function setupSemi(){
     const dpr = window.devicePixelRatio || 1;
-    const cssW = cv.clientWidth || LW;
-    const cssH = Math.round(cssW * LH / LW);
-    cv.width = cssW * dpr; cv.height = cssH * dpr;
-    cv.style.height = cssH + 'px';
-    ctx.setTransform(dpr * cssW / LW, 0, 0, dpr * cssH / LH, 0, 0);
+    LW = Math.max(280, Math.round(cv.clientWidth || 608));
+    isPhone = LW < 460;
+    LH = isPhone ? 198 : 214;
+    cv.width = Math.round(LW * dpr); cv.height = Math.round(LH * dpr);
+    cv.style.height = LH + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   requestAnimationFrame(()=>{ setupSemi(); draw(); });
   window.addEventListener('resize', ()=>{ setupSemi(); draw(); });
-  // Redraw once Inter has loaded, so canvas labels use the site font.
   if (document.fonts) document.fonts.ready.then(()=>{ setupSemi(); draw(); });
-  const rX = 60, tX = 580, baseY = 96;
 
   function curvedArrow(x1,y1,x2,y2,bulge,color,lw){
     const mx=(x1+x2)/2, my=(y1+y2)/2;
@@ -1023,8 +1107,8 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
     const ex=x2-cpx, ey=y2-cpy, el=Math.sqrt(ex*ex+ey*ey);
     const a=Math.atan2(ey/el,ex/el);
     ctx.beginPath(); ctx.moveTo(x2,y2);
-    ctx.lineTo(x2-9*Math.cos(a-0.3),y2-9*Math.sin(a-0.3));
-    ctx.lineTo(x2-9*Math.cos(a+0.3),y2-9*Math.sin(a+0.3));
+    ctx.lineTo(x2-8*Math.cos(a-0.3),y2-8*Math.sin(a-0.3));
+    ctx.lineTo(x2-8*Math.cos(a+0.3),y2-8*Math.sin(a+0.3));
     ctx.closePath(); ctx.fillStyle=color; ctx.fill();
   }
 
@@ -1033,61 +1117,65 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
     document.getElementById('splitOut').textContent = 'u = '+pct.toFixed(2);
     const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const bg=css('--fig-panel');
-    const fg=css('--fig-ink');
     const faint=css('--fig-frame');
     const muted=css('--fig-ink-mute');
     const inkSoft=css('--fig-ink-soft');
     const nodeFill=css('--fig-paper');
     const blue=css('--fig-blue'), teal=css('--fig-sage'), amber=css('--fig-amber');
+    const padX = isPhone ? 24 : 52;
+    const rX = padX, tX = LW - padX, baseY = isPhone ? 84 : 94;
+    const topBulge = isPhone ? 76 : 98;
+    const botBulge = isPhone ? -36 : -44;
+
     ctx.clearRect(0,0,LW,LH);
     ctx.fillStyle=bg; ctx.fillRect(0,0,LW,LH);
 
     // axis line
     ctx.strokeStyle=faint; ctx.lineWidth=1; ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(rX-18,baseY); ctx.lineTo(tX+18,baseY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rX-12,baseY); ctx.lineTo(tX+12,baseY); ctx.stroke();
 
     // time axis label
-    ctx.font='11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
-    ctx.fillStyle=muted; ctx.fontStyle='italic';
-    ctx.fillText('← generation runs this way (t = 1 is noise, t = 0 is data)',LW/2,baseY+74);
+    ctx.font='italic 11px Inter,system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillStyle=muted;
+    ctx.fillText(isPhone ? '← generation (t = 1 noise → t = 0 data)' : '← generation runs this way (t = 1 is noise, t = 0 is data)', LW/2, baseY + (isPhone ? 72 : 76));
 
     const sX = rX + pct*(tX-rX);
 
     // direct jump arc (grey, above)
-    curvedArrow(tX-9,baseY-4,rX+9,baseY-4,104,muted,1.8);
+    curvedArrow(tX-8,baseY-4,rX+8,baseY-4,topBulge,muted,1.8);
 
     // two-leg arcs (below axis)
-    curvedArrow(tX-9,baseY+4,sX+7,baseY+4,-46,amber,2);
-    curvedArrow(sX-7,baseY+4,rX+9,baseY+4,-46,teal,2);
+    curvedArrow(tX-8,baseY+4,sX+7,baseY+4,botBulge,amber,2);
+    curvedArrow(sX-7,baseY+4,rX+8,baseY+4,botBulge,teal,2);
 
     // nodes: r, u, t
-    [{x:rX,label:'r = 0',primary:true,color:blue},{x:sX,label:'u = '+pct.toFixed(2),primary:false,color:muted},{x:tX,label:'t = 1',primary:true,color:blue}].forEach(n=>{
-      ctx.beginPath(); ctx.arc(n.x,baseY,n.primary?9:7,0,Math.PI*2);
+    [{x:rX,primary:true},{x:sX,primary:false},{x:tX,primary:true}].forEach(n=>{
+      ctx.beginPath(); ctx.arc(n.x,baseY,n.primary?(isPhone?7.5:8.5):(isPhone?6:7),0,Math.PI*2);
       ctx.fillStyle=n.primary?blue:nodeFill;
       ctx.strokeStyle=n.primary?blue:muted; ctx.lineWidth=1.5; ctx.fill(); ctx.stroke();
     });
 
     ctx.font='12px Inter,system-ui,sans-serif'; ctx.textAlign='center';
     ctx.fillStyle=blue;
-    ctx.fillText('r = 0',rX,baseY+28);
-    ctx.fillText('t = 1',tX,baseY+28);
+    ctx.fillText('r = 0',rX,baseY+26);
+    ctx.fillText('t = 1',tX,baseY+26);
     ctx.fillStyle=muted;
-    ctx.fillText('u = '+pct.toFixed(2),sX,baseY+26);
+    ctx.fillText('u = '+pct.toFixed(2),sX,baseY+24);
 
+    ctx.font='11.5px Inter,system-ui,sans-serif';
     ctx.fillStyle=muted;
-    ctx.fillText('direct: G(zₜ, t→r)',(rX+tX)/2,baseY-62);
+    ctx.fillText('direct: G(zₜ, t → r)',(rX+tX)/2,baseY - (isPhone ? 46 : 58));
     ctx.fillStyle=amber;
-    ctx.fillText('1st leg: t→u',(sX+tX)/2,baseY+46);
+    ctx.fillText(isPhone ? 't → u' : '1st leg: t → u',(sX+tX)/2,baseY + (isPhone ? 46 : 48));
     ctx.fillStyle=teal;
-    ctx.fillText('2nd leg: u→r',(rX+sX)/2,baseY+46);
+    ctx.fillText(isPhone ? 'u → r' : '2nd leg: u → r',(rX+sX)/2,baseY + (isPhone ? 46 : 48));
 
     ctx.fillStyle=inkSoft; ctx.font='11px Inter,system-ui,sans-serif';
-    ctx.fillText('semigroup:  G(zₜ, t, r) = G( G(zₜ, t, u), u, r )  for any u',LW/2,LH-8);
+    ctx.fillText(isPhone ? 'G(zₜ, t, r) = G(G(zₜ, t, u), u, r)' : 'semigroup:  G(zₜ, t, r) = G( G(zₜ, t, u), u, r )  for any u', LW/2, LH-10);
   }
 
   window.drawSemi = draw;
 
-  // play button: sweep split point back and forth
   let playTimer=null;
   const playBtn=document.getElementById('playSemi');
   const slider=document.getElementById('splitPct');
@@ -1108,7 +1196,6 @@ Drag the split point $u$ in the figure below to see this in action: the direct j
   });
 
   draw();
-  // Redraw once Inter has loaded, so canvas labels use the site font.
   if (document.fonts) document.fonts.ready.then(draw);
   window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change', draw);
 })();
@@ -1187,7 +1274,7 @@ Flow maps avoid this because they step directly between noise levels and never r
 The student enforces consistency against the teacher with two losses, borrowing the fluid-dynamics distinction between Eulerian (fixed observer, watch the field go by) and Lagrangian (move along with the particle) frames. They differ in *which time variable they perturb*.
 
 <div class="post-table-wrap">
-<table class="post-table">
+<table class="post-table post-table--stack">
 <thead>
 <tr>
   <th>Objective</th>
@@ -1199,15 +1286,15 @@ The student enforces consistency against the teacher with two losses, borrowing 
 <tbody>
 <tr>
   <td class="label">EMD <span class="muted" style="font-weight:400;">(Eulerian Map Distillation)</span></td>
-  <td>Endpoint $s$ fixed, perturb starting time $t$; check that $G_\theta(z_t, t, s)$ is invariant as $t$ moves along the teacher trajectory.</td>
-  <td>Generalises the continuous-time consistency and flow matching losses as the two limits of $s$; the structurally natural object to optimise.</td>
-  <td class="label">Primary loss in all main results.</td>
+  <td data-label="What's varied">Endpoint $s$ fixed, perturb starting time <span style="white-space:nowrap;">$t$;</span> check that $G_\theta(z_t, t, s)$ is invariant as $t$ moves along the teacher trajectory.</td>
+  <td data-label="Why it works">Generalises the continuous-time consistency and flow matching losses as the two limits of <span style="white-space:nowrap;">$s$;</span> the structurally natural object to optimise.</td>
+  <td class="label" data-label="Role">Primary loss in all main results.</td>
 </tr>
 <tr>
   <td class="label">LMD <span class="muted" style="font-weight:400;">(Lagrangian Map Distillation)</span></td>
-  <td>Starting point $t$ fixed, perturb endpoint $s$; check that $G_\theta(z_t, t, s)$ moves correctly as $s$ slides along the trajectory it predicts.</td>
-  <td>Uses the teacher's instantaneous velocity at the predicted point, so it stays faithful to the flow geometry the teacher defines.</td>
-  <td class="label">Used as a stabiliser; on its own produces over-smoothed samples on real images, per the paper's ablations.</td>
+  <td data-label="What's varied">Starting point $t$ fixed, perturb endpoint $s$; check that $G_\theta(z_t, t, s)$ moves correctly as $s$ slides along the trajectory it predicts.</td>
+  <td data-label="Why it works">Uses the teacher's instantaneous velocity at the predicted point, so it stays faithful to the flow geometry the teacher defines.</td>
+  <td class="label" data-label="Role">Used as a stabiliser; on its own produces over-smoothed samples on real images, per the paper's ablations.</td>
 </tr>
 </tbody>
 </table>
@@ -1293,7 +1380,7 @@ It's the same coarse-to-fine principle as the discretisation curriculum in consi
 Here are all of them in one table.
 
 <div class="post-table-wrap">
-<table class="post-table">
+<table class="post-table post-table--stack">
 <thead>
 <tr>
   <th>Method</th>
@@ -1306,38 +1393,38 @@ Here are all of them in one table.
 <tbody>
 <tr>
   <td class="label">Flow matching</td>
-  <td class="muted">none</td>
-  <td>data-supervised</td>
-  <td class="muted">multi-step</td>
-  <td>regression</td>
+  <td class="muted" data-label="Composition">none</td>
+  <td data-label="Target">data-supervised</td>
+  <td class="muted" data-label="Inference">multi-step</td>
+  <td data-label="Cost">regression</td>
 </tr>
 <tr>
   <td class="label">Consistency models</td>
-  <td>jump to $x_0$</td>
-  <td class="muted">self-referential (EMA)</td>
-  <td>one-step</td>
-  <td>regression</td>
+  <td data-label="Composition">jump to $x_0$</td>
+  <td class="muted" data-label="Target">self-referential (EMA)</td>
+  <td data-label="Inference">one-step</td>
+  <td data-label="Cost">regression</td>
 </tr>
 <tr>
   <td class="label">CTM / Shortcut</td>
-  <td>any-pair / discrete sizes</td>
-  <td class="muted">self-referential (EMA)</td>
-  <td>one- or few-step</td>
-  <td>regression</td>
+  <td data-label="Composition">any-pair / discrete sizes</td>
+  <td class="muted" data-label="Target">self-referential (EMA)</td>
+  <td data-label="Inference">one- or few-step</td>
+  <td data-label="Cost">regression</td>
 </tr>
 <tr>
   <td class="label">Align Your Flow</td>
-  <td>any-pair via distillation</td>
-  <td>teacher-anchored</td>
-  <td>one- or few-step</td>
-  <td>regression + teacher</td>
+  <td data-label="Composition">any-pair via distillation</td>
+  <td data-label="Target">teacher-anchored</td>
+  <td data-label="Inference">one- or few-step</td>
+  <td data-label="Cost">regression + teacher</td>
 </tr>
 <tr>
   <td class="label">MeanFlow</td>
-  <td>continuous (semigroup identity)</td>
-  <td>data-supervised + self-referential mix</td>
-  <td>one-step</td>
-  <td>regression + JVP</td>
+  <td data-label="Composition">continuous (semigroup identity)</td>
+  <td data-label="Target">data-supervised + self-referential mix</td>
+  <td data-label="Inference">one-step</td>
+  <td data-label="Cost">regression + JVP</td>
 </tr>
 </tbody>
 </table>
@@ -1349,7 +1436,7 @@ A local velocity is cheap to measure; the whole jump is not, and nothing measure
 The benchmark numbers have largely caught up to multi-step diffusion. CIFAR-10 at 1 NFE is effectively saturated, and on ImageNet the teacher-anchored models pull ahead: AYF at 2 NFE reaches the best FID listed, and a 280M-parameter AYF-S beats the 1.5B-parameter sCD-XXL on IN-512.
 
 <div class="post-table-wrap">
-<table class="post-table">
+<table class="post-table post-table--bench">
 <thead>
 <tr>
   <th>Method</th>
@@ -1361,7 +1448,7 @@ The benchmark numbers have largely caught up to multi-step diffusion. CIFAR-10 a
 </thead>
 <tbody>
 <tr>
-  <td>Consistency Models <sup class="cite"><a href="#ref-song2023">[2]</a></sup></td>
+  <td>Consistency Models&nbsp;<sup class="cite"><a href="#ref-song2023">[2]</a></sup></td>
   <td class="center">1</td>
   <td class="center">CIFAR-10</td>
   <td class="center">3.55</td>
@@ -1390,7 +1477,7 @@ The benchmark numbers have largely caught up to multi-step diffusion. CIFAR-10 a
 </tr>
 <tr>
   <td>α-Flow <sup class="cite"><a href="#ref-alphaflow2025">[7]</a></sup></td>
-  <td class="center">1 / 2</td>
+  <td class="center">1&nbsp;/&nbsp;2</td>
   <td class="center">IN-256</td>
   <td class="center">2.58 / 2.15</td>
   <td class="muted">from scratch (DiT)</td>
