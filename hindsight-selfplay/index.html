@@ -359,13 +359,12 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built HSP, aka Agents BTS</h2>
-  <p>I had been hoping to work on self-play for experience scaling for a while and was casually doing a few side quests&mdash;this project came out of one of them. The question was why scaling compute or network size stalls under sparse rewards, and whether self-play could make failed rollouts useful. Our first attempt was textbook two-player self-play with a separate goal-proposing actor, and it died on day one, burning half the budget just re-learning how to move.</p>
-  <p>Dropping the second actor got things moving, though early versions piled on heuristics (prioritized replay, goal archives, perturbed goals) while still getting stuck on harder bottlenecks. Most of the real progress came from seeing that shared targets were killing critic disagreement, then cutting almost everything else until the whole rule fit in ~15 lines.</p>
-  <p>Once the side quest showed real signal, agents carried most of the build-and-sweep loop while I steered the scope and simplifications. We split the work into three roles:</p>
+  <p>I had been hoping to work on self-play for experience scaling for a while and was casually doing a few side quests&mdash;this project came out of one of them. Our first attempt was textbook two-player self-play with a separate goal-proposing actor, and it died on day one. Dropping the second actor got things moving, and once we saw that shared targets were killing critic disagreement, we cut almost every heuristic until the rule fit in ~15 lines.</p>
+  <p>Of all my projects, HSP is the closest to full auto-research: aside from my high-level steering, almost the entire loop ran through agent swarms:</p>
   <ul>
-    <li><strong>Direction &amp; taste (me).</strong> Picked the scaling question, kept pushing to simplify (&ldquo;this reads like three ideas; make it one&rdquo;), read drafts to stay on top of the framing, and insisted on testing where HSP fails.</li>
-    <li><strong>Research &amp; experiments agents.</strong> Proposed and falsified variants, wired up all four backbones (SAC, TD3, HL-Gauss, Contrastive RL), ran multi-cluster sweeps, verified every table against raw logs, and deleted dead code after each pass.</li>
-    <li><strong>Blind reviewers, persona critics &amp; code auditor.</strong> Fresh agents with zero prior context ran blind reviews (catching a proof slip, forcing matched-twin controls, and adding pixel tasks), audited code against the paper, and used persona critics (Rich Sutton, Ilya Sutskever, Kaiming He) to test simplicity and taste.</li>
+    <li><strong>Me (high-level steering).</strong> Picked the question, pushed to simplify (&ldquo;this reads like three ideas; make it one&rdquo;), and insisted on testing where HSP fails.</li>
+    <li><strong>Research &amp; experiments swarm.</strong> Proposed and falsified variants, wired up all four backbones, ran multi-cluster sweeps, verified tables against raw logs, and pruned dead code.</li>
+    <li><strong>Blind reviewers &amp; code auditor.</strong> Zero-history agents ran blind reviews (catching a proof slip, forcing matched-twin controls, and adding pixel tasks), audited code against the paper, and used persona critics to check simplicity and taste.</li>
   </ul>
 
   <figure class="fig" id="hsp-front" data-set="evolution">
