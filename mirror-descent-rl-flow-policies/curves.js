@@ -212,7 +212,7 @@
   const swatch = s => `<svg class="sw" width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>${marker(s.mk, 11, 5, s.c, s.cur, 2.6)}</svg>`;
   const look = key => ({ ...METHOD[key], dash: DASH[key], w: key == 'lrr' ? 2.25 : 1.4, cur: key == 'lrr' });
 
-  function plot(el, P, series, show, letter) {
+  function plot(el, P, series, show) {
     const W = el.clientWidth, fs = 10.5, raw = P.raw;
     let y0 = 0, y1 = 1, yt = [0, 0.25, 0.5, 0.75, 1];
     if (raw) {
@@ -231,7 +231,7 @@
     let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 6}" width="${Math.max(0, W - m.l - m.r + 10)}" height="${H - m.t - m.b + 12}"/></clipPath>` +
       `<marker id="${id}a" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     if (P.title) {
-      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 13, 1) + textW(t, 11.5) < W - m.l - m.r) ?? '';
+      const ttl = P.title, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 13, 1) + textW(t, 11.5) < W - m.l - m.r) ?? '';
       g += `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
       if (P.y) g += `<text class="yunit" x="${m.l}" y="27">${P.y}</text>`;
     }
@@ -334,7 +334,7 @@
     const narrow = window.innerWidth <= 767 || box.clientWidth < 500;
     box.style.gridTemplateColumns = narrow ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))';
     box.innerHTML = P.map((_, i) => `<div class="curve-panel" id="${name}${i}"><svg></svg></div>`).join('');
-    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: narrow || i >= 2, yn: narrow || i % 2 == 0 || p.y != P[i - 1].y, ph: narrow ? 144 : 152 }, `(${'abcd'[i]})`));
+    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: narrow || i >= 2, yn: narrow || i % 2 == 0 || p.y != P[i - 1].y, ph: narrow ? 144 : 152 }));
     const keys = ORDER.filter(k => data.some(s => s.some(x => x.key == k && x.mu.length)));
     const crossed = data.some(s => s.some(x => x.cross));
     document.getElementById(name + '-legend').innerHTML = keys.map(k => `<b${k == 'lrr' ? ' class="ours"' : ''}>${swatch(look(k))}${METHOD[k].label}</b>`).join('') +

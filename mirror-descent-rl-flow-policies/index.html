@@ -212,7 +212,7 @@ bibtex: |
 
 <section id="finetune">
   <h2>Fine-tuning inside other methods&rsquo; trainers</h2>
-  <p>Changing <em>only</em> the actor loss, we drop LRR into three external trainers: FPO++ (a), DPPO (b), and ReinFlow (c, d). It improves every pretrained policy we test, lifting bimanual Box Cleanup from 22% to 93% and Kitchen complete from 73% to 99%. FPO++ often degrades outside its home trainer and collapses to zero on state Square and Transport.</p>
+  <p>Changing <em>only</em> the actor loss, we drop LRR into three external trainers: FPO++ on Robomimic + DexMG, DPPO on state Robomimic, and ReinFlow on Kitchen, Robomimic, and Gym. It improves every pretrained policy we test, lifting bimanual Box Cleanup from 22% to 93% and Kitchen complete from 73% to 99%. FPO++ often degrades outside its home trainer and collapses to zero on state Square and Transport.</p>
   <figure class="fig">
     <div class="legend" id="finetune-legend"></div>
     <div class="curve-mult" id="finetune-mult"></div>
