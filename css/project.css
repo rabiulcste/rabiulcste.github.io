@@ -323,14 +323,15 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .fig + .tiles-head { margin-top: 32px; }
 
 /* Learning-curve small multiples drawn into SVG by a page script: horizontal-only hairlines, open left edge, clean baseline. */
-.curve-mult { display: grid; gap: 26px 30px; }
+.curve-mult { display: grid; gap: 22px 24px; }
 .curve-panel { position: relative; height: 176px; }
 .curve-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.curve-panel text { font-family: var(--font); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.curve-panel .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); letter-spacing: -0.012em; }
-.curve-panel .tsub { font-weight: 400; fill: var(--muted); letter-spacing: 0; }
-.curve-panel .grid { stroke: var(--grid); stroke-width: 0.7; }
-.curve-panel .axis { stroke: var(--border-muted); stroke-width: 1; }
+.curve-panel text { font-family: var(--font); font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.curve-panel .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); letter-spacing: -0.015em; }
+.curve-panel .tsub { font-size: 11.5px; font-weight: 400; fill: var(--muted); letter-spacing: 0; }
+.curve-panel .yunit { font-size: 10.5px; font-weight: 400; fill: var(--muted); }
+.curve-panel .grid { stroke: var(--grid); stroke-width: 0.65; }
+.curve-panel .axis { stroke: var(--border-muted); stroke-width: 0.9; }
 .curve-panel .band { stroke: none; opacity: 0.14; }
 .curve-panel .mu, .dv { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .dv { stroke-width: 1.75; }
@@ -354,8 +355,8 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
     .tiles--pair figcaption { grid-template-columns: 1fr 1fr; }
     .tiles--pair strong { grid-column: 1 / -1; order: -1; }
     .code-diff > div { font-size: 11px; }
-    .curve-mult { gap: 20px; }
-    .curve-panel { height: 196px; }
+    .curve-mult { gap: 16px; }
+    .curve-panel { height: 186px; }
 }
 
 /* DRIFT (drift/index.html): results charts, diagrams and clips that follow the theme and reflow on phones (no sideways scrolling) */

@@ -37,7 +37,7 @@ bibtex: |
   .eq-push { color: var(--eq-push); } .eq-data { color: var(--eq-data); } .eq-rew { color: var(--accent); } .eq-scale { color: var(--eq-scale); }
   .tiles--sq video { outline: 1px solid var(--border-hairline); outline-offset: -1px; }
   .tiles-head.first { margin-top: 0; }
-  #idea-plot { height: 266px; }
+  #idea-plot { max-width: 540px; height: 228px; margin-inline: auto; }
   #idea-plot text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .m-svg { display: block; width: 100%; height: auto; }
   .m-svg text { font-family: var(--font); fill: var(--text); }
@@ -57,7 +57,7 @@ bibtex: |
   .m-svg .m-rule { stroke: var(--border); stroke-width: 1; }
   :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; --lrr: #007759; --sl: #475569; }
   @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; --lrr: #3fbf94; --sl: #94a3b8; } }
-  #online-mult .curve-panel { height: 242px; } #offline-mult .curve-panel { height: 220px; } #offline-mult .full { height: 268px; }
+  #online-mult .curve-panel { height: 212px; } #offline-mult .curve-panel { height: 196px; } #offline-mult .full { height: 218px; }
   .curve-panel .phase { stroke: var(--border-muted); stroke-width: 1; stroke-dasharray: 3 3; }
   #offline-mult .full { grid-column: 1 / -1; }
   /* How W2PO was built: two-view speedrun progression (256k timeline and 1M online-vs-offline frontier). */
@@ -132,9 +132,9 @@ bibtex: |
     .w2-front :is(.ax, .fr-phase) { font-size: 16px; }
     .w2-front .tick { font-size: 15px; }
     .w2-front :is(.fr-ref-lab, .fr-rug-lab) { font-size: 16px; }
-    #idea-plot { height: 224px; }
-    #online-mult .curve-panel, #offline-mult .curve-panel { height: 214px; }
-    #offline-mult .full { height: 222px; }
+    #idea-plot { height: 198px; }
+    #online-mult .curve-panel, #offline-mult .curve-panel { height: 190px; }
+    #offline-mult .full { height: 196px; }
   }
 </style>
 
@@ -380,7 +380,7 @@ bibtex: |
   <h2>One step size across data regimes</h2>
   <p>We test the same setting (\(h = 0.9\)) online, offline, and offline to online (shading shows standard error over seeds; solid lines stop at the latest step reached by at least two seeds of every task).</p>
   <p><strong>Online.</strong> Across 22 <a href="https://arxiv.org/abs/1801.00690">DM Control</a> tasks, W2PO climbs much faster than <a href="https://arxiv.org/abs/1801.01290">SAC</a> early on, reaching a mean return of 414 by 307k steps where SAC is at 175 (and 373 at 1M). On <a href="https://mujoco.org/">MuJoCo</a>, where a Gaussian policy is already strong, W2PO keeps its multi-step flow and matches SAC (1.00 each, with <a href="https://arxiv.org/abs/1802.09477">TD3</a> at 0.97 and <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a> at 1.02 counting two diverged Pendulum seeds).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> The same update also runs purely on-policy from fresh rollouts, though reusing replay nearly doubles return on Hopper, Walker2d, and Ant.</p>
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend" id="online-legend"></div>
     <div class="curve-mult" id="online-mult"></div>
   </figure>
@@ -391,7 +391,7 @@ bibtex: |
     <li><strong>High-dimensional control and Kitchen.</strong> It is well ahead on <code>humanoidmaze</code> (88% vs. 23%) and leads early on D4RL Kitchen.</li>
     <li><strong>Giant mazes and Adroit.</strong> It trails on long-horizon <code>antmaze-giant</code> (7% vs. 92%), on Adroit door and <code>relocate-cloned</code>, and slightly across all 45 OGBench tasks offline (39.4% vs. 42.4%).</li>
   </ul>
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
   </figure>

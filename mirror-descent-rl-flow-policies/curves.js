@@ -166,18 +166,18 @@
   const last = (S, k) => { const s = S.find(x => x.key == k && x.mu.length); return s && s.mu[s.mu.length - 1][1]; };
   const PANELS = {
     scratch: [
-      { title: 'ManiSkill3', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('ManiSkill', 'Standard benchmark'), msN), { final: 100 })) },
-      { title: 'DM Control', y: 'return / 1000', raw: 1, curves: () => suiteCurves(suite(each(flat('DM Control'), dmcN), { unit: 1000, final: 1000 })),
+      { title: 'ManiSkill3', y: 'Success (%)', curves: () => suiteCurves(suite(each(tier('ManiSkill', 'Standard benchmark'), msN), { final: 100 })) },
+      { title: 'DM Control', y: 'Return / 1000', raw: 1, curves: () => suiteCurves(suite(each(flat('DM Control'), dmcN), { unit: 1000, final: 1000 })),
         note: (S, f) => { const o = ['fpo', 'fpopp'].filter(k => last(S, k) != null).map(k => `${METHOD[k].label} ${f(last(S, k))}`);
           return [[`LRR ${f(last(S, 'lrr'))}`, o.join(' \u00b7 ')]]; } },
       { title: 'Locomotion', y: '% of best return', curves: () => { const R = isaacRuns(); return bestRelative(R, t => done(R.gaussian[t] || []).length); } },
-      { title: 'Assembly', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('Isaac Lab', 'Factory assembly'), facN), { final: 100 }), true) }
+      { title: 'Assembly', y: 'Success (%)', curves: () => suiteCurves(suite(each(tier('Isaac Lab', 'Factory assembly'), facN), { final: 100 }), true) }
     ],
     finetune: [
-      { title: 'Robomimic + DexMG', y: 'success (%)', curves: () => suiteCurves(suite(each(flat('Robomimic + DexMimicGen'), fppN), { ft: 1 }), true),
+      { title: 'Robomimic + DexMG', y: 'Success (%)', curves: () => suiteCurves(suite(each(flat('Robomimic + DexMimicGen'), fppN), { ft: 1 }), true),
         note: (S, f) => { const s = S.find(x => x.key == 'lrr'); return [[`LRR ${f(s.mu[0][1])} \u2192 ${f(last(S, 'lrr'))}`, 'over fine-tuning']]; } },
-      { title: 'Robomimic, state', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('DPPO benchmark', 'Robomimic (state)'), dppoN), { ft: 1 }), true) },
-      { title: 'Kitchen + Robomimic', y: 'success (%)', curves: () => suiteCurves(suite(each([...tier('ReinFlow benchmark', 'Franka Kitchen'), ...tier('ReinFlow benchmark', 'Robomimic')], rfN), { ft: 1 }), true) },
+      { title: 'Robomimic, state', y: 'Success (%)', curves: () => suiteCurves(suite(each(tier('DPPO benchmark', 'Robomimic (state)'), dppoN), { ft: 1 }), true) },
+      { title: 'Kitchen + Robomimic', y: 'Success (%)', curves: () => suiteCurves(suite(each([...tier('ReinFlow benchmark', 'Franka Kitchen'), ...tier('ReinFlow benchmark', 'Robomimic')], rfN), { ft: 1 }), true) },
       { title: 'Gym locomotion', y: '% of best return', curves: () => bestRelative(suite(each(tier('ReinFlow benchmark', 'Gym locomotion'), rfN), { ft: 1 })) }
     ]
   };
@@ -211,28 +211,28 @@
   const look = key => ({ ...METHOD[key], dash: DASH[key], w: key == 'lrr' ? 2.25 : 1.4, cur: key == 'lrr' });
 
   function plot(el, P, series, show, letter) {
-    const W = el.clientWidth, H = el.clientHeight, fs = 11, raw = P.raw;
+    const W = el.clientWidth, H = el.clientHeight, fs = 10.5, raw = P.raw;
     let y0 = 0, y1 = 1, yt = [0, 0.25, 0.5, 0.75, 1];
     if (raw) {
       const ys = series.flatMap(s => s.mu.map(q => q[1]).concat(s.hi || []));
       y1 = Math.max(...ys) * 1.06; yt = ticks(0, y1);
     }
-    const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + '';
+    const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + (P.pct ? '%' : '');
     const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 14, t: P.title ? 26 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const m = { l: 10 + Math.ceil(Math.max(...yt.map(v => textW(lab(v), fs)))), r: 14, t: P.title ? 38 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v * (W - m.l - m.r);
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const id = 'clip' + (++clipN);
     let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 6}" width="${Math.max(0, W - m.l - m.r + 10)}" height="${H - m.t - m.b + 12}"/></clipPath>` +
       `<marker id="${id}a" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     if (P.title) {
-      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r) ?? '';
-      g += `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
+      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 11.5) < W - m.l - m.r) ?? '';
+      g += `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
+      if (P.y) g += `<text class="yunit" x="${m.l}" y="27">${P.y}</text>`;
     }
     g += yt.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join('');
-    g += [0, 0.5, 1].map(f => `<text class="tick" x="${X(f).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f * 100}</text>`).join('');
-    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x || 'env steps (% of budget)'}</text>`;
-    if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y}</text>`;
+    g += [0, 0.5, 1].map(f => `<text class="tick" x="${X(f).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f * 100}%</text>`).join('');
+    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 4.5}" text-anchor="middle">${P.x || 'Env steps (% of budget)'}</text>`;
     g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/><g clip-path="url(#${id})">`;
     const path = p => p.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
     const live = series.filter(s => s.mu.length);
@@ -375,7 +375,7 @@
       `<div class="curve-panel"><svg></svg></div>`;
     const note = (S, f) => { const o = S.filter(s => !s.cur).map(s => `${s.label} ${f(last(S, s.key))}`);
       return [[`${f(last(S, 'lrr'))} of LRR runs stay stable`, o.join(' \u00b7 ')]]; };
-    plot(box.querySelector('.curve-panel'), { y: 'runs still stable (%)', x: 'training budget (%)', grid: STAB, note }, stab, { xn: 1, yn: 1 });
+    plot(box.querySelector('.curve-panel'), { pct: 1, x: 'Training budget (%)', grid: STAB, note }, stab, { xn: 1, yn: 0 });
     box.setAttribute('aria-label', 'Share of from-scratch runs still stable across the training budget, averaged over suites. ' +
       stab.map(s => `${s.label}: ${Math.round(100 * s.mu[s.mu.length - 1][1])}% stable at the end over ${s.n} suites (diverged/finished: ${s.info.join(', ')})`).join('; '));
   }

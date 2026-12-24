@@ -18,7 +18,7 @@
   const SCORE = { ...PCT, f: v => v.toFixed(1), name: "normalized score" };
   const FIGS = {
     online: [
-      { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "return" }, s: ["w2po", "sac"], live: 1 },
+      { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", n2: DATA.dmc_tasks.length + " tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "return" }, s: ["w2po", "sac"], live: 1 },
       { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1], f: v => v.toFixed(2), t: v => String(v), name: "normalized return" }, s: ["w2po", "sac", "td3"] }
     ],
     offline: [
@@ -26,7 +26,7 @@
       { key: "antmaze", title: "D4RL AntMaze", n: "6 mazes", x: GRAD, y: PCT, s: ["w2po", "fql"], live: 1 },
       { key: "adroit", title: "D4RL Adroit", n: "8 tasks", x: GRAD, y: SCORE, s: ["w2po", "fql"], live: 1 },
       { key: "kitchen", title: "D4RL Kitchen", n: "3 tasks", x: GRAD, y: SCORE, s: ["w2po", "fql"], live: 1 },
-      { key: "robomimic", title: "Robomimic", n: DATA.robomimic_tasks.length + " of 4 tasks", x: GRAD, y: PCT, s: ["w2po", "dppo"], live: 1 }
+      { key: "robomimic", title: "Robomimic", n: DATA.robomimic_tasks.length + " of 4 tasks", n2: DATA.robomimic_tasks.length + " tasks", x: GRAD, y: PCT, s: ["w2po", "dppo"], live: 1 }
     ]
   };
   // marker shapes: o circle, s square, t triangle, d diamond (filled for ours, hollow for baselines)
@@ -52,8 +52,8 @@
     const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...P.y.ticks.map(v => textW(lab(v), fs))), r: 14, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
-    const ttl = `${letter} ${P.title}`, sub = ` (${P.n})`;
-    let g = `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub" dx="2">${textW(ttl + sub, 12.5, 1) < W - m.l - m.r ? sub : ""}</tspan></text>`;
+    const ttl = `${letter} ${P.title}`, sub = [` (${P.n})`, P.n2 ? ` (${P.n2})` : "", ""].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r) ?? "";
+    let g = `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub" dx="2">${sub}</tspan></text>`;
     g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
     g += P.x.ticks.map(([v, l], i) => `<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
     if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x.unit}</text>`;
