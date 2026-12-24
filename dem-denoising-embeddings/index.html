@@ -1128,10 +1128,11 @@ bibtex: |
                 <tr><td>Asymmetric noise schedules</td><td>19 Oct</td><td>70.5%</td><td>58.1</td></tr>
                 <tr><td>Snapshot v2, adopted sampler</td><td>26 Oct</td><td>70.53%</td><td>42.76</td></tr>
                 <tr><td>Pixel pass as a view of the patch term</td><td>3 Nov</td><td>70.65%</td><td>39.85</td></tr>
+                <tr><td>Pixel loss draws 10% of its noise levels uniformly (DEM)</td><td>18 Dec</td><td>70.4%&dagger;</td><td>36.1&dagger;</td></tr>
             </tbody>
         </table>
     </div>
-    <p class="caption">Selected records, two-seed means, 20k iterations, FID-5k without labels. The last two rows use the adopted sampler (<a href="https://arxiv.org/abs/2404.07724">guidance on an interval</a>). Switching to it lowered the FID of the 20 October model from 59.4 to 46.1 with no retraining.</p>
+    <p class="caption">Selected records, two-seed means (&dagger; one seed), 20k iterations, FID-5k without labels. The last three rows use the adopted sampler (<a href="https://arxiv.org/abs/2404.07724">guidance on an interval</a>). Switching to it lowered the FID of the 20 October model from 59.4 to 46.1 with no retraining.</p>
     <ul>
         <li><strong>Representation and generation improve together.</strong> Across the 253 runs with the earlier sampler, runs with a higher probe have a lower FID (Spearman &minus;0.69). Across the 171 runs with the adopted sampler, the correlation is &minus;0.51. Single changes are harder to predict: among the 231 runs that modify a base configuration under the earlier sampler, the changes in the two metrics correlate at only &minus;0.22.</li>
         <li><strong>Some 20k records fail at 100k.</strong> Adding eight local crops set a 20k record three times. On snapshot v2, the crops raised the two-seed probe from 70.53 to 72.08 at level FID. At 100k iterations, though, the run became unstable after 44k and finished at a probe of 75.54, below the 76.06 of v2. Since then, a 20k record enters the model only after it passes a 100k check.</li>
