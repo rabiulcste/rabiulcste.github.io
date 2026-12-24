@@ -63,7 +63,7 @@
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 310, 260);
     const H = Math.max(el.clientHeight || 212, 180);
-    const m = { l: 36, r: 12, t: 26, b: 36 };
+    const m = { l: 40, r: 12, t: 26, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -116,7 +116,7 @@
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 310, 260);
     const H = Math.max(el.clientHeight || 212, 180);
-    const m = { l: 36, r: 12, t: 26, b: 36 };
+    const m = { l: 40, r: 12, t: 26, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -180,7 +180,7 @@
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 520, 260);
     const H = Math.max(el.clientHeight || 222, 180);
-    const m = { l: 38, r: 14, t: 26, b: 36 };
+    const m = { l: 40, r: 14, t: 26, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -255,7 +255,7 @@
                : [0, 0.25, 0.5, 0.75, 1.0];
       const xt = [0, xmax / 2, xmax];
 
-      const m = { l: 36, r: 14, t: 25, b: showX ? 34 : 22 };
+      const m = { l: 40, r: 14, t: 25, b: showX ? 34 : 22 };
       const pw = Math.max(40, W - m.l - m.r);
       const ph = Math.max(40, H - m.t - m.b);
       const X = v => m.l + (v / xmax) * pw;

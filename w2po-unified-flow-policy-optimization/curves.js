@@ -12,14 +12,14 @@
     rlpd: { label: "RLPD", c: "var(--rlpd)", w: 1.4, dash: "6 2.5 1.5 2.5", mk: "t" },
     dppo: { label: "DPPO", c: "var(--dppo)", w: 1.4, dash: "4 1.5 1.5 1.5", mk: "s" }
   };
-  const ENV = { max: 1, ticks: [[0, "0"], [0.25, ""], [0.5, "0.5M"], [0.75, ""], [1, "1M"]], unit: "env steps", mk: 0.2 };
-  const GRAD = { max: 2, ticks: [[0, "0"], [0.5, ""], [1, "1M"], [1.5, ""], [2, "2M"]], unit: "gradient steps", phase: 1, mk: 0.4 };
-  const PCT = { lo: 0, hi: 100, ticks: [0, 25, 50, 75, 100], f: v => v.toFixed(1) + "%", name: "success (%)" };
-  const SCORE = { ...PCT, f: v => v.toFixed(1), name: "normalized score" };
+  const ENV = { max: 1, ticks: [[0, "0"], [0.25, ""], [0.5, "0.5M"], [0.75, ""], [1, "1M"]], unit: "Env steps", mk: 0.2 };
+  const GRAD = { max: 2, ticks: [[0, "0"], [0.5, ""], [1, "1M"], [1.5, ""], [2, "2M"]], unit: "Gradient steps", phase: 1, mk: 0.4 };
+  const PCT = { lo: 0, hi: 100, ticks: [0, 25, 50, 75, 100], f: v => v.toFixed(1) + "%", name: "Success (%)" };
+  const SCORE = { ...PCT, f: v => v.toFixed(1), name: "Normalized score" };
   const FIGS = {
     online: [
-      { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", n2: DATA.dmc_tasks.length + " tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "return" }, s: ["w2po", "sac"], live: 1 },
-      { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1], f: v => v.toFixed(2), t: v => String(v), name: "normalized return" }, s: ["w2po", "sac", "td3"] }
+      { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", n2: DATA.dmc_tasks.length + " tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "Return" }, s: ["w2po", "sac"], live: 1 },
+      { key: "mujoco", title: "MuJoCo", n: "8 tasks", x: ENV, y: { lo: 0, hi: 1.25, ticks: [0, 0.25, 0.5, 0.75, 1], f: v => v.toFixed(2), t: v => String(v), name: "Normalized return" }, s: ["w2po", "sac", "td3"] }
     ],
     offline: [
       { key: "ogbench", title: "OGBench", n: "9 tasks", x: GRAD, y: PCT, s: ["w2po", "fql", "rlpd"], live: 1, full: 1 },
@@ -46,19 +46,18 @@
   const textW = (s, fs, b) => { ctx.font = (b ? "600 " : "") + fs + "px " + FONT; return ctx.measureText(s).width; };
 
   function panel(el, P, show, letter) {
-    const W = el.clientWidth, H = el.clientHeight, D = DATA[P.key], fs = 11, roomy = W > 260;
+    const W = el.clientWidth, H = el.clientHeight, D = DATA[P.key], fs = 10.5, roomy = W > 260;
     const lab = v => P.y.t ? P.y.t(v) : P.y.f(v).replace(/\.0%?$|%$/, "");
-    const top = 26 + (P.x.phase ? 14 : 0);
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...P.y.ticks.map(v => textW(lab(v), fs))), r: 14, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const m = { l: 10 + Math.ceil(Math.max(...P.y.ticks.map(v => textW(lab(v), fs)))), r: 14, t: 38, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
-    const ttl = `${letter} ${P.title}`, sub = [` (${P.n})`, P.n2 ? ` (${P.n2})` : "", ""].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r) ?? "";
-    let g = `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub" dx="2">${sub}</tspan></text>`;
+    const ttl = `${letter} ${P.title}`, sub = [` (${P.n})`, P.n2 ? ` (${P.n2})` : "", ""].find(t => textW(ttl, 12.5, 1) + textW(t, 11.5) < W - m.l - m.r) ?? "";
+    let g = `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub" dx="2">${sub}</tspan></text>`;
+    g += `<text class="yunit" x="${m.l}" y="26.5">${P.y.name}</text>`;
     g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
     g += P.x.ticks.map(([v, l], i) => `<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
-    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x.unit}</text>`;
-    if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y.name}</text>`;
-    if (P.x.phase) g += `<line class="phase" x1="${X(1)}" x2="${X(1)}" y1="${m.t - 3}" y2="${H - m.b}"/><text x="${X(1) - 5}" y="${m.t - 6}" text-anchor="end">offline</text><text x="${X(1) + 5}" y="${m.t - 6}">online</text>`;
+    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 4.5}" text-anchor="middle">${P.x.unit}</text>`;
+    if (P.x.phase) g += `<line class="phase" x1="${X(1)}" x2="${X(1)}" y1="21" y2="${H - m.b}"/><text class="yunit" x="${X(1) - 6}" y="26.5" text-anchor="end">offline</text><text class="yunit" x="${X(1) + 6}" y="26.5">online</text>`;
     g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
     const S = P.s.map(k => ({ k, ...LOOK[k], p: D[k] || [] })).filter(s => s.p.length);
     // bands, then lines, then markers, ours on top
