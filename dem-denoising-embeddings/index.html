@@ -46,12 +46,12 @@ bibtex: |
     .dem-media:has(+ figcaption) { margin-bottom: 0; }
     main h2 { margin-bottom: 12px; }
     .dem-svg { display: block; width: 100%; height: auto; min-width: 540px; }
-    .dem-svg.dem-fit { min-width: 0; max-width: 560px; margin: 0 auto; }
+    .dem-svg.dem-fit { min-width: 0; max-width: 500px; margin: 0 auto; }
     .dem-svg.dem-fit .lb { font-size: 14px; }
-    .dem-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); }
+    .dem-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); font-variant-numeric: tabular-nums; }
     .dem-svg .lb, .dem-svg .tick { font-size: 13px; fill: var(--muted); }
     .dem-svg .strong { fill: var(--text); font-weight: 600; }
-    .dem-svg.dem-plane { min-width: 460px; }
+    .dem-svg.dem-plane { min-width: 460px; max-width: 608px; margin-inline: auto; }
     .dem-svg .ln { fill: none; stroke-width: 2; }
     .dem-svg .ln.enc { stroke: var(--rep); } .dem-svg .ln.gen { stroke: var(--emb); } .dem-svg .ln.dec { stroke: var(--pix); }
     .dem-svg .nz0 { stop-color: var(--nz0); } .dem-svg .nz1 { stop-color: var(--nz1); }
@@ -195,7 +195,8 @@ bibtex: |
         .dem-views { gap: 6px; }
         .dem-view { font-size: var(--text-micro); }
         .dem-view figcaption { min-height: 5.2em; }
-        .dem-svg.dem-plane { min-width: 0; }
+        .dem-svg.dem-plane { min-width: 0; padding-inline: 4px; }
+        .dem-svg.dem-fit { padding-inline: 8px; }
         #dem-tau { --thumb: 32px; }
         .dem-plane .lab, .dem-plane .tick { font-size: 21px; }
         .dem-plane .ax { font-size: 18px; }
@@ -218,10 +219,10 @@ bibtex: |
     .dem-front .fr-lab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
     .dem-front .lab { font-size: 14px; fill: var(--muted); }
     .dem-front .lab-rep { fill: var(--rep); font-weight: 600; }
-    .dem-front .lab-fail { fill: var(--pix); }
+    .dem-front .lab-fail { fill: var(--pix); font-weight: 500; }
     #speedrun > .caption { margin-bottom: 32px; }
     #speedrun :is(td, th):not(:first-child) { white-space: nowrap; }
-    .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 0 12px; color: var(--muted); font-size: var(--text-secondary); }
+    .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; margin-block: 10px 10px; color: var(--muted); font-size: 12.5px; letter-spacing: -0.006em; }
     .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
     .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
     .fr-key .k-pt { background: var(--sl); opacity: 0.4; }
@@ -955,14 +956,14 @@ bibtex: |
 <marker id="dem-a-arr" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="6.0" markerHeight="6.0" orient="auto"><path d="M1.2 1.2 L6.8 4 L1.2 6.8" fill="none" stroke="var(--rep)" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="dem-a-fail" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="5.8" markerHeight="5.8" orient="auto"><path d="M1.2 1.2 L6.8 4 L1.2 6.8" fill="none" stroke="var(--pix)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
-<line class="grid" x1="70.0" y1="20" x2="70.0" y2="340"/><text class="tick" x="70.0" y="362" text-anchor="middle">67</text>
+<line class="grid" x1="70.0" y1="20" x2="70.0" y2="340"/><text class="tick" x="70.0" y="362" text-anchor="start">67</text>
 <line class="grid" x1="148.6" y1="20" x2="148.6" y2="340"/><text class="tick" x="148.6" y="362" text-anchor="middle">68</text>
 <line class="grid" x1="227.1" y1="20" x2="227.1" y2="340"/><text class="tick" x="227.1" y="362" text-anchor="middle">69</text>
 <line class="grid" x1="305.7" y1="20" x2="305.7" y2="340"/><text class="tick" x="305.7" y="362" text-anchor="middle">70</text>
 <line class="grid" x1="384.3" y1="20" x2="384.3" y2="340"/><text class="tick" x="384.3" y="362" text-anchor="middle">71</text>
 <line class="grid" x1="462.9" y1="20" x2="462.9" y2="340"/><text class="tick" x="462.9" y="362" text-anchor="middle">72</text>
 <line class="grid" x1="541.4" y1="20" x2="541.4" y2="340"/><text class="tick" x="541.4" y="362" text-anchor="middle">73</text>
-<line class="grid" x1="620.0" y1="20" x2="620.0" y2="340"/><text class="tick" x="620.0" y="362" text-anchor="middle">74</text>
+<line class="grid" x1="620.0" y1="20" x2="620.0" y2="340"/><text class="tick" x="620.0" y="362" text-anchor="end">74</text>
 <line class="grid" x1="70" y1="65.3" x2="620" y2="65.3"/><text class="tick" x="60" y="69.8" text-anchor="end">35</text>
 <line class="grid" x1="70" y1="168.2" x2="620" y2="168.2"/><text class="tick" x="60" y="172.7" text-anchor="end">40</text>
 <line class="grid" x1="70" y1="258.9" x2="620" y2="258.9"/><text class="tick" x="60" y="263.4" text-anchor="end">45</text>

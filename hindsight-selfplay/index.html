@@ -84,22 +84,23 @@ bibtex: |
 
   /* Unified interactive SVG curves (contained inside the 640px reading column) */
   .hsp-mult { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hsp-mult .curve-panel { height: 194px; }
-  .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: end; }
-  .hsp-pair-curves .curve-panel { height: 212px; }
+  .hsp-mult .curve-panel { height: 180px; }
+  .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding-inline: 8px; align-items: end; }
+  .hsp-pair-curves .curve-panel { height: 200px; }
   .hsp-pair-curves .hsp-legend { margin-bottom: 8px; gap: 2px 10px; font-size: 11px; }
-  .hsp-single-curve { max-width: 520px; margin: 0 auto; }
-  .hsp-single-curve .curve-panel { height: 222px; }
+  .hsp-single-curve { max-width: 460px; margin: 0 auto; }
+  .hsp-single-curve .curve-panel { height: 200px; }
   .hsp-legend { justify-content: flex-start; gap: 6px 16px; margin-bottom: 12px; }
   @media (max-width: 767px) {
-    .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    .hsp-mult .curve-panel { height: 182px; }
-    .hsp-pair-curves .curve-panel { height: 196px; }
-    .hsp-single-curve .curve-panel { height: 194px; }
+    .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-inline: 10px; }
+    .hsp-single-curve { padding-inline: 10px; }
+    .hsp-mult .curve-panel { height: 172px; }
+    .hsp-pair-curves .curve-panel { height: 188px; }
+    .hsp-single-curve .curve-panel { height: 180px; }
   }
 
   /* Four-backbone dumbbell pair: neutral row labels, blue strictly for HSP */
-  .hsp-bb-panels { align-items: start; gap: 24px; }
+  .hsp-bb-panels { align-items: start; gap: 28px; padding-inline: 8px; }
   .hsp-chart--bb { --lab: 96px; --val: 60px; }
   .hsp-chart--bb .chart-ticks i { font-size: 11px; }
   .hsp-chart--bb .chart-lab { color: var(--text); font-weight: 400; }
@@ -122,7 +123,7 @@ bibtex: |
   @media (prefers-color-scheme: dark) { :root { --sl: #94a3b8; } }
   #hsp-front[data-set="evolution"] :is(.fr-ab, .fr-cap-ab, .fr-k-ab),
   #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev, .fr-k-ev) { display: none; }
-  .hsp-svg { display: block; width: 100%; height: auto; }
+  .hsp-svg { display: block; width: 100%; max-width: 608px; margin-inline: auto; height: auto; }
   .hsp-svg text { font-family: var(--font); font-size: 13px; fill: var(--text); font-variant-numeric: tabular-nums; }
   .hsp-svg .tick { font-size: 12px; fill: var(--muted); }
   .hsp-svg .ax { font-size: 12.5px; fill: var(--text); }
@@ -130,12 +131,12 @@ bibtex: |
   .hsp-svg .axis { stroke: var(--muted); }
   .hsp-front .fr-band { fill: var(--accent); opacity: 0.045; }
   .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
-  .hsp-front .fr-phase { font-size: 12px; font-weight: 500; fill: var(--muted); }
+  .hsp-front .fr-phase { font-size: 12px; font-weight: 600; letter-spacing: 0.005em; fill: var(--muted); }
   .hsp-front .fr-phase-acc { fill: var(--accent); }
   .hsp-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
   .hsp-front .fr-ref-her { stroke: var(--mc-amber); opacity: 0.6; }
   .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
-  .hsp-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
+  .hsp-front .fr-ref-lab { font-size: 11.5px; font-weight: 500; fill: var(--muted); }
   .hsp-front .fr-ref-her-t { fill: var(--mc-amber); }
   .hsp-front .fr-pt { fill: var(--sl); opacity: 0.34; transition: opacity 0.15s, fill 0.15s; }
   .hsp-front .fr-pt:hover { opacity: 0.92; fill: var(--accent); }
@@ -154,8 +155,9 @@ bibtex: |
   .hsp-front .lab { font-size: 12.5px; fill: var(--muted); }
   .hsp-front .lab-acc { fill: var(--accent); font-weight: 600; }
   .hsp-front .lab-sub { font-size: 11.5px; fill: var(--accent); font-weight: 500; }
-  .hsp-front .lab-fail { fill: var(--mc-amber); }
+  .hsp-front .lab-fail { fill: var(--mc-amber); font-weight: 500; }
   @media (max-width: 767px) {
+    .hsp-svg { padding-inline: 4px; }
     .fr-ev .hsp-front .fr-pt { r: 4.8px; }
     .fr-ev .hsp-front .fr-rec { r: 6.8px; stroke-width: 2.5; }
     .fr-ev .hsp-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.45); }
@@ -181,7 +183,7 @@ bibtex: |
   .hsp-front .ab-dot { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
   .hsp-front .ab-dot.drop { stroke: var(--mc-amber); }
   .hsp-front .ab-note { font-size: 11px; fill: var(--mc-amber); font-weight: 500; }
-  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; margin-block: 10px 10px; color: var(--muted); font-size: 12.5px; letter-spacing: -0.006em; }
   .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
   .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .fr-key .k-pt { background: var(--sl); opacity: 0.45; }

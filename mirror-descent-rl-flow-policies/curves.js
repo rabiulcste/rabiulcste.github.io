@@ -219,14 +219,14 @@
     }
     const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + (P.pct ? '%' : '');
     const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
-    const m = { l: 10 + Math.ceil(Math.max(...yt.map(v => textW(lab(v), fs)))), r: 14, t: P.title ? 38 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const m = { l: 12 + Math.ceil(Math.max(...yt.map(v => textW(lab(v), fs)))), r: 14, t: P.title ? 38 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v * (W - m.l - m.r);
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const id = 'clip' + (++clipN);
     let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 6}" width="${Math.max(0, W - m.l - m.r + 10)}" height="${H - m.t - m.b + 12}"/></clipPath>` +
       `<marker id="${id}a" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     if (P.title) {
-      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 11.5) < W - m.l - m.r) ?? '';
+      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 13, 1) + textW(t, 11.5) < W - m.l - m.r) ?? '';
       g += `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
       if (P.y) g += `<text class="yunit" x="${m.l}" y="27">${P.y}</text>`;
     }

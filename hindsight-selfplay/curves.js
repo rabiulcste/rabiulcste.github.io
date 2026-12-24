@@ -61,9 +61,9 @@
 
   function drawUtd(el, D) {
     if (!el || !D) return;
-    const W = Math.max(el.clientWidth || 310, 260);
-    const H = Math.max(el.clientHeight || 212, 180);
-    const m = { l: 40, r: 12, t: 26, b: 36 };
+    const W = Math.max(el.clientWidth || 298, 250);
+    const H = Math.max(el.clientHeight || 200, 170);
+    const m = { l: 40, r: 12, t: 30, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -80,7 +80,7 @@
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
-    svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Update-to-data ratio (+r = resets)</text>`;
+    svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Update-to-data ratio (+r = resets)</text>`;
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => UTD_STYLE[a.key].tier - UTD_STYLE[b.key].tier);
@@ -114,9 +114,9 @@
 
   function drawFailures(el, D) {
     if (!el || !D) return;
-    const W = Math.max(el.clientWidth || 310, 260);
-    const H = Math.max(el.clientHeight || 212, 180);
-    const m = { l: 40, r: 12, t: 26, b: 36 };
+    const W = Math.max(el.clientWidth || 298, 250);
+    const H = Math.max(el.clientHeight || 200, 170);
+    const m = { l: 40, r: 12, t: 30, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -134,7 +134,7 @@
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
-    svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Failed episode fraction</text>`;
+    svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Failed episode fraction</text>`;
 
     // Online cold-start collapse band (0-10%)
     const y10 = Y(0.10), y0 = Y(0);
@@ -160,8 +160,8 @@
     }
 
     // Borderless editorial annotation + delicate curved hairline to 100%-failure endpoint
-    svg += `<text x="${(X(0.06)).toFixed(1)}" y="${(Y(0.73)).toFixed(1)}" style="fill:var(--accent);font-weight:600;font-size:10.5px">Offline equal-size buffer</text>`;
-    const tx = ex - 18, ty = Math.min(y10 - 34, ey + 34);
+    svg += `<text x="${(X(0.05)).toFixed(1)}" y="${(Y(0.74)).toFixed(1)}" style="fill:var(--accent);font-weight:600;font-size:10.5px">Offline equal-size buffer</text>`;
+    const tx = ex - 16, ty = Math.min(y10 - 30, ey + 34);
     const sx = tx - 2, sy = ty - 14;
     const hx = ex - 4, hy = ey + 8.5;
     const cx = ex - 1, cy = ty - 18;
@@ -178,9 +178,9 @@
 
   function drawWidth(el, D) {
     if (!el || !D) return;
-    const W = Math.max(el.clientWidth || 520, 260);
-    const H = Math.max(el.clientHeight || 222, 180);
-    const m = { l: 40, r: 14, t: 26, b: 36 };
+    const W = Math.max(el.clientWidth || 460, 250);
+    const H = Math.max(el.clientHeight || 200, 170);
+    const m = { l: 40, r: 14, t: 30, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -197,7 +197,7 @@
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
-    svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">SAC MLP hidden width</text>`;
+    svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">SAC MLP hidden width</text>`;
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => WIDTH_STYLE[a.key].tier - WIDTH_STYLE[b.key].tier);
@@ -255,7 +255,7 @@
                : [0, 0.25, 0.5, 0.75, 1.0];
       const xt = [0, xmax / 2, xmax];
 
-      const m = { l: 40, r: 14, t: 25, b: showX ? 34 : 22 };
+      const m = { l: 40, r: 14, t: 28, b: showX ? 34 : 22 };
       const pw = Math.max(40, W - m.l - m.r);
       const ph = Math.max(40, H - m.t - m.b);
       const X = v => m.l + (v / xmax) * pw;
@@ -280,7 +280,7 @@
         const anchor = v === 0 ? 'start' : v === xmax ? 'end' : 'middle';
         svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${v === 0 ? '0' : v + xUnit}</text>`;
       }
-      if (showX) svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Env steps</text>`;
+      if (showX) svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Env steps</text>`;
 
       svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 

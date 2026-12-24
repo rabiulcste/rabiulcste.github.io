@@ -15,7 +15,7 @@
   const ENV = { max: 1, ticks: [[0, "0"], [0.25, ""], [0.5, "0.5M"], [0.75, ""], [1, "1M"]], unit: "Env steps", mk: 0.2 };
   const GRAD = { max: 2, ticks: [[0, "0"], [0.5, ""], [1, "1M"], [1.5, ""], [2, "2M"]], unit: "Gradient steps", phase: 1, mk: 0.4 };
   const PCT = { lo: 0, hi: 100, ticks: [0, 25, 50, 75, 100], f: v => v.toFixed(1) + "%", name: "Success (%)" };
-  const SCORE = { ...PCT, f: v => v.toFixed(1), name: "Normalized score" };
+  const SCORE = { ...PCT, f: v => v.toFixed(1), name: "Normalized score", short: "Norm. score" };
   const FIGS = {
     online: [
       { key: "dmc", title: "DM Control", n: DATA.dmc_tasks.length + " of 24 tasks", n2: DATA.dmc_tasks.length + " tasks", x: ENV, y: { lo: 0, hi: 600, ticks: [0, 150, 300, 450, 600], f: v => v.toFixed(0), name: "Return" }, s: ["w2po", "sac"], live: 1 },
@@ -51,9 +51,10 @@
     const m = { l: 10 + Math.ceil(Math.max(...P.y.ticks.map(v => textW(lab(v), fs)))), r: 14, t: 38, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
-    const ttl = `${letter} ${P.title}`, sub = [` (${P.n})`, P.n2 ? ` (${P.n2})` : "", ""].find(t => textW(ttl, 12.5, 1) + textW(t, 11.5) < W - m.l - m.r) ?? "";
+    const ttl = `${letter} ${P.title}`, sub = [` (${P.n})`, P.n2 ? ` (${P.n2})` : "", ""].find(t => textW(ttl, 13, 1) + textW(t, 11.5) < W - m.l - m.r) ?? "";
+    const yLab = P.x.phase && W < 330 && P.y.short ? P.y.short : P.y.name;
     let g = `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub" dx="2">${sub}</tspan></text>`;
-    g += `<text class="yunit" x="${m.l}" y="26.5">${P.y.name}</text>`;
+    g += `<text class="yunit" x="${m.l}" y="26.5">${yLab}</text>`;
     g += P.y.ticks.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join("");
     g += P.x.ticks.map(([v, l], i) => `<text class="tick" x="${X(v).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${i ? (i == P.x.ticks.length - 1 ? "end" : "middle") : "start"}">${l}</text>`).join("");
     if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 4.5}" text-anchor="middle">${P.x.unit}</text>`;
@@ -119,7 +120,7 @@
   let mode = "all";
   function idea() {
     const el = document.getElementById("idea-plot"), T = DATA.teaser, W = el.clientWidth, H = el.clientHeight;
-    const m = { l: 6, r: 6, t: 20, b: 22 }, a0 = T.a[0], a1 = T.a.at(-1);
+    const m = { l: 10, r: 10, t: 22, b: 22 }, a0 = T.a[0], a1 = T.a.at(-1);
     const X = v => m.l + (v - a0) / (a1 - a0) * (W - m.l - m.r), Y = v => H - m.b - v / 3.6 * (H - m.t - m.b);
     const path = ys => T.a.map((a, i) => (i ? "L" : "M") + X(a).toFixed(1) + " " + Y(ys[i]).toFixed(1)).join("");
     const q = T.q.map(v => v * 0.78);
