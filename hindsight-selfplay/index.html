@@ -51,6 +51,7 @@ bibtex: |
   .eq-dist { color: var(--eq-dist); } .eq-marg { color: var(--eq-marg); } .eq-unc { color: var(--eq-unc); }
 
   /* Replay viewer */
+  #hsp-hero { --wide: 740px; }
   .hsp-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vw, 20px); }
   .hsp-pane-hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 12px; margin: 0 0 8px; font-size: var(--text-secondary); line-height: 1.3; }
   .hsp-pane-hd strong { font-weight: 600; }
@@ -81,25 +82,31 @@ bibtex: |
     .tiles-4 { --cols: 4; }
   }
 
-  /* Unified interactive SVG curves */
+  /* Unified interactive SVG curves (contained inside the 640px reading column) */
   .hsp-mult { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hsp-mult .curve-panel { height: 212px; }
-  .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: end; }
-  .hsp-pair-curves .curve-panel { height: 232px; }
-  .hsp-pair-curves .hsp-legend { margin-bottom: 10px; gap: 3px 10px; font-size: 11.5px; }
-  .hsp-single-curve { max-width: 580px; margin: 0 auto; }
-  .hsp-single-curve .curve-panel { height: 224px; }
-  .hsp-legend { justify-content: flex-start; gap: 6px 18px; margin-bottom: 14px; }
+  .hsp-mult .curve-panel { height: 210px; }
+  .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; padding-inline: 8px; align-items: end; }
+  .hsp-pair-curves .curve-panel { height: 216px; }
+  .hsp-pair-curves .hsp-legend { margin-bottom: 8px; gap: 3px 12px; font-size: 11px; }
+  .hsp-single-curve { max-width: 460px; margin: 0 auto; }
+  .hsp-single-curve .curve-panel { height: 210px; }
+  #width-legend { padding-left: 40px; }
+  .hsp-legend { justify-content: flex-start; gap: 6px 16px; margin-bottom: 12px; }
+  #manip-legend { gap: 4px 10px; font-size: 11.2px; }
+  #manip-legend .sw { margin-right: 4px; }
   @media (max-width: 767px) {
-    .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    .hsp-mult .curve-panel { height: 192px; }
-    .hsp-pair-curves .curve-panel { height: 216px; }
-    .hsp-single-curve .curve-panel { height: 206px; }
+    .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-inline: 10px; }
+    .hsp-single-curve { padding-inline: 10px; }
+    .hsp-mult .curve-panel { height: 206px; }
+    .hsp-pair-curves .curve-panel { height: 210px; }
+    .hsp-single-curve .curve-panel { height: 204px; }
+    #manip-legend { gap: 5px 12px; }
   }
 
   /* Four-backbone dumbbell pair: neutral row labels, blue strictly for HSP */
-  .hsp-bb-panels { align-items: end; }
-  .hsp-chart--bb { --lab: 108px; --val: 66px; }
+  .hsp-bb-panels { align-items: start; gap: 28px; padding-inline: 8px; }
+  .hsp-chart--bb { --lab: 96px; --val: 60px; }
+  .hsp-chart--bb .chart-ticks i { font-size: 11px; }
   .hsp-chart--bb .chart-lab { color: var(--text); font-weight: 400; }
   .hsp-chart--bb .chart-trk .dot-pas { background: var(--muted); }
   .hsp-chart--bb .chart-trk .dot-hsp { background: var(--accent); }
@@ -108,7 +115,7 @@ bibtex: |
   .hsp-chart--bb .chart-val .pas { color: var(--muted); font-size: 11.5px; font-weight: 400; }
   .hsp-chart--bb .chart-val .ours { color: var(--accent); font-weight: 600; }
   @media (max-width: 767px) {
-    .hsp-chart--bb { --lab: 102px; --val: 62px; font-size: 12.5px; }
+    .hsp-chart--bb { --lab: 100px; --val: 62px; font-size: 12.5px; }
   }
   @media (max-width: 480px) {
     #method .scroll mjx-container { font-size: 84% !important; }
@@ -120,7 +127,7 @@ bibtex: |
   @media (prefers-color-scheme: dark) { :root { --sl: #94a3b8; } }
   #hsp-front[data-set="evolution"] :is(.fr-ab, .fr-cap-ab, .fr-k-ab),
   #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev, .fr-k-ev) { display: none; }
-  .hsp-svg { display: block; width: 100%; height: auto; }
+  .hsp-svg { display: block; width: 100%; max-width: 608px; margin-inline: auto; height: auto; }
   .hsp-svg text { font-family: var(--font); font-size: 13px; fill: var(--text); font-variant-numeric: tabular-nums; }
   .hsp-svg .tick { font-size: 12px; fill: var(--muted); }
   .hsp-svg .ax { font-size: 12.5px; fill: var(--text); }
@@ -128,12 +135,12 @@ bibtex: |
   .hsp-svg .axis { stroke: var(--muted); }
   .hsp-front .fr-band { fill: var(--accent); opacity: 0.045; }
   .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
-  .hsp-front .fr-phase { font-size: 12px; font-weight: 500; fill: var(--muted); }
+  .hsp-front .fr-phase { font-size: 12px; font-weight: 600; letter-spacing: 0.005em; fill: var(--muted); }
   .hsp-front .fr-phase-acc { fill: var(--accent); }
   .hsp-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
   .hsp-front .fr-ref-her { stroke: var(--mc-amber); opacity: 0.6; }
   .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
-  .hsp-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
+  .hsp-front .fr-ref-lab { font-size: 11.5px; font-weight: 500; fill: var(--muted); }
   .hsp-front .fr-ref-her-t { fill: var(--mc-amber); }
   .hsp-front .fr-pt { fill: var(--sl); opacity: 0.34; transition: opacity 0.15s, fill 0.15s; }
   .hsp-front .fr-pt:hover { opacity: 0.92; fill: var(--accent); }
@@ -152,14 +159,24 @@ bibtex: |
   .hsp-front .lab { font-size: 12.5px; fill: var(--muted); }
   .hsp-front .lab-acc { fill: var(--accent); font-weight: 600; }
   .hsp-front .lab-sub { font-size: 11.5px; fill: var(--accent); font-weight: 500; }
-  .hsp-front .lab-fail { fill: var(--mc-amber); }
-  @media (max-width: 640px) {
-    .hsp-front .fr-pt { r: 4.4px; }
-    .hsp-front .fr-rec { r: 6.2px; stroke-width: 2.4; }
-    .hsp-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.35); }
-    .hsp-front .lab { font-size: 15px; }
-    .hsp-front :is(.ax, .fr-phase, .tick, .fr-ref-lab) { font-size: 13.5px; }
+  .hsp-front .lab-fail { fill: var(--mc-amber); font-weight: 500; }
+  @media (max-width: 767px) {
+    .hsp-svg { padding-inline: 4px; }
+    .fr-ev .hsp-front .fr-pt { r: 4.8px; }
+    .fr-ev .hsp-front .fr-rec { r: 6.8px; stroke-width: 2.5; }
+    .fr-ev .hsp-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.45); }
+    .fr-ev .hsp-front :is(.fr-path, .fr-front) { stroke-width: 2.1; }
+    .fr-ev .hsp-front .fr-more { display: none; }
+    .fr-ev .hsp-front .lab { font-size: 17.5px; }
+    .fr-ev .hsp-front .lab-sub { font-size: 16.5px; }
+    .fr-ev .hsp-front :is(.ax, .fr-phase, .fr-ref-lab) { font-size: 16px; }
+    .fr-ev .hsp-front .tick { font-size: 15.5px; }
   }
+  .fr-ab .hsp-front .tick { font-size: 11px; }
+  .hsp-front .ab-m-hd { font-size: 11.5px; font-weight: 600; fill: var(--text); }
+  .hsp-front .ab-m-sub { font-size: 10.5px; font-weight: 500; fill: var(--accent); font-variant-numeric: tabular-nums; }
+  .hsp-front .ab-m-row { font-size: 11px; fill: var(--text); }
+  .hsp-front .ab-m-tick { font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
   .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
   .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
   .hsp-front .ab-row { font-size: 12.5px; fill: var(--text); }
@@ -170,7 +187,7 @@ bibtex: |
   .hsp-front .ab-dot { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
   .hsp-front .ab-dot.drop { stroke: var(--mc-amber); }
   .hsp-front .ab-note { font-size: 11px; fill: var(--mc-amber); font-weight: 500; }
-  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; margin-block: 10px 10px; color: var(--muted); font-size: 12.5px; letter-spacing: -0.006em; }
   .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
   .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .fr-key .k-pt { background: var(--sl); opacity: 0.45; }
@@ -270,7 +287,7 @@ bibtex: |
   </ul>
   <p>On equal-size FetchPush buffers (right, 10 seeds), 50&ndash;75% failed episodes match all-success buffers and even 100% failures solve 80% of test goals, whereas dropping failures online collapses learning below 10%.</p>
 
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="hsp-pair-curves">
       <div>
         <div class="legend hsp-legend" id="utd-legend"></div>
@@ -303,7 +320,7 @@ bibtex: |
     <li><strong>Frontier selection and chaining</strong> solve the contact and bottleneck tasks, reaching 0.89 IQM across five seeds ahead of <a href="https://arxiv.org/abs/2006.09641">VDS</a>, <a href="https://arxiv.org/abs/2007.02832">MEGA</a>, <a href="https://arxiv.org/abs/2010.03934">Goal-PLR</a>, <a href="https://arxiv.org/abs/2301.11741">OUTPACE</a>, and SGS+HER (even with matched twin critics), and transfer unchanged to Key&ndash;Door, thin manifolds, and PointMaze-Large.</li>
   </ul>
 
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend hsp-legend" id="manip-legend"></div>
     <div class="curve-mult hsp-mult" id="manip-mult"></div>
     <figcaption>Five seeds (mean &plusmn; 1 std shaded on HSP and Passive Twins). Click any legend entry to toggle or hover to spotlight.</figcaption>
@@ -336,7 +353,7 @@ bibtex: |
     <figure><video data-src="vid/humanoid-u-maze.mp4" poster="vid/humanoid-u-maze.webp" preload="none" width="512" height="512" muted loop playsinline aria-label="Trained CRL+HSP bipedal Humanoid navigating U-maze"></video><figcaption>Humanoid U-Maze</figcaption></figure>
   </div>
 
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend hsp-legend" id="jax-legend"></div>
     <div class="curve-mult hsp-mult" id="jax-mult"></div>
   </figure>
@@ -346,7 +363,7 @@ bibtex: |
   <h2>One rule across four backbones and raw pixels</h2>
   <p>Because HSP reads only normalized reachability estimates from the critics, the same loop applies unchanged across SAC, TD3, distributional <a href="https://arxiv.org/abs/2403.03950">HL-Gauss</a>, and reward-free Contrastive RL. Across 3&ndash;5 seeds, it more than doubles passive success on FetchPush and improves every backbone on ManifoldMaze-8D.</p>
 
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend" aria-hidden="true"><span class="c-base">Passive HER</span><span class="c-ours">HSP (Ours)</span></div>
     <div class="panels hsp-bb-panels">
       <div>
@@ -401,7 +418,7 @@ bibtex: |
     </div>
 
     <div class="fr-set fr-ev">
-<svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-tl">
+<svg class="hsp-svg hsp-front" viewBox="-6 -6 646 402" role="img" aria-labelledby="hsp-fr-tl">
 <title id="hsp-fr-tl">FetchPush-v4 zero-shot success at 100k steps across 97 HSP variants (344 runs) from December 14 to December 22, 2026. Success climbs from early replay scoring (65%) through unified replay (84%) and independent twins with chaining (99%) to the simplified single-equation Final HSP (93% SAC, 98% TD3 and HL-Gauss), while amber branches show falsified designs and failure knockouts.</title>
 <defs>
 <clipPath id="hsp-clip-tl"><rect x="58" y="24" width="566" height="324"/></clipPath>
@@ -415,11 +432,11 @@ bibtex: |
 <text class="fr-phase" x="152.4" y="16" text-anchor="middle">replay &amp; scoring</text>
 <text class="fr-phase fr-phase-acc" x="324.3" y="16" text-anchor="middle">frontier search</text>
 <text class="fr-phase" x="512.9" y="16" text-anchor="middle">1 equation &amp; backbones</text>
-<text class="tick" x="74.0" y="361" text-anchor="middle">14 Dec</text>
+<text class="tick" x="64.0" y="361" text-anchor="start">14 Dec</text>
 <text class="tick" x="207.5" y="361" text-anchor="middle">16 Dec</text>
 <text class="tick" x="341.0" y="361" text-anchor="middle">18 Dec</text>
 <text class="tick" x="474.5" y="361" text-anchor="middle">20 Dec</text>
-<text class="tick" x="608.0" y="361" text-anchor="middle">22 Dec</text>
+<text class="tick" x="618.0" y="361" text-anchor="end">22 Dec</text>
 <line class="grid" x1="64" y1="342.0" x2="618" y2="342.0"/>
 <text class="tick" x="56" y="346.0" text-anchor="end">0%</text>
 <line class="grid" x1="64" y1="268.0" x2="618" y2="268.0"/>
@@ -547,30 +564,31 @@ bibtex: |
 <circle class="fr-rec fail" cx="283.4" cy="204.4" r="4.5"><title>score_uniform (17 Dec, n=5): 46.5% (15–68%)</title></circle>
 <text class="lab lab-fail fr-lab" x="272.4" y="208.4" text-anchor="end">uniform goals</text>
 <circle class="fr-rec fail" cx="298.7" cy="65.2" r="4.5"><title>hsp_shared_redq (17 Dec, n=5): 93.5% (85–98%)</title></circle>
-<text class="lab lab-fail fr-lab" x="288.7" y="55.2" text-anchor="end">shared targets (fails maze)</text>
+<text class="lab lab-fail fr-lab" x="282.0" y="59.0" text-anchor="end">shared targets<tspan class="fr-more"> (fails maze)</tspan></text>
 <circle class="fr-rec fail" cx="553.4" cy="313.9" r="4.5"><title>no_orig_fail_pi0 (21 Dec, n=5): 9.5% (8–10%)</title></circle>
 <text class="lab lab-fail fr-lab" x="543.4" y="317.9" text-anchor="end">no fail calibration</text>
 <circle class="fr-rec" cx="99.7" cy="149.6" r="4.8"><title>hsp_gradual (14 Dec, n=1): 65.0% (65–65%)</title></circle>
 <text class="lab fr-lab" x="107.7" y="166.6" text-anchor="start">early HSP</text>
 <circle class="fr-rec" cx="171.4" cy="93.4" r="4.8"><title>hsp_prop_unified (15 Dec, n=5): 84.0% (62–98%)</title></circle>
-<text class="lab fr-lab" x="161.4" y="98.4" text-anchor="end">unified replay</text>
+<text class="lab fr-lab" x="68.0" y="84.0" text-anchor="start">unified replay</text>
 <circle class="fr-rec" cx="371.3" cy="50.4" r="4.8"><title>p3_l1_chain_fvar (18 Dec, n=5): 98.5% (93–100%)</title></circle>
-<text class="lab fr-lab" x="363.3" y="39.4" text-anchor="middle">twins + chaining</text>
+<text class="lab fr-lab" x="362.0" y="37.0" text-anchor="middle">twins + chaining</text>
 <circle class="fr-rec" cx="485.2" cy="53.4" r="4.5"><title>Final HSP on TD3 &amp; HL-Gauss (20 Dec, n=3): 97.5%</title></circle>
-<text class="lab lab-sub fr-lab" x="499.2" y="42.4" text-anchor="middle">TD3 &amp; HL-Gauss (98%)</text>
+<text class="lab lab-sub fr-lab" x="522.0" y="40.0" text-anchor="middle">TD3 &amp; HL-Gauss<tspan class="fr-more"> (98%)</tspan></text>
 <circle cx="439.4" cy="68.2" r="14.5" fill="var(--accent)" opacity="0.09"/>
 <circle cx="439.4" cy="68.2" r="9.2" fill="var(--accent)" opacity="0.16"/>
 <polygon class="fr-star" points="439.4,60.4 441.4,65.4 446.8,65.8 442.7,69.3 444.0,74.5 439.4,71.7 434.8,74.5 436.1,69.3 432.0,65.8 437.3,65.4"><title>Final HSP 1-eq. SAC (19 Dec, n=5): 92.5% (88–98%)</title></polygon>
-<text class="lab lab-acc fr-lab" x="450.4" y="84.2" text-anchor="start">Final HSP (1 eq.)</text>
+<text class="lab lab-acc fr-lab" x="434.0" y="96.0" text-anchor="middle">Final HSP (1 eq.)</text>
 </g>
 </svg>
     </div>
 
     <div class="fr-set fr-ab">
-<svg class="hsp-svg hsp-front" viewBox="0 0 640 326" role="img" aria-labelledby="hsp-fr-ab">
+<svg class="hsp-svg hsp-front only-desk" viewBox="0 0 640 326" role="img" aria-labelledby="hsp-fr-ab">
 <title id="hsp-fr-ab">Single-factor knockouts of HSP Algorithm 1 across the 6-domain mean (85.2%), Key-Door (96.1%), and ManifoldMaze-20D (73.6%). Removing frontier chaining causes the largest drop (74.5% mean, 59.3% Key-Door, 48.0% Manifold-20D); disagreement-only VDS score drops Key-Door to 68.9%; shared REDQ targets drop Manifold-20D to 64.7%.</title>
 <text class="ab-hd" x="203.0" y="16" text-anchor="middle">6-domain mean</text>
-<text class="ab-sub" x="203.0" y="31" text-anchor="middle">3&ndash;5 seeds</text>
+<text class="ab-sub" x="203.0" y="31" text-anchor="middle">3&ndash;5 seeds &middot; 85.2%</text>
+<rect x="0" y="45" width="640" height="28" rx="4" fill="var(--accent)" opacity="0.045"/>
 <line class="grid" x1="148.0" y1="44" x2="148.0" y2="288"/>
 <text class="tick" x="148.0" y="304" text-anchor="start">70%</text>
 <line class="grid" x1="203.0" y1="44" x2="203.0" y2="288"/>
@@ -580,7 +598,7 @@ bibtex: |
 <line class="fr-ref-acc" x1="231.6" y1="40" x2="231.6" y2="290"/>
 <line class="axis" x1="148.0" y1="288" x2="258.0" y2="288"/>
 <text class="ab-hd" x="333.0" y="16" text-anchor="middle">Key&ndash;Door</text>
-<text class="ab-sub" x="333.0" y="31" text-anchor="middle">50k steps</text>
+<text class="ab-sub" x="333.0" y="31" text-anchor="middle">50k &middot; 96.1%</text>
 <line class="grid" x1="278.0" y1="44" x2="278.0" y2="288"/>
 <text class="tick" x="278.0" y="304" text-anchor="start">50%</text>
 <line class="grid" x1="333.0" y1="44" x2="333.0" y2="288"/>
@@ -590,7 +608,7 @@ bibtex: |
 <line class="fr-ref-acc" x1="379.4" y1="40" x2="379.4" y2="290"/>
 <line class="axis" x1="278.0" y1="288" x2="388.0" y2="288"/>
 <text class="ab-hd" x="463.0" y="16" text-anchor="middle">Manifold-20D</text>
-<text class="ab-sub" x="463.0" y="31" text-anchor="middle">50k steps</text>
+<text class="ab-sub" x="463.0" y="31" text-anchor="middle">50k &middot; 73.6%</text>
 <line class="grid" x1="408.0" y1="44" x2="408.0" y2="288"/>
 <text class="tick" x="408.0" y="304" text-anchor="start">40%</text>
 <line class="grid" x1="463.0" y1="44" x2="463.0" y2="288"/>
@@ -669,6 +687,76 @@ bibtex: |
 <line class="ab-stem drop" x1="481.9" y1="272.8" x2="425.6" y2="272.8"/>
 <circle class="ab-dot drop" cx="425.6" cy="272.8" r="4.0"><title>No frontier chaining — Manifold-20D: 48.0%</title></circle>
 <text class="ab-note" x="528" y="276.2" text-anchor="start">largest drop</text>
+</svg>
+<svg class="hsp-svg hsp-front only-phone" viewBox="0 0 358 274" role="img" aria-labelledby="hsp-fr-ab-m">
+<title id="hsp-fr-ab-m">Single-factor knockouts of HSP Algorithm 1 across the 6-domain mean (85.2%), Key-Door (96.1%), and ManifoldMaze-20D (73.6%).</title>
+<rect x="0" y="37" width="358" height="22" rx="4" fill="var(--accent)" opacity="0.06"/>
+<text class="ab-m-hd" x="158" y="13" text-anchor="middle">6-dom. mean</text>
+<text class="ab-m-sub" x="158" y="27" text-anchor="middle">85.2%</text>
+<line class="grid" x1="124" y1="36" x2="124" y2="246"/>
+<line class="grid" x1="158" y1="36" x2="158" y2="246"/>
+<line class="grid" x1="192" y1="36" x2="192" y2="246"/>
+<line class="fr-ref-acc" x1="175.7" y1="34" x2="175.7" y2="248"/>
+<line class="axis" x1="124" y1="246" x2="192" y2="246"/>
+<text class="ab-m-tick" x="124" y="262" text-anchor="start">70%</text>
+<text class="ab-m-tick" x="192" y="262" text-anchor="end">90%</text>
+<text class="ab-m-hd" x="240" y="13" text-anchor="middle">Key&ndash;Door</text>
+<text class="ab-m-sub" x="240" y="27" text-anchor="middle">96.1%</text>
+<line class="grid" x1="206" y1="36" x2="206" y2="246"/>
+<line class="grid" x1="240" y1="36" x2="240" y2="246"/>
+<line class="grid" x1="274" y1="36" x2="274" y2="246"/>
+<line class="fr-ref-acc" x1="268.7" y1="34" x2="268.7" y2="248"/>
+<line class="axis" x1="206" y1="246" x2="274" y2="246"/>
+<text class="ab-m-tick" x="206" y="262" text-anchor="start">50%</text>
+<text class="ab-m-tick" x="274" y="262" text-anchor="end">100%</text>
+<text class="ab-m-hd" x="321" y="13" text-anchor="middle">Manif.-20D</text>
+<text class="ab-m-sub" x="321" y="27" text-anchor="middle">73.6%</text>
+<line class="grid" x1="288" y1="36" x2="288" y2="246"/>
+<line class="grid" x1="321" y1="36" x2="321" y2="246"/>
+<line class="grid" x1="354" y1="36" x2="354" y2="246"/>
+<line class="fr-ref-acc" x1="332.3" y1="34" x2="332.3" y2="248"/>
+<line class="axis" x1="288" y1="246" x2="354" y2="246"/>
+<text class="ab-m-tick" x="288" y="262" text-anchor="start">40%</text>
+<text class="ab-m-tick" x="354" y="262" text-anchor="end">90%</text>
+<text class="ab-m-row ab-ours" x="116" y="52" text-anchor="end">Full HSP (Alg. 1)</text>
+<circle cx="175.7" cy="48" r="6.5" fill="var(--accent)" opacity="0.16"/><circle class="ab-dot-ours" cx="175.7" cy="48" r="3.6"/>
+<circle cx="268.7" cy="48" r="6.5" fill="var(--accent)" opacity="0.16"/><circle class="ab-dot-ours" cx="268.7" cy="48" r="3.6"/>
+<circle cx="332.3" cy="48" r="6.5" fill="var(--accent)" opacity="0.16"/><circle class="ab-dot-ours" cx="332.3" cy="48" r="3.6"/>
+<line class="grid" x1="124" y1="61" x2="354" y2="61" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="78" text-anchor="end">No prior (&beta;<tspan dy="2" font-size="9">p</tspan><tspan dy="-2"> = 0)</tspan></text>
+<line class="ab-stem" x1="175.7" y1="74" x2="175.3" y2="74"/><circle class="ab-dot" cx="175.3" cy="74" r="3.2"/>
+<line class="ab-stem drop" x1="268.7" y1="74" x2="260.4" y2="74"/><circle class="ab-dot drop" cx="260.4" cy="74" r="3.2"/>
+<line class="ab-stem" x1="332.3" y1="74" x2="330.2" y2="74"/><circle class="ab-dot" cx="330.2" cy="74" r="3.2"/>
+<line class="grid" x1="124" y1="87" x2="354" y2="87" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="104" text-anchor="end">Greedy argmax</text>
+<line class="ab-stem" x1="175.7" y1="100" x2="173.6" y2="100"/><circle class="ab-dot" cx="173.6" cy="100" r="3.2"/>
+<line class="ab-stem" x1="268.7" y1="100" x2="273.8" y2="100"/><circle class="ab-dot" cx="273.8" cy="100" r="3.2"/>
+<line class="ab-stem" x1="332.3" y1="100" x2="342.1" y2="100"/><circle class="ab-dot" cx="342.1" cy="100" r="3.2"/>
+<line class="grid" x1="124" y1="113" x2="354" y2="113" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="130" text-anchor="end">Diff. only &tau;(1&minus;&tau;)</text>
+<line class="ab-stem" x1="175.7" y1="126" x2="169.9" y2="126"/><circle class="ab-dot" cx="169.9" cy="126" r="3.2"/>
+<line class="ab-stem drop" x1="268.7" y1="126" x2="258.6" y2="126"/><circle class="ab-dot drop" cx="258.6" cy="126" r="3.2"/>
+<line class="ab-stem drop" x1="332.3" y1="126" x2="326.2" y2="126"/><circle class="ab-dot drop" cx="326.2" cy="126" r="3.2"/>
+<line class="grid" x1="124" y1="139" x2="354" y2="139" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="156" text-anchor="end">Drop &tau;: (1&minus;&tau;)&sigma;<tspan dy="2" font-size="9">V</tspan></text>
+<line class="ab-stem drop" x1="175.7" y1="152" x2="163.4" y2="152"/><circle class="ab-dot drop" cx="163.4" cy="152" r="3.2"/>
+<line class="ab-stem drop" x1="268.7" y1="152" x2="240.0" y2="152"/><circle class="ab-dot drop" cx="240.0" cy="152" r="3.2"/>
+<line class="ab-stem" x1="332.3" y1="152" x2="331.8" y2="152"/><circle class="ab-dot" cx="331.8" cy="152" r="3.2"/>
+<line class="grid" x1="124" y1="165" x2="354" y2="165" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="182" text-anchor="end">Shared REDQ</text>
+<line class="ab-stem drop" x1="175.7" y1="178" x2="158.0" y2="178"/><circle class="ab-dot drop" cx="158.0" cy="178" r="3.2"/>
+<line class="ab-stem" x1="268.7" y1="178" x2="264.5" y2="178"/><circle class="ab-dot" cx="264.5" cy="178" r="3.2"/>
+<line class="ab-stem drop" x1="332.3" y1="178" x2="320.6" y2="178"/><circle class="ab-dot drop" cx="320.6" cy="178" r="3.2"/>
+<line class="grid" x1="124" y1="191" x2="354" y2="191" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="208" text-anchor="end">&sigma;<tspan dy="2" font-size="9">V</tspan><tspan dy="-2"> only (VDS)</tspan></text>
+<line class="ab-stem drop" x1="175.7" y1="204" x2="155.7" y2="204"/><circle class="ab-dot drop" cx="155.7" cy="204" r="3.2"/>
+<line class="ab-stem drop" x1="268.7" y1="204" x2="231.7" y2="204"/><circle class="ab-dot drop" cx="231.7" cy="204" r="3.2"/>
+<line class="ab-stem" x1="332.3" y1="204" x2="328.0" y2="204"/><circle class="ab-dot" cx="328.0" cy="204" r="3.2"/>
+<line class="grid" x1="124" y1="217" x2="354" y2="217" opacity="0.4"/>
+<text class="ab-m-row" x="116" y="234" text-anchor="end">No chaining</text>
+<line class="ab-stem drop" x1="175.7" y1="230" x2="139.3" y2="230"/><circle class="ab-dot drop" cx="139.3" cy="230" r="3.2"/>
+<line class="ab-stem drop" x1="268.7" y1="230" x2="218.7" y2="230"/><circle class="ab-dot drop" cx="218.7" cy="230" r="3.2"/>
+<line class="ab-stem drop" x1="332.3" y1="230" x2="298.6" y2="230"/><circle class="ab-dot drop" cx="298.6" cy="230" r="3.2"/>
 </svg>
     </div>
 

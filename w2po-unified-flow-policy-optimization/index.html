@@ -37,7 +37,7 @@ bibtex: |
   .eq-push { color: var(--eq-push); } .eq-data { color: var(--eq-data); } .eq-rew { color: var(--accent); } .eq-scale { color: var(--eq-scale); }
   .tiles--sq video { outline: 1px solid var(--border-hairline); outline-offset: -1px; }
   .tiles-head.first { margin-top: 0; }
-  #idea-plot { height: 266px; }
+  #idea-plot { max-width: 480px; height: 206px; margin-inline: auto; }
   #idea-plot text { paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
   .m-svg { display: block; width: 100%; height: auto; }
   .m-svg text { font-family: var(--font); fill: var(--text); }
@@ -57,14 +57,15 @@ bibtex: |
   .m-svg .m-rule { stroke: var(--border); stroke-width: 1; }
   :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; --lrr: #007759; --sl: #475569; }
   @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; --lrr: #3fbf94; --sl: #94a3b8; } }
-  #online-mult .curve-panel { height: 242px; } #offline-mult .curve-panel { height: 210px; } #offline-mult .full { height: 236px; }
+  #online-mult .curve-panel { height: 224px; }
+  #offline-mult .curve-panel { height: 214px; }
+  #offline-mult .full { grid-column: 1 / -1; max-width: 500px; width: 100%; justify-self: center; height: 216px; }
   .curve-panel .phase { stroke: var(--border-muted); stroke-width: 1; stroke-dasharray: 3 3; }
-  #offline-mult .full { grid-column: 1 / -1; }
   /* How W2PO was built: two-view speedrun progression (256k timeline and 1M online-vs-offline frontier). */
   #w2po-front[data-set="1m"] :is(.fr-256k, .fr-cap-256k, .fr-k-256k),
   #w2po-front[data-set="256k"] :is(.fr-1m, .fr-cap-1m) { display: none; }
-  .w2-svg { display: block; width: 100%; height: auto; }
-  .w2-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); }
+  .w2-svg { display: block; width: 100%; max-width: 608px; margin-inline: auto; height: auto; }
+  .w2-svg text { font-family: var(--font); font-size: 15px; fill: var(--text); font-variant-numeric: tabular-nums; }
   .w2-svg .tick { font-size: 13px; fill: var(--muted); }
   .w2-svg .ax { font-size: 13px; fill: var(--text); }
   .w2-svg .grid { stroke: var(--grid); }
@@ -77,13 +78,13 @@ bibtex: |
   .w2-front .fr-rug-note { font-size: 11.5px; font-weight: 500; fill: var(--accent); }
   .w2-front .fr-rug-key { fill: var(--bg); stroke: var(--accent); stroke-width: 1.6; }
   .w2-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
-  .w2-front .fr-phase { font-size: 12px; font-weight: 500; fill: var(--muted); }
+  .w2-front .fr-phase { font-size: 12px; font-weight: 600; letter-spacing: 0.005em; fill: var(--muted); }
   .w2-front .fr-phase-lrr { fill: var(--lrr); }
   .w2-front .fr-phase-acc { fill: var(--accent); }
   .w2-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
   .w2-front .fr-ref-sac { stroke: var(--sac); opacity: 0.65; }
   .w2-front .fr-ref-fql { stroke: var(--fql); opacity: 0.5; }
-  .w2-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
+  .w2-front .fr-ref-lab { font-size: 11.5px; font-weight: 500; fill: var(--muted); }
   .w2-front .fr-ref-sac-t { fill: var(--sac); }
   .w2-front .fr-ref-fql-t { fill: var(--fql); }
   .w2-front .fr-pt { fill: var(--sl); opacity: 0.34; transition: opacity 0.15s, fill 0.15s; }
@@ -104,9 +105,9 @@ bibtex: |
   .w2-front .fr-lab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
   .w2-front .lab { font-size: 13px; fill: var(--muted); }
   .w2-front .lab-acc { fill: var(--accent); font-weight: 600; }
-  .w2-front .lab-fail { fill: var(--eq-push); }
+  .w2-front .lab-fail { fill: var(--eq-push); font-weight: 500; }
   .w2-front .lab-lrr { fill: var(--lrr); font-weight: 600; }
-  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; margin-block: 10px 10px; color: var(--muted); font-size: 12.5px; letter-spacing: -0.006em; }
   .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
   .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
   .fr-key .k-pt { background: var(--sl); opacity: 0.45; }
@@ -120,11 +121,9 @@ bibtex: |
   #speedrun table :is(th, td) { padding-left: 14px; vertical-align: top; }
   #speedrun table :is(th, td):first-child { padding-left: 0; white-space: normal; }
   #speedrun table :is(th, td):nth-child(2) { white-space: nowrap; }
-  @media (max-width: 640px) {
+  @media (max-width: 767px) {
     #speedrun table :is(th, td) { white-space: normal; padding-left: 8px; }
     #speedrun table :is(th, td):first-child { padding-left: 0; }
-  }
-  @media (max-width: 640px) {
     .w2-front .fr-pt, .w2-front .fr-lrr-pt { r: 5px; }
     .w2-front .fr-rec { r: 7.5px; stroke-width: 2.8; }
     .w2-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.6); }
@@ -134,8 +133,12 @@ bibtex: |
     .w2-front :is(.ax, .fr-phase) { font-size: 16px; }
     .w2-front .tick { font-size: 15px; }
     .w2-front :is(.fr-ref-lab, .fr-rug-lab) { font-size: 16px; }
+    .w2-svg { padding-inline: 4px; }
+    #idea-plot { height: 176px; padding-inline: 10px; }
+    #online-mult .curve-panel { height: 214px; }
+    #offline-mult .curve-panel { height: 218px; }
+    #offline-mult .full { max-width: none; height: 220px; }
   }
-  @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
 
 <p class="notice">Work in progress. The MuJoCo runs have finished. The other suites are still running, and their numbers will change. Last updated December 23, 2026.</p>
@@ -380,7 +383,7 @@ bibtex: |
   <h2>One step size across data regimes</h2>
   <p>We test the same setting (\(h = 0.9\)) online, offline, and offline to online (shading shows standard error over seeds; solid lines stop at the latest step reached by at least two seeds of every task).</p>
   <p><strong>Online.</strong> Across 22 <a href="https://arxiv.org/abs/1801.00690">DM Control</a> tasks, W2PO climbs much faster than <a href="https://arxiv.org/abs/1801.01290">SAC</a> early on, reaching a mean return of 414 by 307k steps where SAC is at 175 (and 373 at 1M). On <a href="https://mujoco.org/">MuJoCo</a>, where a Gaussian policy is already strong, W2PO keeps its multi-step flow and matches SAC (1.00 each, with <a href="https://arxiv.org/abs/1802.09477">TD3</a> at 0.97 and <a href="https://arxiv.org/abs/2509.25756">SAC Flow</a> at 1.02 counting two diverged Pendulum seeds).<sup class="fn" id="fnref2"><a href="#fn2" aria-label="Note 2">2</a></sup> The same update also runs purely on-policy from fresh rollouts, though reusing replay nearly doubles return on Hopper, Walker2d, and Ant.</p>
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend" id="online-legend"></div>
     <div class="curve-mult" id="online-mult"></div>
   </figure>
@@ -391,7 +394,7 @@ bibtex: |
     <li><strong>High-dimensional control and Kitchen.</strong> It is well ahead on <code>humanoidmaze</code> (88% vs. 23%) and leads early on D4RL Kitchen.</li>
     <li><strong>Giant mazes and Adroit.</strong> It trails on long-horizon <code>antmaze-giant</code> (7% vs. 92%), on Adroit door and <code>relocate-cloned</code>, and slightly across all 45 OGBench tasks offline (39.4% vs. 42.4%).</li>
   </ul>
-  <figure class="fig wide">
+  <figure class="fig">
     <div class="legend" id="offline-legend"></div>
     <div class="curve-mult" id="offline-mult"></div>
   </figure>
@@ -629,14 +632,14 @@ bibtex: |
 </g>
 <line class="fr-lead" x1="85.2" y1="247.7" x2="94.0" y2="196.0"/>
 <text class="lab fr-lab" x="94.0" y="191.0" text-anchor="middle">tether</text>
-<line class="fr-lead" x1="113.2" y1="264.9" x2="122.0" y2="318.0"/>
-<text class="lab lab-fail fr-lab" x="122.0" y="332.0" text-anchor="middle">gate (runaway)</text>
+<line class="fr-lead" x1="113.2" y1="264.9" x2="119.0" y2="316.0"/>
+<text class="lab lab-fail fr-lab" x="112.0" y="332.0" text-anchor="start">gate (runaway)</text>
 <text class="lab lab-lrr fr-lab" x="320.0" y="152.0" text-anchor="middle">LRR (ratio regression)</text>
 <text class="lab fr-lab" x="443.9" y="264.6" text-anchor="end">twin-Q + replay</text>
 <text class="lab fr-lab" x="449.1" y="180.8" text-anchor="end">Gibbs + critic</text>
-<text class="lab lab-fail fr-lab" x="469.3" y="91.9" text-anchor="end">recursive WFR (0% cube)</text>
+<text class="lab lab-fail fr-lab" x="471.0" y="104.0" text-anchor="end">recursive WFR (0% cube)</text>
 <line class="fr-lead" x1="509.0" y1="73.5" x2="535.0" y2="96.0"/>
-<text class="lab fr-lab" x="632.0" y="112.0" text-anchor="end">data flow (v2)</text>
+<text class="lab fr-lab" x="618.0" y="112.0" text-anchor="end">data flow (v2)</text>
 <text class="lab lab-acc fr-lab" x="583.0" y="54.9" text-anchor="end">W2PO v3</text>
 </svg>
     </div>

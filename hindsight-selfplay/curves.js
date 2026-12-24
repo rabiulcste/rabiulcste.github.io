@@ -51,37 +51,40 @@
   }
 
   // ---- 1. Discrete-x scaling curves: UTD (FetchPush), Failures (FetchPush), MLP Width (4 tasks)
-  function renderLegend(legEl, styles) {
+  function renderLegend(legEl, styles, breakAfter) {
     if (!legEl) return;
-    legEl.innerHTML = Object.keys(styles).map(k => {
+    legEl.innerHTML = Object.keys(styles).map((k, i) => {
       const s = styles[k];
-      return `<b${s.tier === 2 ? ' class="ours"' : ''}>${swatch(s)}${s.label}</b>`;
+      return `<b${s.tier === 2 ? ' class="ours"' : ''}>${swatch(s)}${s.label}</b>` +
+        (breakAfter && i + 1 === breakAfter ? `<span class="legend-br" aria-hidden="true"></span>` : '');
     }).join('');
   }
 
   function drawUtd(el, D) {
     if (!el || !D) return;
-    const W = Math.max(el.clientWidth || 380, 280);
-    const H = Math.max(el.clientHeight || 226, 190);
-    const m = { l: 50, r: 14, t: 28, b: 36 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const isNarrow = window.innerWidth <= 767;
+    const W = Math.max(el.clientWidth || 298, 250);
+    const m = { l: 40, r: 16, t: 30, b: 36 };
+    const ph = isNarrow ? 144 : 150;
+    const H = Math.round(m.t + ph + m.b);
+    el.style.height = H + 'px';
+    const pw = W - m.l - m.r;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
     const Y = v => m.t + (1 - Math.max(0, Math.min(1, v))) * ph;
 
-    let svg = `<text class="ttl" x="${m.l}" y="15">Compute scaling<tspan class="tsub"> · FetchPush (60k)</tspan></text>`;
+    let svg = `<text class="ttl" x="${m.l}" y="14">Compute scaling<tspan class="tsub"> · FetchPush (60k)</tspan></text>`;
     for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
       const yy = Y(v).toFixed(1);
       svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/>`;
-      svg += `<text x="${m.l - 7}" y="${(+yy + 3.6).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+      svg += `<text x="${m.l - 7}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
     }
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
-    svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Update-to-data ratio (+r = resets)</text>`;
-    svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
+    svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Update-to-data ratio (+r = resets)</text>`;
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => UTD_STYLE[a.key].tier - UTD_STYLE[b.key].tier);
@@ -115,34 +118,37 @@
 
   function drawFailures(el, D) {
     if (!el || !D) return;
-    const W = Math.max(el.clientWidth || 380, 280);
-    const H = Math.max(el.clientHeight || 226, 190);
-    const m = { l: 50, r: 14, t: 28, b: 36 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const isNarrow = window.innerWidth <= 767;
+    const W = Math.max(el.clientWidth || 298, 250);
+    const m = { l: 40, r: 16, t: 30, b: 36 };
+    const ph = isNarrow ? 144 : 150;
+    const H = Math.round(m.t + ph + m.b);
+    el.style.height = H + 'px';
+    const pw = W - m.l - m.r;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
-    const Y = v => m.t + (1 - Math.max(0, Math.min(1.05, v)) / 1.05) * ph;
+    const Y = v => m.t + (1 - Math.max(0, Math.min(1, v))) * ph;
 
-    let svg = `<text class="ttl" x="${m.l}" y="15">Learning from failures<tspan class="tsub"> · 8.4k buffer, 10 seeds</tspan></text>`;
+    const failSub = W < 340 ? ' · 8.4k, 10 seeds' : ' · 8.4k buffer, 10 seeds';
+    let svg = `<text class="ttl" x="${m.l}" y="14">Learning from failures<tspan class="tsub">${failSub}</tspan></text>`;
     for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
       const yy = Y(v).toFixed(1);
       svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/>`;
-      svg += `<text x="${m.l - 7}" y="${(+yy + 3.6).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+      svg += `<text x="${m.l - 7}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
     }
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
-    svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Failed episode fraction</text>`;
-    svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
+    svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Failed episode fraction</text>`;
 
     // Online cold-start collapse band (0-10%)
     const y10 = Y(0.10), y0 = Y(0);
     svg += `<defs><marker id="hsp-fail-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     svg += `<rect x="${m.l}" y="${y10.toFixed(1)}" width="${pw}" height="${(y0 - y10).toFixed(1)}" fill="var(--c-rose)" opacity="0.11"/>`;
     svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y10.toFixed(1)}" y2="${y10.toFixed(1)}" stroke="var(--c-rose)" stroke-width="1" stroke-dasharray="3 3" opacity="0.78"/>`;
-    svg += `<text x="${(m.l + 6).toFixed(1)}" y="${(y10 - 7).toFixed(1)}" style="fill:var(--c-rose);font-weight:500;font-size:10.5px">Drop failures online (cold start): 0&ndash;10%</text>`;
+    svg += `<text x="${(m.l + 6).toFixed(1)}" y="${(y10 - 6.5).toFixed(1)}" style="fill:var(--c-rose);font-weight:500;font-size:10.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">Drop failures online (cold start): 0&ndash;10%</text>`;
 
     // All-success reference line
     const yRef = Y(D.mu[0]);
@@ -161,11 +167,11 @@
     }
 
     // Borderless editorial annotation + delicate curved hairline to 100%-failure endpoint
-    svg += `<text x="${(X(0.08)).toFixed(1)}" y="${(Y(0.74)).toFixed(1)}" style="fill:var(--accent);font-weight:600;font-size:10.5px">Offline equal-size buffer</text>`;
-    const tx = ex - 22, ty = Math.min(y10 - 34, ey + 34);
+    svg += `<text x="${(X(0.05)).toFixed(1)}" y="${(Y(0.675)).toFixed(1)}" style="fill:var(--accent);font-weight:600;font-size:10.5px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round">Offline equal-size buffer</text>`;
+    const tx = ex - 16, ty = Y(0.415);
     const sx = tx - 2, sy = ty - 14;
     const hx = ex - 4, hy = ey + 8.5;
-    const cx = ex - 1, cy = ty - 18;
+    const cx = ex - 1, cy = (sy + hy) / 2;
     svg += `<path class="callout-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#hsp-fail-ah)"/>`;
     svg += `<text class="callout-hd" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="end">100% failures &rarr; 80% solved</text>`;
     svg += `<text class="callout-sub" x="${tx.toFixed(1)}" y="${(ty + 13).toFixed(1)}" text-anchor="end">hindsight relabels failures</text>`;
@@ -179,27 +185,29 @@
 
   function drawWidth(el, D) {
     if (!el || !D) return;
-    const W = Math.max(el.clientWidth || 560, 280);
-    const H = Math.max(el.clientHeight || 220, 190);
-    const m = { l: 50, r: 14, t: 28, b: 36 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const isNarrow = window.innerWidth <= 767;
+    const W = Math.max(el.clientWidth || 460, 250);
+    const m = { l: 40, r: 16, t: 30, b: 36 };
+    const ph = isNarrow ? 138 : 144;
+    const H = Math.round(m.t + ph + m.b);
+    el.style.height = H + 'px';
+    const pw = W - m.l - m.r;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
     const Y = v => m.t + (1 - Math.max(0, Math.min(1, v))) * ph;
 
-    let svg = `<text class="ttl" x="${m.l}" y="15">Network width scaling<tspan class="tsub"> · 4-task manipulation mean</tspan></text>`;
+    let svg = `<text class="ttl" x="${m.l}" y="14">Network width scaling<tspan class="tsub"> · 4-task manipulation mean</tspan></text>`;
     for (const v of [0, 0.25, 0.5, 0.75, 1.0]) {
       const yy = Y(v).toFixed(1);
       svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/>`;
-      svg += `<text x="${m.l - 7}" y="${(+yy + 3.6).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+      svg += `<text x="${m.l - 7}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
     }
     for (let i = 0; i < n; i++) {
       const xx = X(i).toFixed(1);
       const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
       svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${D.labels[i]}</text>`;
     }
-    svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">SAC MLP hidden width</text>`;
-    svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
+    svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">SAC MLP hidden width</text>`;
     svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
     const order = [...D.series].sort((a, b) => WIDTH_STYLE[a.key].tier - WIDTH_STYLE[b.key].tier);
@@ -243,47 +251,47 @@
     const panelEls = Array.from(mount.querySelectorAll('.curve-panel'));
 
     function drawOne(el, P, idx) {
-      const W = Math.max(el.clientWidth || 360, 260);
-      const H = Math.max(el.clientHeight || 206, 170);
+      const W = Math.max(el.clientWidth || 296, 250);
       const isNarrow = window.innerWidth <= 767;
-      const showY = isNarrow || idx % 2 === 0;
       const showX = isNarrow || idx >= panels.length - 2;
 
       const xmax = P.budget_k || P.budget_m || 100;
-      const ymax = P.ymax || 1.0;
-      const yt = ymax <= 0.35 ? [0, 0.1, 0.2, 0.3]
-               : ymax <= 0.65 ? [0, 0.2, 0.4, 0.6]
-               : ymax <= 0.85 ? [0, 0.2, 0.4, 0.6, 0.8]
+      const ymaxRaw = P.ymax || 1.0;
+      const yt = ymaxRaw <= 0.35 ? [0, 0.1, 0.2, 0.3]
+               : ymaxRaw <= 0.65 ? [0, 0.2, 0.4, 0.6]
+               : ymaxRaw <= 0.85 ? [0, 0.2, 0.4, 0.6, 0.8]
                : [0, 0.25, 0.5, 0.75, 1.0];
+      const ymax = yt[yt.length - 1];
       const xt = [0, xmax / 2, xmax];
 
-      const m = { l: showY ? 52 : 36, r: 14, t: 25, b: showX ? 34 : 22 };
+      const m = { l: 40, r: 16, t: 28, b: showX ? 34 : 22 };
+      const ph = isNarrow ? 144 : 152;
+      const H = Math.round(m.t + ph + m.b);
+      el.style.height = H + 'px';
       const pw = Math.max(40, W - m.l - m.r);
-      const ph = Math.max(40, H - m.t - m.b);
       const X = v => m.l + (v / xmax) * pw;
       const Y = v => m.t + (1 - Math.max(0, Math.min(ymax, v)) / ymax) * ph;
 
       const cid = `${mountId}-c${idx}`;
-      let svg = `<defs><clipPath id="${cid}"><rect x="${m.l}" y="${m.t - 4}" width="${pw + 5}" height="${ph + 8}"/></clipPath></defs>`;
+      let svg = `<defs><clipPath id="${cid}"><rect x="${m.l}" y="${m.t - 8}" width="${pw + 12}" height="${ph + 16}"/></clipPath></defs>`;
 
       // Clean title (avoid double parentheses on 16-layer ResNet)
       const isD16 = P.id === 'ant_hardest_d16';
       const titleMain = isD16 ? 'AntHardestMaze · 16-layer' : P.title;
-      const titleSub = isD16 ? ` (${xmax}${xUnit}, HSP vs. M=5)` : ` (${xmax}${xUnit})`;
+      const titleSub = isD16 ? (W < 350 ? ` (${xmax}${xUnit})` : ` (${xmax}${xUnit}, HSP vs. M=5)`) : ` (${xmax}${xUnit})`;
       svg += `<text class="ttl" x="${m.l}" y="14">${titleMain}<tspan class="tsub">${titleSub}</tspan></text>`;
 
       for (const v of yt) {
         const yy = Y(v).toFixed(1);
         svg += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}"/>`;
-        svg += `<text x="${m.l - 7}" y="${(+yy + 3.6).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
+        svg += `<text x="${m.l - 7}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
       }
       for (const v of xt) {
         const xx = X(v).toFixed(1);
         const anchor = v === 0 ? 'start' : v === xmax ? 'end' : 'middle';
         svg += `<text x="${xx}" y="${H - m.b + 14}" text-anchor="${anchor}">${v === 0 ? '0' : v + xUnit}</text>`;
       }
-      if (showX) svg += `<text x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Env steps</text>`;
-      if (showY) svg += `<text transform="translate(11 ${m.t + ph / 2}) rotate(-90)" text-anchor="middle">Success</text>`;
+      if (showX) svg += `<text class="ax" x="${m.l + pw / 2}" y="${H - 4}" text-anchor="middle">Env steps</text>`;
 
       svg += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`;
 
@@ -357,7 +365,7 @@
 
   function init() {
     if (typeof HSP_CURVES === 'undefined') return;
-    renderLegend(document.getElementById('utd-legend'), UTD_STYLE);
+    renderLegend(document.getElementById('utd-legend'), UTD_STYLE, 2);
     renderLegend(document.getElementById('width-legend'), WIDTH_STYLE);
     const drawAllSingle = () => {
       drawUtd(document.getElementById('utd-panel'), HSP_CURVES.utd);

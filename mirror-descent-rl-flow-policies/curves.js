@@ -166,18 +166,20 @@
   const last = (S, k) => { const s = S.find(x => x.key == k && x.mu.length); return s && s.mu[s.mu.length - 1][1]; };
   const PANELS = {
     scratch: [
-      { title: 'ManiSkill3', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('ManiSkill', 'Standard benchmark'), msN), { final: 100 })) },
-      { title: 'DM Control', y: 'return / 1000', raw: 1, curves: () => suiteCurves(suite(each(flat('DM Control'), dmcN), { unit: 1000, final: 1000 })),
+      { title: 'ManiSkill3', y: 'Success (%)', curves: () => suiteCurves(suite(each(tier('ManiSkill', 'Standard benchmark'), msN), { final: 100 })) },
+      { title: 'DM Control', y: 'Return / 1000', raw: 1, curves: () => suiteCurves(suite(each(flat('DM Control'), dmcN), { unit: 1000, final: 1000 })),
         note: (S, f) => { const o = ['fpo', 'fpopp'].filter(k => last(S, k) != null).map(k => `${METHOD[k].label} ${f(last(S, k))}`);
-          return [[`LRR ${f(last(S, 'lrr'))}`, o.join(' \u00b7 ')]]; } },
+          return [[`LRR ${f(last(S, 'lrr'))}`, o.join(' \u00b7 ')]]; },
+        noteAt: { rx: 0.14, y: 0.56 } },
       { title: 'Locomotion', y: '% of best return', curves: () => { const R = isaacRuns(); return bestRelative(R, t => done(R.gaussian[t] || []).length); } },
-      { title: 'Assembly', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('Isaac Lab', 'Factory assembly'), facN), { final: 100 }), true) }
+      { title: 'Assembly', y: 'Success (%)', curves: () => suiteCurves(suite(each(tier('Isaac Lab', 'Factory assembly'), facN), { final: 100 }), true) }
     ],
     finetune: [
-      { title: 'Robomimic + DexMG', y: 'success (%)', curves: () => suiteCurves(suite(each(flat('Robomimic + DexMimicGen'), fppN), { ft: 1 }), true),
-        note: (S, f) => { const s = S.find(x => x.key == 'lrr'); return [[`LRR ${f(s.mu[0][1])} \u2192 ${f(last(S, 'lrr'))}`, 'over fine-tuning']]; } },
-      { title: 'Robomimic, state', y: 'success (%)', curves: () => suiteCurves(suite(each(tier('DPPO benchmark', 'Robomimic (state)'), dppoN), { ft: 1 }), true) },
-      { title: 'Kitchen + Robomimic', y: 'success (%)', curves: () => suiteCurves(suite(each([...tier('ReinFlow benchmark', 'Franka Kitchen'), ...tier('ReinFlow benchmark', 'Robomimic')], rfN), { ft: 1 }), true) },
+      { title: 'Robomimic + DexMG', y: 'Success (%)', curves: () => suiteCurves(suite(each(flat('Robomimic + DexMimicGen'), fppN), { ft: 1 }), true),
+        note: (S, f) => { const s = S.find(x => x.key == 'lrr'); return [[`LRR ${f(s.mu[0][1])} \u2192 ${f(last(S, 'lrr'))}`, 'over fine-tuning']]; },
+        noteAt: { rxEnd: 0.88, y: 0.675 } },
+      { title: 'Robomimic, state', y: 'Success (%)', curves: () => suiteCurves(suite(each(tier('DPPO benchmark', 'Robomimic (state)'), dppoN), { ft: 1 }), true) },
+      { title: 'Kitchen + Robomimic', y: 'Success (%)', curves: () => suiteCurves(suite(each([...tier('ReinFlow benchmark', 'Franka Kitchen'), ...tier('ReinFlow benchmark', 'Robomimic')], rfN), { ft: 1 }), true) },
       { title: 'Gym locomotion', y: '% of best return', curves: () => bestRelative(suite(each(tier('ReinFlow benchmark', 'Gym locomotion'), rfN), { ft: 1 })) }
     ]
   };
@@ -210,29 +212,32 @@
   const swatch = s => `<svg class="sw" width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke="${s.c}" stroke-width="${s.w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>${marker(s.mk, 11, 5, s.c, s.cur, 2.6)}</svg>`;
   const look = key => ({ ...METHOD[key], dash: DASH[key], w: key == 'lrr' ? 2.25 : 1.4, cur: key == 'lrr' });
 
-  function plot(el, P, series, show, letter) {
-    const W = el.clientWidth, H = el.clientHeight, fs = 11, raw = P.raw;
+  function plot(el, P, series, show) {
+    const W = el.clientWidth, fs = 10.5, raw = P.raw;
     let y0 = 0, y1 = 1, yt = [0, 0.25, 0.5, 0.75, 1];
     if (raw) {
       const ys = series.flatMap(s => s.mu.map(q => q[1]).concat(s.hi || []));
       y1 = Math.max(...ys) * 1.06; yt = ticks(0, y1);
     }
-    const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + '';
+    const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + (P.pct ? '%' : '');
     const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 10, t: P.title ? 26 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const m = { l: 12 + Math.ceil(Math.max(...yt.map(v => textW(lab(v), fs)))), r: 16, t: P.title ? 38 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const ph = show.ph || 152;
+    const H = Math.round(m.t + ph + m.b);
+    el.style.height = H + 'px';
     const X = v => m.l + v * (W - m.l - m.r);
-    const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const Y = v => m.t + ph - (v - y0) / (y1 - y0) * ph;
     const id = 'clip' + (++clipN);
-    let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 3}" width="${Math.max(0, W - m.l - m.r + 3)}" height="${H - m.t - m.b + 6}"/></clipPath>` +
+    let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 6}" width="${Math.max(0, W - m.l - m.r + 10)}" height="${H - m.t - m.b + 12}"/></clipPath>` +
       `<marker id="${id}a" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     if (P.title) {
-      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r);
-      g += `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
+      const ttl = P.title, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 13, 1) + textW(t, 11.5) < W - m.l - m.r) ?? '';
+      g += `<text class="ttl" x="${m.l}" y="13.5">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
+      if (P.y) g += `<text class="yunit" x="${m.l}" y="27">${P.y}</text>`;
     }
     g += yt.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join('');
-    g += [0, 0.5, 1].map(f => `<text class="tick" x="${X(f).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f * 100}</text>`).join('');
-    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 5}" text-anchor="middle">${P.x || 'env steps (% of budget)'}</text>`;
-    if (show.yn) g += `<text class="ax" transform="translate(${fs + 2} ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${P.y}</text>`;
+    g += [0, 0.5, 1].map(f => `<text class="tick" x="${X(f).toFixed(1)}" y="${H - m.b + fs + 3}" text-anchor="${['start', 'middle', 'end'][f * 2]}">${f * 100}%</text>`).join('');
+    if (show.xn) g += `<text class="ax" x="${(m.l + W - m.r) / 2}" y="${H - 4.5}" text-anchor="middle">${P.x || 'Env steps (% of budget)'}</text>`;
     g += `<line class="axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/><g clip-path="url(#${id})">`;
     const path = p => p.map((q, i) => (i ? 'L' : 'M') + X(q[0]).toFixed(1) + ' ' + Y(q[1]).toFixed(1)).join('');
     const live = series.filter(s => s.mu.length);
@@ -264,40 +269,57 @@
     const lrr = live.find(s => s.cur);
     if (P.note && lrr) {
       const q = lrr.mu[lrr.mu.length - 1], tx = X(q[0]), ty = Y(q[1]);
-      const marks = series.filter(s => !s.cur).map(s => { const p = s.cross || s.mu[s.mu.length - 1]; return [X(p[0]), Y(p[1])]; });
       const lh = 13.5;
-      let best;
-      for (const lines of P.note(series, fv)) {
-        const bw = Math.max(...lines.map((t, i) => textW(t, i ? 10.5 : 11, i == 0))), bh = lh * lines.length;
-        const L = m.l + 8, R = Math.max(L, W - m.r - 14 - bw), T = m.t + 4, B = Math.max(T, H - m.b - 8 - bh);
-        const cost = ([x, y]) => {
-          const hit = covered(x - 4, y - 4, bw + 8, bh + 8);
-          const ex = Math.max(x, Math.min(tx, x + bw)), ey = Math.max(y, Math.min(ty, y + bh)), d = Math.hypot(tx - ex, ty - ey);
-          const n = Math.max(1, Math.floor((d - 10) / 4)), along = Array.from({ length: n }, (_, i) => [ex + (tx - ex) * i / n * (d - 10) / (d || 1), ey + (ty - ey) * i / n * (d - 10) / (d || 1)]);
-          const cross = along.filter(([a, b]) => pts.some(([u, v]) => Math.abs(u - a) < 3 && Math.abs(v - b) < 3)).length +
-            20 * marks.filter(([u, v]) => along.some(([a, b]) => Math.hypot(u - a, v - b) < 9) || (u > x - 6 && u < x + bw + 6 && v > y - 6 && v < y + bh + 6)).length;
-          return hit * 12 + cross * 5 + (x + bw > W - m.r ? 100 : 0) + (d < 22 ? 60 : 0) + d / 7;
-        };
-        const cands = [];
-        for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) cands.push([L + (R - L) * i / 8, T + (B - T) * j / 8]);
-        const at = cands.reduce((a, b) => cost(b) < cost(a) ? b : a);
-        if (!best || cost(at) < best.c) best = { lines, bw, bh, at, c: cost(at) };
-        if (best.c < 60) break;
+      let lines, bw, bh, bx, by, noArrow = false;
+      if (P.noteAt) {
+        lines = P.note(series, fv)[0];
+        bw = Math.max(...lines.map((t, i) => textW(t, i ? 10.5 : 11, i == 0)));
+        bh = lh * lines.length;
+        const rawBx = P.noteAt.rxEnd != null ? X(P.noteAt.rxEnd) - bw : X(P.noteAt.rx ?? 0.2);
+        bx = Math.max(m.l + 4, Math.min(rawBx, W - m.r - bw - 4));
+        by = Math.max(m.t + 3, Math.min(Y(P.noteAt.y), m.t + ph - bh - 4));
+        noArrow = !!P.noteAt.noArrow;
+      } else {
+        const marks = series.filter(s => !s.cur).map(s => { const p = s.cross || s.mu[s.mu.length - 1]; return [X(p[0]), Y(p[1])]; });
+        let best;
+        for (const candLines of P.note(series, fv)) {
+          const cbw = Math.max(...candLines.map((t, i) => textW(t, i ? 10.5 : 11, i == 0))), cbh = lh * candLines.length;
+          const L = m.l + 8, R = Math.max(L, W - m.r - 14 - cbw), T = m.t + 4, B = Math.max(T, H - m.b - 8 - cbh);
+          const cost = ([x, y]) => {
+            const hit = covered(x - 4, y - 4, cbw + 8, cbh + 8);
+            const ex = Math.max(x, Math.min(tx, x + cbw)), ey = Math.max(y, Math.min(ty, y + cbh)), d = Math.hypot(tx - ex, ty - ey);
+            const n = Math.max(1, Math.floor((d - 10) / 4)), along = Array.from({ length: n }, (_, i) => [ex + (tx - ex) * i / n * (d - 10) / (d || 1), ey + (ty - ey) * i / n * (d - 10) / (d || 1)]);
+            const cross = along.filter(([a, b]) => pts.some(([u, v]) => Math.abs(u - a) < 3 && Math.abs(v - b) < 3)).length +
+              20 * marks.filter(([u, v]) => along.some(([a, b]) => Math.hypot(u - a, v - b) < 9) || (u > x - 6 && u < x + cbw + 6 && v > y - 6 && v < y + cbh + 6)).length;
+            return hit * 12 + cross * 25 + (x + cbw > W - m.r ? 100 : 0) + (d < 22 ? 60 : 0) + d / 7;
+          };
+          const cands = [];
+          for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) cands.push([L + (R - L) * i / 8, T + (B - T) * j / 8]);
+          const at = cands.reduce((a, b) => cost(b) < cost(a) ? b : a);
+          if (!best || cost(at) < best.c) best = { lines: candLines, bw: cbw, bh: cbh, at, c: cost(at) };
+          if (best.c < 60) break;
+        }
+        lines = best.lines; bw = best.bw; bh = best.bh;
+        bx = Math.max(m.l + 4, Math.min(best.at[0], W - m.r - bw - 2));
+        by = best.at[1];
       }
-      const { lines, bw, bh, at: [bx, by] } = best;
-      const ex = Math.max(bx, Math.min(tx, bx + bw)), ey = Math.max(by, Math.min(ty, by + bh));
-      const dx = tx - ex, dy = ty - ey, dl = Math.hypot(dx, dy) || 1;
-      const sx = ex + dx * 5 / dl, sy = ey + dy * 5 / dl;
-      const hx = tx - dx * 9 / dl, hy = ty - dy * 9 / dl;
-      const mx = (sx + hx) / 2, my = (sy + hy) / 2;
-      const bend = Math.min(14, dl * 0.18) * (dy >= 0 ? -1 : 1);
-      const cx = mx - dy / dl * bend, cy = my + dx / dl * bend;
-      g += `<path class="callout-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#${id}a)"/>`;
+      if (!noArrow) {
+        const ex = Math.max(bx, Math.min(tx, bx + bw)), ey = Math.max(by, Math.min(ty, by + bh));
+        const dx = tx - ex, dy = ty - ey, dl = Math.hypot(dx, dy) || 1;
+        const sx = ex + dx * 5 / dl, sy = ey + dy * 5 / dl;
+        const hx = tx - dx * 9 / dl, hy = ty - dy * 9 / dl;
+        const mx = (sx + hx) / 2, my = (sy + hy) / 2;
+        const bend = Math.min(14, dl * 0.18) * (dy >= 0 ? -1 : 1);
+        const cx = mx - dy / dl * bend, cy = my + dx / dl * bend;
+        g += `<path class="callout-ln" d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}" marker-end="url(#${id}a)"/>`;
+      }
       lines.forEach((t, i) => {
         g += `<text class="${i ? 'callout-sub' : 'callout-hd'}" x="${bx.toFixed(1)}" y="${(by + 10 + i * lh).toFixed(1)}">${t}</text>`;
       });
     }
-    el.querySelector('svg').innerHTML = g;
+    const svgEl = el.querySelector('svg');
+    svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svgEl.innerHTML = g;
   }
 
   const cache = {};
@@ -309,9 +331,10 @@
       const s = p.curves();
       return s.map(x => ({ ...x, ...look(x.key) }));
     });
-    box.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+    const narrow = window.innerWidth <= 767 || box.clientWidth < 500;
+    box.style.gridTemplateColumns = narrow ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))';
     box.innerHTML = P.map((_, i) => `<div class="curve-panel" id="${name}${i}"><svg></svg></div>`).join('');
-    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: i >= 2, yn: i % 2 == 0 || p.y != P[i - 1].y }, `(${'abcd'[i]})`));
+    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: narrow || i >= 2, yn: narrow || i % 2 == 0 || p.y != P[i - 1].y, ph: narrow ? 144 : 152 }));
     const keys = ORDER.filter(k => data.some(s => s.some(x => x.key == k && x.mu.length)));
     const crossed = data.some(s => s.some(x => x.cross));
     document.getElementById(name + '-legend').innerHTML = keys.map(k => `<b${k == 'lrr' ? ' class="ours"' : ''}>${swatch(look(k))}${METHOD[k].label}</b>`).join('') +
@@ -371,7 +394,8 @@
       `<div class="curve-panel"><svg></svg></div>`;
     const note = (S, f) => { const o = S.filter(s => !s.cur).map(s => `${s.label} ${f(last(S, s.key))}`);
       return [[`${f(last(S, 'lrr'))} of LRR runs stay stable`, o.join(' \u00b7 ')]]; };
-    plot(box.querySelector('.curve-panel'), { y: 'runs still stable (%)', x: 'training budget (%)', grid: STAB, note }, stab, { xn: 1, yn: 1 });
+    const narrow = window.innerWidth <= 767;
+    plot(box.querySelector('.curve-panel'), { pct: 1, x: 'Training budget (%)', grid: STAB, note, noteAt: { rxEnd: 0.96, y: 0.215, noArrow: 1 } }, stab, { xn: 1, yn: 0, ph: narrow ? 142 : 154 });
     box.setAttribute('aria-label', 'Share of from-scratch runs still stable across the training budget, averaged over suites. ' +
       stab.map(s => `${s.label}: ${Math.round(100 * s.mu[s.mu.length - 1][1])}% stable at the end over ${s.n} suites (diverged/finished: ${s.info.join(', ')})`).join('; '));
   }
