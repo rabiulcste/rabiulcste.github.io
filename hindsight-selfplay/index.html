@@ -359,8 +359,8 @@ bibtex: |
 
 <section id="speedrun">
   <h2>How we built HSP, aka Agents BTS</h2>
-  <p>We started by asking why extra gradient steps and wider networks stop helping under sparse rewards, and how failed off-policy rollouts can be put to use. Our first attempt trained a separate actor to propose harder goals, but it failed on day one because it spent half the step budget re-learning navigation.</p>
-  <p>That failure pointed to a simpler idea: the agent already has a replay buffer of visited states and critics estimating reachability. Keeping each critic pair on its own target preserved disagreement, mid-episode chaining made bottleneck tasks tractable, and removing the remaining heuristics reduced goal selection to one equation.</p>
+  <p>I wanted to test a simple hunch from the Era of Experience thread: why does scaling compute or network size stall under sparse rewards, and can self-play make failed rollouts useful? Our first attempt was textbook two-player self-play with a separate goal-proposing actor, and it died on day one&mdash;burning half the budget just re-learning how to move.</p>
+  <p>Dropping the second actor got things moving, though early versions piled on heuristics (prioritized replay, goal archives, perturbed goals) while still getting stuck on harder bottlenecks. Most of the real progress came from seeing that shared targets were killing critic disagreement, then cutting almost everything else until the whole rule fit in ~15 lines.</p>
   <p>We split the workflow into three roles:</p>
   <ul>
     <li><strong>Me (problem &amp; scope).</strong> Framed the scaling question, pushed to simplify (&ldquo;this reads like three ideas; make it one&rdquo;), and insisted on testing where HSP fails.</li>
