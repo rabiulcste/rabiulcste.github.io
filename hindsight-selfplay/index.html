@@ -117,22 +117,32 @@ bibtex: |
 
   /* Agents BTS two-tab SVG figure */
   #hsp-front[data-set="evolution"] :is(.fr-ab, .fr-cap-ab),
-  #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev, .fr-k-ev) { display: none; }
+  #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev) { display: none; }
   .hsp-svg { display: block; width: 100%; height: auto; }
-  .hsp-svg text { font-family: var(--font); font-size: 12.5px; fill: var(--text); font-variant-numeric: tabular-nums; }
-  .hsp-svg .tick { font-size: 12px; fill: var(--muted); }
-  .hsp-svg .tick-main { font-size: 12.5px; font-weight: 600; fill: var(--text); }
+  .hsp-svg text { font-family: var(--font); font-size: 12px; fill: var(--text); font-variant-numeric: tabular-nums; }
+  .hsp-svg .tick { font-size: 11px; fill: var(--muted); }
+  .hsp-svg .tick-main { font-size: 11.5px; font-weight: 600; fill: var(--text); }
   .hsp-svg .tick-main.ours { fill: var(--accent); }
-  .hsp-svg .tick-sub { font-size: 10.5px; fill: var(--muted); }
-  .hsp-svg .ax { font-size: 12px; fill: var(--text); }
+  .hsp-svg .tick-sub { font-size: 10px; fill: var(--muted); }
   .hsp-svg .grid { stroke: var(--grid); stroke-width: 0.7; }
   .hsp-svg .axis { stroke: var(--border-muted); stroke-width: 1; }
   .hsp-front .fr-band { fill: var(--accent); opacity: 0.045; }
-  .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
-  .hsp-front .fr-phase { font-size: 11.5px; font-weight: 500; fill: var(--muted); }
-  .hsp-front .fr-phase-acc { fill: var(--accent); }
+  .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2.5 2.5; }
+  .hsp-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3.5 3; opacity: 0.65; }
+  .hsp-front .fr-ref-lab { font-size: 10px; fill: var(--muted); }
   .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
-  .hsp-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
+  .hsp-front .ev-ttl { font-size: 13px; font-weight: 600; fill: var(--text); letter-spacing: -0.01em; }
+  .hsp-front .ev-delta { font-size: 11.5px; font-weight: 600; fill: var(--accent); }
+  .hsp-front .ev-val { font-size: 11px; font-weight: 500; fill: var(--muted); }
+  .hsp-front .ev-val-fail { font-size: 11px; font-weight: 500; fill: var(--mc-amber); }
+  .hsp-front .ev-val-acc { font-size: 11.5px; font-weight: 600; fill: var(--accent); }
+  .hsp-front .ev-ln-early { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }
+  .hsp-front .ev-ln-acc { fill: none; stroke: var(--accent); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .hsp-front .ev-dot-fail { fill: var(--bg); stroke: var(--mc-amber); stroke-width: 2; }
+  .hsp-front .ev-dot-early { fill: var(--bg); stroke: var(--muted); stroke-width: 1.9; }
+  .hsp-front .ev-dot-v2 { fill: var(--bg); stroke: var(--accent); stroke-width: 2.1; }
+  .hsp-front .ev-dot-final { fill: var(--accent); stroke: var(--bg); stroke-width: 1.4; }
+  .hsp-front .ev-key { font-size: 11px; fill: var(--muted); }
   .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
   .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
   .hsp-front .ab-row { font-size: 12px; fill: var(--text); }
@@ -143,13 +153,6 @@ bibtex: |
   .hsp-front .ab-dot { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
   .hsp-front .ab-dot.drop { stroke: var(--mc-amber); }
   .hsp-front .ab-note { font-size: 11px; fill: var(--mc-amber); font-weight: 500; }
-  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
-  .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
-  .fr-key i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--muted); }
-  .fr-key .k-kd { border-top-color: var(--accent); border-top-width: 2.4px; }
-  .fr-key .k-m8 { border-top-color: var(--c-sky); }
-  .fr-key .k-m20 { border-top-color: var(--c-violet); border-top-style: dashed; }
-  .fr-key .k-pb { border-top-color: var(--c-twins); border-top-style: dotted; }
   #speedrun table :is(th, td):first-child { white-space: nowrap; }
   #speedrun table :is(th, td):nth-child(2) { width: 30%; }
 </style>
@@ -374,61 +377,123 @@ bibtex: |
     </div>
 
     <div class="fr-set fr-ev">
-<svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-ev">
-<title id="hsp-fr-ev">Zero-shot success across four HSP development stages (50k steps): from a separate proposer actor (Key-Door 42%, PushBlock 0%) and early shared-target replay scoring (49% / 5%), through independent twins with frontier chaining (99% / 51%), to the simplified single-equation prior (Key-Door 96%, ManifoldMaze-8D 74%, ManifoldMaze-20D 74%, PushBlock 50%).</title>
-<defs><marker id="hsp-bts-ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect class="fr-band" x="337.0" y="38" width="277.0" height="304"/>
-<line class="fr-div" x1="337.0" y1="38" x2="337.0" y2="342"/>
-<text class="fr-phase" x="198.5" y="18" text-anchor="middle">separate proposer &amp; shared targets</text>
-<text class="fr-phase fr-phase-acc" x="475.5" y="18" text-anchor="middle">independent twins + chaining &rarr; one equation</text>
-<line class="grid" x1="60" y1="342.0" x2="614" y2="342.0"/>
-<text class="tick" x="52" y="346.0" text-anchor="end">0%</text>
-<line class="grid" x1="60" y1="266.0" x2="614" y2="266.0"/>
-<text class="tick" x="52" y="270.0" text-anchor="end">25%</text>
-<line class="grid" x1="60" y1="190.0" x2="614" y2="190.0"/>
-<text class="tick" x="52" y="194.0" text-anchor="end">50%</text>
-<line class="grid" x1="60" y1="114.0" x2="614" y2="114.0"/>
-<text class="tick" x="52" y="118.0" text-anchor="end">75%</text>
-<line class="grid" x1="60" y1="38.0" x2="614" y2="38.0"/>
-<text class="tick" x="52" y="42.0" text-anchor="end">100%</text>
-<line class="axis" x1="60" y1="342" x2="614" y2="342"/>
-<text class="tick-main" x="94.0" y="362" text-anchor="middle">v0</text>
-<text class="tick-sub" x="94.0" y="377" text-anchor="middle">separate proposer</text>
-<text class="tick-main" x="256.0" y="362" text-anchor="middle">v1</text>
-<text class="tick-sub" x="256.0" y="377" text-anchor="middle">replay critics</text>
-<text class="tick-main" x="418.0" y="362" text-anchor="middle">v2</text>
-<text class="tick-sub" x="418.0" y="377" text-anchor="middle">twins + chaining</text>
-<text class="tick-main ours" x="580.0" y="362" text-anchor="middle">Final HSP</text>
-<text class="tick-sub" x="580.0" y="377" text-anchor="middle">single equation</text>
-<text class="ax" transform="translate(15 190.0) rotate(-90)" text-anchor="middle">Zero-shot success (50k steps)</text>
-<path fill="none" stroke="var(--c-twins)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2.5" d="M94.0 342.0 L256.0 325.9 L418.0 187.6 L580.0 189.1"/>
-<circle cx="94.0" cy="342.0" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (v0 separate proposer): 0.0%</title></circle>
-<circle cx="256.0" cy="325.9" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (v1 replay critics): 5.3%</title></circle>
-<circle cx="418.0" cy="187.6" r="3.3" fill="var(--bg)" stroke="var(--c-twins)" stroke-width="1.7"><title>PushBlock (v2 twins + chaining): 50.8%</title></circle>
-<circle cx="580.0" cy="189.1" r="7" fill="var(--c-twins)" opacity="0.14"/>
-<circle cx="580.0" cy="189.1" r="3.8" fill="var(--c-twins)" stroke="var(--bg)" stroke-width="1.3"><title>PushBlock (Final HSP): 50.3%</title></circle>
-<path fill="none" stroke="var(--c-violet)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" d="M256.0 207.3 L418.0 115.8 L580.0 118.3"/>
-<circle cx="256.0" cy="207.3" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (v1 replay critics): 44.3%</title></circle>
-<circle cx="418.0" cy="115.8" r="3.3" fill="var(--bg)" stroke="var(--c-violet)" stroke-width="1.7"><title>ManifoldMaze-20D (v2 twins + chaining): 74.4%</title></circle>
-<circle cx="580.0" cy="118.3" r="7" fill="var(--c-violet)" opacity="0.14"/>
-<circle cx="580.0" cy="118.3" r="3.8" fill="var(--c-violet)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-20D (Final HSP): 73.6%</title></circle>
-<path fill="none" stroke="var(--c-sky)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" d="M256.0 203.4 L418.0 153.8 L580.0 117.0"/>
-<circle cx="256.0" cy="203.4" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (v1 replay critics): 45.6%</title></circle>
-<circle cx="418.0" cy="153.8" r="3.3" fill="var(--bg)" stroke="var(--c-sky)" stroke-width="1.7"><title>ManifoldMaze-8D (v2 twins + chaining): 61.9%</title></circle>
-<circle cx="580.0" cy="117.0" r="7" fill="var(--c-sky)" opacity="0.14"/>
-<circle cx="580.0" cy="117.0" r="3.8" fill="var(--c-sky)" stroke="var(--bg)" stroke-width="1.3"><title>ManifoldMaze-8D (Final HSP): 74.0%</title></circle>
-<path fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M94.0 215.2 L256.0 192.7 L418.0 42.6 L580.0 49.9"/>
-<circle cx="94.0" cy="215.2" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (v0 separate proposer): 41.7%</title></circle>
-<circle cx="256.0" cy="192.7" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (v1 replay critics): 49.1%</title></circle>
-<circle cx="418.0" cy="42.6" r="4.6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"><title>Key–Door (v2 twins + chaining): 98.5%</title></circle>
-<circle cx="580.0" cy="49.9" r="10.5" fill="var(--accent)" opacity="0.15"/>
-<polygon class="fr-star" points="580.0,43.7 581.6,47.6 585.9,47.9 582.7,50.7 583.6,54.9 580.0,52.7 576.4,54.9 577.3,50.7 574.1,47.9 578.4,47.6"><title>Key–Door (Final HSP): 96.1%</title></polygon>
-<path class="callout-ln" d="M97.0 162.0 Q91.0 183.0 93.5 204.5" marker-end="url(#hsp-bts-ah)"/>
-<text class="callout-hd" x="80" y="139" style="stroke:none">Separate proposer failed</text>
-<text class="callout-sub" x="80" y="153" style="stroke:none">burned half the step budget</text>
-<path class="callout-ln" d="M438.0 264.0 Q422.0 236.0 421.5 197.5" marker-end="url(#hsp-bts-ah)"/>
-<text class="callout-hd" x="414" y="282" style="stroke:none">Twins + chaining leap</text>
-<text class="callout-sub" x="414" y="296" style="stroke:none">PushBlock 5% &rarr; 51% &middot; Key&ndash;Door 99%</text>
+<svg class="hsp-svg hsp-front" viewBox="0 0 640 392" role="img" aria-labelledby="hsp-fr-ev">
+<title id="hsp-fr-ev">Zero-shot success across four HSP development stages (50k steps) in a 2-by-2 grid for Key-Door, PushBlock, ManifoldMaze-8D, and ManifoldMaze-20D, with Passive HER reference lines. Key-Door climbs from 42% (v0) and 49% (v1, below 62% Passive HER) to 99% (v2) and 96% (Final HSP); PushBlock from 0% and 5% to 51% and 50%; ManifoldMaze-8D from 46% to 62% and 74% (vs. 31% Passive HER); ManifoldMaze-20D from 44% to 74% and 74% (vs. 36% Passive HER).</title>
+<!-- Top compact story key -->
+<circle class="ev-dot-fail" cx="50" cy="11" r="3.6"/>
+<text class="ev-key" x="60" y="14.5">v0 failed proposer</text>
+<circle class="ev-dot-early" cx="176" cy="11" r="3.6"/>
+<text class="ev-key" x="186" y="14.5">v1 shared targets</text>
+<circle class="ev-dot-final" cx="298" cy="11" r="4"/>
+<text class="ev-key" x="308" y="14.5" style="fill:var(--accent);font-weight:500">v2 &rarr; Final (twins + chaining &rarr; 1 eq.)</text>
+<line class="fr-ref" x1="518" y1="11" x2="536" y2="11"/>
+<text class="ev-key" x="542" y="14.5">Passive HER</text>
+
+<!-- Panel 1: Key-Door -->
+<text class="ev-ttl" x="44" y="40">Key&ndash;Door</text>
+<text class="ev-delta" x="298" y="40" text-anchor="end">42% &rarr; 96%</text>
+<rect class="fr-band" x="173" y="58" width="125" height="114"/>
+<line class="fr-div" x1="173" y1="58" x2="173" y2="172"/>
+<line class="grid" x1="44" y1="58" x2="298" y2="58"/><text class="tick" x="37" y="61.5" text-anchor="end">100%</text>
+<line class="grid" x1="44" y1="115" x2="298" y2="115"/><text class="tick" x="37" y="118.5" text-anchor="end">50%</text>
+<line class="axis" x1="44" y1="172" x2="298" y2="172"/><text class="tick" x="37" y="175.5" text-anchor="end">0%</text>
+<line class="fr-ref" x1="44" y1="101.3" x2="298" y2="101.3"/>
+<text class="fr-ref-lab" x="48" y="96.3">Passive 62%</text>
+<path class="ev-ln-early" d="M74 124.5 L140 116.0"/>
+<path class="ev-ln-acc" d="M140 116.0 L206 59.7 L272 62.4"/>
+<circle class="ev-dot-fail" cx="74" cy="124.5" r="4"><title>Key-Door (v0 separate proposer): 41.7%</title></circle>
+<text class="ev-val-fail" x="74" y="140" text-anchor="middle">42%</text>
+<circle class="ev-dot-early" cx="140" cy="116.0" r="4"><title>Key-Door (v1 shared replay critics): 49.1%</title></circle>
+<text class="ev-val" x="140" y="132" text-anchor="middle">49%</text>
+<circle class="ev-dot-v2" cx="206" cy="59.7" r="4.2"><title>Key-Door (v2 twins + chaining): 98.5%</title></circle>
+<text class="ev-val" x="210" y="77" text-anchor="middle">99%</text>
+<circle cx="272" cy="62.4" r="9.5" fill="var(--accent)" opacity="0.14"/>
+<circle class="ev-dot-final" cx="272" cy="62.4" r="4.6"><title>Key-Door (Final HSP, 1 eq.): 96.1%</title></circle>
+<text class="ev-val-acc" x="272" y="79" text-anchor="middle">96%</text>
+<text class="tick" x="74" y="187" text-anchor="middle">v0</text>
+<text class="tick" x="140" y="187" text-anchor="middle">v1</text>
+<text class="tick" x="206" y="187" text-anchor="middle">v2</text>
+<text class="tick-main ours" x="272" y="187" text-anchor="middle">Final</text>
+
+<!-- Panel 2: PushBlock -->
+<text class="ev-ttl" x="364" y="40">PushBlock</text>
+<text class="ev-delta" x="618" y="40" text-anchor="end">0% &rarr; 50%</text>
+<rect class="fr-band" x="493" y="58" width="125" height="114"/>
+<line class="fr-div" x1="493" y1="58" x2="493" y2="172"/>
+<line class="grid" x1="364" y1="58" x2="618" y2="58"/><text class="tick" x="357" y="61.5" text-anchor="end">100%</text>
+<line class="grid" x1="364" y1="115" x2="618" y2="115"/><text class="tick" x="357" y="118.5" text-anchor="end">50%</text>
+<line class="axis" x1="364" y1="172" x2="618" y2="172"/><text class="tick" x="357" y="175.5" text-anchor="end">0%</text>
+<path class="ev-ln-early" d="M394 172.0 L460 166.0"/>
+<path class="ev-ln-acc" d="M460 166.0 L526 114.1 L592 114.7"/>
+<circle class="ev-dot-fail" cx="394" cy="172.0" r="4"><title>PushBlock (v0 separate proposer): 0.0%</title></circle>
+<text class="ev-val-fail" x="394" y="160" text-anchor="middle">0%</text>
+<circle class="ev-dot-early" cx="460" cy="166.0" r="4"><title>PushBlock (v1 shared replay critics): 5.3%</title></circle>
+<text class="ev-val" x="460" y="154" text-anchor="middle">5%</text>
+<circle class="ev-dot-v2" cx="526" cy="114.1" r="4.2"><title>PushBlock (v2 twins + chaining): 50.8%</title></circle>
+<text class="ev-val" x="526" y="102" text-anchor="middle">51%</text>
+<circle cx="592" cy="114.7" r="9.5" fill="var(--accent)" opacity="0.14"/>
+<circle class="ev-dot-final" cx="592" cy="114.7" r="4.6"><title>PushBlock (Final HSP, 1 eq.): 50.3%</title></circle>
+<text class="ev-val-acc" x="592" y="102" text-anchor="middle">50%</text>
+<text class="tick" x="394" y="187" text-anchor="middle">v0</text>
+<text class="tick" x="460" y="187" text-anchor="middle">v1</text>
+<text class="tick" x="526" y="187" text-anchor="middle">v2</text>
+<text class="tick-main ours" x="592" y="187" text-anchor="middle">Final</text>
+
+<!-- Panel 3: ManifoldMaze-8D -->
+<text class="ev-ttl" x="44" y="218">ManifoldMaze-8D</text>
+<text class="ev-delta" x="298" y="218" text-anchor="end">46% &rarr; 74%</text>
+<rect class="fr-band" x="173" y="236" width="125" height="114"/>
+<line class="fr-div" x1="173" y1="236" x2="173" y2="350"/>
+<line class="grid" x1="44" y1="236" x2="298" y2="236"/><text class="tick" x="37" y="239.5" text-anchor="end">100%</text>
+<line class="grid" x1="44" y1="293" x2="298" y2="293"/><text class="tick" x="37" y="296.5" text-anchor="end">50%</text>
+<line class="axis" x1="44" y1="350" x2="298" y2="350"/><text class="tick" x="37" y="353.5" text-anchor="end">0%</text>
+<line class="fr-ref" x1="44" y1="315.0" x2="298" y2="315.0"/>
+<text class="fr-ref-lab" x="48" y="328.5">Passive 31%</text>
+<text class="tick" x="74" y="344" text-anchor="middle">&mdash;</text>
+<path class="ev-ln-acc" d="M140 298.0 L206 279.4 L272 265.6"/>
+<circle class="ev-dot-early" cx="140" cy="298.0" r="4"><title>ManifoldMaze-8D (v1 shared replay critics): 45.6%</title></circle>
+<text class="ev-val" x="140" y="286" text-anchor="middle">46%</text>
+<circle class="ev-dot-v2" cx="206" cy="279.4" r="4.2"><title>ManifoldMaze-8D (v2 twins + chaining): 61.9%</title></circle>
+<text class="ev-val" x="206" y="267" text-anchor="middle">62%</text>
+<circle cx="272" cy="265.6" r="9.5" fill="var(--accent)" opacity="0.14"/>
+<circle class="ev-dot-final" cx="272" cy="265.6" r="4.6"><title>ManifoldMaze-8D (Final HSP, 1 eq.): 74.0%</title></circle>
+<text class="ev-val-acc" x="272" y="253" text-anchor="middle">74%</text>
+<text class="tick-main" x="74" y="366" text-anchor="middle">v0</text>
+<text class="tick-sub" x="74" y="379" text-anchor="middle">proposer</text>
+<text class="tick-main" x="140" y="366" text-anchor="middle">v1</text>
+<text class="tick-sub" x="140" y="379" text-anchor="middle">shared</text>
+<text class="tick-main" x="206" y="366" text-anchor="middle">v2</text>
+<text class="tick-sub" x="206" y="379" text-anchor="middle">twins+chain</text>
+<text class="tick-main ours" x="272" y="366" text-anchor="middle">Final</text>
+<text class="tick-sub" x="272" y="379" text-anchor="middle">1 equation</text>
+
+<!-- Panel 4: ManifoldMaze-20D -->
+<text class="ev-ttl" x="364" y="218">ManifoldMaze-20D</text>
+<text class="ev-delta" x="618" y="218" text-anchor="end">44% &rarr; 74%</text>
+<rect class="fr-band" x="493" y="236" width="125" height="114"/>
+<line class="fr-div" x1="493" y1="236" x2="493" y2="350"/>
+<line class="grid" x1="364" y1="236" x2="618" y2="236"/><text class="tick" x="357" y="239.5" text-anchor="end">100%</text>
+<line class="grid" x1="364" y1="293" x2="618" y2="293"/><text class="tick" x="357" y="296.5" text-anchor="end">50%</text>
+<line class="axis" x1="364" y1="350" x2="618" y2="350"/><text class="tick" x="357" y="353.5" text-anchor="end">0%</text>
+<line class="fr-ref" x1="364" y1="309.0" x2="618" y2="309.0"/>
+<text class="fr-ref-lab" x="368" y="322.5">Passive 36%</text>
+<text class="tick" x="394" y="344" text-anchor="middle">&mdash;</text>
+<path class="ev-ln-acc" d="M460 299.5 L526 265.2 L592 266.1"/>
+<circle class="ev-dot-early" cx="460" cy="299.5" r="4"><title>ManifoldMaze-20D (v1 shared replay critics): 44.3%</title></circle>
+<text class="ev-val" x="460" y="288" text-anchor="middle">44%</text>
+<circle class="ev-dot-v2" cx="526" cy="265.2" r="4.2"><title>ManifoldMaze-20D (v2 twins + chaining): 74.4%</title></circle>
+<text class="ev-val" x="526" y="253" text-anchor="middle">74%</text>
+<circle cx="592" cy="266.1" r="9.5" fill="var(--accent)" opacity="0.14"/>
+<circle class="ev-dot-final" cx="592" cy="266.1" r="4.6"><title>ManifoldMaze-20D (Final HSP, 1 eq.): 73.6%</title></circle>
+<text class="ev-val-acc" x="592" y="254" text-anchor="middle">74%</text>
+<text class="tick-main" x="394" y="366" text-anchor="middle">v0</text>
+<text class="tick-sub" x="394" y="379" text-anchor="middle">proposer</text>
+<text class="tick-main" x="460" y="366" text-anchor="middle">v1</text>
+<text class="tick-sub" x="460" y="379" text-anchor="middle">shared</text>
+<text class="tick-main" x="526" y="366" text-anchor="middle">v2</text>
+<text class="tick-sub" x="526" y="379" text-anchor="middle">twins+chain</text>
+<text class="tick-main ours" x="592" y="366" text-anchor="middle">Final</text>
+<text class="tick-sub" x="592" y="379" text-anchor="middle">1 equation</text>
 </svg>
     </div>
 
@@ -538,13 +603,7 @@ bibtex: |
 </svg>
     </div>
 
-    <div class="fr-key fr-k-ev" aria-hidden="true">
-      <span><i class="k-kd"></i>Key&ndash;Door</span>
-      <span><i class="k-m8"></i>ManifoldMaze-8D</span>
-      <span><i class="k-m20"></i>ManifoldMaze-20D</span>
-      <span><i class="k-pb"></i>PushBlock</span>
-    </div>
-    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four stages (5 seeds for v2 and Final HSP; hover any point for exact score).</figcaption>
+    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four stages (5 seeds for v2 and Final; dashed lines show Passive HER). The separate proposer (v0) was cut on day one before adding the manifold tasks.</figcaption>
     <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against Final HSP (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points.</figcaption>
   </figure>
 
