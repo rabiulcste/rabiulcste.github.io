@@ -49,7 +49,7 @@
     const W = el.clientWidth, H = el.clientHeight, D = DATA[P.key], fs = 11, roomy = W > 260;
     const lab = v => P.y.t ? P.y.t(v) : P.y.f(v).replace(/\.0%?$|%$/, "");
     const top = 26 + (P.x.phase ? 14 : 0);
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...P.y.ticks.map(v => textW(lab(v), fs))), r: 12, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...P.y.ticks.map(v => textW(lab(v), fs))), r: 14, t: top, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v / P.x.max * (W - m.l - m.r), Y = v => H - m.b - (v - P.y.lo) / (P.y.hi - P.y.lo) * (H - m.t - m.b);
     const path = p => p.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("");
     const ttl = `${letter} ${P.title}`, sub = ` (${P.n})`;
@@ -89,20 +89,22 @@
       g += `<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="7" fill="var(--accent)" opacity="0.16"/>`;
       g += marker(ours.mk, X(q[0]), Y(q[1]), ours.c, 1);
     }
-    el.querySelector("svg").innerHTML = g;
+    const svgEl = el.querySelector("svg");
+    svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svgEl.innerHTML = g;
     el.setAttribute("aria-label", `${P.title} (${P.n}), ${P.y.name}, over ${P.x.max}M ${P.x.unit}. Latest values: ` +
       S.map(s => `${s.label} ${P.y.f(s.p.at(-1)[1])} at ${steps(s.p.at(-1)[0], P.x)}`).join("; ") + ".");
   }
 
-  // Two columns at every width; a full-width panel takes a row of its own. Axis names go on the bottom row (x) and on a
-  // row's first panel or where the metric changes (y).
+  // Two columns on desktop, stacked 1 column on phones; a full-width panel takes a row of its own.
   function figure(name) {
     const box = document.getElementById(name + "-mult"), P = FIGS[name];
-    box.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
+    const narrow = window.innerWidth <= 767 || box.clientWidth < 500;
+    box.style.gridTemplateColumns = narrow ? "minmax(0,1fr)" : "repeat(2,minmax(0,1fr))";
     box.innerHTML = P.map(p => `<div class="curve-panel${p.full ? " full" : ""}" role="img"><svg></svg></div>`).join("");
     let col = 0;
     const pos = P.map(p => { const c = p.full ? 0 : col; col = p.full ? 0 : (col + 1) % 2; return c; });
-    P.forEach((p, i) => panel(box.children[i], p, { xn: i >= P.length - 2, yn: pos[i] == 0 || p.y.name != P[i - 1].y.name }, `(${"abcdefgh"[i]})`));
+    P.forEach((p, i) => panel(box.children[i], p, { xn: narrow || i >= P.length - 2, yn: narrow || pos[i] == 0 || p.y.name != P[i - 1].y.name }, `(${"abcdefgh"[i]})`));
     const keys = [...new Set(P.flatMap(p => p.s))];
     document.getElementById(name + "-legend").innerHTML = keys.map(k => `<b${LOOK[k].ours ? ' class="ours"' : ""}>${swatch(LOOK[k])}${LOOK[k].label}</b>`).join("") +
       (P.some(p => p.live) ? `<b>${dot}latest evaluation, two seeds or more</b>` : "") + (P.some(p => DATA[p.key].early) ? `<b>${early}early reading, fewer seeds</b>` : "");
@@ -137,7 +139,9 @@
     if (on("w2po")) g += `<text x="${X(T.a[io]) + 9}" y="${Y(T.w2po[io]) + 4}" style="fill:var(--accent);font-weight:600">W2PO</text>`;
     g += `<text x="${X(T.a[im]) + 32}" y="${Y(T.mu[im]) - 8}">data flow</text>`;
     g += `<text x="${X(1.62)}" y="${Y(q[peak(q)] * 0.62)}">critic</text>`;
-    el.querySelector("svg").innerHTML = g;
+    const svgEl = el.querySelector("svg");
+    svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svgEl.innerHTML = g;
     const cap = document.getElementById("idea-cap");
     if (cap) cap.textContent = IDEA_CAPS[mode];
   }

@@ -87,18 +87,18 @@ bibtex: |
   .hsp-pair-curves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: end; }
   .hsp-pair-curves .curve-panel { height: 232px; }
   .hsp-pair-curves .hsp-legend { margin-bottom: 10px; gap: 3px 10px; font-size: 11.5px; }
-  .hsp-single-curve { max-width: 580px; margin: 0 auto; }
-  .hsp-single-curve .curve-panel { height: 224px; }
+  .hsp-single-curve { max-width: 560px; margin: 0 auto; }
+  .hsp-single-curve .curve-panel { height: 242px; }
   .hsp-legend { justify-content: flex-start; gap: 6px 18px; margin-bottom: 14px; }
   @media (max-width: 767px) {
     .hsp-mult, .hsp-pair-curves { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    .hsp-mult .curve-panel { height: 192px; }
+    .hsp-mult .curve-panel { height: 196px; }
     .hsp-pair-curves .curve-panel { height: 216px; }
-    .hsp-single-curve .curve-panel { height: 206px; }
+    .hsp-single-curve .curve-panel { height: 214px; }
   }
 
   /* Four-backbone dumbbell pair: neutral row labels, blue strictly for HSP */
-  .hsp-bb-panels { align-items: end; }
+  .hsp-bb-panels { align-items: start; }
   .hsp-chart--bb { --lab: 108px; --val: 66px; }
   .hsp-chart--bb .chart-lab { color: var(--text); font-weight: 400; }
   .hsp-chart--bb .chart-trk .dot-pas { background: var(--muted); }
@@ -153,13 +153,25 @@ bibtex: |
   .hsp-front .lab-acc { fill: var(--accent); font-weight: 600; }
   .hsp-front .lab-sub { font-size: 11.5px; fill: var(--accent); font-weight: 500; }
   .hsp-front .lab-fail { fill: var(--mc-amber); }
-  @media (max-width: 640px) {
-    .hsp-front .fr-pt { r: 4.4px; }
-    .hsp-front .fr-rec { r: 6.2px; stroke-width: 2.4; }
-    .hsp-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.35); }
-    .hsp-front .lab { font-size: 15px; }
-    .hsp-front :is(.ax, .fr-phase, .tick, .fr-ref-lab) { font-size: 13.5px; }
+  @media (max-width: 767px) {
+    .fr-ev .hsp-front .fr-pt { r: 4.8px; }
+    .fr-ev .hsp-front .fr-rec { r: 6.8px; stroke-width: 2.5; }
+    .fr-ev .hsp-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.45); }
+    .fr-ev .hsp-front :is(.fr-path, .fr-front) { stroke-width: 2.1; }
+    .fr-ev .hsp-front .fr-more { display: none; }
+    .fr-ev .hsp-front .lab { font-size: 17.5px; }
+    .fr-ev .hsp-front .lab-sub { font-size: 16.5px; }
+    .fr-ev .hsp-front :is(.ax, .fr-phase, .fr-ref-lab) { font-size: 16px; }
+    .fr-ev .hsp-front .tick { font-size: 15.5px; }
   }
+  .fr-ab .hsp-front .tick { font-size: 11px; }
+  .hsp-front .ab-m-hd { font-size: 12.5px; font-weight: 600; fill: var(--text); }
+  .hsp-front .ab-m-sub { font-size: 11px; font-weight: 400; fill: var(--muted); }
+  .hsp-front .ab-m-row { font-size: 11.5px; fill: var(--text); }
+  .hsp-front .ab-m-val { font-size: 11.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .hsp-front .ab-m-val.ours { fill: var(--accent); font-weight: 600; }
+  .hsp-front .ab-m-val.drop { fill: var(--mc-amber); font-weight: 500; }
+  .hsp-front .ab-m-tick { font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
   .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
   .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
   .hsp-front .ab-row { font-size: 12.5px; fill: var(--text); }
@@ -415,11 +427,11 @@ bibtex: |
 <text class="fr-phase" x="152.4" y="16" text-anchor="middle">replay &amp; scoring</text>
 <text class="fr-phase fr-phase-acc" x="324.3" y="16" text-anchor="middle">frontier search</text>
 <text class="fr-phase" x="512.9" y="16" text-anchor="middle">1 equation &amp; backbones</text>
-<text class="tick" x="74.0" y="361" text-anchor="middle">14 Dec</text>
+<text class="tick" x="64.0" y="361" text-anchor="start">14 Dec</text>
 <text class="tick" x="207.5" y="361" text-anchor="middle">16 Dec</text>
 <text class="tick" x="341.0" y="361" text-anchor="middle">18 Dec</text>
 <text class="tick" x="474.5" y="361" text-anchor="middle">20 Dec</text>
-<text class="tick" x="608.0" y="361" text-anchor="middle">22 Dec</text>
+<text class="tick" x="618.0" y="361" text-anchor="end">22 Dec</text>
 <line class="grid" x1="64" y1="342.0" x2="618" y2="342.0"/>
 <text class="tick" x="56" y="346.0" text-anchor="end">0%</text>
 <line class="grid" x1="64" y1="268.0" x2="618" y2="268.0"/>
@@ -547,17 +559,17 @@ bibtex: |
 <circle class="fr-rec fail" cx="283.4" cy="204.4" r="4.5"><title>score_uniform (17 Dec, n=5): 46.5% (15–68%)</title></circle>
 <text class="lab lab-fail fr-lab" x="272.4" y="208.4" text-anchor="end">uniform goals</text>
 <circle class="fr-rec fail" cx="298.7" cy="65.2" r="4.5"><title>hsp_shared_redq (17 Dec, n=5): 93.5% (85–98%)</title></circle>
-<text class="lab lab-fail fr-lab" x="288.7" y="55.2" text-anchor="end">shared targets (fails maze)</text>
+<text class="lab lab-fail fr-lab" x="282.0" y="59.0" text-anchor="end">shared targets<tspan class="fr-more"> (fails maze)</tspan></text>
 <circle class="fr-rec fail" cx="553.4" cy="313.9" r="4.5"><title>no_orig_fail_pi0 (21 Dec, n=5): 9.5% (8–10%)</title></circle>
 <text class="lab lab-fail fr-lab" x="543.4" y="317.9" text-anchor="end">no fail calibration</text>
 <circle class="fr-rec" cx="99.7" cy="149.6" r="4.8"><title>hsp_gradual (14 Dec, n=1): 65.0% (65–65%)</title></circle>
 <text class="lab fr-lab" x="107.7" y="166.6" text-anchor="start">early HSP</text>
 <circle class="fr-rec" cx="171.4" cy="93.4" r="4.8"><title>hsp_prop_unified (15 Dec, n=5): 84.0% (62–98%)</title></circle>
-<text class="lab fr-lab" x="161.4" y="98.4" text-anchor="end">unified replay</text>
+<text class="lab fr-lab" x="68.0" y="84.0" text-anchor="start">unified replay</text>
 <circle class="fr-rec" cx="371.3" cy="50.4" r="4.8"><title>p3_l1_chain_fvar (18 Dec, n=5): 98.5% (93–100%)</title></circle>
-<text class="lab fr-lab" x="363.3" y="39.4" text-anchor="middle">twins + chaining</text>
+<text class="lab fr-lab" x="362.0" y="37.0" text-anchor="middle">twins + chaining</text>
 <circle class="fr-rec" cx="485.2" cy="53.4" r="4.5"><title>Final HSP on TD3 &amp; HL-Gauss (20 Dec, n=3): 97.5%</title></circle>
-<text class="lab lab-sub fr-lab" x="499.2" y="42.4" text-anchor="middle">TD3 &amp; HL-Gauss (98%)</text>
+<text class="lab lab-sub fr-lab" x="522.0" y="40.0" text-anchor="middle">TD3 &amp; HL-Gauss<tspan class="fr-more"> (98%)</tspan></text>
 <circle cx="439.4" cy="68.2" r="14.5" fill="var(--accent)" opacity="0.09"/>
 <circle cx="439.4" cy="68.2" r="9.2" fill="var(--accent)" opacity="0.16"/>
 <polygon class="fr-star" points="439.4,60.4 441.4,65.4 446.8,65.8 442.7,69.3 444.0,74.5 439.4,71.7 434.8,74.5 436.1,69.3 432.0,65.8 437.3,65.4"><title>Final HSP 1-eq. SAC (19 Dec, n=5): 92.5% (88–98%)</title></polygon>
@@ -567,7 +579,7 @@ bibtex: |
     </div>
 
     <div class="fr-set fr-ab">
-<svg class="hsp-svg hsp-front" viewBox="0 0 640 326" role="img" aria-labelledby="hsp-fr-ab">
+<svg class="hsp-svg hsp-front only-desk" viewBox="0 0 640 326" role="img" aria-labelledby="hsp-fr-ab">
 <title id="hsp-fr-ab">Single-factor knockouts of HSP Algorithm 1 across the 6-domain mean (85.2%), Key-Door (96.1%), and ManifoldMaze-20D (73.6%). Removing frontier chaining causes the largest drop (74.5% mean, 59.3% Key-Door, 48.0% Manifold-20D); disagreement-only VDS score drops Key-Door to 68.9%; shared REDQ targets drop Manifold-20D to 64.7%.</title>
 <text class="ab-hd" x="203.0" y="16" text-anchor="middle">6-domain mean</text>
 <text class="ab-sub" x="203.0" y="31" text-anchor="middle">3&ndash;5 seeds</text>
@@ -669,6 +681,87 @@ bibtex: |
 <line class="ab-stem drop" x1="481.9" y1="272.8" x2="425.6" y2="272.8"/>
 <circle class="ab-dot drop" cx="425.6" cy="272.8" r="4.0"><title>No frontier chaining — Manifold-20D: 48.0%</title></circle>
 <text class="ab-note" x="528" y="276.2" text-anchor="start">largest drop</text>
+</svg>
+<svg class="hsp-svg hsp-front only-phone" viewBox="0 0 358 632" role="img" aria-labelledby="hsp-fr-ab-m">
+<title id="hsp-fr-ab-m">Single-factor knockouts of HSP Algorithm 1 across the 6-domain mean (85.2%), Key-Door (96.1%), and ManifoldMaze-20D (73.6%).</title>
+<g>
+<text class="ab-m-hd" x="140" y="14">6-domain mean<tspan class="ab-m-sub"> · 3&ndash;5 seeds</tspan></text>
+<line class="grid" x1="140.0" y1="24" x2="140.0" y2="184"/>
+<line class="grid" x1="225.0" y1="24" x2="225.0" y2="184"/>
+<line class="grid" x1="310.0" y1="24" x2="310.0" y2="184"/>
+<line class="fr-ref-acc" x1="269.2" y1="22" x2="269.2" y2="186"/>
+<line class="axis" x1="140.0" y1="184" x2="310.0" y2="184"/>
+<text class="ab-m-tick" x="140.0" y="198" text-anchor="start">70%</text>
+<text class="ab-m-tick" x="225.0" y="198" text-anchor="middle">80%</text>
+<text class="ab-m-tick" x="310.0" y="198" text-anchor="end">90%</text>
+<text class="ab-m-row ab-ours" x="130" y="38.5" text-anchor="end">Full HSP (Alg. 1)</text><circle cx="269.2" cy="34.5" r="7" fill="var(--accent)" opacity="0.15"/><circle class="ab-dot-ours" cx="269.2" cy="34.5" r="4.0"/><text class="ab-m-val ours" x="356" y="38.5" text-anchor="end">85.2%</text>
+<line class="grid" x1="140" y1="44.5" x2="310" y2="44.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="58.5" text-anchor="end">No prior (&beta;<tspan dy="2" font-size="9.5">p</tspan><tspan dy="-2"> = 0)</tspan></text><line class="ab-stem" x1="269.2" y1="54.5" x2="268.3" y2="54.5"/><circle class="ab-dot" cx="268.3" cy="54.5" r="3.4"/><text class="ab-m-val" x="356" y="58.5" text-anchor="end">85.1%</text>
+<line class="grid" x1="140" y1="64.5" x2="310" y2="64.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="78.5" text-anchor="end">Greedy argmax</text><line class="ab-stem" x1="269.2" y1="74.5" x2="264.1" y2="74.5"/><circle class="ab-dot" cx="264.1" cy="74.5" r="3.4"/><text class="ab-m-val" x="356" y="78.5" text-anchor="end">84.6%</text>
+<line class="grid" x1="140" y1="84.5" x2="310" y2="84.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="98.5" text-anchor="end">Difficulty &tau;(1&minus;&tau;)</text><line class="ab-stem" x1="269.2" y1="94.5" x2="254.7" y2="94.5"/><circle class="ab-dot" cx="254.7" cy="94.5" r="3.4"/><text class="ab-m-val" x="356" y="98.5" text-anchor="end">83.5%</text>
+<line class="grid" x1="140" y1="104.5" x2="310" y2="104.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="118.5" text-anchor="end">Drop &tau;: (1&minus;&tau;)&sigma;<tspan dy="2" font-size="9.5">V</tspan></text><line class="ab-stem drop" x1="269.2" y1="114.5" x2="238.6" y2="114.5"/><circle class="ab-dot drop" cx="238.6" cy="114.5" r="3.4"/><text class="ab-m-val drop" x="356" y="118.5" text-anchor="end">81.6%</text>
+<line class="grid" x1="140" y1="124.5" x2="310" y2="124.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="138.5" text-anchor="end">Shared REDQ targets</text><line class="ab-stem drop" x1="269.2" y1="134.5" x2="225.0" y2="134.5"/><circle class="ab-dot drop" cx="225.0" cy="134.5" r="3.4"/><text class="ab-m-val drop" x="356" y="138.5" text-anchor="end">80.0%</text>
+<line class="grid" x1="140" y1="144.5" x2="310" y2="144.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="158.5" text-anchor="end">&sigma;<tspan dy="2" font-size="9.5">V</tspan><tspan dy="-2"> only (VDS score)</tspan></text><line class="ab-stem drop" x1="269.2" y1="154.5" x2="219.1" y2="154.5"/><circle class="ab-dot drop" cx="219.1" cy="154.5" r="3.4"/><text class="ab-m-val drop" x="356" y="158.5" text-anchor="end">79.3%</text>
+<line class="grid" x1="140" y1="164.5" x2="310" y2="164.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="178.5" text-anchor="end">No frontier chaining</text><line class="ab-stem drop" x1="269.2" y1="174.5" x2="178.3" y2="174.5"/><circle class="ab-dot drop" cx="178.3" cy="174.5" r="3.4"/><text class="ab-m-val drop" x="356" y="178.5" text-anchor="end">74.5%</text>
+</g>
+<g transform="translate(0 214)">
+<text class="ab-m-hd" x="140" y="14">Key&ndash;Door<tspan class="ab-m-sub"> · 50k steps</tspan></text>
+<line class="grid" x1="140.0" y1="24" x2="140.0" y2="184"/>
+<line class="grid" x1="225.0" y1="24" x2="225.0" y2="184"/>
+<line class="grid" x1="310.0" y1="24" x2="310.0" y2="184"/>
+<line class="fr-ref-acc" x1="296.7" y1="22" x2="296.7" y2="186"/>
+<line class="axis" x1="140.0" y1="184" x2="310.0" y2="184"/>
+<text class="ab-m-tick" x="140.0" y="198" text-anchor="start">50%</text>
+<text class="ab-m-tick" x="225.0" y="198" text-anchor="middle">75%</text>
+<text class="ab-m-tick" x="310.0" y="198" text-anchor="end">100%</text>
+<text class="ab-m-row ab-ours" x="130" y="38.5" text-anchor="end">Full HSP (Alg. 1)</text><circle cx="296.7" cy="34.5" r="7" fill="var(--accent)" opacity="0.15"/><circle class="ab-dot-ours" cx="296.7" cy="34.5" r="4.0"/><text class="ab-m-val ours" x="356" y="38.5" text-anchor="end">96.1%</text>
+<line class="grid" x1="140" y1="44.5" x2="310" y2="44.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="58.5" text-anchor="end">No prior (&beta;<tspan dy="2" font-size="9.5">p</tspan><tspan dy="-2"> = 0)</tspan></text><line class="ab-stem drop" x1="296.7" y1="54.5" x2="276.0" y2="54.5"/><circle class="ab-dot drop" cx="276.0" cy="54.5" r="3.4"/><text class="ab-m-val drop" x="356" y="58.5" text-anchor="end">90.0%</text>
+<line class="grid" x1="140" y1="64.5" x2="310" y2="64.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="78.5" text-anchor="end">Greedy argmax</text><line class="ab-stem" x1="296.7" y1="74.5" x2="309.4" y2="74.5"/><circle class="ab-dot" cx="309.4" cy="74.5" r="3.4"/><text class="ab-m-val" x="356" y="78.5" text-anchor="end">99.8%</text>
+<line class="grid" x1="140" y1="84.5" x2="310" y2="84.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="98.5" text-anchor="end">Difficulty &tau;(1&minus;&tau;)</text><line class="ab-stem drop" x1="296.7" y1="94.5" x2="271.5" y2="94.5"/><circle class="ab-dot drop" cx="271.5" cy="94.5" r="3.4"/><text class="ab-m-val drop" x="356" y="98.5" text-anchor="end">88.7%</text>
+<line class="grid" x1="140" y1="104.5" x2="310" y2="104.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="118.5" text-anchor="end">Drop &tau;: (1&minus;&tau;)&sigma;<tspan dy="2" font-size="9.5">V</tspan></text><line class="ab-stem drop" x1="296.7" y1="114.5" x2="225.0" y2="114.5"/><circle class="ab-dot drop" cx="225.0" cy="114.5" r="3.4"/><text class="ab-m-val drop" x="356" y="118.5" text-anchor="end">75.0%</text>
+<line class="grid" x1="140" y1="124.5" x2="310" y2="124.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="138.5" text-anchor="end">Shared REDQ targets</text><line class="ab-stem" x1="296.7" y1="134.5" x2="286.2" y2="134.5"/><circle class="ab-dot" cx="286.2" cy="134.5" r="3.4"/><text class="ab-m-val" x="356" y="138.5" text-anchor="end">93.0%</text>
+<line class="grid" x1="140" y1="144.5" x2="310" y2="144.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="158.5" text-anchor="end">&sigma;<tspan dy="2" font-size="9.5">V</tspan><tspan dy="-2"> only (VDS score)</tspan></text><line class="ab-stem drop" x1="296.7" y1="154.5" x2="204.3" y2="154.5"/><circle class="ab-dot drop" cx="204.3" cy="154.5" r="3.4"/><text class="ab-m-val drop" x="356" y="158.5" text-anchor="end">68.9%</text>
+<line class="grid" x1="140" y1="164.5" x2="310" y2="164.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="178.5" text-anchor="end">No frontier chaining</text><line class="ab-stem drop" x1="296.7" y1="174.5" x2="171.7" y2="174.5"/><circle class="ab-dot drop" cx="171.7" cy="174.5" r="3.4"/><text class="ab-m-val drop" x="356" y="178.5" text-anchor="end">59.3%</text>
+</g>
+<g transform="translate(0 428)">
+<text class="ab-m-hd" x="140" y="14">Manifold-20D<tspan class="ab-m-sub"> · 50k steps</tspan></text>
+<line class="grid" x1="140.0" y1="24" x2="140.0" y2="184"/>
+<line class="grid" x1="225.0" y1="24" x2="225.0" y2="184"/>
+<line class="grid" x1="310.0" y1="24" x2="310.0" y2="184"/>
+<line class="fr-ref-acc" x1="254.2" y1="22" x2="254.2" y2="186"/>
+<line class="axis" x1="140.0" y1="184" x2="310.0" y2="184"/>
+<text class="ab-m-tick" x="140.0" y="198" text-anchor="start">40%</text>
+<text class="ab-m-tick" x="225.0" y="198" text-anchor="middle">65%</text>
+<text class="ab-m-tick" x="310.0" y="198" text-anchor="end">90%</text>
+<text class="ab-m-row ab-ours" x="130" y="38.5" text-anchor="end">Full HSP (Alg. 1)</text><circle cx="254.2" cy="34.5" r="7" fill="var(--accent)" opacity="0.15"/><circle class="ab-dot-ours" cx="254.2" cy="34.5" r="4.0"/><text class="ab-m-val ours" x="356" y="38.5" text-anchor="end">73.6%</text>
+<line class="grid" x1="140" y1="44.5" x2="310" y2="44.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="58.5" text-anchor="end">No prior (&beta;<tspan dy="2" font-size="9.5">p</tspan><tspan dy="-2"> = 0)</tspan></text><line class="ab-stem" x1="254.2" y1="54.5" x2="248.8" y2="54.5"/><circle class="ab-dot" cx="248.8" cy="54.5" r="3.4"/><text class="ab-m-val" x="356" y="58.5" text-anchor="end">72.0%</text>
+<line class="grid" x1="140" y1="64.5" x2="310" y2="64.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="78.5" text-anchor="end">Greedy argmax</text><line class="ab-stem" x1="254.2" y1="74.5" x2="279.4" y2="74.5"/><circle class="ab-dot" cx="279.4" cy="74.5" r="3.4"/><text class="ab-m-val" x="356" y="78.5" text-anchor="end">81.0%</text>
+<line class="grid" x1="140" y1="84.5" x2="310" y2="84.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="98.5" text-anchor="end">Difficulty &tau;(1&minus;&tau;)</text><line class="ab-stem drop" x1="254.2" y1="94.5" x2="238.3" y2="94.5"/><circle class="ab-dot drop" cx="238.3" cy="94.5" r="3.4"/><text class="ab-m-val drop" x="356" y="98.5" text-anchor="end">68.9%</text>
+<line class="grid" x1="140" y1="104.5" x2="310" y2="104.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="118.5" text-anchor="end">Drop &tau;: (1&minus;&tau;)&sigma;<tspan dy="2" font-size="9.5">V</tspan></text><line class="ab-stem" x1="254.2" y1="114.5" x2="252.8" y2="114.5"/><circle class="ab-dot" cx="252.8" cy="114.5" r="3.4"/><text class="ab-m-val" x="356" y="118.5" text-anchor="end">73.2%</text>
+<line class="grid" x1="140" y1="124.5" x2="310" y2="124.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="138.5" text-anchor="end">Shared REDQ targets</text><line class="ab-stem drop" x1="254.2" y1="134.5" x2="223.9" y2="134.5"/><circle class="ab-dot drop" cx="223.9" cy="134.5" r="3.4"/><text class="ab-m-val drop" x="356" y="138.5" text-anchor="end">64.7%</text>
+<line class="grid" x1="140" y1="144.5" x2="310" y2="144.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="158.5" text-anchor="end">&sigma;<tspan dy="2" font-size="9.5">V</tspan><tspan dy="-2"> only (VDS score)</tspan></text><line class="ab-stem" x1="254.2" y1="154.5" x2="243.1" y2="154.5"/><circle class="ab-dot" cx="243.1" cy="154.5" r="3.4"/><text class="ab-m-val" x="356" y="158.5" text-anchor="end">70.3%</text>
+<line class="grid" x1="140" y1="164.5" x2="310" y2="164.5" opacity="0.45"/>
+<text class="ab-m-row" x="130" y="178.5" text-anchor="end">No frontier chaining</text><line class="ab-stem drop" x1="254.2" y1="174.5" x2="167.2" y2="174.5"/><circle class="ab-dot drop" cx="167.2" cy="174.5" r="3.4"/><text class="ab-m-val drop" x="356" y="178.5" text-anchor="end">48.0%</text>
+</g>
 </svg>
     </div>
 

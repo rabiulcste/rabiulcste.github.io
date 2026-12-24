@@ -219,14 +219,14 @@
     }
     const lab = v => raw ? +v.toFixed(2) + '' : Math.round(v * 100) + '';
     const fv = v => raw ? v.toFixed(2) : Math.round(v * 100) + '%';
-    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 10, t: P.title ? 26 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
+    const m = { l: (show.yn ? fs + 14 : 10) + Math.max(...yt.map(v => textW(lab(v), fs))), r: 14, t: P.title ? 26 : 12, b: (fs + 8) + (show.xn ? fs + 6 : 0) };
     const X = v => m.l + v * (W - m.l - m.r);
     const Y = v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
     const id = 'clip' + (++clipN);
-    let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 3}" width="${Math.max(0, W - m.l - m.r + 3)}" height="${H - m.t - m.b + 6}"/></clipPath>` +
+    let g = `<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t - 6}" width="${Math.max(0, W - m.l - m.r + 10)}" height="${H - m.t - m.b + 12}"/></clipPath>` +
       `<marker id="${id}a" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1.8L6.5 4L2 6.2" fill="none" stroke="var(--accent)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;
     if (P.title) {
-      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r);
+      const ttl = `${letter} ${P.title}`, sub = [` (${P.ntasks} tasks)`, ` (${P.ntasks})`, ''].find(t => textW(ttl, 12.5, 1) + textW(t, 12.5) < W - m.l - m.r) ?? '';
       g += `<text class="ttl" x="${m.l}" y="14">${ttl}<tspan class="tsub">${sub}</tspan></text>`;
     }
     g += yt.map(v => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="tick" x="${m.l - 7}" y="${(Y(v) + fs * 0.35).toFixed(1)}" text-anchor="end">${lab(v)}</text>`).join('');
@@ -284,7 +284,8 @@
         if (!best || cost(at) < best.c) best = { lines, bw, bh, at, c: cost(at) };
         if (best.c < 60) break;
       }
-      const { lines, bw, bh, at: [bx, by] } = best;
+      const { lines, bw, bh, at: [rawBx, by] } = best;
+      const bx = Math.max(m.l + 4, Math.min(rawBx, W - m.r - bw - 2));
       const ex = Math.max(bx, Math.min(tx, bx + bw)), ey = Math.max(by, Math.min(ty, by + bh));
       const dx = tx - ex, dy = ty - ey, dl = Math.hypot(dx, dy) || 1;
       const sx = ex + dx * 5 / dl, sy = ey + dy * 5 / dl;
@@ -297,7 +298,9 @@
         g += `<text class="${i ? 'callout-sub' : 'callout-hd'}" x="${bx.toFixed(1)}" y="${(by + 10 + i * lh).toFixed(1)}">${t}</text>`;
       });
     }
-    el.querySelector('svg').innerHTML = g;
+    const svgEl = el.querySelector('svg');
+    svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svgEl.innerHTML = g;
   }
 
   const cache = {};
@@ -309,9 +312,10 @@
       const s = p.curves();
       return s.map(x => ({ ...x, ...look(x.key) }));
     });
-    box.style.gridTemplateColumns = 'repeat(2,minmax(0,1fr))';
+    const narrow = window.innerWidth <= 767 || box.clientWidth < 500;
+    box.style.gridTemplateColumns = narrow ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))';
     box.innerHTML = P.map((_, i) => `<div class="curve-panel" id="${name}${i}"><svg></svg></div>`).join('');
-    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: i >= 2, yn: i % 2 == 0 || p.y != P[i - 1].y }, `(${'abcd'[i]})`));
+    P.forEach((p, i) => plot(document.getElementById(name + i), p, data[i], { xn: narrow || i >= 2, yn: narrow || i % 2 == 0 || p.y != P[i - 1].y }, `(${'abcd'[i]})`));
     const keys = ORDER.filter(k => data.some(s => s.some(x => x.key == k && x.mu.length)));
     const crossed = data.some(s => s.some(x => x.cross));
     document.getElementById(name + '-legend').innerHTML = keys.map(k => `<b${k == 'lrr' ? ' class="ours"' : ''}>${swatch(look(k))}${METHOD[k].label}</b>`).join('') +

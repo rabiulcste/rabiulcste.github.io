@@ -275,6 +275,7 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
     table { font-size: 12.5px; min-width: 0; }
     thead th { font-size: 12px; }
     td:first-child, th:first-child { padding-left: 0; }
+    table.text :is(th, td):not(:first-child) { padding-left: 10px; }
     .summary :is(th, td):not(:first-child) { padding-left: 6px; }
     #bibtex pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
@@ -325,7 +326,7 @@ figure:has(> .wide) > .wide { width: auto; margin-left: 0; }
 .curve-mult { display: grid; gap: 26px 30px; }
 .curve-panel { position: relative; height: 176px; }
 .curve-panel > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.curve-panel text { font-family: var(--font); font-size: 10.5px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.curve-panel text { font-family: var(--font); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
 .curve-panel .ttl { font-size: 12.5px; font-weight: 600; fill: var(--text); letter-spacing: -0.012em; }
 .curve-panel .tsub { font-weight: 400; fill: var(--muted); letter-spacing: 0; }
 .curve-panel .grid { stroke: var(--grid); stroke-width: 0.7; }
@@ -353,7 +354,8 @@ table.scores thead .q { display: block; font-weight: 400; color: var(--muted); }
     .tiles--pair figcaption { grid-template-columns: 1fr 1fr; }
     .tiles--pair strong { grid-column: 1 / -1; order: -1; }
     .code-diff > div { font-size: 11px; }
-    .curve-panel { height: 160px; }
+    .curve-mult { gap: 20px; }
+    .curve-panel { height: 196px; }
 }
 
 /* DRIFT (drift/index.html): results charts, diagrams and clips that follow the theme and reflow on phones (no sideways scrolling) */

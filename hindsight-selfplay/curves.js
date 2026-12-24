@@ -63,7 +63,7 @@
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 380, 280);
     const H = Math.max(el.clientHeight || 226, 190);
-    const m = { l: 50, r: 14, t: 28, b: 36 };
+    const m = { l: 50, r: 16, t: 28, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -117,7 +117,7 @@
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 380, 280);
     const H = Math.max(el.clientHeight || 226, 190);
-    const m = { l: 50, r: 14, t: 28, b: 36 };
+    const m = { l: 50, r: 16, t: 28, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -181,7 +181,7 @@
     if (!el || !D) return;
     const W = Math.max(el.clientWidth || 560, 280);
     const H = Math.max(el.clientHeight || 220, 190);
-    const m = { l: 50, r: 14, t: 28, b: 36 };
+    const m = { l: 50, r: 16, t: 28, b: 36 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const n = D.labels.length;
     const X = i => m.l + (i / (n - 1)) * pw;
@@ -257,14 +257,14 @@
                : [0, 0.25, 0.5, 0.75, 1.0];
       const xt = [0, xmax / 2, xmax];
 
-      const m = { l: showY ? 52 : 36, r: 14, t: 25, b: showX ? 34 : 22 };
+      const m = { l: showY ? 52 : 42, r: 16, t: 25, b: showX ? 34 : 22 };
       const pw = Math.max(40, W - m.l - m.r);
       const ph = Math.max(40, H - m.t - m.b);
       const X = v => m.l + (v / xmax) * pw;
       const Y = v => m.t + (1 - Math.max(0, Math.min(ymax, v)) / ymax) * ph;
 
       const cid = `${mountId}-c${idx}`;
-      let svg = `<defs><clipPath id="${cid}"><rect x="${m.l}" y="${m.t - 4}" width="${pw + 5}" height="${ph + 8}"/></clipPath></defs>`;
+      let svg = `<defs><clipPath id="${cid}"><rect x="${m.l}" y="${m.t - 8}" width="${pw + 12}" height="${ph + 16}"/></clipPath></defs>`;
 
       // Clean title (avoid double parentheses on 16-layer ResNet)
       const isD16 = P.id === 'ant_hardest_d16';

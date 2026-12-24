@@ -57,7 +57,7 @@ bibtex: |
   .m-svg .m-rule { stroke: var(--border); stroke-width: 1; }
   :root { --sac: #3d5fa8; --td3: #d4793a; --fql: #8e6cc8; --rlpd: #d4793a; --dppo: #b8456f; --lrr: #007759; --sl: #475569; }
   @media (prefers-color-scheme: dark) { :root { --sac: #668ee0; --td3: #e69256; --fql: #b197f2; --rlpd: #e69256; --dppo: #e067a8; --lrr: #3fbf94; --sl: #94a3b8; } }
-  #online-mult .curve-panel { height: 242px; } #offline-mult .curve-panel { height: 210px; } #offline-mult .full { height: 236px; }
+  #online-mult .curve-panel { height: 242px; } #offline-mult .curve-panel { height: 220px; } #offline-mult .full { height: 268px; }
   .curve-panel .phase { stroke: var(--border-muted); stroke-width: 1; stroke-dasharray: 3 3; }
   #offline-mult .full { grid-column: 1 / -1; }
   /* How W2PO was built: two-view speedrun progression (256k timeline and 1M online-vs-offline frontier). */
@@ -120,11 +120,9 @@ bibtex: |
   #speedrun table :is(th, td) { padding-left: 14px; vertical-align: top; }
   #speedrun table :is(th, td):first-child { padding-left: 0; white-space: normal; }
   #speedrun table :is(th, td):nth-child(2) { white-space: nowrap; }
-  @media (max-width: 640px) {
+  @media (max-width: 767px) {
     #speedrun table :is(th, td) { white-space: normal; padding-left: 8px; }
     #speedrun table :is(th, td):first-child { padding-left: 0; }
-  }
-  @media (max-width: 640px) {
     .w2-front .fr-pt, .w2-front .fr-lrr-pt { r: 5px; }
     .w2-front .fr-rec { r: 7.5px; stroke-width: 2.8; }
     .w2-front .fr-star { transform-box: fill-box; transform-origin: center; transform: scale(1.6); }
@@ -134,8 +132,10 @@ bibtex: |
     .w2-front :is(.ax, .fr-phase) { font-size: 16px; }
     .w2-front .tick { font-size: 15px; }
     .w2-front :is(.fr-ref-lab, .fr-rug-lab) { font-size: 16px; }
+    #idea-plot { height: 224px; }
+    #online-mult .curve-panel, #offline-mult .curve-panel { height: 214px; }
+    #offline-mult .full { height: 222px; }
   }
-  @media (max-width: 767px) { #idea-plot { height: 224px; } }
 </style>
 
 <p class="notice">Work in progress. The MuJoCo runs have finished. The other suites are still running, and their numbers will change. Last updated December 23, 2026.</p>
@@ -629,14 +629,14 @@ bibtex: |
 </g>
 <line class="fr-lead" x1="85.2" y1="247.7" x2="94.0" y2="196.0"/>
 <text class="lab fr-lab" x="94.0" y="191.0" text-anchor="middle">tether</text>
-<line class="fr-lead" x1="113.2" y1="264.9" x2="122.0" y2="318.0"/>
-<text class="lab lab-fail fr-lab" x="122.0" y="332.0" text-anchor="middle">gate (runaway)</text>
+<line class="fr-lead" x1="113.2" y1="264.9" x2="119.0" y2="316.0"/>
+<text class="lab lab-fail fr-lab" x="112.0" y="332.0" text-anchor="start">gate (runaway)</text>
 <text class="lab lab-lrr fr-lab" x="320.0" y="152.0" text-anchor="middle">LRR (ratio regression)</text>
 <text class="lab fr-lab" x="443.9" y="264.6" text-anchor="end">twin-Q + replay</text>
 <text class="lab fr-lab" x="449.1" y="180.8" text-anchor="end">Gibbs + critic</text>
-<text class="lab lab-fail fr-lab" x="469.3" y="91.9" text-anchor="end">recursive WFR (0% cube)</text>
+<text class="lab lab-fail fr-lab" x="471.0" y="104.0" text-anchor="end">recursive WFR (0% cube)</text>
 <line class="fr-lead" x1="509.0" y1="73.5" x2="535.0" y2="96.0"/>
-<text class="lab fr-lab" x="632.0" y="112.0" text-anchor="end">data flow (v2)</text>
+<text class="lab fr-lab" x="618.0" y="112.0" text-anchor="end">data flow (v2)</text>
 <text class="lab lab-acc fr-lab" x="583.0" y="54.9" text-anchor="end">W2PO v3</text>
 </svg>
     </div>
