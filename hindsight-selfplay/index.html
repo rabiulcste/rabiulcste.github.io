@@ -116,36 +116,38 @@ bibtex: |
   }
 
   /* Agents BTS two-tab SVG figure */
-  #hsp-front[data-set="evolution"] :is(.fr-ab, .fr-cap-ab),
-  #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev) { display: none; }
+  :root { --sl: #475569; }
+  @media (prefers-color-scheme: dark) { :root { --sl: #94a3b8; } }
+  #hsp-front[data-set="evolution"] :is(.fr-ab, .fr-cap-ab, .fr-k-ab),
+  #hsp-front[data-set="ablations"] :is(.fr-ev, .fr-cap-ev, .fr-k-ev) { display: none; }
   .hsp-svg { display: block; width: 100%; height: auto; }
-  .hsp-svg text { font-family: var(--font); font-size: 12px; fill: var(--text); font-variant-numeric: tabular-nums; }
-  .hsp-svg .tick { font-size: 11px; fill: var(--muted); }
-  .hsp-svg .tick-main { font-size: 11.5px; font-weight: 600; fill: var(--text); }
-  .hsp-svg .tick-main.ours { fill: var(--accent); }
-  .hsp-svg .tick-sub { font-size: 10px; fill: var(--muted); }
-  .hsp-svg .grid { stroke: var(--grid); stroke-width: 0.7; }
-  .hsp-svg .axis { stroke: var(--border-muted); stroke-width: 1; }
+  .hsp-svg text { font-family: var(--font); font-size: 13px; fill: var(--text); font-variant-numeric: tabular-nums; }
+  .hsp-svg .tick { font-size: 12px; fill: var(--muted); }
+  .hsp-svg .ax { font-size: 12.5px; fill: var(--text); }
+  .hsp-svg .grid { stroke: var(--grid); }
+  .hsp-svg .axis { stroke: var(--muted); }
   .hsp-front .fr-band { fill: var(--accent); opacity: 0.045; }
-  .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2.5 2.5; }
-  .hsp-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3.5 3; opacity: 0.65; }
-  .hsp-front .fr-ref-lab { font-size: 10px; fill: var(--muted); }
+  .hsp-front .fr-div { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+  .hsp-front .fr-phase { font-size: 12px; font-weight: 500; fill: var(--muted); }
+  .hsp-front .fr-phase-acc { fill: var(--accent); }
+  .hsp-front .fr-ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.7; }
+  .hsp-front .fr-ref-her { stroke: var(--mc-amber); opacity: 0.6; }
   .hsp-front .fr-ref-acc { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 3 3; opacity: 0.55; }
-  .hsp-front .ev-ttl { font-size: 13px; font-weight: 600; fill: var(--text); letter-spacing: -0.01em; }
-  .hsp-front .ev-delta { font-size: 11.5px; font-weight: 600; fill: var(--accent); }
-  .hsp-front .ev-val { font-size: 11px; font-weight: 500; fill: var(--muted); }
-  .hsp-front .ev-val-fail { font-size: 11px; font-weight: 500; fill: var(--mc-amber); }
-  .hsp-front .ev-val-acc { font-size: 11.5px; font-weight: 600; fill: var(--accent); }
-  .hsp-front .ev-ln-early { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }
-  .hsp-front .ev-ln-acc { fill: none; stroke: var(--accent); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
-  .hsp-front .ev-dot-fail { fill: var(--bg); stroke: var(--mc-amber); stroke-width: 2; }
-  .hsp-front .ev-dot-early { fill: var(--bg); stroke: var(--muted); stroke-width: 1.9; }
-  .hsp-front .ev-dot-v2 { fill: var(--bg); stroke: var(--accent); stroke-width: 2.1; }
-  .hsp-front .ev-dot-final { fill: var(--accent); stroke: var(--bg); stroke-width: 1.4; }
-  .hsp-front .ev-key { font-size: 11px; fill: var(--muted); }
+  .hsp-front .fr-ref-lab { font-size: 11.5px; fill: var(--muted); }
+  .hsp-front .fr-ref-her-t { fill: var(--mc-amber); }
+  .hsp-front .fr-pt { fill: var(--sl); opacity: 0.34; }
+  .hsp-front .fr-front { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0.28; }
+  .hsp-front .fr-path { fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-dasharray: 2.5 2.5; }
+  .hsp-front .fr-rec { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .hsp-front .fr-rec.fail { stroke: var(--mc-amber); }
+  .hsp-front .fr-star { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
+  .hsp-front .fr-lab { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+  .hsp-front .lab { font-size: 12.5px; fill: var(--muted); }
+  .hsp-front .lab-acc { fill: var(--accent); font-weight: 600; }
+  .hsp-front .lab-fail { fill: var(--mc-amber); }
   .hsp-front .ab-hd { font-size: 13px; font-weight: 600; fill: var(--text); }
   .hsp-front .ab-sub { font-size: 11px; fill: var(--muted); }
-  .hsp-front .ab-row { font-size: 12px; fill: var(--text); }
+  .hsp-front .ab-row { font-size: 12.5px; fill: var(--text); }
   .hsp-front .ab-ours { fill: var(--accent); font-weight: 600; }
   .hsp-front .ab-dot-ours { fill: var(--accent); stroke: var(--bg); stroke-width: 1.2; }
   .hsp-front .ab-stem { stroke: var(--muted); stroke-width: 1.8; opacity: 0.55; }
@@ -153,6 +155,13 @@ bibtex: |
   .hsp-front .ab-dot { fill: var(--bg); stroke: var(--muted); stroke-width: 1.8; }
   .hsp-front .ab-dot.drop { stroke: var(--mc-amber); }
   .hsp-front .ab-note { font-size: 11px; fill: var(--mc-amber); font-weight: 500; }
+  .fr-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; margin-block: 8px 12px; color: var(--muted); font-size: var(--text-secondary); }
+  .fr-key span { display: inline-flex; align-items: center; gap: 6px; }
+  .fr-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .fr-key .k-pt { background: var(--sl); opacity: 0.45; }
+  .fr-key .k-rec { border: 2px solid var(--accent); }
+  .fr-key .k-fail { border: 2px solid var(--mc-amber); }
+  .fr-key .k-path { width: 18px; height: 0; border-radius: 0; border-top: 2px dotted var(--accent); }
   #speedrun table :is(th, td):first-child { white-space: nowrap; }
   #speedrun table :is(th, td):nth-child(2) { width: 30%; }
 </style>
@@ -372,128 +381,157 @@ bibtex: |
 
   <figure class="fig" id="hsp-front" data-set="evolution">
     <div class="tabs" id="hsp-front-tabs" role="tablist" aria-label="Development view">
-      <button type="button" role="tab" data-set="evolution" aria-selected="true">Idea progression</button>
+      <button type="button" role="tab" data-set="evolution" aria-selected="true">Speedrun timeline</button>
       <button type="button" role="tab" data-set="ablations" aria-selected="false">Ablations</button>
     </div>
 
     <div class="fr-set fr-ev">
-<svg class="hsp-svg hsp-front" viewBox="0 0 640 392" role="img" aria-labelledby="hsp-fr-ev">
-<title id="hsp-fr-ev">Zero-shot success across four HSP development stages (50k steps) in a 2-by-2 grid for Key-Door, PushBlock, ManifoldMaze-8D, and ManifoldMaze-20D, with Passive HER reference lines. Key-Door climbs from 42% (v0) and 49% (v1, below 62% Passive HER) to 99% (v2) and 96% (Final HSP); PushBlock from 0% and 5% to 51% and 50%; ManifoldMaze-8D from 46% to 62% and 74% (vs. 31% Passive HER); ManifoldMaze-20D from 44% to 74% and 74% (vs. 36% Passive HER).</title>
-<!-- Top compact story key -->
-<circle class="ev-dot-fail" cx="50" cy="11" r="3.6"/>
-<text class="ev-key" x="60" y="14.5">v0 failed proposer</text>
-<circle class="ev-dot-early" cx="176" cy="11" r="3.6"/>
-<text class="ev-key" x="186" y="14.5">v1 shared targets</text>
-<circle class="ev-dot-final" cx="298" cy="11" r="4"/>
-<text class="ev-key" x="308" y="14.5" style="fill:var(--accent);font-weight:500">v2 &rarr; Final (twins + chaining &rarr; 1 eq.)</text>
-<line class="fr-ref" x1="518" y1="11" x2="536" y2="11"/>
-<text class="ev-key" x="542" y="14.5">Passive HER</text>
-
-<!-- Panel 1: Key-Door -->
-<text class="ev-ttl" x="44" y="40">Key&ndash;Door</text>
-<text class="ev-delta" x="298" y="40" text-anchor="end">42% &rarr; 96%</text>
-<rect class="fr-band" x="173" y="58" width="125" height="114"/>
-<line class="fr-div" x1="173" y1="58" x2="173" y2="172"/>
-<line class="grid" x1="44" y1="58" x2="298" y2="58"/><text class="tick" x="37" y="61.5" text-anchor="end">100%</text>
-<line class="grid" x1="44" y1="115" x2="298" y2="115"/><text class="tick" x="37" y="118.5" text-anchor="end">50%</text>
-<line class="axis" x1="44" y1="172" x2="298" y2="172"/><text class="tick" x="37" y="175.5" text-anchor="end">0%</text>
-<line class="fr-ref" x1="44" y1="101.3" x2="298" y2="101.3"/>
-<text class="fr-ref-lab" x="48" y="96.3">Passive 62%</text>
-<path class="ev-ln-early" d="M74 124.5 L140 116.0"/>
-<path class="ev-ln-acc" d="M140 116.0 L206 59.7 L272 62.4"/>
-<circle class="ev-dot-fail" cx="74" cy="124.5" r="4"><title>Key-Door (v0 separate proposer): 41.7%</title></circle>
-<text class="ev-val-fail" x="74" y="140" text-anchor="middle">42%</text>
-<circle class="ev-dot-early" cx="140" cy="116.0" r="4"><title>Key-Door (v1 shared replay critics): 49.1%</title></circle>
-<text class="ev-val" x="140" y="132" text-anchor="middle">49%</text>
-<circle class="ev-dot-v2" cx="206" cy="59.7" r="4.2"><title>Key-Door (v2 twins + chaining): 98.5%</title></circle>
-<text class="ev-val" x="210" y="77" text-anchor="middle">99%</text>
-<circle cx="272" cy="62.4" r="9.5" fill="var(--accent)" opacity="0.14"/>
-<circle class="ev-dot-final" cx="272" cy="62.4" r="4.6"><title>Key-Door (Final HSP, 1 eq.): 96.1%</title></circle>
-<text class="ev-val-acc" x="272" y="79" text-anchor="middle">96%</text>
-<text class="tick" x="74" y="187" text-anchor="middle">v0</text>
-<text class="tick" x="140" y="187" text-anchor="middle">v1</text>
-<text class="tick" x="206" y="187" text-anchor="middle">v2</text>
-<text class="tick-main ours" x="272" y="187" text-anchor="middle">Final</text>
-
-<!-- Panel 2: PushBlock -->
-<text class="ev-ttl" x="364" y="40">PushBlock</text>
-<text class="ev-delta" x="618" y="40" text-anchor="end">0% &rarr; 50%</text>
-<rect class="fr-band" x="493" y="58" width="125" height="114"/>
-<line class="fr-div" x1="493" y1="58" x2="493" y2="172"/>
-<line class="grid" x1="364" y1="58" x2="618" y2="58"/><text class="tick" x="357" y="61.5" text-anchor="end">100%</text>
-<line class="grid" x1="364" y1="115" x2="618" y2="115"/><text class="tick" x="357" y="118.5" text-anchor="end">50%</text>
-<line class="axis" x1="364" y1="172" x2="618" y2="172"/><text class="tick" x="357" y="175.5" text-anchor="end">0%</text>
-<path class="ev-ln-early" d="M394 172.0 L460 166.0"/>
-<path class="ev-ln-acc" d="M460 166.0 L526 114.1 L592 114.7"/>
-<circle class="ev-dot-fail" cx="394" cy="172.0" r="4"><title>PushBlock (v0 separate proposer): 0.0%</title></circle>
-<text class="ev-val-fail" x="394" y="160" text-anchor="middle">0%</text>
-<circle class="ev-dot-early" cx="460" cy="166.0" r="4"><title>PushBlock (v1 shared replay critics): 5.3%</title></circle>
-<text class="ev-val" x="460" y="154" text-anchor="middle">5%</text>
-<circle class="ev-dot-v2" cx="526" cy="114.1" r="4.2"><title>PushBlock (v2 twins + chaining): 50.8%</title></circle>
-<text class="ev-val" x="526" y="102" text-anchor="middle">51%</text>
-<circle cx="592" cy="114.7" r="9.5" fill="var(--accent)" opacity="0.14"/>
-<circle class="ev-dot-final" cx="592" cy="114.7" r="4.6"><title>PushBlock (Final HSP, 1 eq.): 50.3%</title></circle>
-<text class="ev-val-acc" x="592" y="102" text-anchor="middle">50%</text>
-<text class="tick" x="394" y="187" text-anchor="middle">v0</text>
-<text class="tick" x="460" y="187" text-anchor="middle">v1</text>
-<text class="tick" x="526" y="187" text-anchor="middle">v2</text>
-<text class="tick-main ours" x="592" y="187" text-anchor="middle">Final</text>
-
-<!-- Panel 3: ManifoldMaze-8D -->
-<text class="ev-ttl" x="44" y="218">ManifoldMaze-8D</text>
-<text class="ev-delta" x="298" y="218" text-anchor="end">46% &rarr; 74%</text>
-<rect class="fr-band" x="173" y="236" width="125" height="114"/>
-<line class="fr-div" x1="173" y1="236" x2="173" y2="350"/>
-<line class="grid" x1="44" y1="236" x2="298" y2="236"/><text class="tick" x="37" y="239.5" text-anchor="end">100%</text>
-<line class="grid" x1="44" y1="293" x2="298" y2="293"/><text class="tick" x="37" y="296.5" text-anchor="end">50%</text>
-<line class="axis" x1="44" y1="350" x2="298" y2="350"/><text class="tick" x="37" y="353.5" text-anchor="end">0%</text>
-<line class="fr-ref" x1="44" y1="315.0" x2="298" y2="315.0"/>
-<text class="fr-ref-lab" x="48" y="328.5">Passive 31%</text>
-<text class="tick" x="74" y="344" text-anchor="middle">&mdash;</text>
-<path class="ev-ln-acc" d="M140 298.0 L206 279.4 L272 265.6"/>
-<circle class="ev-dot-early" cx="140" cy="298.0" r="4"><title>ManifoldMaze-8D (v1 shared replay critics): 45.6%</title></circle>
-<text class="ev-val" x="140" y="286" text-anchor="middle">46%</text>
-<circle class="ev-dot-v2" cx="206" cy="279.4" r="4.2"><title>ManifoldMaze-8D (v2 twins + chaining): 61.9%</title></circle>
-<text class="ev-val" x="206" y="267" text-anchor="middle">62%</text>
-<circle cx="272" cy="265.6" r="9.5" fill="var(--accent)" opacity="0.14"/>
-<circle class="ev-dot-final" cx="272" cy="265.6" r="4.6"><title>ManifoldMaze-8D (Final HSP, 1 eq.): 74.0%</title></circle>
-<text class="ev-val-acc" x="272" y="253" text-anchor="middle">74%</text>
-<text class="tick-main" x="74" y="366" text-anchor="middle">v0</text>
-<text class="tick-sub" x="74" y="379" text-anchor="middle">proposer</text>
-<text class="tick-main" x="140" y="366" text-anchor="middle">v1</text>
-<text class="tick-sub" x="140" y="379" text-anchor="middle">shared</text>
-<text class="tick-main" x="206" y="366" text-anchor="middle">v2</text>
-<text class="tick-sub" x="206" y="379" text-anchor="middle">twins+chain</text>
-<text class="tick-main ours" x="272" y="366" text-anchor="middle">Final</text>
-<text class="tick-sub" x="272" y="379" text-anchor="middle">1 equation</text>
-
-<!-- Panel 4: ManifoldMaze-20D -->
-<text class="ev-ttl" x="364" y="218">ManifoldMaze-20D</text>
-<text class="ev-delta" x="618" y="218" text-anchor="end">44% &rarr; 74%</text>
-<rect class="fr-band" x="493" y="236" width="125" height="114"/>
-<line class="fr-div" x1="493" y1="236" x2="493" y2="350"/>
-<line class="grid" x1="364" y1="236" x2="618" y2="236"/><text class="tick" x="357" y="239.5" text-anchor="end">100%</text>
-<line class="grid" x1="364" y1="293" x2="618" y2="293"/><text class="tick" x="357" y="296.5" text-anchor="end">50%</text>
-<line class="axis" x1="364" y1="350" x2="618" y2="350"/><text class="tick" x="357" y="353.5" text-anchor="end">0%</text>
-<line class="fr-ref" x1="364" y1="309.0" x2="618" y2="309.0"/>
-<text class="fr-ref-lab" x="368" y="322.5">Passive 36%</text>
-<text class="tick" x="394" y="344" text-anchor="middle">&mdash;</text>
-<path class="ev-ln-acc" d="M460 299.5 L526 265.2 L592 266.1"/>
-<circle class="ev-dot-early" cx="460" cy="299.5" r="4"><title>ManifoldMaze-20D (v1 shared replay critics): 44.3%</title></circle>
-<text class="ev-val" x="460" y="288" text-anchor="middle">44%</text>
-<circle class="ev-dot-v2" cx="526" cy="265.2" r="4.2"><title>ManifoldMaze-20D (v2 twins + chaining): 74.4%</title></circle>
-<text class="ev-val" x="526" y="253" text-anchor="middle">74%</text>
-<circle cx="592" cy="266.1" r="9.5" fill="var(--accent)" opacity="0.14"/>
-<circle class="ev-dot-final" cx="592" cy="266.1" r="4.6"><title>ManifoldMaze-20D (Final HSP, 1 eq.): 73.6%</title></circle>
-<text class="ev-val-acc" x="592" y="254" text-anchor="middle">74%</text>
-<text class="tick-main" x="394" y="366" text-anchor="middle">v0</text>
-<text class="tick-sub" x="394" y="379" text-anchor="middle">proposer</text>
-<text class="tick-main" x="460" y="366" text-anchor="middle">v1</text>
-<text class="tick-sub" x="460" y="379" text-anchor="middle">shared</text>
-<text class="tick-main" x="526" y="366" text-anchor="middle">v2</text>
-<text class="tick-sub" x="526" y="379" text-anchor="middle">twins+chain</text>
-<text class="tick-main ours" x="592" y="366" text-anchor="middle">Final</text>
-<text class="tick-sub" x="592" y="379" text-anchor="middle">1 equation</text>
+<svg class="hsp-svg hsp-front" viewBox="0 0 640 396" role="img" aria-labelledby="hsp-fr-tl">
+<title id="hsp-fr-tl">FetchPush-v4 zero-shot success at 100k steps across 102 HSP variants (358 runs) from December 14 to December 22, 2026. Success climbs from early replay scoring (65%) through unified replay (84%) and independent twins with chaining (99%) to the simplified single-equation Final HSP (93% SAC, 98% TD3 and HL-Gauss), while dropping failed episodes or using shared targets fails controls.</title>
+<defs><clipPath id="hsp-clip-tl"><rect x="58" y="22" width="566" height="326"/></clipPath></defs>
+<rect class="fr-band" x="240.9" y="28.0" width="166.9" height="314.0"/>
+<line class="fr-div" x1="240.9" y1="28.0" x2="240.9" y2="342.0"/>
+<line class="fr-div" x1="407.8" y1="28.0" x2="407.8" y2="342.0"/>
+<text class="fr-phase" x="152.4" y="16" text-anchor="middle">replay &amp; scoring</text>
+<text class="fr-phase fr-phase-acc" x="324.3" y="16" text-anchor="middle">frontier search</text>
+<text class="fr-phase" x="512.9" y="16" text-anchor="middle">simplification &amp; audits</text>
+<text class="tick" x="74.0" y="361" text-anchor="middle">14 Dec</text>
+<text class="tick" x="207.5" y="361" text-anchor="middle">16 Dec</text>
+<text class="tick" x="341.0" y="361" text-anchor="middle">18 Dec</text>
+<text class="tick" x="474.5" y="361" text-anchor="middle">20 Dec</text>
+<text class="tick" x="608.0" y="361" text-anchor="middle">22 Dec</text>
+<line class="grid" x1="64" y1="342.0" x2="618" y2="342.0"/>
+<text class="tick" x="56" y="346.0" text-anchor="end">0%</text>
+<line class="grid" x1="64" y1="267.5" x2="618" y2="267.5"/>
+<text class="tick" x="56" y="271.5" text-anchor="end">25%</text>
+<line class="grid" x1="64" y1="193.0" x2="618" y2="193.0"/>
+<text class="tick" x="56" y="197.0" text-anchor="end">50%</text>
+<line class="grid" x1="64" y1="118.5" x2="618" y2="118.5"/>
+<text class="tick" x="56" y="122.5" text-anchor="end">75%</text>
+<line class="grid" x1="64" y1="44.0" x2="618" y2="44.0"/>
+<text class="tick" x="56" y="48.0" text-anchor="end">100%</text>
+<line class="fr-ref" x1="64" y1="149.8" x2="618" y2="149.8"/>
+<text class="fr-ref-lab fr-lab" x="614" y="144.8" text-anchor="end">Passive Twins (65%)</text>
+<line class="fr-ref fr-ref-her" x1="64" y1="246.6" x2="618" y2="246.6"/>
+<text class="fr-ref-lab fr-ref-her-t fr-lab" x="614" y="241.6" text-anchor="end">Passive HER (32%)</text>
+<line class="axis" x1="64" y1="342" x2="618" y2="342"/>
+<text class="ax" x="341.0" y="388" text-anchor="middle">Date (December 2026)</text>
+<text class="ax" transform="translate(15 190.0) rotate(-90)" text-anchor="middle">FetchPush success at 100k</text>
+<g clip-path="url(#hsp-clip-tl)">
+<path class="fr-front" d="M99.5 140.8 L116.0 140.8 L116.0 83.7 L298.7 83.7 L298.7 63.4 L299.7 63.4 L299.7 58.9 L299.8 58.9 L299.8 53.9 L300.1 53.9 L300.1 48.5 L367.3 48.5 L367.3 46.5 L413.0 46.5 L413.0 44.0 L576.2 44.0"/>
+<circle class="fr-pt" cx="99.5" cy="140.8" r="3.4"><title>hsp_no_ext (14 Dec, n=1): 67.5%</title></circle>
+<circle class="fr-pt" cx="115.5" cy="175.6" r="3.4"><title>hsp_noisy (15 Dec, n=3): 55.8%</title></circle>
+<circle class="fr-pt" cx="116.0" cy="83.7" r="3.4"><title>hsp_fvar_noisy (15 Dec, n=3): 86.7%</title></circle>
+<circle class="fr-pt" cx="169.6" cy="128.4" r="3.4"><title>hsp_unified (15 Dec, n=3): 71.7%</title></circle>
+<circle class="fr-pt" cx="180.4" cy="307.2" r="3.4"><title>hsp_fail_0p25 (16 Dec, n=3): 11.7%</title></circle>
+<circle class="fr-pt" cx="180.7" cy="274.9" r="3.4"><title>hsp_fail_0p5 (16 Dec, n=3): 22.5%</title></circle>
+<circle class="fr-pt" cx="198.1" cy="143.3" r="3.4"><title>hsp_no_ext (16 Dec, n=3): 66.7%</title></circle>
+<circle class="fr-pt" cx="202.2" cy="250.1" r="3.4"><title>dist_hsp (16 Dec, n=3): 30.8%</title></circle>
+<circle class="fr-pt" cx="203.7" cy="284.9" r="3.4"><title>dist_hsp_fm (16 Dec, n=3): 19.2%</title></circle>
+<circle class="fr-pt" cx="209.9" cy="91.7" r="3.4"><title>td3_hsp_unified (16 Dec, n=5): 84.0%</title></circle>
+<circle class="fr-pt" cx="212.3" cy="265.0" r="3.4"><title>dist_hsp_p015 (16 Dec, n=3): 25.8%</title></circle>
+<circle class="fr-pt" cx="213.0" cy="262.5" r="3.4"><title>dist_hsp_p005 (16 Dec, n=3): 26.7%</title></circle>
+<circle class="fr-pt" cx="274.2" cy="284.9" r="3.4"><title>dist_hsp_nofm_lr3e4 (17 Dec, n=3): 19.2%</title></circle>
+<circle class="fr-pt" cx="274.3" cy="307.2" r="3.4"><title>dist_hsp_nofm_p005 (17 Dec, n=3): 11.7%</title></circle>
+<circle class="fr-pt" cx="275.6" cy="85.7" r="3.4"><title>dist_hsp_nofm_redq (17 Dec, n=5): 86.0%</title></circle>
+<circle class="fr-pt" cx="275.6" cy="319.6" r="3.4"><title>dist_hsp_nofm_p025 (17 Dec, n=3): 7.5%</title></circle>
+<circle class="fr-pt" cx="284.0" cy="136.4" r="3.4"><title>score_diff_only (17 Dec, n=5): 69.0%</title></circle>
+<circle class="fr-pt" cx="284.9" cy="178.1" r="3.4"><title>score_disagr_only (17 Dec, n=5): 55.0%</title></circle>
+<circle class="fr-pt" cx="286.4" cy="315.2" r="3.4"><title>hsp_no_her_on_fail (17 Dec, n=5): 9.0%</title></circle>
+<circle class="fr-pt" cx="287.2" cy="315.2" r="3.4"><title>hsp_no_orig_on_fail (17 Dec, n=5): 9.0%</title></circle>
+<circle class="fr-pt" cx="292.8" cy="197.5" r="3.4"><title>dist_diff_only_redq (17 Dec, n=5): 48.5%</title></circle>
+<circle class="fr-pt" cx="299.7" cy="58.9" r="3.4"><title>hsp_shared_diff_only (17 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="299.8" cy="53.9" r="3.4"><title>hsp_shared_noprior (17 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="300.1" cy="48.5" r="3.4"><title>hsp_shared_k0 (17 Dec, n=5): 98.5%</title></circle>
+<circle class="fr-pt" cx="301.7" cy="204.9" r="3.4"><title>hsp_shared_unif_k0 (17 Dec, n=5): 46.0%</title></circle>
+<circle class="fr-pt" cx="301.7" cy="66.4" r="3.4"><title>hsp_shared_pure_k0 (17 Dec, n=5): 92.5%</title></circle>
+<circle class="fr-pt" cx="306.4" cy="313.7" r="3.4"><title>hsp_v2_no_her_on_fail (17 Dec, n=5): 9.5%</title></circle>
+<circle class="fr-pt" cx="306.7" cy="312.2" r="3.4"><title>hsp_v2_no_orig_on_fail (17 Dec, n=5): 10.0%</title></circle>
+<circle class="fr-pt" cx="307.0" cy="317.2" r="3.4"><title>hsp_v2_pfail_0 (17 Dec, n=3): 8.3%</title></circle>
+<circle class="fr-pt" cx="307.0" cy="178.1" r="3.4"><title>hsp_v2_pfail_25 (17 Dec, n=3): 55.0%</title></circle>
+<circle class="fr-pt" cx="307.3" cy="145.8" r="3.4"><title>hsp_v2_pfail_50 (17 Dec, n=3): 65.8%</title></circle>
+<circle class="fr-pt" cx="307.3" cy="54.4" r="3.4"><title>td3_hsp_v2 (17 Dec, n=5): 96.5%</title></circle>
+<circle class="fr-pt" cx="309.2" cy="97.6" r="3.4"><title>hsp_v2_h128 (18 Dec, n=5): 82.0%</title></circle>
+<circle class="fr-pt" cx="309.4" cy="63.4" r="3.4"><title>hsp_v2_h512 (18 Dec, n=5): 93.5%</title></circle>
+<circle class="fr-pt" cx="309.6" cy="54.4" r="3.4"><title>hsp_v2_h1024 (18 Dec, n=5): 96.5%</title></circle>
+<circle class="fr-pt" cx="313.6" cy="240.2" r="3.4"><title>hsp_v2_h64 (18 Dec, n=3): 34.2%</title></circle>
+<circle class="fr-pt" cx="348.5" cy="81.2" r="3.4"><title>hsp_shared_disagr_k0 (18 Dec, n=5): 87.5%</title></circle>
+<circle class="fr-pt" cx="348.8" cy="64.9" r="3.4"><title>hsp_shared_noprior_k0 (18 Dec, n=5): 93.0%</title></circle>
+<circle class="fr-pt" cx="353.9" cy="50.0" r="3.4"><title>hsp_itwin_k0 (18 Dec, n=5): 98.0%</title></circle>
+<circle class="fr-pt" cx="367.1" cy="53.9" r="3.4"><title>chain_l05_fvar (18 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="367.2" cy="113.5" r="3.4"><title>hsp_itwin_unif_k0 (18 Dec, n=3): 76.7%</title></circle>
+<circle class="fr-pt" cx="367.2" cy="51.4" r="3.4"><title>hsp_itwin_diff_k0 (18 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="367.3" cy="46.5" r="3.4"><title>chain_l05_feas (18 Dec, n=3): 99.2%</title></circle>
+<circle class="fr-pt" cx="367.3" cy="56.4" r="3.4"><title>chain_l05_std (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="368.5" cy="63.9" r="3.4"><title>u3_chain_l05_unif (18 Dec, n=3): 93.3%</title></circle>
+<circle class="fr-pt" cx="368.5" cy="56.4" r="3.4"><title>u3_chain_l05_diff (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="369.1" cy="60.4" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=5): 94.5%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="71.3" r="3.4"><title>p3_l1_chain_unif (18 Dec, n=3): 90.8%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="143.3" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 66.7%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="56.4" r="3.4"><title>p3_l1_nochain_fe (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="371.3" cy="49.0" r="3.4"><title>p3_l1_chain_diff (18 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="371.8" cy="56.4" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="372.3" cy="49.0" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="372.9" cy="46.5" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 99.2%</title></circle>
+<circle class="fr-pt" cx="373.5" cy="81.3" r="3.4"><title>p3_l1_chain_fvar (18 Dec, n=3): 87.5%</title></circle>
+<circle class="fr-pt" cx="373.7" cy="53.9" r="3.4"><title>p3_l1_chain_feas (18 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="373.7" cy="61.4" r="3.4"><title>dist_v3_fvar (18 Dec, n=3): 94.2%</title></circle>
+<circle class="fr-pt" cx="373.7" cy="51.4" r="3.4"><title>td3_v3_fvar (18 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="373.8" cy="312.2" r="3.4"><title>v3_no_her_fail (18 Dec, n=3): 10.0%</title></circle>
+<circle class="fr-pt" cx="373.8" cy="317.2" r="3.4"><title>v3_pfail_0 (18 Dec, n=3): 8.3%</title></circle>
+<circle class="fr-pt" cx="374.0" cy="68.8" r="3.4"><title>p3_l1_chain_fvar (18 Dec, n=3): 91.7%</title></circle>
+<circle class="fr-pt" cx="374.0" cy="319.6" r="3.4"><title>v3_no_orig_fail (18 Dec, n=3): 7.5%</title></circle>
+<circle class="fr-pt" cx="374.5" cy="51.4" r="3.4"><title>p3_l1_chain_fvar (19 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="375.1" cy="58.9" r="3.4"><title>p3_l1_chain_fvar (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="375.9" cy="51.4" r="3.4"><title>p3_l1_chain_fvar (19 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="413.0" cy="44.0" r="3.4"><title>hsp_act_prior (19 Dec, n=3): 100.0%</title></circle>
+<circle class="fr-pt" cx="413.0" cy="81.2" r="3.4"><title>hsp_argmax (19 Dec, n=3): 87.5%</title></circle>
+<circle class="fr-pt" cx="413.0" cy="53.9" r="3.4"><title>hsp_no_prior (19 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="428.6" cy="58.9" r="3.4"><title>f0.00 (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="428.6" cy="51.4" r="3.4"><title>FetchPush-v4 (19 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="125.9" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 72.5%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="58.9" r="3.4"><title>f1.00 (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="53.9" r="3.4"><title>f0.75 (19 Dec, n=3): 96.7%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="46.5" r="3.4"><title>f0.25 (19 Dec, n=3): 99.2%</title></circle>
+<circle class="fr-pt" cx="428.8" cy="49.0" r="3.4"><title>f0.50 (19 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="429.0" cy="71.3" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 90.8%</title></circle>
+<circle class="fr-pt" cx="429.0" cy="58.9" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 95.0%</title></circle>
+<circle class="fr-pt" cx="429.0" cy="49.0" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="429.4" cy="44.0" r="3.4"><title>diff_itwin_chain (19 Dec, n=3): 100.0%</title></circle>
+<circle class="fr-pt" cx="485.2" cy="51.4" r="3.4"><title>FetchPush-v4_td3 (20 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="485.4" cy="51.4" r="3.4"><title>FetchPush-v4_dist (20 Dec, n=3): 97.5%</title></circle>
+<circle class="fr-pt" cx="502.4" cy="103.6" r="3.4"><title>h64 (20 Dec, n=3): 80.0%</title></circle>
+<circle class="fr-pt" cx="502.4" cy="66.4" r="3.4"><title>h128 (20 Dec, n=3): 92.5%</title></circle>
+<circle class="fr-pt" cx="502.5" cy="49.0" r="3.4"><title>h512 (20 Dec, n=3): 98.3%</title></circle>
+<circle class="fr-pt" cx="502.8" cy="56.4" r="3.4"><title>h1024 (20 Dec, n=3): 95.8%</title></circle>
+<circle class="fr-pt" cx="507.1" cy="88.7" r="3.4"><title>FetchPush-v4 (20 Dec, n=2): 85.0%</title></circle>
+<circle class="fr-pt" cx="527.5" cy="314.7" r="3.4"><title>h64 (21 Dec, n=3): 9.2%</title></circle>
+<circle class="fr-pt" cx="527.7" cy="275.0" r="3.4"><title>h128 (21 Dec, n=3): 22.5%</title></circle>
+<circle class="fr-pt" cx="535.5" cy="66.4" r="3.4"><title>h512 (21 Dec, n=3): 92.5%</title></circle>
+<circle class="fr-pt" cx="535.8" cy="140.8" r="3.4"><title>h1024 (21 Dec, n=3): 67.5%</title></circle>
+<circle class="fr-pt" cx="536.4" cy="66.3" r="3.4"><title>FetchPush-v4 (21 Dec, n=2): 92.5%</title></circle>
+<circle class="fr-pt" cx="553.4" cy="285.4" r="3.4"><title>no_her_fail_pi0 (21 Dec, n=5): 19.0%</title></circle>
+<circle class="fr-pt" cx="553.4" cy="52.9" r="3.4"><title>full_pi0 (21 Dec, n=5): 97.0%</title></circle>
+<circle class="fr-pt" cx="576.2" cy="72.3" r="3.4"><title>hsp_pi0 (22 Dec, n=5): 90.5%</title></circle>
+<path class="fr-path" d="M99.7 148.3 L171.4 91.7 L371.3 48.5 L439.4 66.3"/>
+<circle class="fr-rec fail" cx="180.4" cy="312.2" r="4.5"><title>hsp_fail_0p0 (16 Dec, n=3): 10.0%</title></circle>
+<text class="lab lab-fail fr-lab" x="190.4" y="316.2" text-anchor="start">drop failures</text>
+<circle class="fr-rec fail" cx="283.4" cy="203.4" r="4.5"><title>score_uniform (17 Dec, n=5): 46.5%</title></circle>
+<text class="lab lab-fail fr-lab" x="273.4" y="207.4" text-anchor="end">uniform goals</text>
+<circle class="fr-rec fail" cx="298.7" cy="63.4" r="4.5"><title>hsp_shared_redq (17 Dec, n=5): 93.5%</title></circle>
+<text class="lab lab-fail fr-lab" x="288.7" y="56.4" text-anchor="end">shared targets (fails maze)</text>
+<circle class="fr-rec fail" cx="553.4" cy="313.7" r="4.5"><title>no_orig_fail_pi0 (21 Dec, n=5): 9.5%</title></circle>
+<text class="lab lab-fail fr-lab" x="543.4" y="317.7" text-anchor="end">no fail calibration</text>
+<circle class="fr-rec" cx="99.7" cy="148.3" r="4.8"><title>hsp_gradual (14 Dec, n=1): 65.0%</title></circle>
+<text class="lab fr-lab" x="107.7" y="165.3" text-anchor="start">early HSP</text>
+<circle class="fr-rec" cx="171.4" cy="91.7" r="4.8"><title>hsp_prop_unified (15 Dec, n=5): 84.0%</title></circle>
+<text class="lab fr-lab" x="161.4" y="103.7" text-anchor="end">unified replay</text>
+<circle class="fr-rec" cx="371.3" cy="48.5" r="4.8"><title>p3_l1_chain_fvar (18 Dec, n=5): 98.5%</title></circle>
+<text class="lab fr-lab" x="371.3" y="38.5" text-anchor="middle">twins + chaining</text>
+<circle cx="439.4" cy="66.3" r="12" fill="var(--accent)" opacity="0.14"/>
+<polygon class="fr-star" points="439.4,58.7 441.4,63.6 446.6,64.0 442.6,67.4 443.9,72.5 439.4,69.7 434.9,72.5 436.2,67.4 432.2,64.0 437.4,63.6"><title>Final HSP 1-eq. (19 Dec, n=5): 92.5%</title></polygon>
+<text class="lab lab-acc fr-lab" x="452.4" y="82.3" text-anchor="start">Final HSP (1 eq.)</text>
+</g>
 </svg>
     </div>
 
@@ -603,7 +641,13 @@ bibtex: |
 </svg>
     </div>
 
-    <figcaption class="fr-cap fr-cap-ev">Zero-shot success at 50k steps across four stages (5 seeds for v2 and Final; dashed lines show Passive HER). The separate proposer (v0) was cut on day one before adding the manifold tasks.</figcaption>
+    <div class="fr-key fr-k-ev" aria-hidden="true">
+      <span><i class="k-pt"></i>tested variant</span>
+      <span><i class="k-rec"></i>adopted step</span>
+      <span><i class="k-fail"></i>rejected / knockout</span>
+      <span><i class="k-path"></i>adopted progression</span>
+    </div>
+    <figcaption class="fr-cap fr-cap-ev">102 HSP variants (358 runs) on FetchPush-v4 at 100k steps (Dec 14&ndash;22; hover any point for run name and score). Amber circles mark failure knockouts and variants that scored well on Push yet failed multi-domain controls.</figcaption>
     <figcaption class="fr-cap fr-cap-ab">Single-factor knockouts against Final HSP (vertical dashed lines; 3&ndash;5 seeds). Amber stems mark drops &ge; 3.5 points.</figcaption>
   </figure>
 
